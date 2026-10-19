@@ -1,10 +1,14 @@
 server:
-  port: ${SERVER_PORT}
+  port: ${SERVER_PORT:8080}
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
+
   application:
     name: travel-backend
 
+    
   # Database Config
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
@@ -34,9 +38,41 @@ spring:
     time-zone: Asia/Ho_Chi_Minh
     date-format: yyyy-MM-dd HH:mm:ss
 
-# Application Base URL
+  # --- CẤU HÌNH SPRING AI & RAG ---
+  ai:
+    google:
+      genai:
+        api-key: ${AI_API_KEY}
+        chat:
+          options:
+            model: ${AI_MODEL}        
+        embedding:
+          api-key: ${AI_API_KEY}      
+          text:
+            options:
+              model: text-embedding-004
+
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 768
+        initialize-schema: true
+
+
+# Application Config & Integrations
 app:
   base-url: ${APP_BASE_URL}
+  integration:
+    google-maps:
+      api-key: ${GOOGLE_MAPS_API_KEY}
+    firebase:
+      config-path: ${FIREBASE_CONFIG_PATH}
+  storage:
+    endpoint: ${STORAGE_ENDPOINT}
+    access-key: ${STORAGE_ACCESS_KEY}
+    secret-key: ${STORAGE_SECRET_KEY}
+    bucket-name: ${STORAGE_BUCKET_NAME}
 
 # Security & JWT Config
 jwt:
@@ -44,9 +80,3 @@ jwt:
   expiration: ${JWT_EXPIRATION}
   refresh-token:
     expiration: ${JWT_REFRESH_EXPIRATION}
-
-# AI Service Config
-ai:
-  service:
-    api-key: ${AI_API_KEY}
-    model: ${AI_MODEL}

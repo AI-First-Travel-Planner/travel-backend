@@ -38,3 +38,4 @@ out/
 
 # --- Local Environment & Configuration Files ---
 .env
+src/main/resources/firebase-service-account.json
