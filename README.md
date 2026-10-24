@@ -28,7 +28,7 @@ Trước khi cài đặt và chạy dự án, hãy đảm bảo máy tính đã 
 ##  3. Hướng dẫn cài đặt và chạy dự án
 
 ### Bước 1: Clone repository
-### Bước 2: Chuẩn bị file cấu hình
+### Bước 2: Chuẩn bị file cấu hình và Thiết lập Firebase Admin SDK
 
 - `.env.example` → `.env` 
 
@@ -41,6 +41,16 @@ Sau đó kiểm tra và cập nhật thông tin kết nối PostgreSQL, bao gồ
 - Các cấu hình cần thiết khác của ứng dụng.
 
 Thông tin kết nối trong `application.yml` phải khớp với thông tin cấu hình PostgreSQL trong Docker Compose.
+
+**Thiết lập Firebase Admin SDK:**
+
+- Truy cập [Firebase Console](https://console.firebase.google.com/) và đăng nhập bằng tài khoản Google đã được cấp quyền.
+- Chọn project **TravelPlannerAI**.
+- Vào **Project settings → Service accounts → Firebase Admin SDK**.
+- Chọn **Generate new private key** để tải file JSON.
+- Đổi tên thành `firebase-service-account.json` và đặt vào `src/main/resources/`.
+
+**Lưu ý:** Không push file `firebase-service-account.json` lên GitHub vì chứa khóa bí mật.
 
 ### Bước 3: Khởi động PostgreSQL
 
