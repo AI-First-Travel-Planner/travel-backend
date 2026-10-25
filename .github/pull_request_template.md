@@ -20,8 +20,9 @@
 ## Review
 
 - Agent `reviewer`: APPROVE / REQUEST CHANGES — <dán kết luận 9 mục>
-- [ ] Chạm module critical (đăng nhập · xoá tài khoản · Data safety · bộ kiểm ràng buộc · adapter AI · tính chi phí FL-13) → TL hệ app đã đọc diff: @insnhy
-- [ ] ⚖️ kiêm vai (người viết = người duyệt) → dán kết luận agent phản biện
+- [ ] Chạm module critical (đăng nhập · xoá tài khoản · Data safety · bộ kiểm ràng buộc · adapter AI · tính chi phí FL-13) → Sang đọc kỹ toàn bộ diff (không lướt) trước khi merge
+- Người duyệt: @Sang-Dev-IT
+- [ ] PR do Sang mở (⚖️ kiêm vai: người viết = người duyệt) → dán kết luận agent phản biện
 
 ## Cần anh/chị nhìn
 
