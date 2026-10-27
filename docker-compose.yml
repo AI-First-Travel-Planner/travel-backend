@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: pgvector/pgvector:pg15
+    image: postgis/postgis:16-3.4
     container_name: travel_postgres_db
     restart: always
     env_file:
@@ -32,28 +32,36 @@ services:
     networks:
       - travel_network
 
-  
-  minio:
-    image: minio/minio:latest
-    container_name: travel_minio
-    restart: always
-    env_file:
-      - .env
-    ports:
-      - "${MINIO_PORT}:9000"          
-      - "${MINIO_CONSOLE_PORT}:9001"  
+  # SMTP giả để thử xác minh email / đặt lại mật khẩu, không gửi thư thật (chỉ dùng local)
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: travel_mailpit
+    restart: unless-stopped
     environment:
-      MINIO_ROOT_USER: ${STORAGE_ACCESS_KEY}
-      MINIO_ROOT_PASSWORD: ${STORAGE_SECRET_KEY}
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+    networks:
+      - travel_network
+
+  # Firebase Auth Emulator: không cần khoá service account thật (ADR-E10 môi trường dev)
+  firebase-emulator:
+    image: node:22-alpine
+    container_name: travel_firebase_emulator
+    restart: unless-stopped
+    working_dir: /app
+    command: npx -y firebase-tools@13.35.1 emulators:start --only auth --project demo-travel
     volumes:
-      - minio_data:/data
-    command: server /data --console-address ":9001"
+      - ./firebase.json:/app/firebase.json:ro
+    ports:
+      - "${FIREBASE_AUTH_EMULATOR_PORT:-9099}:9099"
     networks:
       - travel_network
 
 volumes:
   postgres_data:
-  minio_data:        
 
 networks:
   travel_network:    

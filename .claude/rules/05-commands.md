@@ -1,0 +1,17 @@
+# 05-commands.md — Lệnh chuẩn afp-backend
+
+> ✅ ADR-E02 đã `Accepted` (Sang duyệt 26/10/2026). Các dòng đã điền dùng công cụ có sẵn trong repo (`build.gradle`, `docker-compose.yml`, README); **chưa chạy thử** vì máy chưa có JDK 21 (journal 26/10). Dòng `<điền>` = chưa có công cụ.
+> Agent dùng **đúng** các lệnh dưới đây; lệnh chưa có ⇒ hỏi, không tự đoán. Windows PowerShell: thay `./gradlew` bằng `.\gradlew.bat`.
+
+| Việc | Lệnh |
+|---|---|
+| Cài đặt | `.env.example` → `.env`, rồi `docker compose up -d` (Postgres + PostGIS, pgAdmin, Mailpit, Firebase Auth Emulator) |
+| Chạy local | `./gradlew bootRun` (cần JDK 21) |
+| Test toàn bộ | `./gradlew test` |
+| Test một file / watch | `./gradlew test --tests '<lớp hoặc phương thức>'` · watch: `./gradlew test --continuous` |
+| Lint · kiểm kiểu | kiểm kiểu: `./gradlew compileJava compileTestJava` · lint: `<điền>` (chưa có Checkstyle/Spotless — thêm cần duyệt, hard rule #5) |
+| Build | `./gradlew build` |
+| Migration tạo / áp / trạng thái | tạo: thêm `src/main/resources/db/migration/V{n}__{mô_tả}.sql` (forward-only) · áp: tự chạy khi `bootRun` và khi test (`spring.flyway.enabled: true`) · trạng thái: `<điền>` (chưa cấu hình plugin Flyway cho Gradle) |
+| Chạy eval AI | `<điền>` (rule 07; thư mục `evals/` chưa có) |
+| Kiểm tra sức khoẻ | `GET /healthz` → 200 |
+| Va chạm file giữa task | `bash .claude/skills/_shared/task-collision.sh <NHOM_VIEC> [TASK-NNN]` |
