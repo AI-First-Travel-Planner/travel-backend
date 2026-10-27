@@ -2,16 +2,17 @@
 
 Backend độc lập dành cho ứng dụng di động hỗ trợ lập kế hoạch du lịch thông minh, tư vấn điểm đến và đề xuất lịch trình phù hợp với nhu cầu của người dùng.
 
-Dự án được xây dựng theo mô hình **Monolithic Architecture**, sử dụng Java Spring Boot làm nền tảng phát triển backend, PostgreSQL để lưu trữ dữ liệu, WebSocket hỗ trợ giao tiếp thời gian thực với trợ lý AI và Swagger UI để tài liệu hóa, kiểm thử API.
+Dự án được xây dựng theo mô hình **Monolithic Architecture**, sử dụng Java Spring Boot làm nền tảng phát triển backend, PostgreSQL + PostGIS để lưu trữ dữ liệu, và Swagger UI để tài liệu hóa, kiểm thử API.
 
 ##  1. Công nghệ sử dụng
 
-* **Java 17 (LTS)**
+* **Java 21 (LTS)**
 * **Spring Boot 3.x**
 * **Spring Web** (Xây dựng RESTful API)
 * **Spring Data JPA & Hibernate** (Thao tác cơ sở dữ liệu)
-* **PostgreSQL** (Cơ sở dữ liệu quan hệ, chạy qua Docker)
-* **WebSocket** (Hỗ trợ luồng tin nhắn chat real-time với AI)
+* **PostgreSQL + PostGIS** (Cơ sở dữ liệu quan hệ và không gian, chạy qua Docker)
+* **Flyway** (Migration schema, chỉ đi tiến)
+* **Spring Boot Actuator** (`GET /healthz`)
 * **Spring Security & Validation** (Bảo mật và kiểm tra dữ liệu đầu vào)
 * **SpringDoc OpenAPI (Swagger UI)** (Tài liệu API trực quan)
 * **Gradle Wrapper (`gradlew`)** (Quản lý build và dependencies)
@@ -20,7 +21,7 @@ Dự án được xây dựng theo mô hình **Monolithic Architecture**, sử d
 
 Trước khi cài đặt và chạy dự án, hãy đảm bảo máy tính đã có các công cụ sau:
 
-- **Java JDK 17:** Môi trường chạy và biên dịch ứng dụng.
+- **Java JDK 21 (Temurin):** Môi trường chạy và biên dịch ứng dụng (Gradle toolchain ghim Java 21).
 - **Docker Desktop:** Khởi chạy PostgreSQL bằng Docker trên Windows hoặc macOS.
 - **Docker Compose:** Quản lý container cơ sở dữ liệu.
 - **Git:** Tải mã nguồn từ repository.
@@ -52,9 +53,18 @@ Thông tin kết nối trong `application.yml` phải khớp với thông tin c�
 
 **Lưu ý:** Không push file `firebase-service-account.json` lên GitHub vì chứa khóa bí mật.
 
-### Bước 3: Khởi động PostgreSQL
+### Bước 3: Khởi động các dịch vụ phụ trợ
 
-Đảm bảo Docker Desktop đang chạy, sau đó thực hiện lệnh tại thư mục chứa file `docker-compose.yml`:
+Đảm bảo Docker Desktop đang chạy. Compose dựng 4 service chỉ dùng cho môi trường local:
+
+| Service | Vai trò | Địa chỉ |
+|---|---|---|
+| `postgres` | PostgreSQL 16 + PostGIS | `localhost:${POSTGRES_PORT}` |
+| `pgadmin` | Quản trị DB | `http://localhost:${PGADMIN_PORT}` |
+| `mailpit` | SMTP giả, xem thư xác minh/đặt lại mật khẩu | SMTP `localhost:1025`, giao diện `http://localhost:8025` |
+| `firebase-emulator` | Firebase Auth Emulator (không cần khoá thật) | `localhost:9099` |
+
+App Spring Boot chạy bằng Gradle (bước 4), chưa đóng gói trong Compose. Thực hiện lệnh tại thư mục chứa file `docker-compose.yml`:
 
 Khởi động các service được khai báo trong file Docker Compose.
 
@@ -125,9 +135,9 @@ Các thành phần chính:
 
 - **RESTful API:** Tiếp nhận và xử lý các yêu cầu từ ứng dụng di động.
 - **Business Logic:** Xử lý nghiệp vụ lập kế hoạch và đề xuất lịch trình du lịch.
-- **PostgreSQL:** Lưu trữ dữ liệu ứng dụng.
+- **PostgreSQL + PostGIS:** Lưu trữ dữ liệu ứng dụng và dữ liệu không gian; schema do Flyway quản lý.
 - **Spring Security:** Hỗ trợ bảo vệ tài nguyên và kiểm soát quyền truy cập.
-- **WebSocket:** Hỗ trợ trao đổi tin nhắn theo thời gian thực giữa client và backend.
+- **Job nền:** Tạo lịch trình chạy bằng thread pool trong tiến trình, trạng thái lưu ở bảng `plan_jobs` (ADR-E02).
 - **Swagger UI:** Cung cấp giao diện tài liệu hóa và kiểm thử API.
 
 
