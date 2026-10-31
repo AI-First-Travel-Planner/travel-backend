@@ -1,0 +1,88 @@
+package com.aitravelplanner.integrations.identity;
+
+import com.google.auth.oauth2.AccessToken;
+import com.google.auth.oauth2.GoogleCredentials;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.FirebaseOptions;
+import com.google.firebase.auth.FirebaseAuth;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Date;
+
+/**
+ * Chọn bản thật/mock của {@link IdentityProvider} theo {@code INTEGRATION_IDENTITY} (ADR-E07).
+ *
+ * <p>Bản thật có hai đường, do chính Firebase Admin SDK quyết theo biến môi trường của tiến trình:
+ * <ul>
+ *   <li>Có {@code FIREBASE_AUTH_EMULATOR_HOST} ⇒ dùng Firebase Auth Emulator, không cần khoá service account.
+ *       Biến này phải có trong môi trường tiến trình (SDK đọc {@code System.getenv}); khai trong {@code .env} là chưa đủ.</li>
+ *   <li>Không có ⇒ đọc khoá service account ở {@code FIREBASE_CONFIG_PATH}.</li>
+ * </ul>
+ */
+@Configuration
+@EnableConfigurationProperties(IdentityProperties.class)
+public class IdentityConfig {
+
+    static final String EMULATOR_ENV = "FIREBASE_AUTH_EMULATOR_HOST";
+    private static final String FIREBASE_APP_NAME = "travel-backend";
+    private static final Logger log = LoggerFactory.getLogger(IdentityConfig.class);
+
+    @Bean
+    public IdentityProvider identityProvider(IdentityProperties properties, Environment environment,
+                                             ResourceLoader resourceLoader) throws IOException {
+        if (properties.identity().mode() == IdentityProperties.Mode.MOCK) {
+            if (environment.acceptsProfiles(Profiles.of("prod"))) {
+                throw new IllegalStateException(
+                        "INTEGRATION_IDENTITY=mock is not allowed with profile 'prod' (R-BE-09)");
+            }
+            log.warn("Identity provider: MOCK (magic tokens 'mock:*' accepted). Never use in prod.");
+            return new MockIdentityProvider();
+        }
+        FirebaseApp app = firebaseApp(properties.firebase(), resourceLoader);
+        return new FirebaseIdentityProvider(FirebaseAuth.getInstance(app));
+    }
+
+    private static FirebaseApp firebaseApp(IdentityProperties.Firebase firebase, ResourceLoader resourceLoader)
+            throws IOException {
+        for (FirebaseApp existing : FirebaseApp.getApps()) {
+            if (FIREBASE_APP_NAME.equals(existing.getName())) {
+                return existing;
+            }
+        }
+        FirebaseOptions.Builder options = FirebaseOptions.builder().setProjectId(firebase.projectId());
+        String emulatorHost = System.getenv(EMULATOR_ENV);
+        if (emulatorHost != null && !emulatorHost.isBlank()) {
+            log.info("Identity provider: Firebase Auth Emulator, project '{}'", firebase.projectId());
+            options.setCredentials(GoogleCredentials.create(new AccessToken("emulator", new Date(Long.MAX_VALUE))));
+        } else {
+            options.setCredentials(serviceAccount(firebase.configPath(), resourceLoader));
+            log.info("Identity provider: Firebase project '{}'", firebase.projectId());
+        }
+        return FirebaseApp.initializeApp(options.build(), FIREBASE_APP_NAME);
+    }
+
+    private static GoogleCredentials serviceAccount(String configPath, ResourceLoader resourceLoader)
+            throws IOException {
+        if (configPath == null || configPath.isBlank()) {
+            throw new IllegalStateException("INTEGRATION_IDENTITY=real needs FIREBASE_CONFIG_PATH "
+                    + "or the process env var " + EMULATOR_ENV);
+        }
+        Resource resource = resourceLoader.getResource(configPath);
+        if (!resource.exists()) {
+            throw new IllegalStateException("Firebase service account file not found: " + configPath);
+        }
+        try (InputStream in = resource.getInputStream()) {
+            return GoogleCredentials.fromStream(in);
+        }
+    }
+}

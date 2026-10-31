@@ -1,0 +1,51 @@
+package com.aitravelplanner.common.security;
+
+import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.integrations.identity.IdentityProvider;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+
+/**
+ * API stateless: không session, không form/basic login, không CSRF (client là app Android gửi Bearer token).
+ * Đường dẫn công khai liệt kê ở {@link #PUBLIC_PATHS}; còn lại cần ID token hợp lệ.
+ */
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    static final String[] PUBLIC_PATHS = {
+            ApiPaths.HEALTH,
+            "/error",
+            "/v3/api-docs/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html",
+            ApiPaths.WEB_V1 + "/**"
+    };
+
+    @Bean
+    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, IdentityProvider identityProvider,
+                                                      ApiAuthenticationEntryPoint entryPoint) throws Exception {
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
+                .requestCache(AbstractHttpConfigurer::disable)
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(PUBLIC_PATHS).permitAll()
+                        .requestMatchers(HttpMethod.GET, ApiPaths.ACCOUNT_LEGAL).permitAll()
+                        .anyRequest().authenticated())
+                .addFilterBefore(new BearerTokenAuthenticationFilter(identityProvider),
+                        AnonymousAuthenticationFilter.class);
+        return http.build();
+    }
+}

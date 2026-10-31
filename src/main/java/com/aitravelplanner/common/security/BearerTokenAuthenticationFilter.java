@@ -1,0 +1,64 @@
+package com.aitravelplanner.common.security;
+
+import com.aitravelplanner.integrations.identity.IdentityProvider;
+import com.aitravelplanner.integrations.identity.IdentityVerificationException;
+import com.aitravelplanner.integrations.identity.VerifiedIdentity;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.List;
+
+/**
+ * Đọc {@code Authorization: Bearer <idToken>}, kiểm qua {@link IdentityProvider}, đặt principal vào SecurityContext.
+ * Không tự trả lỗi: ghi lý do vào request attribute để {@link ApiAuthenticationEntryPoint} chọn mã lỗi —
+ * nhờ vậy đường dẫn công khai vẫn đi qua được dù client gửi token hỏng.
+ * Không phải Spring bean (tránh Boot tự đăng ký thành servlet filter thứ hai); tạo trong {@link SecurityConfig}.
+ * Không log header hay token (rule 04).
+ */
+public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
+
+    public static final String FAILURE_ATTRIBUTE = BearerTokenAuthenticationFilter.class.getName() + ".FAILURE";
+    private static final String BEARER_PREFIX = "Bearer ";
+
+    private final IdentityProvider identityProvider;
+
+    public BearerTokenAuthenticationFilter(IdentityProvider identityProvider) {
+        this.identityProvider = identityProvider;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        String token = bearerToken(request.getHeader(HttpHeaders.AUTHORIZATION));
+        if (token != null) {
+            try {
+                VerifiedIdentity identity = identityProvider.verify(token);
+                SecurityContext context = SecurityContextHolder.createEmptyContext();
+                context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                        AuthenticatedIdentity.from(identity), null, List.of()));
+                SecurityContextHolder.setContext(context);
+            } catch (IdentityVerificationException e) {
+                request.setAttribute(FAILURE_ATTRIBUTE, e.reason());
+            }
+        }
+        chain.doFilter(request, response);
+    }
+
+    /** {@code null} khi thiếu header, không phải Bearer, hoặc Bearer rỗng ⇒ coi là thiếu token. */
+    static String bearerToken(String header) {
+        if (header == null || header.length() <= BEARER_PREFIX.length()
+                || !header.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length())) {
+            return null;
+        }
+        String token = header.substring(BEARER_PREFIX.length()).trim();
+        return token.isEmpty() ? null : token;
+    }
+}

@@ -53,5 +53,14 @@ management:
 app:
   base-url: ${APP_BASE_URL}
   integration:
+    # mock | real (ADR-E07). Prod khởi động thất bại nếu là mock (R-BE-09)
+    identity:
+      mode: ${INTEGRATION_IDENTITY:mock}
     firebase:
-      config-path: ${FIREBASE_CONFIG_PATH}
+      config-path: ${FIREBASE_CONFIG_PATH:}
+      project-id: ${FIREBASE_PROJECT_ID:demo-travel}
+
+# Mọi dòng log có correlationId (rule 04); không log token, email (NFR-ATP-03)
+logging:
+  pattern:
+    level: "%5p [%X{correlationId:-}]"

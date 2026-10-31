@@ -1,0 +1,19 @@
+# 2026-10-31 · TASK-002 · Nền API chung: envelope lỗi, correlation id, guard kiểm ID token
+- Việc đã làm:
+  - Đóng tiêu chí (1), (2), (3) của TASK-001 trên máy Windows: `docker compose up` đủ service, `bootRun` + Flyway `V1`, `/healthz` UP. Máy có sẵn PostgreSQL chạy dưới dạng Windows service chiếm cổng 5432 ⇒ backend kết nối nhầm, báo `password authentication failed`. Đổi `POSTGRES_PORT=5433` trong `.env` và `.env.example`.
+  - Dời `TravelBackendApplication` lên package gốc `com.aitravelplanner` để component scan, JPA repository và entity scan phủ mọi module. Tắt user/mật khẩu mặc định của Spring Security.
+  - `common.api`: envelope `ApiResponse`, `ApiError`, `ErrorCode` (§4.1 account-api v0.2), `GlobalExceptionHandler`, `ErrorResponseWriter`, `ApiPaths`.
+  - `common.web.CorrelationIdFilter`: nhận hoặc sinh `X-Correlation-Id`, gắn MDC, trả header và `error.details.correlationId`. Pattern log có `correlationId`.
+  - `common.security`: chuỗi filter stateless, `BearerTokenAuthenticationFilter`, `ApiAuthenticationEntryPoint` trả `AUTH_TOKEN_MISSING | INVALID | EXPIRED`.
+  - `integrations.identity`: `IdentityProvider` + bản Firebase (Admin SDK, chạy được với Auth Emulator) + bản mock (magic token §5), chọn bằng `INTEGRATION_IDENTITY`, mặc định `mock`. Prod + mock ⇒ không khởi động (R-BE-09).
+- Quyết định nhỏ (không chạm >1 hệ):
+  - `SignInMethod` đặt ở `integrations.identity` thay vì `account.domain` để module `common.security` không phụ thuộc module `account`; TASK-003 dùng lại, đã sửa §12 của TASK-003.
+  - Thêm 3 file ngoài danh sách ban đầu của TASK-002 (`ErrorResponseWriter`, `IdentityProperties`, `WebLayerTest`); đã cập nhật §12 của phiếu.
+  - Test tầng web chạy bằng `@SpringBootTest` + MockMvc nhưng loại DataSource/JPA/Flyway ⇒ không cần Docker. `TravelBackendApplicationTests.contextLoads` vẫn cần Postgres đang chạy.
+  - Chế độ `real` + emulator: Firebase Admin SDK chỉ đọc `FIREBASE_AUTH_EMULATOR_HOST` từ biến môi trường của tiến trình (`System.getenv`), khai trong `.env` là chưa đủ — đã ghi chú trong `.env.example`.
+  - Ánh xạ `sign_in_provider` theo `account-api.md` v0.2 §1.1 (`password`, `google.com`); `custom` bị từ chối. Đây là điểm duy nhất phụ thuộc kết quả ADR-E06.
+- Vướng / chuyển BLOCKERS:
+  - TASK-002 chưa PASS `/task-review`; ADR-E06, ADR-E07 còn `Proposed`. Code nằm trên nhánh tính năng, **không merge** trước khi phiếu PASS review và Sang chốt ADR-E06 (đề xuất phương án app đăng nhập thẳng Firebase đã gửi).
+  - Rule 03 chưa ghi cây package Java (B-04): cần thêm `common.{api,web,security}` và `integrations.identity` vào rule 03 cùng PR.
+  - Tiêu chí (4) của TASK-001 (token emulator được backend kiểm) chuyển sang kiểm tay của TASK-002.
+- Bằng chứng DoD: chờ chạy `.\gradlew.bat test` và `.\gradlew.bat build` trên máy dev; kiểm tay token emulator với `INTEGRATION_IDENTITY=real`.
