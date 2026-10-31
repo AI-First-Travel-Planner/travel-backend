@@ -1,0 +1,140 @@
+package com.aitravelplanner.account.persistence;
+
+import com.aitravelplanner.account.domain.EmailVerification;
+import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.integrations.identity.SignInMethod;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PostPersist;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import org.springframework.data.domain.Persistable;
+
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/** Bảng {@code account} (V2). Không có cột mật khẩu (AC-F01.4). {@link #toString()} không in PII. */
+@Entity
+@Table(name = "account")
+public class AccountEntity implements Persistable<UUID> {
+
+    @Id
+    @Column(columnDefinition = "uuid")
+    private UUID id;
+
+    @Column(name = "firebase_uid", nullable = false, length = 128)
+    private String firebaseUid;
+
+    @Column(nullable = false, length = 254)
+    private String email;
+
+    @Column(name = "email_verification", nullable = false, length = 16)
+    private String emailVerification;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "sign_in_methods", nullable = false, columnDefinition = "varchar(32)[]")
+    private String[] signInMethods;
+
+    @Column(name = "sessions_valid_after", columnDefinition = "timestamptz")
+    private Instant sessionsValidAfter;
+
+    @Column(name = "created_at", nullable = false, columnDefinition = "timestamptz")
+    private Instant createdAt;
+
+    @Column(name = "updated_at", nullable = false, columnDefinition = "timestamptz")
+    private Instant updatedAt;
+
+    @Transient
+    private boolean isNew;
+
+    protected AccountEntity() {
+    }
+
+    public static AccountEntity create(UUID id, String firebaseUid, String email, EmailVerification verification,
+                                       SignInMethod signInMethod, Instant now) {
+        AccountEntity a = new AccountEntity();
+        a.id = id == null ? UuidV7.next() : id;
+        a.firebaseUid = firebaseUid;
+        a.email = email;
+        a.emailVerification = verification.value();
+        a.signInMethods = new String[]{signInMethod.value()};
+        a.createdAt = now;
+        a.updatedAt = now;
+        a.isNew = true;
+        return a;
+    }
+
+    /** @return true nếu có thay đổi cần lưu */
+    public boolean markEmailVerified(Instant now) {
+        if (EmailVerification.fromValue(emailVerification) != EmailVerification.UNVERIFIED) {
+            return false;
+        }
+        this.emailVerification = EmailVerification.VERIFIED.value();
+        this.updatedAt = now;
+        return true;
+    }
+
+    /** @return true nếu có thay đổi cần lưu */
+    public boolean addSignInMethod(SignInMethod method, Instant now) {
+        Set<String> methods = new LinkedHashSet<>(Arrays.asList(signInMethods));
+        if (!methods.add(method.value())) {
+            return false;
+        }
+        this.signInMethods = methods.toArray(String[]::new);
+        this.updatedAt = now;
+        return true;
+    }
+
+    @PostLoad
+    @PostPersist
+    void markNotNew() {
+        this.isNew = false;
+    }
+
+    @Override
+    public UUID getId() {
+        return id;
+    }
+
+    @Override
+    public boolean isNew() {
+        return isNew;
+    }
+
+    public String getFirebaseUid() {
+        return firebaseUid;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public EmailVerification getEmailVerification() {
+        return EmailVerification.fromValue(emailVerification);
+    }
+
+    public List<SignInMethod> getSignInMethods() {
+        return Arrays.stream(signInMethods).map(SignInMethod::fromValue).toList();
+    }
+
+    public Instant getSessionsValidAfter() {
+        return sessionsValidAfter;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    @Override
+    public String toString() {
+        return "AccountEntity[id=" + id + "]";
+    }
+}

@@ -50,7 +50,15 @@ public enum ErrorCode {
             "Something went wrong, please retry."),
     COMMON_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE,
             "Dịch vụ tạm thời gián đoạn, vui lòng thử lại.",
-            "Service temporarily unavailable.");
+            "Service temporarily unavailable."),
+
+    // --- account-api.md v0.2 §4.2 (TASK-003) ---
+    ACCOUNT_CONSENT_REQUIRED(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Bạn cần xác nhận đủ 18 tuổi và đồng ý điều khoản để tạo tài khoản.",
+            "You must confirm you are 18+ and accept the terms."),
+    ACCOUNT_TERMS_VERSION_OUTDATED(HttpStatus.CONFLICT,
+            "Điều khoản đã được cập nhật, vui lòng xem lại.",
+            "The terms have been updated, please review them.");
 
     private final HttpStatus status;
     private final String messageVi;

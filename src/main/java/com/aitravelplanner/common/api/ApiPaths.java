@@ -13,6 +13,7 @@ public final class ApiPaths {
 
     public static final String ACCOUNT = APP_V1 + "/account";
     public static final String ACCOUNT_LEGAL = ACCOUNT + "/legal";
+    public static final String ACCOUNT_ME = ACCOUNT + "/me";
 
     private ApiPaths() {
     }

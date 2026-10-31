@@ -17,4 +17,13 @@ public enum SignInMethod {
     public String value() {
         return value;
     }
+
+    public static SignInMethod fromValue(String value) {
+        for (SignInMethod m : values()) {
+            if (m.value.equals(value)) {
+                return m;
+            }
+        }
+        throw new IllegalArgumentException("Unknown sign-in method: " + value);
+    }
 }
