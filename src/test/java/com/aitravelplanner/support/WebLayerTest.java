@@ -1,5 +1,6 @@
 package com.aitravelplanner.support;
 
+import com.aitravelplanner.TravelBackendApplication;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
@@ -10,20 +11,19 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Nạp toàn bộ tầng web thật (filter, Spring Security, advice) qua MockMvc, nhưng bỏ CSDL:
- * test của TASK-002 không cần Postgres/Docker. Identity luôn ở chế độ mock.
+ * Nạp toàn bộ ứng dụng qua MockMvc (filter, Spring Security, interceptor, advice) với Postgres/PostGIS thật
+ * trong Testcontainers. Identity luôn ở chế độ mock, tài khoản mock được seed lúc khởi động.
+ * Cần Docker đang chạy. Mọi test dùng annotation này chung một context và một container.
+ *
+ * <p>TASK-003 thay cách loại CSDL của TASK-002: từ TASK-003 tầng web phụ thuộc bảng {@code account}.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest
+@SpringBootTest(classes = {TravelBackendApplication.class, PostgisContainerConfig.class})
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {
-        "spring.autoconfigure.exclude="
-                + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,"
-                + "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration,"
-                + "org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration,"
-                + "org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration",
-        "app.integration.identity.mode=mock"
+        "app.integration.identity.mode=mock",
+        "app.legal.terms-version=mock-1"
 })
 public @interface WebLayerTest {
 }

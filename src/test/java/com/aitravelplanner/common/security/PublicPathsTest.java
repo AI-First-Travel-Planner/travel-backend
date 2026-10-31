@@ -31,12 +31,14 @@ class PublicPathsTest {
         assertThat(status).isNotEqualTo(401);
     }
 
-    /** Controller {@code /legal} thuộc TASK-003; ở đây chỉ kiểm guard không chặn ⇒ 404 envelope, không 401. */
+    /**
+     * TASK-002 §10 chỉ yêu cầu "không phải 401" (lúc đó chưa có controller nên ra 404).
+     * TASK-003 thêm controller ⇒ kiểm đúng điều TASK-002 yêu cầu, nội dung 200 do LegalControllerIT kiểm.
+     */
     @Test
     void getLegal_isPublic() throws Exception {
-        mvc.perform(get(ApiPaths.ACCOUNT_LEGAL))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error.code").value("COMMON_NOT_FOUND"));
+        int status = mvc.perform(get(ApiPaths.ACCOUNT_LEGAL)).andReturn().getResponse().getStatus();
+        assertThat(status).isNotEqualTo(401);
     }
 
     @Test
