@@ -1,0 +1,20 @@
+package com.aitravelplanner.integrations.identity;
+
+import com.fasterxml.jackson.annotation.JsonValue;
+
+/** Enum {@code SignInMethod} của {@code account-api.md} §3.3 — giá trị snake_case. */
+public enum SignInMethod {
+    EMAIL_PASSWORD("email_password"),
+    GOOGLE("google");
+
+    private final String value;
+
+    SignInMethod(String value) {
+        this.value = value;
+    }
+
+    @JsonValue
+    public String value() {
+        return value;
+    }
+}

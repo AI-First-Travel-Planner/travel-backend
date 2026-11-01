@@ -1,0 +1,15 @@
+package com.aitravelplanner.integrations.identity;
+
+/**
+ * Cổng duy nhất để module khác kiểm ID token (rule 03 luật 1, R-BE-07).
+ * Bản thật: {@link FirebaseIdentityProvider}. Bản mock: {@link MockIdentityProvider} (ADR-E07, account-api §5).
+ */
+public interface IdentityProvider {
+
+    /**
+     * @param idToken chuỗi token sau {@code Bearer }
+     * @return danh tính đã kiểm
+     * @throws IdentityVerificationException khi token bị từ chối
+     */
+    VerifiedIdentity verify(String idToken);
+}

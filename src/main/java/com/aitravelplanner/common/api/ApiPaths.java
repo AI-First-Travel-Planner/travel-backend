@@ -1,0 +1,19 @@
+package com.aitravelplanner.common.api;
+
+/**
+ * Mọi đường dẫn API gom một chỗ (R-BE-11, rule 03 luật 6).
+ * Dạng {@code /api/{surface}/v1/{domain}/{resource}} theo {@code _conventions.md} §2.
+ */
+public final class ApiPaths {
+
+    public static final String HEALTH = "/healthz";
+
+    public static final String APP_V1 = "/api/app/v1";
+    public static final String WEB_V1 = "/api/web/v1";
+
+    public static final String ACCOUNT = APP_V1 + "/account";
+    public static final String ACCOUNT_LEGAL = ACCOUNT + "/legal";
+
+    private ApiPaths() {
+    }
+}

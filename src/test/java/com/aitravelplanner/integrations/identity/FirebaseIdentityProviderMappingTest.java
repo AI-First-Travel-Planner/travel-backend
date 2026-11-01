@@ -1,0 +1,67 @@
+package com.aitravelplanner.integrations.identity;
+
+import com.aitravelplanner.integrations.identity.IdentityVerificationException.Reason;
+import com.google.firebase.auth.AuthErrorCode;
+import org.junit.jupiter.api.Test;
+
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/** TASK-002 · FR-T002-6 · ánh xạ claim và mã lỗi Firebase, không cần Firebase thật. */
+class FirebaseIdentityProviderMappingTest {
+
+    @Test
+    void signInProvider_password_mapsToEmailPassword() {
+        VerifiedIdentity id = FirebaseIdentityProvider.toIdentity("uid-1", "a@example.com", false,
+                Map.of("firebase", Map.of("sign_in_provider", "password")));
+        assertThat(id.signInMethod()).isEqualTo(SignInMethod.EMAIL_PASSWORD);
+        assertThat(id.subject()).isEqualTo("uid-1");
+        assertThat(id.emailVerified()).isFalse();
+    }
+
+    @Test
+    void signInProvider_google_mapsToGoogle() {
+        VerifiedIdentity id = FirebaseIdentityProvider.toIdentity("uid-2", "b@example.com", true,
+                Map.of("firebase", Map.of("sign_in_provider", "google.com")));
+        assertThat(id.signInMethod()).isEqualTo(SignInMethod.GOOGLE);
+    }
+
+    @Test
+    void unsupportedOrMissingProvider_isRejectedAsInvalid() {
+        for (Map<String, Object> claims : java.util.List.<Map<String, Object>>of(
+                Map.of("firebase", Map.of("sign_in_provider", "anonymous")),
+                Map.of("firebase", Map.of("sign_in_provider", "custom")),
+                Map.of("firebase", Map.of()),
+                Map.of())) {
+            assertThatThrownBy(() -> FirebaseIdentityProvider.toIdentity("uid", "c@example.com", true, claims))
+                    .isInstanceOf(IdentityVerificationException.class)
+                    .extracting(e -> ((IdentityVerificationException) e).reason())
+                    .isEqualTo(Reason.INVALID);
+        }
+    }
+
+    @Test
+    void missingEmail_isRejectedAsInvalid() {
+        assertThatThrownBy(() -> FirebaseIdentityProvider.toIdentity("uid", null, true,
+                Map.of("firebase", Map.of("sign_in_provider", "password"))))
+                .isInstanceOf(IdentityVerificationException.class);
+    }
+
+    @Test
+    void authErrorCodes_mapToReasons() {
+        assertThat(FirebaseIdentityProvider.reasonFor(AuthErrorCode.EXPIRED_ID_TOKEN)).isEqualTo(Reason.EXPIRED);
+        assertThat(FirebaseIdentityProvider.reasonFor(AuthErrorCode.CERTIFICATE_FETCH_FAILED))
+                .isEqualTo(Reason.UNAVAILABLE);
+        assertThat(FirebaseIdentityProvider.reasonFor(AuthErrorCode.INVALID_ID_TOKEN)).isEqualTo(Reason.INVALID);
+        assertThat(FirebaseIdentityProvider.reasonFor(AuthErrorCode.REVOKED_ID_TOKEN)).isEqualTo(Reason.INVALID);
+        assertThat(FirebaseIdentityProvider.reasonFor(null)).isEqualTo(Reason.INVALID);
+    }
+
+    @Test
+    void identityToString_hidesPii() {
+        VerifiedIdentity id = new VerifiedIdentity("uid-secret", "pii@example.com", true, SignInMethod.GOOGLE);
+        assertThat(id.toString()).doesNotContain("uid-secret").doesNotContain("pii@example.com");
+    }
+}
