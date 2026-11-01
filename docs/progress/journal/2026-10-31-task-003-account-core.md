@@ -1,0 +1,18 @@
+# 2026-10-31 · TASK-003 · Tài khoản ATP lõi: account/consent, GET /legal, POST /me, GET /me, idempotency
+- Việc đã làm:
+  - Migration `V2__account_consent.sql` (bảng `account`, `consent`, FK `ON DELETE CASCADE`) và `V3__idempotency_key.sql`.
+  - Module `account`: entity + repository, `AccountService` (tạo tài khoản kèm đồng ý 18+, đồng bộ `GET /me`), `AccountController` (`POST /me` 201/200, `GET /me`), `LegalController` (`GET /legal`), guard `ACCOUNT_NOT_REGISTERED` (`RegisteredAccountInterceptor`) và `@CurrentAccount AccountRef` cho các module sau (R-03).
+  - `common.idempotency`: R-BE-02 dùng chung cho mọi handler `@Idempotent` — chèn `in_progress` trước khi chạy, phát lại khi trùng, 409 khi đang chạy, 422 khi khác body, xoá khoá khi 5xx, dọn khoá quá hạn mỗi giờ.
+  - `common.id.UuidV7`: sinh UUIDv7 tăng dần, không thêm thư viện (hard rule #5).
+  - `MockAccountSeeder`: khi `INTEGRATION_IDENTITY=mock`, seed `user-a`, `user-b` (id cố định theo account-api §5), `user-unverified`, `mail-down`; `google-new` cố ý chưa có tài khoản.
+- Quyết định nhỏ (không chạm >1 hệ):
+  - `idempotency_key`: `request_hash varchar(64)`, `response_status integer`, `response_body text` (phiếu ghi `char(64)`, `smallint`, `jsonb`) — tránh lệch kiểu khi Hibernate `validate` và lưu nguyên văn byte để phát lại. Đã sửa §5b của phiếu.
+  - Miễn guard bằng annotation `@AllowUnregistered` thay vì so đường dẫn — `POST /me` dùng; controller thử của TASK-002 cũng dùng để test tầng token không phụ thuộc bảng account.
+  - Không tạo `application-dev.yaml`/`application-test.yaml` như §12 cũ: giá trị dev đặt làm mặc định trong `application.yaml` (`mock-1`, URL `https://example.invalid/...`); prod bắt buộc đặt qua biến môi trường, sai HTTPS ⇒ không khởi động.
+  - Test tầng web (`@WebLayerTest`) chuyển sang Postgres/PostGIS thật bằng Testcontainers (rule 02) ⇒ `.\gradlew.bat test` cần Docker đang chạy.
+  - Sửa 1 test của TASK-002: `PublicPathsTest.getLegal_isPublic` từng kiểm 404 vì lúc đó chưa có controller; TASK-002 §10 chỉ yêu cầu "không phải 401" ⇒ nay kiểm đúng điều đó. Không đổi expected value nào khác.
+- Vướng / chuyển BLOCKERS:
+  - Như TASK-002: phiếu chưa PASS `/task-review`, ADR-E06 còn `Proposed` ⇒ không merge trước khi duyệt.
+  - Bảng `account` không có cột đếm sai/khoá đến (ADR-E06 A'): theo đề xuất app đăng nhập thẳng Firebase đang chờ Sang. Nếu giữ A' ⇒ thêm migration ở task đăng nhập.
+  - CQ-AC-06 (giữ khoá 24h hay 1h) còn mở — đang 24h theo ADR-E02, chỉnh bằng `app.idempotency.ttl`.
+- Bằng chứng DoD: chờ `.\gradlew.bat clean test` trên máy dev (cần Docker) và thử tay `GET /legal`, `POST /me`, `GET /me` bằng `Bearer mock:google-new`.

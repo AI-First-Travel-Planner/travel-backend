@@ -59,6 +59,15 @@ app:
     firebase:
       config-path: ${FIREBASE_CONFIG_PATH:}
       project-id: ${FIREBASE_PROJECT_ID:demo-travel}
+  # Điều khoản hiện hành (account-api.md §2.1). Prod: bắt buộc đặt qua biến môi trường, URL https (OQ-BE-01)
+  legal:
+    terms-version: ${APP_LEGAL_TERMS_VERSION:mock-1}
+    terms-url: ${APP_LEGAL_TERMS_URL:https://example.invalid/terms}
+    privacy-policy-url: ${APP_LEGAL_PRIVACY_URL:https://example.invalid/privacy}
+  # Giữ Idempotency-Key 24 giờ (ADR-E02 Decision 6; CQ-AC-06 còn mở), dọn mỗi giờ
+  idempotency:
+    ttl: PT24H
+    cleanup-cron: "0 7 * * * *"
 
 # Mọi dòng log có correlationId (rule 04); không log token, email (NFR-ATP-03)
 logging:

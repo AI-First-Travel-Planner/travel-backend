@@ -1,0 +1,18 @@
+package com.aitravelplanner.account.domain;
+
+import com.aitravelplanner.integrations.identity.SignInMethod;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+/** Trạng thái tài khoản trả ra khỏi service; controller map sang {@code AccountResponse}. */
+public record AccountSnapshot(UUID id, String email, List<SignInMethod> signInMethods,
+                              EmailVerification emailVerification, String termsVersion, Instant acceptedAt,
+                              Instant createdAt) {
+
+    @Override
+    public String toString() {
+        return "AccountSnapshot[id=" + id + "]";
+    }
+}
