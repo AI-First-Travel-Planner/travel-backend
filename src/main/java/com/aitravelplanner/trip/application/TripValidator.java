@@ -87,8 +87,11 @@ public final class TripValidator {
             }
         }
 
-        // Số điểm đến > số ngày lịch: chỉ so khi số điểm đến và khoảng ngày đều hợp lệ (AC-F10.8).
-        if (destinations != null && calendarDays != null && destinations.size() > calendarDays) {
+        // Số điểm đến > số ngày lịch (AC-F10.8): so số phần tử GỬI LÊN (TASK-005 §6), kể cả khi có phần tử lỗi;
+        // chỉ bỏ qua khi số phần tử ngoài 1–5 (đã báo COUNT_INVALID) hoặc khoảng ngày chưa hợp lệ.
+        List<String> submitted = in.destinationIds();
+        if (submitted != null && submitted.size() >= MIN_DESTINATIONS && submitted.size() <= MAX_DESTINATIONS
+                && calendarDays != null && submitted.size() > calendarDays) {
             destinationErrors.add(error("destinationIds", ErrorCode.TRIP_DESTINATIONS_EXCEED_DAYS));
         }
 
