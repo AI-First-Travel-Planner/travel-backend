@@ -1,0 +1,16 @@
+# 2026-11-09 · TASK-005 · Chuyến đi lõi: danh mục điểm đến, tạo chuyến đi, xem chi tiết
+- Spec: `travel-spec` commit `c5604d7` (phiếu TASK-005 sau task-review, verdict PASS).
+- Việc đã làm:
+  - Migration `V5__trip.sql`: `destination` (seed 6 dòng, `id` cố định `trip-api.md` §2.1, `ON CONFLICT DO NOTHING`), `trip` (FK `account` `ON DELETE CASCADE`, CHECK ngày/ngân sách/số người/sở thích, index `(account_id, updated_at DESC)` cho task danh sách), `trip_destination` (PK `(trip_id, position)`, UNIQUE `(trip_id, destination_id)` theo CQ-TR-01).
+  - `TripValidator` (hàm thuần, nhận `Clock`): đủ 13 điều kiện bảng §2.2, trả mọi lỗi trường theo thứ tự field của contract.
+  - `DestinationService` (danh mục đọc từ DB, cắt trang trong bộ nhớ), `TripService` (tạo trong một giao dịch, đọc lọc `id + account_id`), `TripController` (3 endpoint, `POST` có `@Idempotent`).
+  - 16 mã `TRIP_*` thêm vào `ErrorCode` đúng nguyên văn §4 (gồm `TRIP_VERSION_CONFLICT` cho task PATCH).
+  - Bean `Clock` (UTC) ở `common.time.ClockConfig`, kèm hằng `BUSINESS_ZONE = Asia/Ho_Chi_Minh`.
+- Quyết định nhỏ (không chạm >1 hệ):
+  - `TRIP_DESTINATIONS_EXCEED_DAYS` chỉ báo khi số điểm đến (1–5) và khoảng ngày đều hợp lệ — 6 điểm đến chỉ báo `COUNT_INVALID`, ngày về trước ngày đi chỉ báo `END_BEFORE_START`.
+  - Phần tử điểm đến trùng được kiểm trước "ngoài danh mục": cùng một id lạ lặp lại ⇒ lần sau báo `DUPLICATED`.
+  - `budgetVnd`, `travelerCount` dùng deserializer chặt trong `TripRequest`: `10.5` hoặc `"abc"` ⇒ `400 COMMON_BAD_REQUEST` (Jackson mặc định ép `10.5 → 10`). Không đổi cấu hình Jackson toàn cục. ⚠️ `usualBudgetVnd` của TASK-004 vẫn đang bị ép như vậy — chưa sửa (ngoài phạm vi).
+  - Cột `smallint` (`sort_order`, `traveler_count`, `position`) map bằng `@JdbcTypeCode(SMALLINT)`; `position` là field của `TripDestinationEntity` (không dùng `@OrderColumn` vì Hibernate validate đòi `integer`) — giữ đúng schema §5b.
+- Vướng / chuyển BLOCKERS: không.
+- Còn lại cho `/finish-task`: đổi 3 dòng `registry.md` (`GET /trip/destinations`, `POST /trip/trips`, `GET /trip/trips/{tripId}`) sang `impl` trong PR spec đi cặp.
+- Bằng chứng DoD: `./gradlew clean build` xanh — 21 suite, 130 test, 0 lỗi (Docker + Testcontainers PostGIS); test riêng TASK-005: `TripValidatorTest` 21, `CreateTripIT` 13, `TripQueryIT` 8. Migration chạy sạch từ đầu trong container test.

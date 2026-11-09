@@ -1,0 +1,53 @@
+package com.aitravelplanner.trip.api.dto;
+
+import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.common.domain.TransportMode;
+import com.aitravelplanner.trip.domain.Trip;
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * {@code Trip} của {@code trip-api.md} §3.4 — luôn trả đủ field, kể cả khi {@code null}.
+ * {@code hasItinerary = false} và {@code planning = null} cố định tới khi có module itinerary/planner (TASK-005 §5.2).
+ */
+@JsonInclude(JsonInclude.Include.ALWAYS)
+public record TripResponse(UUID id, int version, List<Stop> destinations, LocalDate startDate, LocalDate endDate,
+                           int calendarDays, String timezone, long budgetVnd, String departureTime,
+                           String returnTime, Integer travelerCount, List<Interest> interests,
+                           TransportMode preferredTransport, boolean hasItinerary, boolean itineraryMismatch,
+                           List<String> itineraryMismatchReasons, PlanningSummary planning, Instant createdAt,
+                           Instant updatedAt) {
+
+    private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
+
+    public record Stop(UUID destinationId, String name, int order) {
+    }
+
+    /** {@code PlanningSummary} §3.4 — chưa có nguồn dữ liệu trong TASK-005, luôn {@code null}. */
+    public record PlanningSummary(UUID jobId, String jobStatus, boolean optionsPending) {
+    }
+
+    public static TripResponse from(Trip t) {
+        return new TripResponse(t.id(), t.version(),
+                t.destinations().stream().map(s -> new Stop(s.destinationId(), s.name(), s.order())).toList(),
+                t.startDate(), t.endDate(), t.calendarDays(), t.timezone(), t.budgetVnd(),
+                time(t.departureTime()), time(t.returnTime()), t.travelerCount(), t.interests(),
+                t.preferredTransport(), false, t.itineraryMismatch(), t.itineraryMismatchReasons(), null,
+                t.createdAt(), t.updatedAt());
+    }
+
+    private static String time(LocalTime t) {
+        return t == null ? null : t.format(HH_MM);
+    }
+
+    @Override
+    public String toString() {
+        return "TripResponse[id=" + id + "]";
+    }
+}

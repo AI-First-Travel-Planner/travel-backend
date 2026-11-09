@@ -1,0 +1,53 @@
+package com.aitravelplanner.trip.api.dto;
+
+import com.aitravelplanner.trip.application.TripValidator;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+
+import java.io.IOException;
+import java.util.List;
+
+/**
+ * Body {@code POST /trip/trips} — {@code TripInput} ({@code trip-api.md} §3.2). Ngày, giờ, enum, id nhận dạng chuỗi
+ * để bộ kiểm báo lỗi tại trường. Số nguyên chỉ nhận số nguyên JSON: {@code 10.5} hay {@code "abc"} ⇒ {@code 400}.
+ */
+public record TripRequest(List<String> destinationIds, String startDate, String endDate,
+                          @JsonDeserialize(using = StrictLong.class) Long budgetVnd,
+                          String departureTime, String returnTime,
+                          @JsonDeserialize(using = StrictInteger.class) Integer travelerCount,
+                          List<String> interests, String preferredTransport) {
+
+    public TripValidator.Input toInput() {
+        return new TripValidator.Input(destinationIds, startDate, endDate, budgetVnd, departureTime, returnTime,
+                travelerCount, interests, preferredTransport);
+    }
+
+    @Override
+    public String toString() {
+        return "TripRequest[]";
+    }
+
+    /** Chặn Jackson tự ép số thực/chuỗi thành số nguyên (mặc định {@code 10.5 → 10}). */
+    static final class StrictLong extends JsonDeserializer<Long> {
+        @Override
+        public Long deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            if (p.currentToken() != JsonToken.VALUE_NUMBER_INT) {
+                return (Long) ctxt.handleUnexpectedToken(Long.class, p);
+            }
+            return p.getLongValue();
+        }
+    }
+
+    static final class StrictInteger extends JsonDeserializer<Integer> {
+        @Override
+        public Integer deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            if (p.currentToken() != JsonToken.VALUE_NUMBER_INT) {
+                return (Integer) ctxt.handleUnexpectedToken(Integer.class, p);
+            }
+            return p.getIntValue();
+        }
+    }
+}
