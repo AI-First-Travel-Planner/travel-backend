@@ -12,5 +12,7 @@
   - `hasItinerary = false`, `planning = null` cố định như TASK-005.
 - Sửa ở test sau commit `test(TASK-006)`: `TripSummaryResponseTest` dựng mapper bằng `Jackson2ObjectMapperBuilder` trần (ngày ra dạng số), lệch §10 "`ObjectMapper` của ứng dụng" ⇒ đổi sang `@JsonTest` + `ObjectMapper` tiêm vào. Không đổi giá trị kỳ vọng nào.
 - Còn lại cho task sau: AC-BE-19.1 phần lịch trình/phương án chờ chọn, AC-BE-19.2 (huỷ job đang chạy), AC-BE-19.5 / CQ-TR-05 (báo cáo phương án) — nối khi có module `planner`/`itinerary` (FK cascade hoặc gọi service trong cùng giao dịch). `hasItinerary`/`planning` ở danh sách phải lấy theo lô.
+- Review (`91f8a24..0d74659`): APPROVE. Hai nit để lần chạm sau: comment "`trip_destination` xoá theo FK cascade" ở `TripRepository`/`TripService` — Hibernate 6 đã tự xoá bảng collection trước, FK chỉ là lớp dự phòng; `deletedAt` lấy sau khi commit (phiếu §6 không nói rõ trước hay sau).
+- `registry.md`: 2 endpoint sang `impl` ở `travel-spec` (commit `spec(TASK-006)` cùng nhánh spec).
 - Vướng / chuyển BLOCKERS: không.
 - Bằng chứng DoD: `./gradlew clean build` xanh — 24 suite, 152 test, 0 lỗi (Docker + Testcontainers PostGIS); test riêng TASK-006: `ListTripsIT` 11, `DeleteTripIT` 7, `TripSummaryResponseTest` 2. Không có migration mới.
