@@ -1,0 +1,16 @@
+# 2026-11-09 · TASK-006 · Danh sách chuyến đi và xoá chuyến đi
+- Spec: `travel-spec` commit `b658af1` (phiếu TASK-006, task-review PASS), nhánh `backend/spec/task-002-003`.
+- Nhánh code: `backend/feat/trip-list-delete`, cắt từ `backend/feat/trip-core` (TASK-005, PR #8 chưa merge) — chọn xếp chồng thay vì chờ merge.
+- Việc đã làm:
+  - `GET /api/app/v1/trip/trips` (`trip-api.md` §2.3): `TripSummary` đúng 10 field §3.5, chỉ chuyến của người gọi, `updated_at DESC, id DESC`, `limit` 1–50 / `offset` ≥ 0 thô (HQL `limit … offset …`), `total` = `countByAccountId`. Ngoài khoảng ⇒ `422 COMMON_VALIDATION_FAILED`.
+  - `DELETE /api/app/v1/trip/trips/{tripId}` (§2.6): một câu `delete … where id = ? and accountId = ?`; 0 dòng ⇒ `404 TRIP_NOT_FOUND`; `trip_destination` xoá theo FK cascade. Response `{id, deletedAt}`, `deletedAt` không lưu.
+  - `TripEntity.destinations` thêm `@BatchSize(50)` để trang danh sách nạp điểm đến theo lô.
+  - DTO mới `TripSummaryResponse`, `TripDeletedResponse`. Không migration, không thêm mã lỗi.
+- Quyết định nhỏ (không chạm >1 hệ):
+  - Xoá hẳn (không có cột `deleted_at`) — theo contract §2.6 + AC-F27.3, ghi ở phiếu §11.
+  - `DELETE` không gắn `@Idempotent` (contract: gọi lại ⇒ `404`).
+  - `hasItinerary = false`, `planning = null` cố định như TASK-005.
+- Sửa ở test sau commit `test(TASK-006)`: `TripSummaryResponseTest` dựng mapper bằng `Jackson2ObjectMapperBuilder` trần (ngày ra dạng số), lệch §10 "`ObjectMapper` của ứng dụng" ⇒ đổi sang `@JsonTest` + `ObjectMapper` tiêm vào. Không đổi giá trị kỳ vọng nào.
+- Còn lại cho task sau: AC-BE-19.1 phần lịch trình/phương án chờ chọn, AC-BE-19.2 (huỷ job đang chạy), AC-BE-19.5 / CQ-TR-05 (báo cáo phương án) — nối khi có module `planner`/`itinerary` (FK cascade hoặc gọi service trong cùng giao dịch). `hasItinerary`/`planning` ở danh sách phải lấy theo lô.
+- Vướng / chuyển BLOCKERS: không.
+- Bằng chứng DoD: `./gradlew clean build` xanh — 24 suite, 152 test, 0 lỗi (Docker + Testcontainers PostGIS); test riêng TASK-006: `ListTripsIT` 11, `DeleteTripIT` 7, `TripSummaryResponseTest` 2. Không có migration mới.

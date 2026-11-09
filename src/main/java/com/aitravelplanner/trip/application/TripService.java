@@ -25,7 +25,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Tạo và đọc chuyến đi (FR-BE-15, 16, 17). Chỉ đọc/ghi chuyến đi của tài khoản trong token (R-03).
+ * Tạo, đọc, liệt kê, xoá chuyến đi (FR-BE-15, 16, 17, 19). Chỉ đọc/ghi chuyến đi của tài khoản trong token (R-03).
  * Không đọc hồ sơ du lịch ở đây — giá trị hiệu lực (FR-BE-20) thuộc nhóm Luồng AI.
  */
 @Service
@@ -69,6 +69,33 @@ public class TripService {
         return tx.execute(s -> trips.findByIdAndAccountId(id, account.id())
                 .map(e -> e.toDomain(names))
                 .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND)));
+    }
+
+    /** Một trang chuyến đi của tài khoản, sửa gần nhất trước (CQ-TR-02). */
+    public Page list(AccountRef account, int limit, int offset) {
+        Map<UUID, String> names = names(destinations.all());
+        return tx.execute(s -> new Page(
+                trips.findPageByAccountId(account.id(), limit, offset).stream().map(e -> e.toDomain(names)).toList(),
+                limit, offset, trips.countByAccountId(account.id())));
+    }
+
+    /**
+     * Xoá hẳn chuyến đi và điểm đến của nó (FK cascade). Không có, đã xoá, của người khác, hoặc id hỏng
+     * ⇒ {@code TRIP_NOT_FOUND}, không xoá gì (R-03). Lịch trình/lượt tạo phương án nối khi có module đó (TASK-006 §11).
+     *
+     * @return thời điểm xoá (UTC, mili-giây)
+     */
+    public Instant delete(AccountRef account, String tripId) {
+        UUID id = parseId(tripId);
+        Integer deleted = tx.execute(s -> trips.deleteByIdAndAccountId(id, account.id()));
+        if (deleted == null || deleted == 0) {
+            throw new ApiException(ErrorCode.TRIP_NOT_FOUND);
+        }
+        log.info("Trip deleted tripId={}", id);
+        return Instant.now(clock).truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    public record Page(List<Trip> items, int limit, int offset, long total) {
     }
 
     private static UUID parseId(String tripId) {

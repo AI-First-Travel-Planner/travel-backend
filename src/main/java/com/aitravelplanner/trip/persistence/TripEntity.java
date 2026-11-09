@@ -15,6 +15,7 @@ import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.springframework.data.domain.Persistable;
@@ -89,6 +90,7 @@ public class TripEntity implements Persistable<UUID> {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "trip_destination", joinColumns = @JoinColumn(name = "trip_id"))
     @OrderBy("position ASC")
+    @BatchSize(size = 50) // danh sách tối đa 50 chuyến/trang ⇒ nạp điểm đến theo lô, không N+1 (TASK-006)
     private List<TripDestinationEntity> destinations = new ArrayList<>();
 
     @Transient
