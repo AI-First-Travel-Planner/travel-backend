@@ -4,7 +4,8 @@ import com.aitravelplanner.trip.domain.Trip;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.json.JsonTest;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -15,12 +16,14 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** TASK-006 · {@code TripSummary} ({@code trip-api.md} §3.5) và response xoá (§2.6) — đúng tập field. */
+@JsonTest
 class TripSummaryResponseTest {
 
     static final UUID DA_NANG = UUID.fromString("01900000-0000-7000-8000-000000000002");
     static final UUID HOI_AN = UUID.fromString("01900000-0000-7000-8000-000000000003");
 
-    final ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
+    @Autowired
+    ObjectMapper mapper;
 
     static Trip trip() {
         return new Trip(UUID.fromString("01900000-0000-7000-8000-0000000b0001"),
