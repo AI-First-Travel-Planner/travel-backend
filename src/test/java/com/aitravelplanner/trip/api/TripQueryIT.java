@@ -153,6 +153,13 @@ class TripQueryIT {
     }
 
     @Test
+    void tripDetail_unregisteredAccount_returns403() throws Exception {
+        mvc.perform(authed(get(ApiPaths.TRIP_TRIP_BY_ID, UUID.randomUUID().toString()), TOKEN_GOOGLE_NEW))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("ACCOUNT_NOT_REGISTERED"));
+    }
+
+    @Test
     void tripDetail_noToken_returns401() throws Exception {
         mvc.perform(get(ApiPaths.TRIP_TRIP_BY_ID, UUID.randomUUID().toString()))
                 .andExpect(status().isUnauthorized())

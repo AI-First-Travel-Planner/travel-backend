@@ -39,8 +39,6 @@ class CreateTripIT {
     static final String HOI_AN = "01900000-0000-7000-8000-000000000003";
     static final String DA_LAT = "01900000-0000-7000-8000-000000000004";
 
-    static final LocalDate TODAY = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
-
     @Autowired
     MockMvc mvc;
 
@@ -53,8 +51,9 @@ class CreateTripIT {
         TestData.reset(jdbc);
     }
 
+    /** Tính "hôm nay" mỗi lần gọi (không cache lúc nạp class) để chạy qua nửa đêm giờ Việt Nam không đỏ ngẫu nhiên. */
     static String day(int plus) {
-        return TODAY.plusDays(plus).toString();
+        return LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(plus).toString();
     }
 
     static String body(String destinations, String start, String end, String budget, String optional) {
@@ -234,6 +233,18 @@ class CreateTripIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("COMMON_BAD_REQUEST"));
         mvc.perform(postTrip(TOKEN_USER_A, body("[\"" + DA_NANG + "\"]", day(1), day(2), "10.5", null)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("COMMON_BAD_REQUEST"));
+        // Số JSON ở trường chuỗi là sai kiểu ⇒ 400, không ép thành chuỗi (TASK-005 §6).
+        mvc.perform(postTrip(TOKEN_USER_A, "{\"destinationIds\":[\"" + DA_NANG + "\"],\"startDate\":20261201,"
+                        + "\"endDate\":\"" + day(2) + "\",\"budgetVnd\":1000}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("COMMON_BAD_REQUEST"));
+        mvc.perform(postTrip(TOKEN_USER_A, body("[\"" + DA_NANG + "\"]", day(1), day(2), "1000",
+                        "\"interests\":[1]")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("COMMON_BAD_REQUEST"));
+        mvc.perform(postTrip(TOKEN_USER_A, body("[123]", day(1), day(2), "1000", null)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("COMMON_BAD_REQUEST"));
         assertThat(countTrips()).isZero();

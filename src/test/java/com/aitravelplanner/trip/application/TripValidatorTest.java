@@ -181,6 +181,17 @@ class TripValidatorTest {
     }
 
     @Test
+    void exceedDays_countsSubmittedElements_evenWhenAnElementIsInvalid() {
+        // TASK-005 §6: EXCEED_DAYS so số phần tử gửi lên với calendarDays.
+        String unknown = "01900000-0000-7000-8000-000000000099";
+        assertThat(errors(input(List.of(DA_NANG, HOI_AN, unknown), "2026-12-01", "2026-12-02", 1L)))
+                .extracting(FieldErrorItem::field, FieldErrorItem::code)
+                .containsExactly(
+                        tuple("destinationIds[2]", "TRIP_DESTINATION_NOT_SUPPORTED"),
+                        tuple("destinationIds", "TRIP_DESTINATIONS_EXCEED_DAYS"));
+    }
+
+    @Test
     void unknownOrMalformedOrDuplicatedDestination_isReportedAtIndex() {
         String unknown = "01900000-0000-7000-8000-000000000099";
         assertThat(errors(input(List.of(DA_NANG, "abc", unknown, DA_NANG), "2026-12-01", "2026-12-05", 1L)))
