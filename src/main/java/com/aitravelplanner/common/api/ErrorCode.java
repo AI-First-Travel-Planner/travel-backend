@@ -58,7 +58,23 @@ public enum ErrorCode {
             "You must confirm you are 18+ and accept the terms."),
     ACCOUNT_TERMS_VERSION_OUTDATED(HttpStatus.CONFLICT,
             "Điều khoản đã được cập nhật, vui lòng xem lại.",
-            "The terms have been updated, please review them.");
+            "The terms have been updated, please review them."),
+    ACCOUNT_PROFILE_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Hồ sơ có trường chưa hợp lệ.",
+            "Some profile fields are invalid."),
+    // Mã lỗi tại trường (fieldErrors[].code) của ACCOUNT_PROFILE_INVALID — TASK-004
+    ACCOUNT_PROFILE_AGE_OUT_OF_RANGE(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Tuổi chưa hợp lệ.",
+            "Invalid age."),
+    ACCOUNT_PROFILE_BUDGET_NOT_POSITIVE(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Ngân sách phải lớn hơn 0.",
+            "Budget must be greater than 0."),
+    ACCOUNT_PROFILE_ENUM_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Giá trị không có trong danh sách.",
+            "Value is not in the allowed list."),
+    ACCOUNT_PROFILE_LIST_EMPTY(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Danh sách trống — để trống thì bỏ chọn tất cả.",
+            "Empty list — send null to clear.");
 
     private final HttpStatus status;
     private final String messageVi;

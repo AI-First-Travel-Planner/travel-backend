@@ -1,0 +1,15 @@
+# 2026-11-05 · TASK-004 · Hồ sơ du lịch: GET / PUT /account/me/travel-profile
+- Việc đã làm:
+  - Migration `V4__travel_profile.sql`: một dòng mỗi tài khoản, PK = `account_id`, FK `ON DELETE CASCADE`; CHECK ngân sách > 0 và mảng sở thích không rỗng.
+  - `TravelProfileValidator` (hàm thuần): trả mọi lỗi trường cùng lúc với mã §4.2; `TravelProfileService` (đọc, thay toàn bộ); `TravelProfileController` dùng `@CurrentAccount` (lần dùng thật đầu tiên của TASK-003).
+  - Enum dùng chung GĐ1 §3.3 (`Interest`, `TravelStyle`, `TransportMode`) đặt ở `common.domain` để module `trip` dùng lại.
+  - Thêm 5 mã `ACCOUNT_PROFILE_*` vào `ErrorCode` đúng nguyên văn contract.
+- Quyết định nhỏ (không chạm >1 hệ):
+  - Chọn việc không phụ thuộc ADR-E06 (vẫn `Proposed` ngày 05/11) trong khi chờ Sang.
+  - Enum nhận dạng chuỗi trong request để báo `ACCOUNT_PROFILE_ENUM_INVALID` tại trường; sai kiểu JSON ⇒ `400`.
+  - `interests` trùng ⇒ bỏ phần trùng (contract ghi "không trùng" nhưng không có mã lỗi; không tự chế mã). Ghi ⏳ ở phiếu §11.
+  - Tuổi 18–120 theo đường 1 của CQ-AC-05, chỉ kiểm ở code.
+- Vướng / chuyển BLOCKERS:
+  - Lệch spec: design `profile-travel.md` cho `preferredTransport` chọn nhiều (tạm, DQ-05), contract §3.2 một giá trị ⇒ code theo contract; cần báo Mobile TL (Nhi).
+  - Phiếu TASK-004 chưa PASS `/task-review`; nhánh xếp chồng trên `backend/feat/account-core`.
+- Bằng chứng DoD: chờ `.\gradlew.bat clean test` trên máy dev (cần Docker).
