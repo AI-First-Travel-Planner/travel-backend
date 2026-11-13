@@ -8,6 +8,8 @@ import com.aitravelplanner.integrations.places.PlaceSource;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.trip.application.DestinationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.text.Normalizer;
@@ -31,6 +33,8 @@ public class PlaceService {
     static final int MAX_LIMIT = 50;
     static final int Q_MIN = 2;
     static final int Q_MAX = 100;
+
+    private static final Logger log = LoggerFactory.getLogger(PlaceService.class);
 
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
 
@@ -96,6 +100,8 @@ public class PlaceService {
                 .filter(p -> needle == null || normalize(p.name()).contains(needle))
                 .sorted(ORDER)
                 .toList();
+        // Không log q (chữ người dùng gõ) — phiếu §6
+        log.debug("Place search destinationId={} total={}", destination, matched.size());
         int from = Math.min(offsetValue, matched.size());
         int to = Math.min(from + limitValue, matched.size());
         return new Page(matched.subList(from, to), limitValue, offsetValue, matched.size());
