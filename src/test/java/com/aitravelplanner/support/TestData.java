@@ -17,6 +17,7 @@ public final class TestData {
     /** Xoá tài khoản tạo trong test, mọi khoá idempotency, và trả user-a về trạng thái seed. */
     public static void reset(JdbcTemplate jdbc) {
         jdbc.update("DELETE FROM idempotency_key");
+        jdbc.update("DELETE FROM travel_profile");
         jdbc.update("DELETE FROM account WHERE firebase_uid = ?", GOOGLE_NEW_SUB);
         jdbc.update("UPDATE account SET email_verification = 'verified', sign_in_methods = ARRAY['email_password']::varchar(32)[] "
                 + "WHERE id = ?", MockAccountSeeder.USER_A_ID);
