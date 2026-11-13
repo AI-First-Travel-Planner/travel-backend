@@ -286,4 +286,34 @@ class TripValidatorTest {
                 .extracting(FieldErrorItem::messageVi)
                 .containsExactly("Ngân sách phải lớn hơn 0.");
     }
+
+    // --- TASK-007 · CQ-TR-03: PATCH chỉ kiểm "ngày đi trước hôm nay" khi request có startDate ---
+
+    @Test
+    void pastStartCheckOff_pastStartDateAccepted() {
+        TripValidator.Result r = TripValidator.validate(
+                input(List.of(DA_NANG, HOI_AN), "2026-11-09", "2026-11-11", 10_000_000L), CATALOG, CLOCK, false);
+        assertThat(r).isInstanceOf(TripValidator.Valid.class);
+        assertThat(((TripValidator.Valid) r).draft().startDate()).isEqualTo(LocalDate.parse("2026-11-09"));
+    }
+
+    @Test
+    void pastStartCheckOff_otherRulesStillApply() {
+        TripValidator.Result r = TripValidator.validate(
+                input(List.of(DA_NANG), "2026-11-09", "2026-11-08", 10_000_000L), CATALOG, CLOCK, false);
+        assertThat(r).isInstanceOf(TripValidator.Invalid.class);
+        assertThat(((TripValidator.Invalid) r).fieldErrors())
+                .extracting(FieldErrorItem::field, FieldErrorItem::code)
+                .containsExactly(tuple("endDate", "TRIP_END_BEFORE_START"));
+    }
+
+    @Test
+    void pastStartCheckOn_behavesLikePost() {
+        TripValidator.Result r = TripValidator.validate(
+                input(List.of(DA_NANG), "2026-11-09", "2026-11-10", 10_000_000L), CATALOG, CLOCK, true);
+        assertThat(r).isInstanceOf(TripValidator.Invalid.class);
+        assertThat(((TripValidator.Invalid) r).fieldErrors())
+                .extracting(FieldErrorItem::field, FieldErrorItem::code)
+                .containsExactly(tuple("startDate", "TRIP_START_DATE_IN_PAST"));
+    }
 }
