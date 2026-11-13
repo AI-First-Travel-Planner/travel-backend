@@ -1,0 +1,22 @@
+# 2026-11-13 · TASK-007 · Sửa chuyến đi
+- Spec: `travel-spec` commit `97c8be6` (phiếu TASK-007, task-review PASS), nhánh `backend/spec/task-002-003`.
+- Nhánh code: `backend/feat/trip-update`, cắt từ `backend/feat/trip-list-delete` (TASK-006, PR #9 chưa merge) — xếp chồng thay vì chờ merge.
+- Ghi nhận (00-authority §E): người duyệt trả lời "tiếp tục đi" cho ba đề xuất trình lúc duyệt phiếu ⇒ (1) §11 Q1 đường (a): chỉ gắn cờ lệch khi chuyến đi đã có lịch trình; (2) xếp chồng nhánh lên `backend/feat/trip-list-delete`; (3) duyệt commit `spec(TASK-007)`. Không treo hard rule nào.
+- Việc đã làm:
+  - `PATCH /api/app/v1/trip/trips/{tripId}` (`trip-api.md` §2.5), `consumes = application/merge-patch+json`: body đọc thành cây JSON (`TripPatchRequest`) để phân biệt field vắng với `null`; kiểu JSON chặt như `POST` ⇒ `400 COMMON_BAD_REQUEST`; thiếu/`null` `version` ⇒ `422 COMMON_VALIDATION_FAILED` + fieldError `version`; field lạ bỏ qua.
+  - `TripPatch.mergeInto` gộp với chuyến đi đang lưu ra `TripValidator.Input` dạng thô ⇒ chạy chung `TripValidator` với `POST`. `TripValidator.validate(..., checkStartNotPast)`: `PATCH` chỉ kiểm `TRIP_START_DATE_IN_PAST` khi request có `startDate` (⏳ CQ-TR-03); `POST` giữ nguyên hành vi.
+  - `TripService.update`: một giao dịch — tìm theo `id` + `account_id` (`404`) → so `version` (`409` + `details.currentVersion`) → kiểm (`422 TRIP_VALIDATION_FAILED`) → áp + flush. Thua cuộc khi ghi đồng thời (`OptimisticLockingFailureException`) ⇒ đọc lại version ⇒ `409` (hoặc `404` nếu vừa bị xoá).
+  - `TripEntity`: `@Version` trên `version`; `apply(draft, mismatch, now)` ghi field, thay danh sách điểm đến khi khác (bag ⇒ xoá hết rồi chèn lại theo `position`), `updatedAt` mới.
+  - `ItineraryMismatch` (domain, hàm thuần): lý do `dates_changed` / `destinations_changed` / `destination_order_changed`; `merge` chỉ bật cờ khi `hasItinerary` và hợp với lý do đang lưu theo thứ tự enum. `HAS_ITINERARY = false` tới khi có module itinerary.
+  - Không migration, không thêm mã lỗi.
+- Quyết định nhỏ (không chạm >1 hệ):
+  - `TripEntity.version` khởi tạo field `= 1`: Hibernate 6.6 lấy giá trị mặc định của field làm unsaved-value của version; để `null` thì `persist` bản ghi mới mang version 1 bị coi là detached (`POST` ra 500). Version 1 = bản mới đúng nghĩa contract §3.4.
+  - Body chỉ có `version` vẫn tăng version + `updatedAt` (phiếu §6).
+- Sửa ở test sau commit `test(TASK-007)`: `UpdateTripIT.startDateInPast_checkedOnlyWhenRequestHasStartDate` đặt `start_date` hôm qua nhưng giữ `end_date` +22 ngày ⇒ vi phạm CHECK 14 ngày của V5 ở bước dựng dữ liệu; thêm `end_date = day(1)`. Không đổi giá trị kỳ vọng nào.
+- Còn lại cho task sau: huỷ lượt tạo phương án / bỏ phương án chờ chọn khi đổi ngày, điểm đến, ngân sách, số người (AC-BE-18.5, `cancelReason = trip_changed`, gọi service `planner` trong cùng giao dịch); nối `hasItinerary` thật vào `TripService.update`; tính lại chi phí khi đọc lịch trình (AC-BE-18.4); ⏳ CQ-TR-04.
+- Vướng / chuyển BLOCKERS: không.
+- Review (`d8f38d0..9fd4910`): APPROVE. Hai việc để lần chạm sau:
+  - Nhánh thua cuộc ở tầng service (`catch OptimisticLockingFailureException` ⇒ `409` + `currentVersion`) chưa có IT chạy qua; hiện chỉ có test ở tầng lưu (phiếu §10 chỉ đòi tới đó). Gợi ý: hai `PATCH` cùng `version` song song bằng latch.
+  - ⚠️ Vì unsaved-value của version = 1, **không** `save`/`merge` một `TripEntity` detached đang ở version 1 (Hibernate coi là bản mới ⇒ INSERT trùng khoá). Hiện không đường nào làm vậy: tạo đi `persist` (`Persistable.isNew`), sửa trên entity managed, xoá bằng JPQL.
+- `registry.md`: dòng `PATCH /trip/trips/{tripId}` sang `impl` ở `travel-spec` (commit `spec(TASK-007)` cùng nhánh spec).
+- Bằng chứng DoD: `./gradlew clean build` xanh — 27 suite, 187 test, 0 lỗi (Docker + Testcontainers PostGIS); test riêng TASK-007: `UpdateTripIT` 15, `TripPatchRequestTest` 7, `ItineraryMismatchTest` 10, `TripValidatorTest` +3 (25). Không có migration mới.
