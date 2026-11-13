@@ -16,6 +16,11 @@ public final class ApiPaths {
     public static final String ACCOUNT_ME = ACCOUNT + "/me";
     public static final String ACCOUNT_TRAVEL_PROFILE = ACCOUNT_ME + "/travel-profile";
 
+    public static final String TRIP = APP_V1 + "/trip";
+    public static final String TRIP_DESTINATIONS = TRIP + "/destinations";
+    public static final String TRIP_TRIPS = TRIP + "/trips";
+    public static final String TRIP_TRIP_BY_ID = TRIP_TRIPS + "/{tripId}";
+
     private ApiPaths() {
     }
 }
