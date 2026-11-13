@@ -16,3 +16,9 @@
 - Còn lại cho chain: TASK-009/010 (song song được) → TASK-011 → TASK-012; mỗi phiếu khung viết FRS đầy đủ + `/task-review` trước khi thi công. Đề xuất sửa ví dụ `place-api.md` §2.1 (`…e0101` gắn Hội An, trái mẫu id) ở bump contract kế.
 - `registry.md`: dòng `GET /api/app/v1/place/destinations/{destinationId}/places` sang `mock` (chạy bằng dữ liệu mock) ở `travel-spec`, nhánh spec.
 - Bằng chứng DoD: `./gradlew clean build` xanh — 31 suite, 219 test, 0 lỗi (Docker + Testcontainers PostGIS); test riêng TASK-008: `MockPlaceSourceTest` 11, `PlaceServiceTest` 10, `PlaceSearchIT` 7, `PlaceSourceConfigTest` 4.
+- Review (`a15eeec..80e8ce7`): APPROVE. Xử lý:
+  - Thêm log debug `destinationId` + `total` trong `PlaceService.search`, không log `q` (phiếu §6) — commit `feat(TASK-008)` kế tiếp; `./gradlew clean build` vẫn xanh 31 suite, 219 test.
+  - Ghi nhận: lần sửa assert trong `MockPlaceSourceTest` nằm chung commit `feat(` thay vì commit `test(` riêng như tiền lệ TASK-007 — lần sau tách riêng.
+  - Câu hỏi cho Backend TL (gắn B-04, rule 03): `integrations.places` dùng kiểu `place.domain.Place` ⇒ `place` ↔ `integrations` phụ thuộc hai chiều ở mức package (không vòng ở mức class, rule 03 không cấm). Đường khác: port + kiểu đặt trong `place`, adapter implement. Chốt trước khi có bản thật ADR-E04.
+  - `PlaceServiceTest` dùng `MockPlaceSource` thật thay `PlaceSource` giả (phiếu §10) — kết quả tương đương.
+- `registry.md` (travel-spec): dòng `GET /place/destinations/{destinationId}/places` `scaffold → mock` (code thật, dữ liệu cố định, nguồn thật chờ ADR-E04).
