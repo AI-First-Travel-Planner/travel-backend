@@ -56,6 +56,9 @@ app:
     # mock | real (ADR-E07). Prod khởi động thất bại nếu là mock (R-BE-09)
     identity:
       mode: ${INTEGRATION_IDENTITY:mock}
+    # Dữ liệu địa điểm: chỉ có mock tới khi ADR-E04 Accepted; real ⇒ không khởi động (TASK-008)
+    places:
+      mode: ${INTEGRATION_PLACES:mock}
     firebase:
       config-path: ${FIREBASE_CONFIG_PATH:}
       project-id: ${FIREBASE_PROJECT_ID:demo-travel}

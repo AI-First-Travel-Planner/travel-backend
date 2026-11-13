@@ -139,8 +139,8 @@ class MockPlaceSourceTest {
     void neverZeroForUnknown_andAlwaysSourcedEstimates() {
         assertThat(all()).hasSize(60);
         assertThat(all()).allSatisfy(p -> {
-            assertThat(p.price().amountVnd()).isNotEqualTo(0L);
-            assertThat(p.visitDuration().minutes()).isNotEqualTo(0);
+            assertThat((Object) p.price().amountVnd()).isNotEqualTo(Long.valueOf(0L));
+            assertThat((Object) p.visitDuration().minutes()).isNotEqualTo(Integer.valueOf(0));
             assertThat(p.price().isEstimate()).isTrue();
             assertThat(p.source()).isNotBlank();
             if (p.visitDuration().status() == DataStatus.KNOWN) {

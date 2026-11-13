@@ -21,6 +21,9 @@ public final class ApiPaths {
     public static final String TRIP_TRIPS = TRIP + "/trips";
     public static final String TRIP_TRIP_BY_ID = TRIP_TRIPS + "/{tripId}";
 
+    public static final String PLACE = APP_V1 + "/place";
+    public static final String PLACE_DESTINATION_PLACES = PLACE + "/destinations/{destinationId}/places";
+
     private ApiPaths() {
     }
 }
