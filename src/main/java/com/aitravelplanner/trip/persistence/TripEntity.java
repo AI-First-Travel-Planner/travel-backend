@@ -2,6 +2,7 @@ package com.aitravelplanner.trip.persistence;
 
 import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.common.domain.TransportMode;
+import com.aitravelplanner.trip.domain.ItineraryMismatch;
 import com.aitravelplanner.trip.domain.Trip;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -15,6 +16,7 @@ import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import jakarta.persistence.Version;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -35,6 +37,8 @@ import java.util.function.Function;
 @Table(name = "trip")
 public class TripEntity implements Persistable<UUID> {
 
+    static final int INITIAL_VERSION = 1;
+
     @Id
     @Column(columnDefinition = "uuid")
     private UUID id;
@@ -42,8 +46,14 @@ public class TripEntity implements Persistable<UUID> {
     @Column(name = "account_id", nullable = false, columnDefinition = "uuid")
     private UUID accountId;
 
+    /**
+     * Khoá lạc quan (architecture §4): {@code UPDATE … WHERE version = ?}, tự tăng 1 mỗi lần ghi (TASK-007).
+     * Khởi tạo bằng {@value #INITIAL_VERSION}: Hibernate lấy giá trị mặc định của field làm "unsaved-value" của
+     * version ⇒ bản ghi mới mang version 1 (contract §3.4 "≥ 1") vẫn được {@code persist}, không bị coi là detached.
+     */
+    @Version
     @Column(nullable = false)
-    private Integer version;
+    private Integer version = INITIAL_VERSION;
 
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
@@ -103,7 +113,7 @@ public class TripEntity implements Persistable<UUID> {
         TripEntity e = new TripEntity();
         e.id = id;
         e.accountId = accountId;
-        e.version = 1;
+        e.version = INITIAL_VERSION;
         e.startDate = draft.startDate();
         e.endDate = draft.endDate();
         e.budgetVnd = draft.budgetVnd();
@@ -124,6 +134,37 @@ public class TripEntity implements Persistable<UUID> {
         }
         e.isNew = true;
         return e;
+    }
+
+    /**
+     * Áp chuyến đi sau khi sửa (đã qua bộ kiểm). {@code version} do {@link Version} tăng khi flush; {@code id},
+     * {@code accountId}, {@code timezone}, {@code createdAt} không đổi. Danh sách điểm đến chỉ thay khi khác
+     * (bag ⇒ Hibernate xoá hết rồi chèn lại theo {@code position} mới).
+     */
+    public void apply(Trip.Draft draft, ItineraryMismatch.State mismatch, Instant now) {
+        startDate = draft.startDate();
+        endDate = draft.endDate();
+        budgetVnd = draft.budgetVnd();
+        departureTime = draft.departureTime();
+        returnTime = draft.returnTime();
+        travelerCount = draft.travelerCount();
+        interests = draft.interests() == null ? null
+                : draft.interests().stream().map(Interest::value).toArray(String[]::new);
+        preferredTransport = draft.preferredTransport() == null ? null : draft.preferredTransport().value();
+        itineraryMismatch = mismatch.mismatch();
+        itineraryMismatchReasons = mismatch.reasons().toArray(String[]::new);
+        updatedAt = now;
+        List<UUID> ids = draft.destinationIds();
+        if (!ids.equals(destinations.stream().map(TripDestinationEntity::destinationId).toList())) {
+            destinations.clear();
+            for (int i = 0; i < ids.size(); i++) {
+                destinations.add(new TripDestinationEntity(i + 1, ids.get(i)));
+            }
+        }
+    }
+
+    public int getVersion() {
+        return version;
     }
 
     /** @param destinationNames tên hiển thị theo id, lấy từ danh mục của module trip */

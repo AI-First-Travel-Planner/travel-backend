@@ -7,11 +7,13 @@ import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.common.time.ClockConfig;
 import com.aitravelplanner.trip.domain.Destination;
+import com.aitravelplanner.trip.domain.ItineraryMismatch;
 import com.aitravelplanner.trip.domain.Trip;
 import com.aitravelplanner.trip.persistence.TripEntity;
 import com.aitravelplanner.trip.persistence.TripRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -25,13 +27,18 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Tạo, đọc, liệt kê, xoá chuyến đi (FR-BE-15, 16, 17, 19). Chỉ đọc/ghi chuyến đi của tài khoản trong token (R-03).
+ * Tạo, đọc, liệt kê, sửa, xoá chuyến đi (FR-BE-15, 16, 17, 18, 19). Chỉ đọc/ghi chuyến đi của tài khoản trong token (R-03).
  * Không đọc hồ sơ du lịch ở đây — giá trị hiệu lực (FR-BE-20) thuộc nhóm Luồng AI.
  */
 @Service
 public class TripService {
 
     private static final Logger log = LoggerFactory.getLogger(TripService.class);
+
+    static final String DETAIL_CURRENT_VERSION = "currentVersion";
+
+    /** Chưa có module itinerary ⇒ chưa chuyến đi nào có lịch trình (TASK-007 §11 Q1). */
+    private static final boolean HAS_ITINERARY = false;
 
     private final TripRepository trips;
     private final DestinationService destinations;
@@ -93,6 +100,56 @@ public class TripService {
         }
         log.info("Trip deleted tripId={}", id);
         return Instant.now(clock).truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    /**
+     * Sửa chuyến đi theo merge-patch ({@code trip-api.md} §2.5): so {@code version} ⇒ gộp ⇒ kiểm trên chuyến đi sau khi
+     * sửa ⇒ lưu, trong một giao dịch. Không có / của người khác / id hỏng ⇒ {@code TRIP_NOT_FOUND}; {@code version}
+     * lệch (kể cả thua cuộc khi ghi đồng thời) ⇒ {@code TRIP_VERSION_CONFLICT} + {@code currentVersion}; dữ liệu sau
+     * khi sửa sai ⇒ {@code TRIP_VALIDATION_FAILED}. Huỷ lượt tạo phương án nối khi có module planner (TASK-007 §11).
+     */
+    public Trip update(AccountRef account, String tripId, TripPatch patch) {
+        UUID id = parseId(tripId);
+        List<Destination> catalog = destinations.all();
+        Map<UUID, String> names = names(catalog);
+        Set<UUID> supported = names.keySet();
+        Trip updated;
+        try {
+            updated = tx.execute(s -> {
+                TripEntity entity = trips.findByIdAndAccountId(id, account.id())
+                        .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND));
+                if (entity.getVersion() != patch.version()) {
+                    throw conflict(entity.getVersion());
+                }
+                Trip current = entity.toDomain(names);
+                TripValidator.Result result = TripValidator.validate(patch.mergeInto(current), supported, clock,
+                        patch.checksStartDate());
+                if (result instanceof TripValidator.Invalid invalid) {
+                    throw new ApiException(ErrorCode.TRIP_VALIDATION_FAILED,
+                            Map.of(ApiError.DETAIL_FIELD_ERRORS, invalid.fieldErrors()));
+                }
+                Trip.Draft draft = ((TripValidator.Valid) result).draft();
+                ItineraryMismatch.State mismatch = ItineraryMismatch.merge(HAS_ITINERARY, current.itineraryMismatch(),
+                        current.itineraryMismatchReasons(), ItineraryMismatch.reasons(current, draft));
+                entity.apply(draft, mismatch, Instant.now(clock).truncatedTo(ChronoUnit.MILLIS));
+                trips.flush();
+                return entity.toDomain(names);
+            });
+        } catch (OptimisticLockingFailureException lost) {
+            // Lệnh khác cùng version đã ghi trước (NFR-GD1-06): báo version hiện tại, không ghi đè.
+            Integer currentVersion = tx.execute(s -> trips.findByIdAndAccountId(id, account.id())
+                    .map(TripEntity::getVersion).orElse(null));
+            if (currentVersion == null) {
+                throw new ApiException(ErrorCode.TRIP_NOT_FOUND);
+            }
+            throw conflict(currentVersion);
+        }
+        log.info("Trip updated tripId={} version={}", id, updated.version());
+        return updated;
+    }
+
+    private static ApiException conflict(int currentVersion) {
+        return new ApiException(ErrorCode.TRIP_VERSION_CONFLICT, Map.of(DETAIL_CURRENT_VERSION, currentVersion));
     }
 
     public record Page(List<Trip> items, int limit, int offset, long total) {
