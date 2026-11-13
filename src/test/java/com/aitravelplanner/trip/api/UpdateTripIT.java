@@ -219,7 +219,8 @@ class UpdateTripIT {
     void startDateInPast_checkedOnlyWhenRequestHasStartDate() throws Exception {
         String id = createTrip();
         String yesterday = day(-1);
-        jdbc.update("UPDATE trip SET start_date = ?::date WHERE id = ?::uuid", yesterday, id);
+        jdbc.update("UPDATE trip SET start_date = ?::date, end_date = ?::date WHERE id = ?::uuid", yesterday, day(1),
+                id);
 
         send(id, "{\"version\":1,\"budgetVnd\":12000000,\"travelerCount\":4}")
                 .andExpect(status().isOk())
