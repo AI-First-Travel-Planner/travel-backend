@@ -1,0 +1,32 @@
+package com.aitravelplanner.trip.persistence;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface TripRepository extends JpaRepository<TripEntity, UUID> {
+
+    /** Lọc theo tài khoản ngay trong truy vấn (R-03) — không đọc rồi so sau. */
+    Optional<TripEntity> findByIdAndAccountId(UUID id, UUID accountId);
+
+    /**
+     * Một trang chuyến đi của tài khoản, sửa gần nhất trước (CQ-TR-02); {@code id} giảm dần khi {@code updatedAt}
+     * trùng để phân trang ổn định. Dùng {@code offset} thô của contract, không quy đổi sang số trang.
+     */
+    @Query("select t from TripEntity t where t.accountId = :accountId "
+            + "order by t.updatedAt desc, t.id desc limit :limit offset :offset")
+    List<TripEntity> findPageByAccountId(@Param("accountId") UUID accountId, @Param("limit") int limit,
+                                         @Param("offset") int offset);
+
+    long countByAccountId(UUID accountId);
+
+    /** Xoá theo {@code id} và {@code account_id} trong một câu (R-03); {@code trip_destination} xoá theo FK cascade. */
+    @Modifying
+    @Query("delete from TripEntity t where t.id = :id and t.accountId = :accountId")
+    int deleteByIdAndAccountId(@Param("id") UUID id, @Param("accountId") UUID accountId);
+}

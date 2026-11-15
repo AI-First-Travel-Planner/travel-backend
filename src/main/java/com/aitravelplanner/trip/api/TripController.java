@@ -1,0 +1,83 @@
+package com.aitravelplanner.trip.api;
+
+import com.aitravelplanner.account.api.CurrentAccount;
+import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.common.api.ApiResponse;
+import com.aitravelplanner.common.idempotency.Idempotent;
+import com.aitravelplanner.trip.api.dto.DestinationResponse;
+import com.aitravelplanner.trip.api.dto.TripRequest;
+import com.aitravelplanner.trip.api.dto.TripDeletedResponse;
+import com.aitravelplanner.trip.api.dto.TripResponse;
+import com.aitravelplanner.trip.api.dto.TripSummaryResponse;
+import com.aitravelplanner.trip.application.DestinationService;
+import com.aitravelplanner.trip.application.TripService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+/** {@code trip-api.md} v0.1 §2.1, §2.2, §2.3, §2.4, §2.6. Mọi endpoint cần tài khoản ATP (guard chung của {@code /api/app}). */
+@RestController
+public class TripController {
+
+    private final DestinationService destinations;
+    private final TripService trips;
+
+    public TripController(DestinationService destinations, TripService trips) {
+        this.destinations = destinations;
+        this.trips = trips;
+    }
+
+    /** {@code limit}/{@code offset} ngoài khoảng ⇒ {@code 422 COMMON_VALIDATION_FAILED} (TASK-005 §11). */
+    @GetMapping(ApiPaths.TRIP_DESTINATIONS)
+    public ApiResponse<List<DestinationResponse>> destinations(
+            @RequestParam(defaultValue = "20") @Min(1) @Max(50) int limit,
+            @RequestParam(defaultValue = "0") @Min(0) int offset) {
+        DestinationService.Page page = destinations.page(limit, offset);
+        return ApiResponse.page(page.items().stream().map(DestinationResponse::from).toList(),
+                new ApiResponse.Pagination(page.limit(), page.offset(), page.total()));
+    }
+
+    @PostMapping(ApiPaths.TRIP_TRIPS)
+    @Idempotent
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<TripResponse> create(@CurrentAccount AccountRef account, @RequestBody TripRequest body) {
+        return ApiResponse.ok(TripResponse.from(trips.create(account, body.toInput())));
+    }
+
+    /** {@code limit}/{@code offset} ngoài khoảng ⇒ {@code 422 COMMON_VALIDATION_FAILED} (TASK-006 §11). */
+    @GetMapping(ApiPaths.TRIP_TRIPS)
+    public ApiResponse<List<TripSummaryResponse>> list(
+            @CurrentAccount AccountRef account,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(50) int limit,
+            @RequestParam(defaultValue = "0") @Min(0) int offset) {
+        TripService.Page page = trips.list(account, limit, offset);
+        return ApiResponse.page(page.items().stream().map(TripSummaryResponse::from).toList(),
+                new ApiResponse.Pagination(page.limit(), page.offset(), page.total()));
+    }
+
+    /** {@code tripId} nhận dạng chuỗi để id hỏng cũng ra {@code 404 TRIP_NOT_FOUND}, không phải {@code 400}. */
+    @GetMapping(ApiPaths.TRIP_TRIP_BY_ID)
+    public ApiResponse<TripResponse> get(@CurrentAccount AccountRef account, @PathVariable String tripId) {
+        return ApiResponse.ok(TripResponse.from(trips.get(account, tripId)));
+    }
+
+    /** Không có {@code Idempotency-Key}: gọi lại ⇒ {@code 404 TRIP_NOT_FOUND}, App coi là đã xoá (§2.6). */
+    @DeleteMapping(ApiPaths.TRIP_TRIP_BY_ID)
+    public ApiResponse<TripDeletedResponse> delete(@CurrentAccount AccountRef account, @PathVariable String tripId) {
+        Instant deletedAt = trips.delete(account, tripId);
+        return ApiResponse.ok(new TripDeletedResponse(UUID.fromString(tripId), deletedAt));
+    }
+}
