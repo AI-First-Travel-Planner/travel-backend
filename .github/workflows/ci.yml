@@ -1,0 +1,48 @@
+# Build + toàn bộ test (kể cả test tích hợp Testcontainers PostGIS) cho mọi PR và mọi lần đẩy lên main.
+# Bật "Require status checks to pass" cho job `build` trong branch protection của main để chặn merge khi đỏ.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Docker Engine trên runner chỉ nhận API ≥ 1.40; Testcontainers 1.21.3 (BOM Spring Boot 3.5.6) mặc định
+      # gọi API 1.32 ⇒ "client version 1.32 is too old". Ép phiên bản API, không đổi dependency.
+      - name: Pin Docker API version for Testcontainers
+        run: echo "api.version=1.44" > ~/.docker-java.properties
+
+      # application.yaml đọc .env (optional); dùng giá trị mẫu, không có bí mật thật.
+      - name: Prepare .env
+        run: cp .env.example .env
+
+      - name: Build and test
+        env:
+          DOCKER_API_VERSION: '1.44'
+        run: bash ./gradlew clean build --no-daemon
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: build/reports/tests/test
+          retention-days: 7
