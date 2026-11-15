@@ -1,0 +1,19 @@
+# 2026-11-09 · TASK-005 · Chuyến đi lõi: danh mục điểm đến, tạo chuyến đi, xem chi tiết
+- Spec: `travel-spec` commit `c5604d7` (phiếu TASK-005 sau task-review, verdict PASS).
+- Việc đã làm:
+  - Migration `V5__trip.sql`: `destination` (seed 6 dòng, `id` cố định `trip-api.md` §2.1, `ON CONFLICT DO NOTHING`), `trip` (FK `account` `ON DELETE CASCADE`, CHECK ngày/ngân sách/số người/sở thích, index `(account_id, updated_at DESC)` cho task danh sách), `trip_destination` (PK `(trip_id, position)`, UNIQUE `(trip_id, destination_id)` theo CQ-TR-01).
+  - `TripValidator` (hàm thuần, nhận `Clock`): đủ 13 điều kiện bảng §2.2, trả mọi lỗi trường theo thứ tự field của contract.
+  - `DestinationService` (danh mục đọc từ DB, cắt trang trong bộ nhớ), `TripService` (tạo trong một giao dịch, đọc lọc `id + account_id`), `TripController` (3 endpoint, `POST` có `@Idempotent`).
+  - 16 mã `TRIP_*` thêm vào `ErrorCode` đúng nguyên văn §4 (gồm `TRIP_VERSION_CONFLICT` cho task PATCH).
+  - Bean `Clock` (UTC) ở `common.time.ClockConfig`, kèm hằng `BUSINESS_ZONE = Asia/Ho_Chi_Minh`.
+- Quyết định nhỏ (không chạm >1 hệ):
+  - `TRIP_DESTINATIONS_EXCEED_DAYS` so **số phần tử gửi lên** với `calendarDays` (§6), kể cả khi có phần tử lỗi (vd 3 điểm đến có 1 id lạ, 2 ngày ⇒ `NOT_SUPPORTED` + `EXCEED_DAYS`). Bỏ qua khi số phần tử ngoài 1–5 (chỉ báo `COUNT_INVALID`) hoặc khoảng ngày chưa hợp lệ (ngày về trước ngày đi chỉ báo `END_BEFORE_START`).
+  - Phần tử điểm đến trùng được kiểm trước "ngoài danh mục": cùng một id lạ lặp lại ⇒ lần sau báo `DUPLICATED`.
+  - Sai kiểu JSON ⇒ `400 COMMON_BAD_REQUEST` (§6) bằng deserializer chặt trong `TripRequest`: số nguyên (`budgetVnd`, `travelerCount`) chỉ nhận số nguyên JSON (Jackson mặc định ép `10.5 → 10`); trường chuỗi và phần tử của `destinationIds`/`interests` chỉ nhận chuỗi JSON (Jackson mặc định ép `20261201 → "20261201"`). Không đổi cấu hình Jackson toàn cục. ⚠️ `usualBudgetVnd` của TASK-004 vẫn đang bị ép như vậy — chưa sửa (ngoài phạm vi).
+  - Cột `smallint` (`sort_order`, `traveler_count`, `position`) map bằng `@JdbcTypeCode(SMALLINT)`; `position` là field của `TripDestinationEntity` (không dùng `@OrderColumn` vì Hibernate validate đòi `integer`) — giữ đúng schema §5b.
+- Review lần 1 (`3c3fb93..556c14e`): REQUEST CHANGES — (1) `EXCEED_DAYS` bị bỏ qua khi có phần tử lỗi, lệch §6; (2) thiếu test `403` cho `GET /trips/{tripId}` (AC-BE-14.4); (3) journal mô tả sai điều kiện `EXCEED_DAYS`; (4) số JSON ở trường chuỗi bị ép thành chuỗi ⇒ 422 thay vì 400; `TODAY` trong IT cache lúc nạp class. Đã sửa cả 4: test đỏ `41a063a`, sửa ở commit `feat(TASK-005)` kế tiếp.
+- Review lần 2 (`556c14e..6d4604a`): APPROVE.
+- `registry.md`: 3 endpoint sang `impl` ở `travel-spec` (commit `spec(TASK-005)` cùng nhánh spec).
+- Ghi chú cho task PATCH: `trip_destination` map bằng `@ElementCollection` không có `@OrderColumn` (bag) ⇒ sửa danh sách điểm đến sẽ xoá hết rồi chèn lại — chấp nhận được với PK `(trip_id, position)`.
+- Vướng / chuyển BLOCKERS: không.
+- Bằng chứng DoD: `./gradlew clean build` xanh — 21 suite, 132 test, 0 lỗi (Docker + Testcontainers PostGIS) sau khi sửa theo review; test riêng TASK-005: `TripValidatorTest` 22, `CreateTripIT` 13, `TripQueryIT` 9. Migration chạy sạch từ đầu trong container test.
