@@ -25,11 +25,18 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Docker Engine trên runner chỉ nhận API ≥ 1.40; Testcontainers 1.21.3 (BOM Spring Boot 3.5.6) mặc định
+      # gọi API 1.32 ⇒ "client version 1.32 is too old". Ép phiên bản API, không đổi dependency.
+      - name: Pin Docker API version for Testcontainers
+        run: echo "api.version=1.44" > ~/.docker-java.properties
+
       # application.yaml đọc .env (optional); dùng giá trị mẫu, không có bí mật thật.
       - name: Prepare .env
         run: cp .env.example .env
 
       - name: Build and test
+        env:
+          DOCKER_API_VERSION: '1.44'
         run: bash ./gradlew clean build --no-daemon
 
       - name: Upload test reports
