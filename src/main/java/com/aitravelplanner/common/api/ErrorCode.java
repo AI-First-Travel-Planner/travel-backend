@@ -125,7 +125,16 @@ public enum ErrorCode {
             "Empty interests — send null to clear."),
     TRIP_ENUM_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
             "Giá trị không có trong danh sách.",
-            "Value is not in the allowed list.");
+            "Value is not in the allowed list."),
+
+    // --- place-api.md v0.1 §4 (TASK-008) ---
+    PLACE_DESTINATION_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy điểm đến.",
+            "Destination not found."),
+    // Cũng là fieldErrors[].code tại type, q, limit, offset (contract chưa có mã riêng theo trường — TASK-008 §11)
+    PLACE_QUERY_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Điều kiện tìm kiếm chưa hợp lệ.",
+            "Invalid search parameters.");
 
     private final HttpStatus status;
     private final String messageVi;
