@@ -24,7 +24,7 @@ import java.util.UUID;
 /**
  * Bộ kiểm {@code TripInput} ({@code trip-api.md} §2.2, §3.2) — hàm thuần, không I/O (rule 03 luật 2).
  * Trả mọi lỗi trường cùng lúc theo thứ tự field của contract. Danh mục điểm đến và đồng hồ được truyền vào.
- * Dùng lại cho {@code PATCH} trên chuyến đi sau khi sửa (task sau).
+ * Dùng lại cho {@code PATCH} trên chuyến đi sau khi sửa (TASK-007).
  */
 public final class TripValidator {
 
@@ -62,7 +62,17 @@ public final class TripValidator {
     private TripValidator() {
     }
 
+    /** {@code POST}: luôn kiểm ngày đi không trước hôm nay. */
     public static Result validate(Input in, Set<UUID> supportedDestinationIds, Clock clock) {
+        return validate(in, supportedDestinationIds, clock, true);
+    }
+
+    /**
+     * @param checkStartNotPast {@code false} ⇒ bỏ luật {@code TRIP_START_DATE_IN_PAST}, mọi luật khác giữ nguyên —
+     *                          {@code PATCH} không có {@code startDate} trong request (⏳ CQ-TR-03)
+     */
+    public static Result validate(Input in, Set<UUID> supportedDestinationIds, Clock clock,
+                                  boolean checkStartNotPast) {
         LocalDate today = LocalDate.now(clock.withZone(ClockConfig.BUSINESS_ZONE));
 
         List<FieldErrorItem> destinationErrors = new ArrayList<>();
@@ -70,7 +80,7 @@ public final class TripValidator {
 
         List<FieldErrorItem> startErrors = new ArrayList<>();
         LocalDate start = parseRequiredDate("startDate", in.startDate(), startErrors);
-        if (start != null && start.isBefore(today)) {
+        if (checkStartNotPast && start != null && start.isBefore(today)) {
             startErrors.add(error("startDate", ErrorCode.TRIP_START_DATE_IN_PAST));
         }
 

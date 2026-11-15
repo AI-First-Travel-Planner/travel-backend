@@ -8,15 +8,18 @@ import com.aitravelplanner.common.idempotency.Idempotent;
 import com.aitravelplanner.trip.api.dto.DestinationResponse;
 import com.aitravelplanner.trip.api.dto.TripRequest;
 import com.aitravelplanner.trip.api.dto.TripDeletedResponse;
+import com.aitravelplanner.trip.api.dto.TripPatchRequest;
 import com.aitravelplanner.trip.api.dto.TripResponse;
 import com.aitravelplanner.trip.api.dto.TripSummaryResponse;
 import com.aitravelplanner.trip.application.DestinationService;
 import com.aitravelplanner.trip.application.TripService;
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,9 +31,12 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** {@code trip-api.md} v0.1 §2.1, §2.2, §2.3, §2.4, §2.6. Mọi endpoint cần tài khoản ATP (guard chung của {@code /api/app}). */
+/** {@code trip-api.md} v0.1 §2.1 → §2.6. Mọi endpoint cần tài khoản ATP (guard chung của {@code /api/app}). */
 @RestController
 public class TripController {
+
+    /** {@code trip-api.md} §2.5. Content-Type khác ⇒ {@code 400 COMMON_BAD_REQUEST} (handler chung). */
+    static final String MERGE_PATCH_JSON = "application/merge-patch+json";
 
     private final DestinationService destinations;
     private final TripService trips;
@@ -72,6 +78,16 @@ public class TripController {
     @GetMapping(ApiPaths.TRIP_TRIP_BY_ID)
     public ApiResponse<TripResponse> get(@CurrentAccount AccountRef account, @PathVariable String tripId) {
         return ApiResponse.ok(TripResponse.from(trips.get(account, tripId)));
+    }
+
+    /**
+     * Body đọc thành cây JSON để phân biệt field vắng với {@code null} (merge-patch). Không có {@code Idempotency-Key}:
+     * gửi lại cùng {@code version} cũ ⇒ {@code 409} (§2.5).
+     */
+    @PatchMapping(value = ApiPaths.TRIP_TRIP_BY_ID, consumes = MERGE_PATCH_JSON)
+    public ApiResponse<TripResponse> update(@CurrentAccount AccountRef account, @PathVariable String tripId,
+                                            @RequestBody JsonNode body) {
+        return ApiResponse.ok(TripResponse.from(trips.update(account, tripId, TripPatchRequest.parse(body))));
     }
 
     /** Không có {@code Idempotency-Key}: gọi lại ⇒ {@code 404 TRIP_NOT_FOUND}, App coi là đã xoá (§2.6). */
