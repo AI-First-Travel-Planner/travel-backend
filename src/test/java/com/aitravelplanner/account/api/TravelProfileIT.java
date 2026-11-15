@@ -131,6 +131,29 @@ class TravelProfileIT {
                 .andExpect(jsonPath("$.error.code").value("COMMON_BAD_REQUEST"));
     }
 
+    /** BUG-001: Jackson không được tự ép số thực ⇒ số nguyên, số/boolean ⇒ chuỗi; hồ sơ cũ giữ nguyên. */
+    @Test
+    void wrongJsonType_coercibleScalars_return400_andKeepOldProfile() throws Exception {
+        mvc.perform(putProfile(TOKEN_USER_A, FULL)).andExpect(status().isOk());
+
+        for (String body : new String[]{
+                "{\"usualBudgetVnd\":10.5}",
+                "{\"age\":29.7}",
+                "{\"age\":\"29\"}",
+                "{\"travelStyle\":1}",
+                "{\"preferredTransport\":true}",
+                "{\"interests\":[1]}"}) {
+            mvc.perform(putProfile(TOKEN_USER_A, body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.code").value("COMMON_BAD_REQUEST"));
+        }
+
+        mvc.perform(getProfile(TOKEN_USER_A))
+                .andExpect(jsonPath("$.data.age").value(29))
+                .andExpect(jsonPath("$.data.usualBudgetVnd").value(8000000))
+                .andExpect(jsonPath("$.data.travelStyle").value("balanced"));
+    }
+
     @Test
     void userB_cannotSeeUserAProfile() throws Exception {
         mvc.perform(putProfile(TOKEN_USER_A, FULL)).andExpect(status().isOk());
