@@ -1,0 +1,25 @@
+# Sổ migration Flyway
+
+> Mỗi version **một chủ**. Lấy số = thêm dòng vào bảng này **qua PR, trước khi code** (ghi kèm ở §12 của phiếu TASK). PR nào merge trước thì giữ số; PR sau đổi số rồi rebase.
+> Kiểm tự động: `FlywayMigrationVersionsTest` (không cần Docker) + CI `./gradlew clean build` cho mọi PR.
+> ⏳ Quy ước này chờ Backend TL chốt (đề xuất 16/11/2026 sau BUG-002). Đường khác đang cân nhắc: version theo thời gian (`V2026_11_16_1030__…`) từ V6 trở đi.
+
+## Quy tắc
+- File: `src/main/resources/db/migration/V{n}__{mô_tả_snake_case}.sql`, forward-only — **không sửa** file đã merge vào `main`; sai thì thêm version mới.
+- Mỗi migration thuộc đúng một TASK/BUG và một module sở hữu (rule 03). Không tạo sẵn bảng cho task chưa viết phiếu.
+- Đổi schema là quyết định kiến trúc (hard rule #6): bảng/cột mới phải có trong phiếu TASK §5b đã duyệt.
+- Extension Postgres mới (vd `vector`) cần ADR + dòng `02-tech-stack.md` trước.
+- Xoá/đổi một migration đã chạy ở máy dev ⇒ ghi rõ trong PR cách làm lại DB local (`docker compose down -v` → `up -d`).
+
+## Bảng
+
+| Version | File | TASK/BUG | Module | Người | Trạng thái |
+|---|---|---|---|---|---|
+| V1 | `V1__enable_postgis.sql` | khung (ADR-E02) | — | | trên `main` |
+| V2 | `V2__account_consent.sql` | TASK-003 | account | | trên `main` |
+| V3 | `V3__idempotency_key.sql` | TASK-003 | common | | trên `main` |
+| V4 | `V4__travel_profile.sql` | TASK-004 | account | | trên `main` (`V4__enable_pgvector.sql` gỡ ở BUG-002) |
+| V5 | `V5__trip.sql` | TASK-005 | trip | | PR #14 |
+| V6 | `V6__plan_job.sql` | TASK-011 | planner | | giữ chỗ (phiếu khung TASK-011 §12) |
+
+Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.
