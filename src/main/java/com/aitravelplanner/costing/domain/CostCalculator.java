@@ -31,18 +31,32 @@ public final class CostCalculator {
         }
     }
 
+    /** Rank-1 lodging price and the destination night count supplied by the upstream itinerary. */
+    public record LodgingStay(Price rank1RoomPrice, int nights) {
+        public LodgingStay {
+            Objects.requireNonNull(rank1RoomPrice);
+            requireUnit(rank1RoomPrice, Unit.ROOM_NIGHT);
+            if (nights < 0) throw new IllegalArgumentException("nights must not be negative");
+        }
+    }
+
     public record Input(int calendarDays, Integer travelerCount, Long budgetVnd,
-                        Price lodgingTopChoice, Price diningTopChoice,
+                        List<LodgingStay> lodgingByDestination, List<Price> diningRank1ByDay,
                         List<Price> attractionTickets, List<TransportLeg> transportLegs,
                         boolean parkingApplies, List<Price> parkingFees) {
         public Input {
             if (calendarDays < 1) throw new IllegalArgumentException("calendarDays must be positive");
             if (travelerCount != null && travelerCount < 1) throw new IllegalArgumentException("travelerCount must be positive");
             if (budgetVnd != null && budgetVnd < 0) throw new IllegalArgumentException("Negative budget");
-            Objects.requireNonNull(lodgingTopChoice);
-            Objects.requireNonNull(diningTopChoice);
-            requireUnit(lodgingTopChoice, Unit.ROOM_NIGHT);
-            requireUnit(diningTopChoice, Unit.PERSON_MEAL);
+            lodgingByDestination = List.copyOf(Objects.requireNonNull(lodgingByDestination));
+            lodgingByDestination.forEach(Objects::requireNonNull);
+            long lodgingNights = lodgingByDestination.stream().mapToLong(LodgingStay::nights).sum();
+            if (lodgingNights != calendarDays - 1L)
+                throw new IllegalArgumentException("destination lodging nights must equal calendarDays - 1");
+            diningRank1ByDay = List.copyOf(Objects.requireNonNull(diningRank1ByDay));
+            if (diningRank1ByDay.size() != calendarDays)
+                throw new IllegalArgumentException("one rank-1 dining price is required for each calendar day");
+            diningRank1ByDay.forEach(p -> requireUnit(p, Unit.PERSON_MEAL));
             attractionTickets = List.copyOf(Objects.requireNonNull(attractionTickets));
             transportLegs = List.copyOf(Objects.requireNonNull(transportLegs));
             parkingFees = List.copyOf(Objects.requireNonNull(parkingFees));
@@ -64,16 +78,19 @@ public final class CostCalculator {
         List<CategoryEstimate> categories = new ArrayList<>();
         List<CategoryEstimate> missing = new ArrayList<>();
 
-        int nights = input.calendarDays() - 1;
+        long nights = input.lodgingByDestination().stream().mapToLong(LodgingStay::nights).sum();
         if (nights == 0) {
             categories.add(new CategoryEstimate(Category.LODGING, null, Status.NOT_APPLICABLE, true, List.of()));
         } else {
             long roomCount = (travelers + 1L) / 2;
-            categories.add(single(Category.LODGING, input.lodgingTopChoice(), true,
-                    BigInteger.valueOf(nights).multiply(BigInteger.valueOf(roomCount))));
+            List<WeightedPrice> stays = input.lodgingByDestination().stream()
+                    .filter(stay -> stay.nights() > 0)
+                    .map(stay -> new WeightedPrice(stay.rank1RoomPrice(), Math.multiplyExact((long) stay.nights(), roomCount)))
+                    .toList();
+            categories.add(multi(Category.LODGING, stays, true));
         }
-        categories.add(single(Category.DINING, input.diningTopChoice(), true,
-                BigInteger.valueOf(travelers).multiply(BigInteger.valueOf(input.calendarDays())).multiply(BigInteger.valueOf(3))));
+        categories.add(multi(Category.DINING, input.diningRank1ByDay().stream()
+                .map(p -> new WeightedPrice(p, Math.multiplyExact((long) travelers, 3L))).toList(), true));
         categories.add(multi(Category.ATTRACTION_TICKETS,
                 input.attractionTickets().stream().map(p -> new WeightedPrice(p, travelers)).toList(), false));
         categories.add(multi(Category.TRANSPORT,
@@ -107,10 +124,6 @@ public final class CostCalculator {
     }
 
     private record WeightedPrice(Price price, long quantity) { }
-
-    private static CategoryEstimate single(Category category, Price price, boolean choice, BigInteger count) {
-        return multi(category, List.of(new WeightedPrice(price, count.longValueExact())), choice);
-    }
 
     private static CategoryEstimate multi(Category category, List<WeightedPrice> items, boolean choice) {
         BigInteger total = BigInteger.ZERO;
