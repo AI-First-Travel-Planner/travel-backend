@@ -1,5 +1,6 @@
 package com.aitravelplanner.planner.domain;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -17,7 +18,8 @@ public final class PlanValidator {
 
     public ValidationResult validate(ScheduledPlan plan, int expectedDayCount,
                                      Set<UUID> requiredDestinations,
-                                     LocalDate firstDay, boolean firstDayAfter20WithoutDeparture) {
+                                     LocalDate firstDay, boolean firstDayAfter20WithoutDeparture,
+                                     LocalTime departureTime, LocalTime returnTime) {
         Objects.requireNonNull(plan, "plan");
         Objects.requireNonNull(requiredDestinations, "requiredDestinations");
         Objects.requireNonNull(firstDay, "firstDay");
@@ -39,8 +41,11 @@ public final class PlanValidator {
             if (!seenDates.add(day.date())) {
                 violations.add(new Issue("duplicate_day", day.date(), null));
             }
+            boolean shortBoundaryWindow = hasLessThanTwoHoursAtTripBoundary(day.date(), firstDay,
+                    expectedDayCount, departureTime, returnTime);
             if (day.activities().isEmpty() && !day.intercityTravelDay()
-                    && !(firstDayAfter20WithoutDeparture && day.date().equals(firstDay))) {
+                    && !(firstDayAfter20WithoutDeparture && day.date().equals(firstDay))
+                    && !shortBoundaryWindow) {
                 violations.add(new Issue("empty_day", day.date(), null));
             }
             LocalTime previousEnd = null;
@@ -88,6 +93,28 @@ public final class PlanValidator {
             violations.add(new Issue("destination_missing_day", null, null));
         }
         return new ValidationResult(violations.isEmpty(), violations, warnings);
+    }
+
+    private static boolean hasLessThanTwoHoursAtTripBoundary(LocalDate date, LocalDate firstDay,
+                                                              int expectedDayCount,
+                                                              LocalTime departureTime,
+                                                              LocalTime returnTime) {
+        boolean firstDayWithDeparture = date.equals(firstDay) && departureTime != null;
+        boolean lastDayWithReturn = date.equals(firstDay.plusDays(expectedDayCount - 1L)) && returnTime != null;
+        if (!firstDayWithDeparture && !lastDayWithReturn) return false;
+
+        LocalTime availableFrom = DAY_START;
+        LocalTime availableUntil = DAY_END;
+        if (firstDayWithDeparture) {
+            availableFrom = departureTime.isAfter(DAY_START) ? departureTime : DAY_START;
+            if (availableFrom.isAfter(DAY_END)) availableFrom = DAY_END;
+        }
+        if (lastDayWithReturn) {
+            availableUntil = returnTime.isBefore(DAY_END) ? returnTime : DAY_END;
+            if (availableUntil.isBefore(DAY_START)) availableUntil = DAY_START;
+        }
+        long availableMinutes = Duration.between(availableFrom, availableUntil).toMinutes();
+        return availableMinutes >= 0 && availableMinutes < 120;
     }
 
     public record Issue(String code, LocalDate date, UUID activityId) { }
