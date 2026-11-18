@@ -61,3 +61,11 @@ TASK-009 thuộc chain `CH-008-plan-generation` (2/5). Dữ liệu Place từ TA
 **PR:** Chưa ghi nhận.
 
 **Next steps:** Hoàn thiện FRS, kiểm thử implementation, xử lý các vấn đề còn thiếu và tạo PR theo workflow của nhóm.
+
+## Bản nháp cập nhật 2026-11-18 — chưa FRS PASS
+- Căn cứ: PRD-GD1 AC-F14.9 cho phép ngày có khung giờ còn lại dưới 2 giờ do giờ đi/giờ về được miễn hoạt động có giờ; PRD backend AC-BE-24.4 và TASK-009 FR-T009-4 chưa ghi ngoại lệ này. Đã áp dụng nguồn PRD giai đoạn theo thứ tự ưu tiên SpecFlow, không sửa hồ sơ spec.
+- `PlanValidator.validate` nhận thời gian đi/về để tính cửa sổ đầu/cuối trong khung 08:00–21:00. Ngày trống chỉ được miễn khi cửa sổ tính ra từ biên đi/về là >=0 và <120 phút. Không đổi OQ-BE-03, OQ-BE-06, CQ-IT-02 hay quy tắc giờ qua đêm.
+- Unit tests TASK-009: `PlanSchedulerTest` 8/8 PASS; `PlanValidatorTest` 14/14 PASS. Bao gồm dưới 2 giờ do departure và return, đúng 2 giờ không được miễn, ngày trống bình thường invalid, sai số ngày và thiếu destination.
+- Full suite `./gradlew test --no-daemon`: 243 tests, 125 failed do Testcontainers không tìm được Docker environment (xem `build/test-results/test/TEST-com.aitravelplanner.TravelBackendApplicationTests.xml`, nguyên nhân `Could not find a valid Docker environment`). Không sửa production code để né lỗi môi trường.
+- Coverage JaCoCo chưa đo; reviewer chưa review; FRS chưa PASS. Commit này chỉ ghi nhận bản nháp, không xác nhận hoàn thành task.
+- Trạng thái: **DRAFT IMPLEMENTATION — FRS NOT YET APPROVED**.
