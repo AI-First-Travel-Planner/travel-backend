@@ -59,9 +59,15 @@ app:
     # Dữ liệu địa điểm: chỉ có mock tới khi ADR-E04 Accepted; real ⇒ không khởi động (TASK-008)
     places:
       mode: ${INTEGRATION_PLACES:mock}
+    # AI sinh phương án: chỉ có mock tới khi ADR-E03 Accepted; real ⇒ không khởi động (TASK-011)
+    ai:
+      mode: ${INTEGRATION_AI:mock}
     firebase:
       config-path: ${FIREBASE_CONFIG_PATH:}
       project-id: ${FIREBASE_PROJECT_ID:demo-travel}
+  planner:
+    # Khoảng đệm giữa hai hoạt động khi chưa biết thời gian chặng (⏳ OQ-BE-03, TASK-011)
+    unknown-leg-buffer-minutes: 15
   # Điều khoản hiện hành (account-api.md §2.1). Prod: bắt buộc đặt qua biến môi trường, URL https (OQ-BE-01)
   legal:
     terms-version: ${APP_LEGAL_TERMS_VERSION:mock-1}

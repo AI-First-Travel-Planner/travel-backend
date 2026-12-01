@@ -1,0 +1,106 @@
+package com.aitravelplanner.integrations.ai;
+
+import com.aitravelplanner.common.domain.TransportMode;
+import com.aitravelplanner.integrations.ai.PlannerModel.Candidate;
+import com.aitravelplanner.integrations.ai.PlannerModel.Day;
+import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
+import com.aitravelplanner.integrations.ai.PlannerModel.PlannerModelException;
+import com.aitravelplanner.integrations.ai.PlannerModel.PlannerRequest;
+import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
+import com.aitravelplanner.place.domain.Place.PlaceType;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/** TASK-011 · FR-T011-2 · AC-AI-01.2 · kịch bản mock theo {@code budgetVnd} (§6). */
+class MockPlannerModelTest {
+
+    static final UUID DA_NANG = UUID.fromString("01900000-0000-7000-8000-000000000002");
+    static final LocalDate START = LocalDate.of(2026, 12, 8);
+
+    final MockPlannerModel model = new MockPlannerModel();
+
+    static UUID place(int n) {
+        return UUID.fromString(String.format("01900000-0000-7000-8000-0000000e02%02d", n));
+    }
+
+    static PlannerRequest request(long budget, int days) {
+        List<Candidate> candidates = new ArrayList<>();
+        // Thứ tự đảo để chắc mock tự sắp theo id.
+        for (int n = 10; n >= 1; n--) {
+            PlaceType type = n <= 6 ? PlaceType.ATTRACTION : n <= 8 ? PlaceType.LODGING : PlaceType.DINING;
+            candidates.add(new Candidate(place(n), DA_NANG, "Mẫu " + n, type, List.of(), null, 60, 10_000L));
+        }
+        List<Day> ds = new ArrayList<>();
+        for (int i = 1; i <= days; i++) {
+            ds.add(new Day(i, START.plusDays(i - 1L), DA_NANG, LocalTime.of(8, 0), LocalTime.of(21, 0)));
+        }
+        return new PlannerRequest(List.of(new PlannerModel.Destination(DA_NANG, "Đà Nẵng", 1)), START,
+                START.plusDays(days - 1L), days, ds, budget, 2, List.of(), true, TransportMode.TAXI_RIDE_HAILING,
+                candidates);
+    }
+
+    static List<UUID> flatten(DayChoice d) {
+        List<UUID> out = new ArrayList<>(d.morning());
+        out.addAll(d.afternoon());
+        out.addAll(d.evening());
+        return out;
+    }
+
+    @Test
+    void sameRequest_sameResponse() {
+        assertThat(model.plan(request(9_000_000L, 2))).isEqualTo(model.plan(request(9_000_000L, 2)));
+    }
+
+    @Test
+    void default_threeOptions_rotatedFromPositionKMinus1_twoMorningOneAfternoon() {
+        PlannerResponse r = model.plan(request(9_000_000L, 2));
+
+        assertThat(r.options()).hasSize(3);
+        DayChoice o1d1 = r.options().get(0).days().get(0);
+        assertThat(o1d1.dayIndex()).isEqualTo(1);
+        assertThat(o1d1.morning()).containsExactly(place(1), place(2));
+        assertThat(o1d1.afternoon()).containsExactly(place(3));
+        assertThat(o1d1.evening()).isEmpty();
+        assertThat(flatten(r.options().get(0).days().get(1))).containsExactly(place(4), place(5), place(6));
+        assertThat(flatten(r.options().get(1).days().get(0))).containsExactly(place(2), place(3), place(4));
+        assertThat(flatten(r.options().get(2).days().get(1))).containsExactly(place(6), place(1), place(2));
+    }
+
+    @Test
+    void onlyAttractionIdsFromCandidates() {
+        PlannerResponse r = model.plan(request(9_000_000L, 3));
+        Set<UUID> attractions = Set.of(place(1), place(2), place(3), place(4), place(5), place(6));
+
+        assertThat(r.options()).allSatisfy(o -> assertThat(o.days()).allSatisfy(
+                d -> assertThat(attractions).containsAll(flatten(d))));
+    }
+
+    @Test
+    void budget1000001_throws() {
+        assertThatThrownBy(() -> model.plan(request(1_000_001L, 2))).isInstanceOf(PlannerModelException.class);
+    }
+
+    @Test
+    void budget1000002_oneOptionAllDaysEmpty() {
+        PlannerResponse r = model.plan(request(1_000_002L, 2));
+
+        assertThat(r.options()).singleElement().satisfies(o -> {
+            assertThat(o.days()).hasSize(2);
+            assertThat(o.days()).allSatisfy(d -> assertThat(flatten(d)).isEmpty());
+        });
+    }
+
+    @Test
+    void budget1000005_twoOptions() {
+        assertThat(model.plan(request(1_000_005L, 2)).options()).hasSize(2);
+    }
+}
