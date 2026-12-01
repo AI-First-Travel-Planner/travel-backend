@@ -38,12 +38,18 @@ public interface IdempotencyRepository extends JpaRepository<IdempotencyRecord, 
     int takeOver(@Param("id") UUID id, @Param("token") UUID token, @Param("lease") Instant lease,
                  @Param("now") Instant now);
 
+    /**
+     * Chốt bản ghi còn {@code in_progress} mà request này còn giữ ({@code owner_token} khớp). Request đã mất quyền
+     * (bị giành sau khi hết giữ chỗ) ⇒ không đổi dòng nào.
+     */
     @Modifying
     @Query("update IdempotencyRecord r set r.state = 'completed', r.responseStatus = :status, r.responseBody = :body "
-            + "where r.id = :id and r.state = 'in_progress'")
-    int completeIfInProgress(@Param("id") UUID id, @Param("status") int status, @Param("body") String body);
+            + "where r.id = :id and r.ownerToken = :token and r.state = 'in_progress'")
+    int completeIfOwned(@Param("id") UUID id, @Param("token") UUID token, @Param("status") int status,
+                        @Param("body") String body);
 
+    /** Xoá bản ghi còn {@code in_progress} mà request này còn giữ; đã mất quyền ⇒ không xoá. */
     @Modifying
-    @Query("delete from IdempotencyRecord r where r.id = :id and r.state = 'in_progress'")
-    int deleteIfInProgress(@Param("id") UUID id);
+    @Query("delete from IdempotencyRecord r where r.id = :id and r.ownerToken = :token and r.state = 'in_progress'")
+    int deleteIfOwned(@Param("id") UUID id, @Param("token") UUID token);
 }

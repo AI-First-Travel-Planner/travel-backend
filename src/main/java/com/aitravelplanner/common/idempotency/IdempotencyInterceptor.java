@@ -78,7 +78,8 @@ public class IdempotencyInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
                                 Exception ex) {
-        if (!(request.getAttribute(RECORD_ATTRIBUTE) instanceof UUID recordId)) {
+        if (!(request.getAttribute(RECORD_ATTRIBUTE) instanceof UUID recordId)
+                || !(request.getAttribute(TOKEN_ATTRIBUTE) instanceof UUID ownerToken)) {
             return;
         }
         if (faults.consumeSuppressCleanup()) {
@@ -86,12 +87,12 @@ public class IdempotencyInterceptor implements HandlerInterceptor {
         }
         int status = response.getStatus();
         if (ex != null || status >= 500) {
-            service.abandon(recordId);
+            service.abandon(recordId, ownerToken);
             return;
         }
         ContentCachingResponseWrapper cached = WebUtils.getNativeResponse(response, ContentCachingResponseWrapper.class);
         byte[] body = cached == null ? new byte[0] : cached.getContentAsByteArray();
-        service.complete(recordId, status, body.length == 0 ? null : new String(body, StandardCharsets.UTF_8));
+        service.complete(recordId, ownerToken, status, body.length == 0 ? null : new String(body, StandardCharsets.UTF_8));
     }
 
     private static void replay(HttpServletResponse response, IdempotencyService.Decision decision) throws IOException {

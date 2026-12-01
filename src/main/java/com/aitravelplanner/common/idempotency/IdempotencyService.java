@@ -86,17 +86,21 @@ public class IdempotencyService {
         return new Decision(Kind.IN_PROGRESS, null, null, null, null);
     }
 
-    /** Chốt sau khi response đã ghi — chỉ khi bản ghi còn {@code in_progress} (đã chốt trong giao dịch thì giữ nguyên). */
-    public void complete(UUID recordId, int status, String body) {
-        tx.executeWithoutResult(s -> repository.completeIfInProgress(recordId, status, body));
+    /**
+     * Chốt sau khi response đã ghi — chỉ khi bản ghi còn {@code in_progress} VÀ request này còn giữ ({@code ownerToken}).
+     * Đã chốt trong giao dịch, hoặc đã bị request khác giành ⇒ giữ nguyên (review PR #22).
+     */
+    public void complete(UUID recordId, UUID ownerToken, int status, String body) {
+        tx.executeWithoutResult(s -> repository.completeIfOwned(recordId, ownerToken, status, body));
     }
 
     /**
-     * Lần đầu lỗi 5xx hoặc lỗi không lường trước ⇒ xoá để client thử lại cùng key — chỉ khi còn {@code in_progress}.
+     * Lần đầu lỗi 5xx hoặc lỗi không lường trước ⇒ xoá để client thử lại cùng key — chỉ khi còn {@code in_progress} và
+     * request này còn giữ ({@code ownerToken}); request cũ đã mất quyền không được xoá bản ghi của request mới.
      * Bản ghi đã chốt cùng giao dịch với tài nguyên thì giữ, để lần gửi lại phát lại kết quả, không tạo trùng (BUG-003).
      */
-    public void abandon(UUID recordId) {
-        tx.executeWithoutResult(s -> repository.deleteIfInProgress(recordId));
+    public void abandon(UUID recordId, UUID ownerToken) {
+        tx.executeWithoutResult(s -> repository.deleteIfOwned(recordId, ownerToken));
     }
 
     /**
@@ -107,8 +111,8 @@ public class IdempotencyService {
     }
 
     /** Trong giao dịch đang mở, sau khi đã {@link #lockOwned}: chốt cùng giao dịch với tài nguyên. */
-    void completeInTransaction(UUID recordId, int status, String body) {
-        repository.completeIfInProgress(recordId, status, body);
+    void completeInTransaction(UUID recordId, UUID ownerToken, int status, String body) {
+        repository.completeIfOwned(recordId, ownerToken, status, body);
     }
 
     public int deleteExpired() {

@@ -52,7 +52,7 @@ public class IdempotentExecution {
                 throw new ApiException(ErrorCode.COMMON_IDEMPOTENCY_IN_PROGRESS);
             }
             T value = action.get();
-            service.completeInTransaction(recordId, status.value(), serialize(value));
+            service.completeInTransaction(recordId, ownerToken, status.value(), serialize(value));
             faults.beforeCommit();
             return value;
         });
