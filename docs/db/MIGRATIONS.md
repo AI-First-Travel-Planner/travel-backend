@@ -20,6 +20,7 @@
 | V3 | `V3__idempotency_key.sql` | TASK-003 | common | | trên `main` |
 | V4 | `V4__travel_profile.sql` | TASK-004 | account | | trên `main` (`V4__enable_pgvector.sql` gỡ ở BUG-002) |
 | V5 | `V5__trip.sql` | TASK-005 | trip | | PR #14 |
-| V6 | `V6__plan_job.sql` | TASK-015 (tách từ TASK-011) | planner | Bình | PR TASK-015 |
+| V6 | `V6__plan_job.sql` | TASK-015 (tách từ TASK-011) | planner | Bình | trên `main` (PR #21) |
+| V7 | `V7__idempotency_lease.sql` | BUG-003 | common | Bình | PR BUG-003 |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.
