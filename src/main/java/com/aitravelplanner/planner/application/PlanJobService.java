@@ -57,31 +57,38 @@ public class PlanJobService {
      * Đã có job đang chạy (unique một phần ở CSDL) ⇒ {@code 409 PLANNER_JOB_ALREADY_RUNNING} + {@code activeJobId}.
      */
     public PlanJob create(AccountRef account, String tripId) {
-        Trip trip = trips.get(account, tripId);
         UUID jobId = UuidV7.next();
-        PlanJob job;
-        UUID running = tx.execute(s -> jobs.findActiveByTripId(trip.id()).map(PlanJobEntity::getId).orElse(null));
-        if (running != null) {
-            throw new ApiException(ErrorCode.PLANNER_JOB_ALREADY_RUNNING, Map.of("activeJobId", running));
+        record Created(PlanJob job, Trip trip) {
         }
+        Created created;
         try {
-            job = tx.execute(s -> {
+            created = tx.execute(s -> {
+                // Khoá dòng chuyến đi tới khi giao dịch tạo job commit và đọc lại trong khoá (BUG-005): PATCH đang ghi
+                // ⇒ chờ PATCH commit rồi đọc bản mới; PATCH tới sau ⇒ chờ job commit rồi huỷ job (trip_changed).
+                Trip trip = trips.lockForPlanning(account, tripId);
+                UUID running = jobs.findActiveByTripId(trip.id()).map(PlanJobEntity::getId).orElse(null);
+                if (running != null) {
+                    throw new ApiException(ErrorCode.PLANNER_JOB_ALREADY_RUNNING, Map.of("activeJobId", running));
+                }
                 options.deleteByTripId(trip.id());
-                return jobs.saveAndFlush(PlanJobEntity.queued(jobId, trip.id(),
+                PlanJob job = jobs.saveAndFlush(PlanJobEntity.queued(jobId, trip.id(),
                         clock.instant().truncatedTo(ChronoUnit.MICROS))).toDomain();
+                return new Created(job, trip);
             });
         } catch (DataIntegrityViolationException e) {
             // Thua cuộc đua với request khác: giao dịch ngoài (nếu có) đã huỷ ⇒ đọc job đang chạy ở giao dịch mới.
             UUID active = requiresNew.execute(
-                    s -> jobs.findActiveByTripId(trip.id()).map(PlanJobEntity::getId).orElse(null));
+                    s -> jobs.findActiveByTripId(UUID.fromString(tripId)).map(PlanJobEntity::getId).orElse(null));
             if (active == null) {
                 throw e;
             }
             throw new ApiException(ErrorCode.PLANNER_JOB_ALREADY_RUNNING, Map.of("activeJobId", active));
         }
+        Trip trip = created.trip();
         log.info("plan job created jobId={} tripId={}", jobId, trip.id());
+        // Runner lập kế hoạch từ đúng bản chuyến đi đã đọc trong khoá.
         submitAfterCommit(() -> runner.submit(jobId, account, trip));
-        return job;
+        return created.job();
     }
 
     /**

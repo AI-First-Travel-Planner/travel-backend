@@ -14,6 +14,11 @@ public interface TripRepository extends JpaRepository<TripEntity, UUID> {
     /** Lọc theo tài khoản ngay trong truy vấn (R-03) — không đọc rồi so sau. */
     Optional<TripEntity> findByIdAndAccountId(UUID id, UUID accountId);
 
+    /** Như trên nhưng khoá dòng ({@code FOR UPDATE}) tới hết giao dịch hiện tại — tạo job từ đúng bản chuyến đi (BUG-005). */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from TripEntity t where t.id = :id and t.accountId = :accountId")
+    Optional<TripEntity> lockByIdAndAccountId(@Param("id") UUID id, @Param("accountId") UUID accountId);
+
     /**
      * Một trang chuyến đi của tài khoản, sửa gần nhất trước (CQ-TR-02); {@code id} giảm dần khi {@code updatedAt}
      * trùng để phân trang ổn định. Dùng {@code offset} thô của contract, không quy đổi sang số trang.
