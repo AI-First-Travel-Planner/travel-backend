@@ -1,0 +1,133 @@
+package com.aitravelplanner.itinerary.api;
+
+import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
+import com.jayway.jsonpath.JsonPath;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.UUID;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Dựng chuyến đi, job {@code succeeded} và phương án chờ chọn cho IT của TASK-016. */
+final class ItineraryTestSupport {
+
+    static final String DA_NANG = "01900000-0000-7000-8000-000000000002";
+    /** Địa điểm mock Đà Nẵng (TASK-008 §5.3): 01 mở 08–17 giá 120.000; 02 giờ chưa biết giá 50.000; 04 thiếu giá. */
+    static final String P01 = "01900000-0000-7000-8000-0000000e0201";
+    static final String P02 = "01900000-0000-7000-8000-0000000e0202";
+    static final String P04 = "01900000-0000-7000-8000-0000000e0204";
+    static final MediaType MERGE_PATCH = MediaType.parseMediaType("application/merge-patch+json");
+
+    private ItineraryTestSupport() {
+    }
+
+    static MockHttpServletRequestBuilder authed(MockHttpServletRequestBuilder b, String token) {
+        return b.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+    }
+
+    static LocalDate start() {
+        return LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(10);
+    }
+
+    /** Chuyến đi 2 ngày Đà Nẵng, 2 người, bắt đầu sau 10 ngày. */
+    static String createTrip(MockMvc mvc, String token) throws Exception {
+        String json = "{\"destinationIds\":[\"" + DA_NANG + "\"],\"startDate\":\"" + start() + "\",\"endDate\":\""
+                + start().plusDays(1) + "\",\"budgetVnd\":9000000,\"travelerCount\":2}";
+        String response = mvc.perform(authed(post(ApiPaths.TRIP_TRIPS), token)
+                        .header(IdempotencyInterceptor.HEADER, UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(response, "$.data.id");
+    }
+
+    static UUID insertJob(JdbcTemplate jdbc, String tripId, String status) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO plan_job (id, trip_id, kind, status, created_at) VALUES (?, ?, 'initial', ?, now())",
+                id, UUID.fromString(tripId), status);
+        return id;
+    }
+
+    /** Một hoạt động của bản chụp: {@code day} 1 hoặc 2, giờ {@code HH:mm}. */
+    record Act(UUID id, int day, String placeId, String start, String end) {
+        static Act of(int day, String placeId, String start, String end) {
+            return new Act(UUID.randomUUID(), day, placeId, start, end);
+        }
+    }
+
+    /** Chèn phương án {@code rank} vào job; trả id phương án. Bản chụp đúng shape {@code PlanOptionSnapshotFactory}. */
+    static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts) {
+        UUID id = UUID.randomUUID();
+        StringBuilder days = new StringBuilder();
+        for (int d = 1; d <= 2; d++) {
+            LocalDate date = start().plusDays(d - 1L);
+            StringBuilder as = new StringBuilder();
+            for (Act a : acts) {
+                if (a.day() != d) {
+                    continue;
+                }
+                if (!as.isEmpty()) {
+                    as.append(',');
+                }
+                as.append("{\"id\":\"").append(a.id()).append("\",\"date\":\"").append(date)
+                        .append("\",\"startTime\":\"").append(a.start()).append("\",\"endTime\":\"").append(a.end())
+                        .append("\",\"place\":{\"id\":\"").append(a.placeId())
+                        .append("\",\"type\":\"attraction\"},\"isPinned\":false,\"isManuallyEdited\":false,\"warnings\":[]}");
+            }
+            if (d > 1) {
+                days.append(',');
+            }
+            days.append("{\"date\":\"").append(date).append("\",\"dayIndex\":").append(d)
+                    .append(",\"destinationId\":\"").append(DA_NANG)
+                    .append("\",\"isIntercityTravelDay\":false,\"activities\":[").append(as)
+                    .append("],\"legs\":[],\"diningOptions\":[]}");
+        }
+        String snapshot = "{\"violations\":[],\"calendarDays\":2,\"timezone\":\"Asia/Ho_Chi_Minh\",\"days\":[" + days
+                + "],\"unscheduledSuggestions\":[],\"lodgingOptions\":[],\"costEstimate\":{}}";
+        jdbc.update("INSERT INTO plan_option (id, job_id, rank, kind, snapshot, created_at) "
+                + "VALUES (?, ?, ?, ?, ?::jsonb, now())", id, jobId, rank, kind, snapshot);
+        return id;
+    }
+
+    static MockHttpServletRequestBuilder select(String tripId, String token, String key, Object jobId,
+                                                Object optionId) {
+        String body = "{" + (jobId == null ? "" : "\"jobId\":\"" + jobId + "\"")
+                + (jobId != null && optionId != null ? "," : "")
+                + (optionId == null ? "" : "\"optionId\":\"" + optionId + "\"") + "}";
+        return authed(post(ApiPaths.ITINERARY_TRIP_SELECTION, tripId), token)
+                .header(IdempotencyInterceptor.HEADER, key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body);
+    }
+
+    static MockHttpServletRequestBuilder getItinerary(String tripId, String token) {
+        return authed(get(ApiPaths.ITINERARY_TRIP_ITINERARY, tripId), token);
+    }
+
+    static MockHttpServletRequestBuilder getTrip(String tripId, String token) {
+        return authed(get(ApiPaths.TRIP_TRIP_BY_ID, tripId), token);
+    }
+
+    static MockHttpServletRequestBuilder patchTrip(String tripId, String token, String json) {
+        return authed(patch(ApiPaths.TRIP_TRIP_BY_ID, tripId), token)
+                .contentType(MERGE_PATCH)
+                .content(json);
+    }
+
+    static int count(JdbcTemplate jdbc, String sql, Object... args) {
+        Integer n = jdbc.queryForObject(sql, Integer.class, args);
+        return n == null ? 0 : n;
+    }
+}
