@@ -50,7 +50,13 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
         if (token != null) {
             try {
                 VerifiedIdentity identity = identityProvider.verify(token);
-                SessionGuard.Status status = sessions.statusOf(token, identity.subject());
+                SessionGuard.Status status;
+                try {
+                    status = sessions.statusOf(token, identity.subject());
+                } catch (RuntimeException e) {
+                    // CSDL không kiểm được phiên ⇒ 503 có envelope, đường dẫn công khai vẫn qua (review TASK-017).
+                    throw new IdentityVerificationException(IdentityVerificationException.Reason.UNAVAILABLE, e);
+                }
                 // Token đã đăng xuất ⇒ 401 mọi nơi; danh tính đã xoá ⇒ chỉ còn gọi lại DELETE /account/me (TASK-017).
                 if (status == SessionGuard.Status.TOKEN_REVOKED
                         || (status == SessionGuard.Status.IDENTITY_DELETED && !isAccountDeletion(request))) {

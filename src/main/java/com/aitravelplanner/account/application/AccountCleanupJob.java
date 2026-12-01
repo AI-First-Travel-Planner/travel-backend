@@ -29,10 +29,20 @@ public class AccountCleanupJob {
     @Scheduled(cron = "${app.account.cleanup-cron:0 17 * * * *}")
     public void run() {
         Instant now = clock.instant();
-        Integer tokens = tx.execute(s -> store.deleteExpiredRevocations(now));
-        Integer logs = tx.execute(s -> store.purgeDeletionLogs(now));
+        Integer tokens = step("revoked tokens", () -> tx.execute(s -> store.deleteExpiredRevocations(now)));
+        Integer logs = step("deletion logs", () -> tx.execute(s -> store.purgeDeletionLogs(now)));
         if ((tokens != null && tokens > 0) || (logs != null && logs > 0)) {
             log.info("account cleanup revokedTokens={} deletionLogs={}", tokens, logs);
+        }
+    }
+
+    /** Mỗi bước độc lập: một bước lỗi không chặn bước kia (review TASK-017). */
+    private static Integer step(String name, java.util.function.Supplier<Integer> work) {
+        try {
+            return work.get();
+        } catch (RuntimeException e) {
+            log.warn("account cleanup step failed: {} ({})", name, e.getClass().getSimpleName());
+            return 0;
         }
     }
 }

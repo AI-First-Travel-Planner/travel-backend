@@ -69,9 +69,8 @@ public class AccountDeletionService {
                 return store.findDeletion(accountHash);
             }
             Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
-            UUID logId = UuidV7.next();
             int keys = idempotency.deleteForSubject(subject);
-            store.insertDeletion(logId, accountHash, "app", now, now.plus(LOG_RETENTION));
+            UUID logId = store.insertDeletion(UuidV7.next(), accountHash, "app", now, now.plus(LOG_RETENTION));
             accounts.deleteNow(account.get().getId());
             log.info("account data deleted deletionLogId={} idempotencyKeys={}", logId, keys);
             return Optional.of(new AccountSessionStore.Deletion(logId, now, null));
