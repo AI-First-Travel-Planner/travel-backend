@@ -108,7 +108,7 @@ public class IdempotencyInterceptor implements HandlerInterceptor {
     private static String scope(HttpServletRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof AuthenticatedIdentity identity) {
-            return "sub:" + identity.subject();
+            return IdempotencyService.subjectScope(identity.subject());
         }
         return "ip:" + request.getRemoteAddr();
     }

@@ -41,6 +41,25 @@ public class FirebaseIdentityProvider implements IdentityProvider {
         return toIdentity(token.getUid(), token.getEmail(), token.isEmailVerified(), token.getClaims());
     }
 
+    @Override
+    public void deleteUser(String subject) {
+        try {
+            firebaseAuth.deleteUser(subject);
+        } catch (FirebaseAuthException e) {
+            if (isAlreadyDeleted(e.getAuthErrorCode())) {
+                return;
+            }
+            throw new IdentityUnavailableException("IdP delete failed: " + e.getAuthErrorCode(), e);
+        } catch (RuntimeException e) {
+            throw new IdentityUnavailableException("IdP delete failed", e);
+        }
+    }
+
+    /** Danh tính không còn ở IdP ⇒ bước xoá coi như xong (TASK-017 FR-T017-6). */
+    static boolean isAlreadyDeleted(AuthErrorCode code) {
+        return code == AuthErrorCode.USER_NOT_FOUND;
+    }
+
     static Reason reasonFor(AuthErrorCode code) {
         if (code == AuthErrorCode.EXPIRED_ID_TOKEN) {
             return Reason.EXPIRED;

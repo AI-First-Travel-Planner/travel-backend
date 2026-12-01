@@ -12,4 +12,12 @@ public interface IdentityProvider {
      * @throws IdentityVerificationException khi token bị từ chối
      */
     VerifiedIdentity verify(String idToken);
+
+    /**
+     * Xoá danh tính ở IdP (xoá tài khoản — {@code account-api.md} §2.9 bước 3, TASK-017). Danh tính không còn ⇒ coi là
+     * xong, gọi lại an toàn.
+     *
+     * @throws IdentityUnavailableException khi IdP không xoá được
+     */
+    void deleteUser(String subject);
 }

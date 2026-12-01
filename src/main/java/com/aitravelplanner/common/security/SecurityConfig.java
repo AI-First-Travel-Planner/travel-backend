@@ -31,7 +31,8 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, IdentityProvider identityProvider,
-                                                      ApiAuthenticationEntryPoint entryPoint) throws Exception {
+                                                      ApiAuthenticationEntryPoint entryPoint,
+                                                      org.springframework.beans.factory.ObjectProvider<SessionGuard> sessions) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -44,7 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .requestMatchers(HttpMethod.GET, ApiPaths.ACCOUNT_LEGAL).permitAll()
                         .anyRequest().authenticated())
-                .addFilterBefore(new BearerTokenAuthenticationFilter(identityProvider),
+                .addFilterBefore(new BearerTokenAuthenticationFilter(identityProvider, sessions.getIfAvailable(() -> SessionGuard.NONE)),
                         AnonymousAuthenticationFilter.class);
         return http.build();
     }

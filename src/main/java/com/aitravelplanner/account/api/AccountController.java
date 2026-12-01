@@ -21,9 +21,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class AccountController {
 
     private final AccountService accountService;
+    private final com.aitravelplanner.account.application.SignOutService signOut;
+    private final com.aitravelplanner.account.application.AccountDeletionService deletion;
 
-    public AccountController(AccountService accountService) {
+    public AccountController(AccountService accountService,
+                             com.aitravelplanner.account.application.SignOutService signOut,
+                             com.aitravelplanner.account.application.AccountDeletionService deletion) {
         this.accountService = accountService;
+        this.signOut = signOut;
+        this.deletion = deletion;
     }
 
     /** 201 tạo mới · 200 tài khoản của {@code sub} đã có (AC-F01.6). */
@@ -41,5 +47,26 @@ public class AccountController {
     @GetMapping(ApiPaths.ACCOUNT_ME)
     public ApiResponse<AccountResponse> me(@AuthenticationPrincipal AuthenticatedIdentity identity) {
         return ApiResponse.ok(AccountResponse.from(accountService.getAndSync(identity)));
+    }
+
+    /** {@code account-api.md} §2.6 (TASK-017): thu hồi đúng token đang trình. Không cần {@code Idempotency-Key}. */
+    @PostMapping(ApiPaths.ACCOUNT_SIGN_OUT)
+    public ApiResponse<com.aitravelplanner.account.api.dto.SignOutResponse> signOut(
+            @CurrentAccount com.aitravelplanner.account.domain.AccountRef account,
+            @org.springframework.web.bind.annotation.RequestHeader(org.springframework.http.HttpHeaders.AUTHORIZATION)
+            String authorization) {
+        String token = com.aitravelplanner.common.security.BearerTokenAuthenticationFilter.bearerToken(authorization);
+        return ApiResponse.ok(new com.aitravelplanner.account.api.dto.SignOutResponse(signOut.signOut(account, token)));
+    }
+
+    /**
+     * {@code account-api.md} §2.9 (TASK-017). {@link AllowUnregistered}: gọi lại sau khi dữ liệu đã xoá (tài khoản không
+     * còn) phải chạy tiếp bước xoá danh tính IdP; danh tính chưa từng đăng ký ⇒ service trả {@code 403}.
+     */
+    @org.springframework.web.bind.annotation.DeleteMapping(ApiPaths.ACCOUNT_ME)
+    @AllowUnregistered
+    public ApiResponse<com.aitravelplanner.account.api.dto.AccountDeletedResponse> delete(
+            @AuthenticationPrincipal AuthenticatedIdentity identity) {
+        return ApiResponse.ok(new com.aitravelplanner.account.api.dto.AccountDeletedResponse(deletion.delete(identity)));
     }
 }

@@ -1,5 +1,8 @@
 package com.aitravelplanner.common.security;
 
+import com.aitravelplanner.common.api.ApiPaths;
+import org.springframework.http.HttpMethod;
+
 import com.aitravelplanner.integrations.identity.IdentityProvider;
 import com.aitravelplanner.integrations.identity.IdentityVerificationException;
 import com.aitravelplanner.integrations.identity.VerifiedIdentity;
@@ -29,9 +32,15 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final IdentityProvider identityProvider;
+    private final SessionGuard sessions;
 
     public BearerTokenAuthenticationFilter(IdentityProvider identityProvider) {
+        this(identityProvider, SessionGuard.NONE);
+    }
+
+    public BearerTokenAuthenticationFilter(IdentityProvider identityProvider, SessionGuard sessions) {
         this.identityProvider = identityProvider;
+        this.sessions = sessions;
     }
 
     @Override
@@ -41,6 +50,12 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
         if (token != null) {
             try {
                 VerifiedIdentity identity = identityProvider.verify(token);
+                SessionGuard.Status status = sessions.statusOf(token, identity.subject());
+                // Token đã đăng xuất ⇒ 401 mọi nơi; danh tính đã xoá ⇒ chỉ còn gọi lại DELETE /account/me (TASK-017).
+                if (status == SessionGuard.Status.TOKEN_REVOKED
+                        || (status == SessionGuard.Status.IDENTITY_DELETED && !isAccountDeletion(request))) {
+                    throw new IdentityVerificationException(IdentityVerificationException.Reason.REVOKED);
+                }
                 SecurityContext context = SecurityContextHolder.createEmptyContext();
                 context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
                         AuthenticatedIdentity.from(identity), null, List.of()));
@@ -52,8 +67,13 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
+    private static boolean isAccountDeletion(HttpServletRequest request) {
+        return HttpMethod.DELETE.matches(request.getMethod())
+                && ApiPaths.ACCOUNT_ME.equals(request.getRequestURI().substring(request.getContextPath().length()));
+    }
+
     /** {@code null} khi thiếu header, không phải Bearer, hoặc Bearer rỗng ⇒ coi là thiếu token. */
-    static String bearerToken(String header) {
+    public static String bearerToken(String header) {
         if (header == null || header.length() <= BEARER_PREFIX.length()
                 || !header.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length())) {
             return null;
