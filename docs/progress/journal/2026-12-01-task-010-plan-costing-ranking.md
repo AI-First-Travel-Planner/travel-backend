@@ -13,3 +13,5 @@
   - WHEN xếp hạng ≤3 phương án THE SYSTEM SHALL xếp không vượt trước vượt; không vượt ⇒ tổng cao trước; vượt ⇒ vượt ít trước; bằng nhau ⇒ ít `notIncluded` trước, rồi thứ tự sinh.
 - Khác nhánh cũ: `parking` khi dùng xe cá nhân là `unknown` (nhánh cũ ra `known` 0 khi không có giá gửi xe); kiểu enum có `value()` snake_case giống `Place`; `calculatedAt` nhận vào như tham số thay cho `Clock`.
 - Ngoài phạm vi: chi phí chặng liên tỉnh (CQ-IT-04) — chưa cộng vào `transport`.
+- Bằng chứng DoD: `./gradlew clean build` xanh — 33 suite, 246 test, 0 lỗi (Docker + Testcontainers PostGIS); test riêng TASK-010: `CostCalculatorTest` 15, `PlanRankerTest` 8.
+- Chưa có: review, `registry.md` không đổi (task không có endpoint).
