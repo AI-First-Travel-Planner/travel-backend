@@ -77,4 +77,42 @@ class PlanOptionSnapshotFactoryTest {
         assertThat(lodging.get("amountVnd").isNull()).isTrue();
         assertThat(cost.get("calculatedAt").asText()).isEqualTo("2026-12-01T02:00:00Z");
     }
+    /** TASK-012 FR-T012-6 · {@code itinerary-api.md} v0.3 §3.6: ngày liên tỉnh có một chặng intercity, phương tiện null. */
+    @Test
+    void intercityDay_hasOneIntercityLeg_transportModeNull_unknownMetrics() throws Exception {
+        PlanningInput in = input(9_000_000L, 3, DA_NANG, PipelineFixtures.HOI_AN);
+        GeneratedOption option = new PlanPipeline(placeService(), new MockPlannerModel(), 15)
+                .run(in, s -> { }, ids()).options().get(0);
+        Map<UUID, Place> places = new LinkedHashMap<>();
+        new MockPlaceSource().placesOf(DA_NANG).forEach(p -> places.put(p.id(), p));
+        new MockPlaceSource().placesOf(PipelineFixtures.HOI_AN).forEach(p -> places.put(p.id(), p));
+
+        JsonNode root = JSON.readTree(new PlanOptionSnapshotFactory(JSON).toJson(option, in, places));
+
+        assertThat(root.get("days").get(0).get("legs").isEmpty()).isTrue();
+        assertThat(root.get("days").get(1).get("legs").isEmpty()).isTrue();
+        JsonNode day3 = root.get("days").get(2);
+        assertThat(day3.get("isIntercityTravelDay").asBoolean()).isTrue();
+        assertThat(day3.get("legs")).hasSize(1);
+        JsonNode leg = day3.get("legs").get(0);
+        assertThat(leg.fieldNames()).toIterable().containsExactlyInAnyOrder("id", "scope", "fromActivityId",
+                "toActivityId", "fromDestinationId", "toDestinationId", "transportMode", "duration", "distance",
+                "cost", "source", "routeStatus");
+        assertThat(leg.get("scope").asText()).isEqualTo("intercity");
+        assertThat(leg.get("fromActivityId").isNull()).isTrue();
+        assertThat(leg.get("toActivityId").isNull()).isTrue();
+        assertThat(leg.get("fromDestinationId").asText()).isEqualTo(DA_NANG.toString());
+        assertThat(leg.get("toDestinationId").asText()).isEqualTo(PipelineFixtures.HOI_AN.toString());
+        assertThat(leg.get("transportMode").isNull()).isTrue();
+        assertThat(leg.get("duration").get("minutes").isNull()).isTrue();
+        assertThat(leg.get("duration").get("status").asText()).isEqualTo("unknown");
+        assertThat(leg.get("distance").get("meters").isNull()).isTrue();
+        assertThat(leg.get("distance").get("status").asText()).isEqualTo("unknown");
+        assertThat(leg.get("cost").get("amountVnd").isNull()).isTrue();
+        assertThat(leg.get("cost").get("status").asText()).isEqualTo("unknown");
+        assertThat(leg.get("source").get("name").asText()).isEqualTo("Chưa có dữ liệu tuyến");
+        assertThat(leg.get("source").get("isEstimate").asBoolean()).isTrue();
+        assertThat(leg.get("source").get("updatedAt").isNull()).isTrue();
+        assertThat(leg.get("routeStatus").asText()).isEqualTo("unavailable");
+    }
 }
