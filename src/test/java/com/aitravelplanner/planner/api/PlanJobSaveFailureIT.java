@@ -41,6 +41,9 @@ class PlanJobSaveFailureIT {
     @Autowired
     PlanJobRunner runner;
 
+    @Autowired
+    com.aitravelplanner.planner.application.PlanJobRecovery recovery;
+
     @BeforeEach
     @AfterEach
     void reset() {
@@ -104,6 +107,25 @@ class PlanJobSaveFailureIT {
         assertThat(r.get("failure_code")).isNull();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM plan_option WHERE job_id = ?", Integer.class, job))
                 .isZero();
+    }
+
+    /**
+     * Review: lưu kết quả lỗi và CSDL cũng không ghi được {@code failed} ⇒ job còn {@code running}. Quét định kỳ đánh
+     * dấu job quá ngưỡng (timeout + biên) là {@code failed} để chuyến đi không bị chặn tới khi khởi động lại.
+     */
+    @Test
+    void staleRunningJob_sweptToFailed_freshJobUntouched() throws Exception {
+        String tripA = createTrip(mvc, TOKEN_USER_A, 9_000_000L);
+        String tripB = createTrip(mvc, TOKEN_USER_A, 9_000_000L);
+        UUID stale = insertJob(jdbc, tripA, "running");
+        jdbc.update("UPDATE plan_job SET created_at = now() - interval '10 minutes' WHERE id = ?", stale);
+        UUID fresh = insertJob(jdbc, tripB, "running");
+
+        recovery.sweepStale();
+
+        assertThat(row(stale).get("status")).isEqualTo("failed");
+        assertThat(row(stale).get("failure_code")).isEqualTo("PLANNER_INTERNAL_ERROR");
+        assertThat(row(fresh).get("status")).isEqualTo("running");
     }
 
     static void await(CountDownLatch latch) {
