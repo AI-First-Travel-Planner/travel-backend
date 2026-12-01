@@ -82,6 +82,21 @@ public class TripService {
                 .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND)));
     }
 
+    /**
+     * Đọc chuyến đi và khoá dòng tới hết giao dịch của người gọi (TASK-012, BUG-005): dùng khi tạo lượt lập kế hoạch để
+     * không đua với {@link #update}. Phải gọi trong giao dịch đang mở. Không có / của người khác ⇒ {@code TRIP_NOT_FOUND}.
+     */
+    public Trip lockForPlanning(AccountRef account, String tripId) {
+        UUID id = parseId(tripId);
+        Map<UUID, String> names = names(destinations.all());
+        // MANDATORY: gọi ngoài giao dịch thì khoá nhả ngay khi trả về, mất bảo đảm thứ tự (review BUG-005) ⇒ báo lỗi.
+        TransactionTemplate mandatory = new TransactionTemplate(java.util.Objects.requireNonNull(tx.getTransactionManager()));
+        mandatory.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_MANDATORY);
+        return mandatory.execute(s -> trips.lockByIdAndAccountId(id, account.id())
+                .map(e -> e.toDomain(names))
+                .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND)));
+    }
+
     /** Một trang chuyến đi của tài khoản, sửa gần nhất trước (CQ-TR-02). */
     public Page list(AccountRef account, int limit, int offset) {
         Map<UUID, String> names = names(destinations.all());

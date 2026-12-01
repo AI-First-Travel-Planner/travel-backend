@@ -56,4 +56,10 @@ public interface PlanJobRepository extends JpaRepository<PlanJobEntity, UUID> {
     @Query("update PlanJobEntity j set j.status = 'failed', j.stage = null, j.failureCode = :code, "
             + "j.finishedAt = :now where j.status in ('queued', 'running')")
     int failAllActive(@Param("code") String code, @Param("now") Instant now);
+
+    /** Job còn {@code queued}/{@code running} tạo trước {@code before} ⇒ {@code failed} (quét định kỳ, BUG-004). */
+    @Modifying
+    @Query("update PlanJobEntity j set j.status = 'failed', j.stage = null, j.failureCode = :code, "
+            + "j.finishedAt = :now where j.status in ('queued', 'running') and j.createdAt < :before")
+    int failStale(@Param("code") String code, @Param("before") Instant before, @Param("now") Instant now);
 }
