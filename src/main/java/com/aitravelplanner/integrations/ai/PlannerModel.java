@@ -1,0 +1,81 @@
+package com.aitravelplanner.integrations.ai;
+
+import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.common.domain.TransportMode;
+import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.place.domain.Place.PlaceType;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Cửa duy nhất tới nhà cung cấp AI sinh phương án (FR-AI-01, rule 03 luật 1). Schema vào/ra theo TASK-011 §5.1, §5.2
+ * (FR-AI-02): AI chỉ chọn ID địa điểm theo ngày → buổi; giờ, hợp lệ, chi phí, xếp hạng do code tính.
+ */
+public interface PlannerModel {
+
+    /**
+     * @throws PlannerModelException khi lỗi gọi dịch vụ (mạng, 5xx, quá giờ)
+     */
+    PlannerResponse plan(PlannerRequest request);
+
+    /**
+     * Yêu cầu gửi AI — chỉ cột "Gửi" của {@code itinerary-api.md} §3.11. Không có email, mã tài khoản, mã danh tính,
+     * tuổi, phong cách, id chuyến đi.
+     */
+    record PlannerRequest(List<Destination> destinations, LocalDate startDate, LocalDate endDate, int calendarDays,
+                          List<Day> days, long budgetVnd, int travelerCount, List<Interest> interests,
+                          boolean usePopularPlaces, TransportMode transportMode, List<Candidate> candidates) {
+
+        public PlannerRequest {
+            destinations = List.copyOf(destinations);
+            days = List.copyOf(days);
+            interests = List.copyOf(interests);
+            candidates = List.copyOf(candidates);
+        }
+    }
+
+    record Destination(UUID destinationId, String name, int order) {
+    }
+
+    /** Khung giờ của ngày; {@code windowStart = windowEnd = null} khi ngày không có giờ để xếp. */
+    record Day(int dayIndex, LocalDate date, UUID destinationId, LocalTime windowStart, LocalTime windowEnd) {
+    }
+
+    /**
+     * Một địa điểm ứng viên. Thiếu dữ liệu ⇒ {@code null}, không thay bằng 0.
+     *
+     * @param openingHours giờ mở cửa theo tuần, {@code null} khi chưa biết
+     */
+    record Candidate(UUID id, UUID destinationId, String name, PlaceType type, List<Interest> interestTags,
+                     List<Place.DayHours> openingHours, Integer visitDurationMinutes, Long priceVnd) {
+    }
+
+    /** Đầu ra AI (§5.2). Field lạ — kể cả cờ hợp lệ AI tự báo — bị bỏ qua. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record PlannerResponse(List<OptionChoice> options) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record OptionChoice(List<DayChoice> days) {
+    }
+
+    /** Thứ tự trong ngày = sáng → chiều → tối, giữ thứ tự trong từng buổi. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record DayChoice(int dayIndex, List<UUID> morning, List<UUID> afternoon, List<UUID> evening) {
+    }
+
+    class PlannerModelException extends RuntimeException {
+
+        public PlannerModelException(String message) {
+            super(message);
+        }
+
+        public PlannerModelException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+}
