@@ -143,6 +143,13 @@ public enum ErrorCode {
     PLANNER_JOB_ALREADY_RUNNING(HttpStatus.CONFLICT,
             "Chuyến đi đang được tạo lịch trình, vui lòng chờ.",
             "An itinerary is already being generated for this trip."),
+    // TASK-012
+    PLANNER_JOB_NOT_COMPLETED(HttpStatus.CONFLICT,
+            "Lịch trình chưa tạo xong.",
+            "The job has not completed yet."),
+    PLANNER_OPTIONS_DISCARDED(HttpStatus.GONE,
+            "Các phương án này không còn. Vui lòng mở lại chuyến đi.",
+            "These options are no longer available. Please reopen the trip."),
 
     // --- itinerary-api.md v0.1 §4.2: mã thất bại của job, trả trong PlanJob.failure (response 200), không phải lỗi HTTP ---
     PLANNER_AI_UNAVAILABLE(HttpStatus.OK,

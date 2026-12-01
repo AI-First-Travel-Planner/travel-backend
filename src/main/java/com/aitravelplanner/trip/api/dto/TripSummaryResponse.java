@@ -19,10 +19,15 @@ public record TripSummaryResponse(UUID id, List<TripResponse.Stop> destinations,
                                   Instant updatedAt) {
 
     public static TripSummaryResponse from(Trip t) {
+        return from(t, null);
+    }
+
+    public static TripSummaryResponse from(Trip t, com.aitravelplanner.trip.domain.PlanningSummary planning) {
         return new TripSummaryResponse(t.id(),
                 t.destinations().stream().map(s -> new TripResponse.Stop(s.destinationId(), s.name(), s.order()))
                         .toList(),
-                t.startDate(), t.endDate(), t.calendarDays(), t.budgetVnd(), false, t.itineraryMismatch(), null,
+                t.startDate(), t.endDate(), t.calendarDays(), t.budgetVnd(), false, t.itineraryMismatch(),
+                TripResponse.PlanningSummary.of(planning),
                 t.updatedAt());
     }
 

@@ -56,6 +56,26 @@ public class PlanOptionEntity implements Persistable<UUID> {
         return e;
     }
 
+    public UUID getJobId() {
+        return jobId;
+    }
+
+    public int getRank() {
+        return rank;
+    }
+
+    public String getKind() {
+        return kind;
+    }
+
+    public String getSnapshot() {
+        return snapshot;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     @PostLoad
     @PostPersist
     void markNotNew() {

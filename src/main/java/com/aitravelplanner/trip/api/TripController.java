@@ -14,6 +14,7 @@ import com.aitravelplanner.trip.api.dto.TripResponse;
 import com.aitravelplanner.trip.api.dto.TripSummaryResponse;
 import com.aitravelplanner.trip.application.DestinationService;
 import com.aitravelplanner.trip.application.TripService;
+import com.aitravelplanner.trip.domain.Trip;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -75,14 +76,16 @@ public class TripController {
             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int limit,
             @RequestParam(defaultValue = "0") @Min(0) int offset) {
         TripService.Page page = trips.list(account, limit, offset);
-        return ApiResponse.page(page.items().stream().map(TripSummaryResponse::from).toList(),
+        java.util.Map<UUID, com.aitravelplanner.trip.domain.PlanningSummary> planning = trips.planningOfAll(page.items());
+        return ApiResponse.page(page.items().stream().map(t -> TripSummaryResponse.from(t, planning.get(t.id()))).toList(),
                 new ApiResponse.Pagination(page.limit(), page.offset(), page.total()));
     }
 
     /** {@code tripId} nhận dạng chuỗi để id hỏng cũng ra {@code 404 TRIP_NOT_FOUND}, không phải {@code 400}. */
     @GetMapping(ApiPaths.TRIP_TRIP_BY_ID)
     public ApiResponse<TripResponse> get(@CurrentAccount AccountRef account, @PathVariable String tripId) {
-        return ApiResponse.ok(TripResponse.from(trips.get(account, tripId)));
+        Trip trip = trips.get(account, tripId);
+        return ApiResponse.ok(TripResponse.from(trip, trips.planningOf(trip.id())));
     }
 
     /**
@@ -92,7 +95,8 @@ public class TripController {
     @PatchMapping(value = ApiPaths.TRIP_TRIP_BY_ID, consumes = MERGE_PATCH_JSON)
     public ApiResponse<TripResponse> update(@CurrentAccount AccountRef account, @PathVariable String tripId,
                                             @RequestBody JsonNode body) {
-        return ApiResponse.ok(TripResponse.from(trips.update(account, tripId, TripPatchRequest.parse(body))));
+        Trip trip = trips.update(account, tripId, TripPatchRequest.parse(body));
+        return ApiResponse.ok(TripResponse.from(trip, trips.planningOf(trip.id())));
     }
 
     /** Không có {@code Idempotency-Key}: gọi lại ⇒ {@code 404 TRIP_NOT_FOUND}, App coi là đã xoá (§2.6). */

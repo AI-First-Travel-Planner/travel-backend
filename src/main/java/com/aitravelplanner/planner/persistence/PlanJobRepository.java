@@ -36,6 +36,21 @@ public interface PlanJobRepository extends JpaRepository<PlanJobEntity, UUID> {
             + "j.finishedAt = :now where j.id = :id and j.status in ('queued', 'running')")
     int markFailed(@Param("id") UUID id, @Param("code") String code, @Param("now") Instant now);
 
+    /**
+     * Lượt tạo chưa kết thúc vòng đời của các chuyến đi (TASK-012): {@code queued}/{@code running}, hoặc
+     * {@code succeeded} còn phương án chờ chọn — mới nhất trước.
+     */
+    @Query("select j from PlanJobEntity j where j.tripId in :tripIds and (j.status in ('queued', 'running') "
+            + "or (j.status = 'succeeded' and exists (select 1 from PlanOptionEntity o where o.jobId = j.id))) "
+            + "order by j.createdAt desc")
+    java.util.List<PlanJobEntity> findOpenByTripIds(@Param("tripIds") java.util.Collection<UUID> tripIds);
+
+    /** Sửa chuyến đi (TASK-012, AC-BE-18.5): job đang chạy ⇒ {@code cancelled} {@code trip_changed}. */
+    @Modifying
+    @Query("update PlanJobEntity j set j.status = 'cancelled', j.stage = null, j.cancelReason = 'trip_changed', "
+            + "j.finishedAt = :now where j.tripId = :tripId and j.status in ('queued', 'running')")
+    int cancelActive(@Param("tripId") UUID tripId, @Param("now") Instant now);
+
     /** Khởi động lại tiến trình (ADR-E02 §3): mọi job đang chạy thành {@code failed}. */
     @Modifying
     @Query("update PlanJobEntity j set j.status = 'failed', j.stage = null, j.failureCode = :code, "

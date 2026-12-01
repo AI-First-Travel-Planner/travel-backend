@@ -1,0 +1,161 @@
+package com.aitravelplanner.planner.api;
+
+import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.support.TestData;
+import com.aitravelplanner.support.WebLayerTest;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
+import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_B;
+import static com.aitravelplanner.planner.api.PlanJobTestSupport.authed;
+import static com.aitravelplanner.planner.api.PlanJobTestSupport.awaitFinished;
+import static com.aitravelplanner.planner.api.PlanJobTestSupport.createJob;
+import static com.aitravelplanner.planner.api.PlanJobTestSupport.createTrip;
+import static com.aitravelplanner.planner.api.PlanJobTestSupport.insertJob;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** TASK-012 · FR-T012-1, 2 · AC-T012-1 → 3 — {@code GET /planner/plan-jobs/{jobId}/options}. */
+@WebLayerTest
+class ListPlanOptionsIT {
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @BeforeEach
+    @AfterEach
+    void reset() {
+        TestData.reset(jdbc);
+    }
+
+    MockHttpServletResponse options(String jobId, String token, String query) throws Exception {
+        return mvc.perform(authed(get(ApiPaths.PLANNER_PLAN_JOB_OPTIONS + query, jobId), token))
+                .andReturn().getResponse();
+    }
+
+    String succeededJob(String tripId) throws Exception {
+        String body = mvc.perform(createJob(tripId, TOKEN_USER_A, UUID.randomUUID().toString()))
+                .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
+        String jobId = JsonPath.read(body, "$.data.id");
+        String done = awaitFinished(mvc, jobId, TOKEN_USER_A);
+        assertThat((String) JsonPath.read(done, "$.data.status")).isEqualTo("succeeded");
+        return jobId;
+    }
+
+    static String code(MockHttpServletResponse r) throws Exception {
+        return JsonPath.read(r.getContentAsString(), "$.error.code");
+    }
+
+    @Test
+    void succeededJob_optionsByRank_allPlanOptionFields() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L));
+        int optionCount = jdbc.queryForObject("SELECT option_count FROM plan_job WHERE id = ?", Integer.class,
+                UUID.fromString(jobId));
+
+        MockHttpServletResponse r = options(jobId, TOKEN_USER_A, "");
+
+        assertThat(r.getStatus()).isEqualTo(200);
+        String json = r.getContentAsString();
+        List<Map<String, Object>> data = JsonPath.read(json, "$.data");
+        assertThat(data).hasSize(optionCount);
+        assertThat(data).extracting(o -> o.get("rank")).isSorted()
+                .containsExactlyElementsOf(java.util.stream.IntStream.rangeClosed(1, optionCount).boxed().toList());
+        assertThat(data.get(0).keySet()).containsExactlyInAnyOrder("id", "jobId", "rank", "kind", "violations",
+                "calendarDays", "timezone", "days", "unscheduledSuggestions", "lodgingOptions", "costEstimate",
+                "createdAt");
+        assertThat(data).allSatisfy(o -> {
+            assertThat(o.get("jobId")).isEqualTo(jobId);
+            assertThat(o.get("kind")).isEqualTo("valid");
+            assertThat((List<?>) o.get("violations")).isEmpty();
+            assertThat(o.get("timezone")).isEqualTo("Asia/Ho_Chi_Minh");
+        });
+        Map<String, Object> cost = JsonPath.read(json, "$.data[0].costEstimate");
+        assertThat(cost).containsKeys("totalVnd", "overBudgetVnd", "isIncomplete");
+        assertThat((String) JsonPath.read(json, "$.data[0].days[0].activities[0].startTime")).matches("\\d{2}:\\d{2}");
+        assertThat((Integer) JsonPath.read(json, "$.pagination.total")).isEqualTo(optionCount);
+        assertThat((Integer) JsonPath.read(json, "$.pagination.limit")).isEqualTo(3);
+        assertThat((Integer) JsonPath.read(json, "$.pagination.offset")).isEqualTo(0);
+
+        // Không có hạn tự xoá: đọc lại vẫn còn (AC-BE-33.5).
+        assertThat(options(jobId, TOKEN_USER_A, "").getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void limitOffset_pagesByRank_outOfRange422() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L));
+        int optionCount = jdbc.queryForObject("SELECT option_count FROM plan_job WHERE id = ?", Integer.class,
+                UUID.fromString(jobId));
+        assertThat(optionCount).isGreaterThanOrEqualTo(2);
+
+        MockHttpServletResponse page = options(jobId, TOKEN_USER_A, "?limit=1&offset=1");
+        assertThat(page.getStatus()).isEqualTo(200);
+        assertThat((List<?>) JsonPath.read(page.getContentAsString(), "$.data")).hasSize(1);
+        assertThat((Integer) JsonPath.read(page.getContentAsString(), "$.data[0].rank")).isEqualTo(2);
+        assertThat((Integer) JsonPath.read(page.getContentAsString(), "$.pagination.total")).isEqualTo(optionCount);
+
+        for (String q : List.of("?limit=4", "?limit=0", "?offset=3", "?offset=-1")) {
+            MockHttpServletResponse bad = options(jobId, TOKEN_USER_A, q);
+            assertThat(bad.getStatus()).as(q).isEqualTo(422);
+            assertThat(code(bad)).isEqualTo("COMMON_VALIDATION_FAILED");
+        }
+    }
+
+    @Test
+    void notSucceeded_409NotCompleted() throws Exception {
+        String tripA = createTrip(mvc, TOKEN_USER_A, 9_000_000L);
+        String tripB = createTrip(mvc, TOKEN_USER_A, 9_000_000L);
+        UUID running = insertJob(jdbc, tripA, "running");
+        UUID failed = insertJob(jdbc, tripB, "failed");
+
+        for (UUID job : List.of(running, failed)) {
+            MockHttpServletResponse r = options(job.toString(), TOKEN_USER_A, "");
+            assertThat(r.getStatus()).isEqualTo(409);
+            assertThat(code(r)).isEqualTo("PLANNER_JOB_NOT_COMPLETED");
+        }
+    }
+
+    @Test
+    void otherUsersJobOrUnknown_404() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L));
+
+        for (String[] call : new String[][]{{jobId, TOKEN_USER_B}, {UUID.randomUUID().toString(), TOKEN_USER_A},
+                {"abc", TOKEN_USER_A}}) {
+            MockHttpServletResponse r = options(call[0], call[1], "");
+            assertThat(r.getStatus()).isEqualTo(404);
+            assertThat(code(r)).isEqualTo("PLANNER_JOB_NOT_FOUND");
+        }
+    }
+
+    @Test
+    void newJobDiscardsOldOptions_410_cancelledJob_410() throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A, 9_000_000L);
+        String old = succeededJob(tripId);
+        succeededJob(tripId);
+
+        MockHttpServletResponse r = options(old, TOKEN_USER_A, "");
+        assertThat(r.getStatus()).isEqualTo(410);
+        assertThat(code(r)).isEqualTo("PLANNER_OPTIONS_DISCARDED");
+        assertThat(JsonPath.<String>read(r.getContentAsString(), "$.error.messageVi"))
+                .isEqualTo("Các phương án này không còn. Vui lòng mở lại chuyến đi.");
+
+        UUID cancelled = insertJob(jdbc, createTrip(mvc, TOKEN_USER_A, 9_000_000L), "cancelled");
+        MockHttpServletResponse c = options(cancelled.toString(), TOKEN_USER_A, "");
+        assertThat(c.getStatus()).isEqualTo(410);
+        assertThat(code(c)).isEqualTo("PLANNER_OPTIONS_DISCARDED");
+    }
+}
