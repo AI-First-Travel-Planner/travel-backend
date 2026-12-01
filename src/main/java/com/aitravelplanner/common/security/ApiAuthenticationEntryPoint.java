@@ -38,6 +38,7 @@ public class ApiAuthenticationEntryPoint implements AuthenticationEntryPoint {
             case EXPIRED -> ErrorCode.AUTH_TOKEN_EXPIRED;
             case UNAVAILABLE -> ErrorCode.COMMON_SERVICE_UNAVAILABLE;
             case INVALID -> ErrorCode.AUTH_TOKEN_INVALID;
+            case REVOKED -> ErrorCode.AUTH_SESSION_REVOKED;
         };
     }
 }

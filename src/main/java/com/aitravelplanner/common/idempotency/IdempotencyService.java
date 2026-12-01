@@ -115,6 +115,20 @@ public class IdempotencyService {
         repository.completeIfOwned(recordId, ownerToken, status, body);
     }
 
+    /** Phạm vi khoá của một danh tính đã đăng nhập ({@code _conventions.md} §5). */
+    public static String subjectScope(String subject) {
+        return "sub:" + subject;
+    }
+
+    /**
+     * Xoá mọi khoá của danh tính, trong giao dịch của người gọi (xoá tài khoản — TASK-017 FR-T017-3): body lưu lại là
+     * response có dữ liệu cá nhân (email, chuyến đi).
+     */
+    public int deleteForSubject(String subject) {
+        Integer n = tx.execute(s -> repository.deleteByScope(subjectScope(subject)));
+        return n == null ? 0 : n;
+    }
+
     public int deleteExpired() {
         Integer n = tx.execute(s -> repository.deleteExpired(clock.instant()));
         return n == null ? 0 : n;

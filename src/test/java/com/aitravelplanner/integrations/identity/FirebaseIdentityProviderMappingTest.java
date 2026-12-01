@@ -64,4 +64,14 @@ class FirebaseIdentityProviderMappingTest {
         VerifiedIdentity id = new VerifiedIdentity("uid-secret", "pii@example.com", true, SignInMethod.GOOGLE);
         assertThat(id.toString()).doesNotContain("uid-secret").doesNotContain("pii@example.com");
     }
+
+    /** TASK-017 FR-T017-6: danh tính không còn ở IdP ⇒ coi như đã xoá; lỗi khác ⇒ chưa xoá được. */
+    @Test
+    void deleteUser_userNotFound_countsAsDeleted_otherErrorsDoNot() {
+        assertThat(FirebaseIdentityProvider.isAlreadyDeleted(com.google.firebase.auth.AuthErrorCode.USER_NOT_FOUND))
+                .isTrue();
+        assertThat(FirebaseIdentityProvider.isAlreadyDeleted(null)).isFalse();
+        assertThat(FirebaseIdentityProvider.isAlreadyDeleted(
+                com.google.firebase.auth.AuthErrorCode.CERTIFICATE_FETCH_FAILED)).isFalse();
+    }
 }

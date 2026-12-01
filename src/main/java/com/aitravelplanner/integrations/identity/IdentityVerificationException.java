@@ -9,7 +9,9 @@ public class IdentityVerificationException extends RuntimeException {
         /** {@code exp} đã qua. */
         EXPIRED,
         /** Không kiểm được vì IdP không trả khoá công khai (lỗi mạng). */
-        UNAVAILABLE
+        UNAVAILABLE,
+        /** Token đã đăng xuất, hoặc danh tính đã xoá tài khoản (TASK-017) — {@code AUTH_SESSION_REVOKED}. */
+        REVOKED
     }
 
     private final Reason reason;

@@ -20,6 +20,11 @@ public interface IdempotencyRepository extends JpaRepository<IdempotencyRecord, 
     @Query("delete from IdempotencyRecord r where r.expiresAt < :now")
     int deleteExpired(@Param("now") Instant now);
 
+    /** Xoá mọi khoá của một phạm vi (xoá tài khoản — body lưu có dữ liệu cá nhân, TASK-017). */
+    @Modifying
+    @Query("delete from IdempotencyRecord r where r.scope = :scope")
+    int deleteByScope(@Param("scope") String scope);
+
     /**
      * Khoá bản ghi {@code in_progress} mà request này đang giữ ({@code FOR UPDATE}) trong giao dịch ghi tài nguyên
      * (BUG-003). Rỗng ⇒ đã bị request khác giành quyền.

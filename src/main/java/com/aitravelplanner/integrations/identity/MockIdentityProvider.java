@@ -29,6 +29,31 @@ public class MockIdentityProvider implements IdentityProvider {
                     SignInMethod.EMAIL_PASSWORD)
     );
 
+    private final java.util.concurrent.atomic.AtomicInteger failNextDeletes = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.List<String> deletedSubjects = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Ghi lại {@code subject} đã xoá; {@link #failNextDeletes} cho test lỗi IdP (TASK-017). */
+    @Override
+    public void deleteUser(String subject) {
+        if (failNextDeletes.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
+            throw new IdentityUnavailableException("mock IdP delete failure", null);
+        }
+        deletedSubjects.add(subject);
+    }
+
+    public void failNextDeletes(int times) {
+        failNextDeletes.set(times);
+    }
+
+    public java.util.List<String> deletedSubjects() {
+        return java.util.List.copyOf(deletedSubjects);
+    }
+
+    public void resetDeletions() {
+        failNextDeletes.set(0);
+        deletedSubjects.clear();
+    }
+
     @Override
     public VerifiedIdentity verify(String idToken) {
         if (TOKEN_EXPIRED.equals(idToken)) {

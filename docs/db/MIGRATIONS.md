@@ -22,6 +22,7 @@
 | V5 | `V5__trip.sql` | TASK-005 | trip | | PR #14 |
 | V6 | `V6__plan_job.sql` | TASK-015 (tách từ TASK-011) | planner | Bình | trên `main` (PR #21) |
 | V7 | `V7__idempotency_lease.sql` | BUG-003 | common | Bình | trên `main` (PR #22) |
-| V8 | `V8__itinerary.sql` | TASK-016 | itinerary | Bình | PR TASK-016 |
+| V8 | `V8__itinerary.sql` | TASK-016 | itinerary | Bình | trên `main` (PR #27) |
+| V9 | `V9__account_deletion_sign_out.sql` | TASK-017 | account | Bình | PR TASK-017 |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.
