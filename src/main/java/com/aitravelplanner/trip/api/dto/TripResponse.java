@@ -29,16 +29,25 @@ public record TripResponse(UUID id, int version, List<Stop> destinations, LocalD
     public record Stop(UUID destinationId, String name, int order) {
     }
 
-    /** {@code PlanningSummary} §3.4 — chưa có nguồn dữ liệu trong TASK-005, luôn {@code null}. */
+    /** {@code PlanningSummary} §3.4 — lấy từ lượt tạo phương án thật (TASK-012). */
     public record PlanningSummary(UUID jobId, String jobStatus, boolean optionsPending) {
+
+        public static PlanningSummary of(com.aitravelplanner.trip.domain.PlanningSummary p) {
+            return p == null ? null : new PlanningSummary(p.jobId(), p.jobStatus(), p.optionsPending());
+        }
     }
 
     public static TripResponse from(Trip t) {
+        return from(t, null);
+    }
+
+    public static TripResponse from(Trip t, com.aitravelplanner.trip.domain.PlanningSummary planning) {
         return new TripResponse(t.id(), t.version(),
                 t.destinations().stream().map(s -> new Stop(s.destinationId(), s.name(), s.order())).toList(),
                 t.startDate(), t.endDate(), t.calendarDays(), t.timezone(), t.budgetVnd(),
                 time(t.departureTime()), time(t.returnTime()), t.travelerCount(), t.interests(),
-                t.preferredTransport(), false, t.itineraryMismatch(), t.itineraryMismatchReasons(), null,
+                t.preferredTransport(), false, t.itineraryMismatch(), t.itineraryMismatchReasons(),
+                PlanningSummary.of(planning),
                 t.createdAt(), t.updatedAt());
     }
 

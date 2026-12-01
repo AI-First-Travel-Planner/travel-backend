@@ -8,6 +8,7 @@ import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.common.time.ClockConfig;
 import com.aitravelplanner.trip.domain.Destination;
 import com.aitravelplanner.trip.domain.ItineraryMismatch;
+import com.aitravelplanner.trip.domain.PlanningSummary;
 import com.aitravelplanner.trip.domain.Trip;
 import com.aitravelplanner.trip.persistence.TripEntity;
 import com.aitravelplanner.trip.persistence.TripRepository;
@@ -44,10 +45,13 @@ public class TripService {
     private final DestinationService destinations;
     private final TransactionTemplate tx;
     private final Clock clock;
+    private final TripPlanningPort planning;
 
-    public TripService(TripRepository trips, DestinationService destinations, TransactionTemplate tx, Clock clock) {
+    public TripService(TripRepository trips, DestinationService destinations, TransactionTemplate tx, Clock clock,
+                       TripPlanningPort planning) {
         this.trips = trips;
         this.destinations = destinations;
+        this.planning = planning;
         this.tx = tx;
         this.clock = clock;
     }
@@ -133,6 +137,11 @@ public class TripService {
                         current.itineraryMismatchReasons(), ItineraryMismatch.reasons(current, draft));
                 entity.apply(draft, mismatch, Instant.now(clock).truncatedTo(ChronoUnit.MILLIS));
                 trips.flush();
+                if (changesPlanningInputs(current, draft)) {
+                    // Đổi ngày, điểm đến, ngân sách, số người ⇒ huỷ lượt tạo đang chạy + bỏ phương án chờ chọn,
+                    // cùng giao dịch (trip-api.md §2.5, AC-BE-18.5). Giờ, sở thích, phương tiện ⏳ không huỷ (CQ-TR-04).
+                    planning.cancelActive(id);
+                }
                 return entity.toDomain(names);
             });
         } catch (OptimisticLockingFailureException lost) {
@@ -146,6 +155,31 @@ public class TripService {
         }
         log.info("Trip updated tripId={} version={}", id, updated.version());
         return updated;
+    }
+
+    /** {@code planning} của một chuyến đi ({@code trip-api.md} §3.4); {@code null} khi không có lượt nào chưa kết thúc. */
+    public PlanningSummary planningOf(UUID tripId) {
+        return tx.execute(s -> planning.planningOf(tripId).orElse(null));
+    }
+
+    /** {@code planning} của cả trang chuyến đi, một truy vấn. */
+    public Map<UUID, PlanningSummary> planningOfAll(List<Trip> page) {
+        if (page.isEmpty()) {
+            return Map.of();
+        }
+        return tx.execute(s -> planning.planningOfAll(page.stream().map(Trip::id).toList()));
+    }
+
+    static boolean changesPlanningInputs(Trip current, Trip.Draft draft) {
+        List<UUID> before = current.destinations().stream()
+                .sorted(java.util.Comparator.comparingInt(Trip.Stop::order))
+                .map(Trip.Stop::destinationId)
+                .toList();
+        return !current.startDate().equals(draft.startDate())
+                || !current.endDate().equals(draft.endDate())
+                || !before.equals(draft.destinationIds())
+                || current.budgetVnd() != draft.budgetVnd()
+                || !java.util.Objects.equals(current.travelerCount(), draft.travelerCount());
     }
 
     private static ApiException conflict(int currentVersion) {

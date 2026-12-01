@@ -21,7 +21,7 @@ import java.util.UUID;
 /**
  * Dựng bản chụp {@code plan_option.snapshot} theo {@code PlanOption} ({@code itinerary-api.md} §3.2 → §3.5, §3.8),
  * trừ {@code id}, {@code jobId}, {@code rank}, {@code kind}, {@code createdAt} (đã là cột) — TASK-015 §5b.
- * Chưa có lựa chọn lưu trú/ăn uống (FR-BE-27, 28) ⇒ mảng rỗng; chặng (FR-BE-29) chưa có ⇒ {@code legs} rỗng.
+ * Chưa có lựa chọn lưu trú/ăn uống (FR-BE-27, 28) ⇒ mảng rỗng; chỉ có chặng liên tỉnh (TASK-012), chưa có chặng nội thành.
  */
 @Component
 public class PlanOptionSnapshotFactory {
@@ -74,7 +74,7 @@ public class PlanOptionSnapshotFactory {
             d.put("destinationId", day.destinationId());
             d.put("isIntercityTravelDay", day.isIntercityTravelDay());
             d.put("activities", activities);
-            d.put("legs", List.of());
+            d.put("legs", legs(day));
             d.put("diningOptions", List.of());
             days.add(d);
         }
@@ -97,6 +97,42 @@ public class PlanOptionSnapshotFactory {
         out.put("lodgingOptions", List.of());
         out.put("costEstimate", cost(option.costEstimate()));
         return out;
+    }
+
+    /**
+     * Ngày liên tỉnh: đúng một chặng {@code intercity}, phương tiện {@code null} (chưa đề xuất được — FR-BE-29),
+     * thời lượng/khoảng cách/chi phí {@code unknown} ({@code itinerary-api.md} v0.3 §3.6, TASK-012). Chặng nội thành
+     * chưa có (FR-BE-29).
+     */
+    private static List<Object> legs(ScheduledPlan.Day day) {
+        if (!day.isIntercityTravelDay()) {
+            return List.of();
+        }
+        Map<String, Object> leg = new LinkedHashMap<>();
+        leg.put("id", com.aitravelplanner.common.id.UuidV7.next());
+        leg.put("scope", "intercity");
+        leg.put("fromActivityId", null);
+        leg.put("toActivityId", null);
+        leg.put("fromDestinationId", day.intercityLeg().fromDestinationId());
+        leg.put("toDestinationId", day.intercityLeg().toDestinationId());
+        leg.put("transportMode", null);
+        leg.put("duration", unknown("minutes"));
+        leg.put("distance", unknown("meters"));
+        leg.put("cost", unknown("amountVnd"));
+        Map<String, Object> source = new LinkedHashMap<>();
+        source.put("name", "Chưa có dữ liệu tuyến");
+        source.put("isEstimate", true);
+        source.put("updatedAt", null);
+        leg.put("source", source);
+        leg.put("routeStatus", "unavailable");
+        return List.of(leg);
+    }
+
+    private static Map<String, Object> unknown(String valueField) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put(valueField, null);
+        m.put("status", "unknown");
+        return m;
     }
 
     private static Map<String, Object> cost(CostEstimate c) {
