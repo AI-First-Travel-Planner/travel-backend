@@ -147,11 +147,13 @@ class PlanPipelineTest {
 
     @Test
     void placeOfOtherDestinationOrNotAttraction_rejectedWithReason() {
+        // Chuyến Đà Nẵng → Hội An 3 ngày: …0301 là ứng viên của chuyến đi nhưng thuộc Hội An, AI đặt vào ngày 1 (Đà Nẵng).
         PlannerModel model = req -> oneOption(
                 day(1, List.of(place("0201"), place("0301"), place("0207")), List.of()),
-                day(2, List.of(place("0205")), List.of()));
+                day(2, List.of(place("0205")), List.of()),
+                day(3, List.of(place("0302")), List.of()));
 
-        PipelineResult r = pipeline(model).run(input(9_000_000L, 2, DA_NANG), s -> { }, ids());
+        PipelineResult r = pipeline(model).run(input(9_000_000L, 3, DA_NANG, HOI_AN), s -> { }, ids());
 
         assertThat(r.rejected()).extracting(PlanPipeline.RejectedPlace::reason)
                 .containsExactly(RejectReason.WRONG_DESTINATION, RejectReason.NOT_ATTRACTION);
