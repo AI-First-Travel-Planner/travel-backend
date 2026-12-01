@@ -5,6 +5,7 @@ import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.api.ApiResponse;
 import com.aitravelplanner.common.idempotency.Idempotent;
+import com.aitravelplanner.common.idempotency.IdempotentExecution;
 import com.aitravelplanner.planner.api.dto.PlanJobResponse;
 import com.aitravelplanner.planner.application.PlanJobService;
 import org.springframework.http.HttpStatus;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class PlanJobController {
 
     private final PlanJobService jobs;
+    private final IdempotentExecution idempotent;
 
-    public PlanJobController(PlanJobService jobs) {
+    public PlanJobController(PlanJobService jobs, IdempotentExecution idempotent) {
         this.jobs = jobs;
+        this.idempotent = idempotent;
     }
 
     /** Body {@code {}} — mọi đầu vào lấy từ chuyến đi đã lưu và hồ sơ du lịch; field lạ bị bỏ qua. */
@@ -29,7 +32,8 @@ public class PlanJobController {
     @Idempotent
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ApiResponse<PlanJobResponse> create(@CurrentAccount AccountRef account, @PathVariable String tripId) {
-        return ApiResponse.ok(PlanJobResponse.from(jobs.create(account, tripId)));
+        // Tạo job và chốt Idempotency-Key trong cùng một giao dịch; job giao thread pool sau commit (BUG-003).
+        return idempotent.run(HttpStatus.ACCEPTED, () -> ApiResponse.ok(PlanJobResponse.from(jobs.create(account, tripId))));
     }
 
     @GetMapping(ApiPaths.PLANNER_PLAN_JOB_BY_ID)

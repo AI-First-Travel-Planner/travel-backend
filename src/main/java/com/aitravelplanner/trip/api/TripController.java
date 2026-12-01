@@ -5,6 +5,7 @@ import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.api.ApiResponse;
 import com.aitravelplanner.common.idempotency.Idempotent;
+import com.aitravelplanner.common.idempotency.IdempotentExecution;
 import com.aitravelplanner.trip.api.dto.DestinationResponse;
 import com.aitravelplanner.trip.api.dto.TripRequest;
 import com.aitravelplanner.trip.api.dto.TripDeletedResponse;
@@ -40,10 +41,12 @@ public class TripController {
 
     private final DestinationService destinations;
     private final TripService trips;
+    private final IdempotentExecution idempotent;
 
-    public TripController(DestinationService destinations, TripService trips) {
+    public TripController(DestinationService destinations, TripService trips, IdempotentExecution idempotent) {
         this.destinations = destinations;
         this.trips = trips;
+        this.idempotent = idempotent;
     }
 
     /** {@code limit}/{@code offset} ngoài khoảng ⇒ {@code 422 COMMON_VALIDATION_FAILED} (TASK-005 §11). */
@@ -60,7 +63,9 @@ public class TripController {
     @Idempotent
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<TripResponse> create(@CurrentAccount AccountRef account, @RequestBody TripRequest body) {
-        return ApiResponse.ok(TripResponse.from(trips.create(account, body.toInput())));
+        // Lưu chuyến đi và chốt Idempotency-Key trong cùng một giao dịch (BUG-003).
+        return idempotent.run(HttpStatus.CREATED,
+                () -> ApiResponse.ok(TripResponse.from(trips.create(account, body.toInput()))));
     }
 
     /** {@code limit}/{@code offset} ngoài khoảng ⇒ {@code 422 COMMON_VALIDATION_FAILED} (TASK-006 §11). */

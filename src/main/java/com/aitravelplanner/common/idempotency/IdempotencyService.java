@@ -1,5 +1,6 @@
 package com.aitravelplanner.common.idempotency;
 
+import com.aitravelplanner.common.id.UuidV7;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -22,27 +23,32 @@ public class IdempotencyService {
 
     public enum Kind { PROCEED, REPLAY, IN_PROGRESS, MISMATCH }
 
-    public record Decision(Kind kind, UUID recordId, Integer status, String body) {
-        static Decision proceed(UUID id) {
-            return new Decision(Kind.PROCEED, id, null, null);
+    /** @param ownerToken chỉ khi {@code PROCEED}: request này giữ bản ghi (BUG-003) */
+    public record Decision(Kind kind, UUID recordId, Integer status, String body, UUID ownerToken) {
+        static Decision proceed(UUID id, UUID token) {
+            return new Decision(Kind.PROCEED, id, null, null, token);
         }
     }
 
     private final IdempotencyRepository repository;
     private final TransactionTemplate tx;
     private final Duration ttl;
+    private final Duration lease;
     private final Clock clock;
 
     @Autowired
     public IdempotencyService(IdempotencyRepository repository, TransactionTemplate tx,
-                              @Value("${app.idempotency.ttl:PT24H}") Duration ttl) {
-        this(repository, tx, ttl, Clock.systemUTC());
+                              @Value("${app.idempotency.ttl:PT24H}") Duration ttl,
+                              @Value("${app.idempotency.lease:PT60S}") Duration lease) {
+        this(repository, tx, ttl, lease, Clock.systemUTC());
     }
 
-    IdempotencyService(IdempotencyRepository repository, TransactionTemplate tx, Duration ttl, Clock clock) {
+    IdempotencyService(IdempotencyRepository repository, TransactionTemplate tx, Duration ttl, Duration lease,
+                       Clock clock) {
         this.repository = repository;
         this.tx = tx;
         this.ttl = ttl;
+        this.lease = lease;
         this.clock = clock;
     }
 
@@ -54,28 +60,55 @@ public class IdempotencyService {
             if (existing != null && existing.isPresent()) {
                 IdempotencyRecord record = existing.get();
                 if (!record.isExpired(now)) {
+                    if (record.isInProgress() && record.isLeaseExpired(now)
+                            && record.getRequestHash().equals(requestHash)) {
+                        // Lần chạy trước chết trước commit (không có tài nguyên) ⇒ giành quyền chạy lại (BUG-003).
+                        UUID token = UuidV7.next();
+                        Integer taken = tx.execute(s -> repository.takeOver(record.getId(), token, now.plus(lease), now));
+                        if (taken != null && taken == 1) {
+                            return Decision.proceed(record.getId(), token);
+                        }
+                        continue; // request cũ vừa chốt hoặc request khác vừa giành ⇒ đọc lại
+                    }
                     return decide(record, requestHash);
                 }
                 tx.executeWithoutResult(s -> repository.deleteById(record.getId()));
             }
             try {
-                IdempotencyRecord created = tx.execute(s -> repository.saveAndFlush(
-                        IdempotencyRecord.inProgress(scope, method, path, key, requestHash, now, now.plus(ttl))));
-                return Decision.proceed(created.getId());
+                UUID token = UuidV7.next();
+                IdempotencyRecord created = tx.execute(s -> repository.saveAndFlush(IdempotencyRecord.inProgress(
+                        scope, method, path, key, requestHash, now, now.plus(ttl), token, now.plus(lease))));
+                return Decision.proceed(created.getId(), token);
             } catch (DataIntegrityViolationException raced) {
                 // Request khác cùng key vừa chèn trước — đọc lại ở vòng sau.
             }
         }
-        return new Decision(Kind.IN_PROGRESS, null, null, null);
+        return new Decision(Kind.IN_PROGRESS, null, null, null, null);
     }
 
+    /** Chốt sau khi response đã ghi — chỉ khi bản ghi còn {@code in_progress} (đã chốt trong giao dịch thì giữ nguyên). */
     public void complete(UUID recordId, int status, String body) {
-        tx.executeWithoutResult(s -> repository.findById(recordId).ifPresent(r -> r.complete(status, body)));
+        tx.executeWithoutResult(s -> repository.completeIfInProgress(recordId, status, body));
     }
 
-    /** Lần đầu lỗi 5xx hoặc lỗi không lường trước ⇒ xoá để client thử lại cùng key. */
+    /**
+     * Lần đầu lỗi 5xx hoặc lỗi không lường trước ⇒ xoá để client thử lại cùng key — chỉ khi còn {@code in_progress}.
+     * Bản ghi đã chốt cùng giao dịch với tài nguyên thì giữ, để lần gửi lại phát lại kết quả, không tạo trùng (BUG-003).
+     */
     public void abandon(UUID recordId) {
-        tx.executeWithoutResult(s -> repository.deleteById(recordId));
+        tx.executeWithoutResult(s -> repository.deleteIfInProgress(recordId));
+    }
+
+    /**
+     * Trong giao dịch đang mở: khoá bản ghi request này giữ. {@code false} ⇒ request khác đã giành quyền, không được ghi.
+     */
+    boolean lockOwned(UUID recordId, UUID token) {
+        return repository.lockOwned(recordId, token).isPresent();
+    }
+
+    /** Trong giao dịch đang mở, sau khi đã {@link #lockOwned}: chốt cùng giao dịch với tài nguyên. */
+    void completeInTransaction(UUID recordId, int status, String body) {
+        repository.completeIfInProgress(recordId, status, body);
     }
 
     public int deleteExpired() {
@@ -85,11 +118,11 @@ public class IdempotencyService {
 
     private static Decision decide(IdempotencyRecord record, String requestHash) {
         if (record.isInProgress()) {
-            return new Decision(Kind.IN_PROGRESS, record.getId(), null, null);
+            return new Decision(Kind.IN_PROGRESS, record.getId(), null, null, null);
         }
         if (!record.getRequestHash().equals(requestHash)) {
-            return new Decision(Kind.MISMATCH, record.getId(), null, null);
+            return new Decision(Kind.MISMATCH, record.getId(), null, null, null);
         }
-        return new Decision(Kind.REPLAY, record.getId(), record.getResponseStatus(), record.getResponseBody());
+        return new Decision(Kind.REPLAY, record.getId(), record.getResponseStatus(), record.getResponseBody(), null);
     }
 }

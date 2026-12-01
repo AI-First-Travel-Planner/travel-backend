@@ -14,6 +14,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
@@ -35,6 +37,7 @@ public class PlanJobService {
     private final PlanOptionRepository options;
     private final PlanJobRunner runner;
     private final TransactionTemplate tx;
+    private final TransactionTemplate requiresNew;
     private final Clock clock;
 
     public PlanJobService(TripService trips, PlanJobRepository jobs, PlanOptionRepository options,
@@ -44,6 +47,8 @@ public class PlanJobService {
         this.options = options;
         this.runner = runner;
         this.tx = tx;
+        this.requiresNew = new TransactionTemplate(java.util.Objects.requireNonNull(tx.getTransactionManager()));
+        this.requiresNew.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.clock = clock;
     }
 
@@ -55,6 +60,10 @@ public class PlanJobService {
         Trip trip = trips.get(account, tripId);
         UUID jobId = UuidV7.next();
         PlanJob job;
+        UUID running = tx.execute(s -> jobs.findActiveByTripId(trip.id()).map(PlanJobEntity::getId).orElse(null));
+        if (running != null) {
+            throw new ApiException(ErrorCode.PLANNER_JOB_ALREADY_RUNNING, Map.of("activeJobId", running));
+        }
         try {
             job = tx.execute(s -> {
                 options.deleteByTripId(trip.id());
@@ -62,15 +71,34 @@ public class PlanJobService {
                         clock.instant().truncatedTo(ChronoUnit.MICROS))).toDomain();
             });
         } catch (DataIntegrityViolationException e) {
-            UUID active = tx.execute(s -> jobs.findActiveByTripId(trip.id()).map(PlanJobEntity::getId).orElse(null));
+            // Thua cuộc đua với request khác: giao dịch ngoài (nếu có) đã huỷ ⇒ đọc job đang chạy ở giao dịch mới.
+            UUID active = requiresNew.execute(
+                    s -> jobs.findActiveByTripId(trip.id()).map(PlanJobEntity::getId).orElse(null));
             if (active == null) {
                 throw e;
             }
             throw new ApiException(ErrorCode.PLANNER_JOB_ALREADY_RUNNING, Map.of("activeJobId", active));
         }
         log.info("plan job created jobId={} tripId={}", jobId, trip.id());
-        runner.submit(jobId, account, trip);
+        submitAfterCommit(() -> runner.submit(jobId, account, trip));
         return job;
+    }
+
+    /**
+     * Đang trong giao dịch ngoài (chốt Idempotency-Key cùng giao dịch — BUG-003) ⇒ giao job sau khi commit, để runner
+     * thấy dòng {@code plan_job} và không chạy job của giao dịch đã rollback; không có giao dịch ⇒ giao ngay.
+     */
+    private static void submitAfterCommit(Runnable submit) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    submit.run();
+                }
+            });
+        } else {
+            submit.run();
+        }
     }
 
     /** Job không có, id hỏng, hoặc thuộc chuyến đi của người khác ⇒ {@code PLANNER_JOB_NOT_FOUND} (R-03). */
