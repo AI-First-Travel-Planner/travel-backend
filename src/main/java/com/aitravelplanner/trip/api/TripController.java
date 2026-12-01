@@ -77,7 +77,10 @@ public class TripController {
             @RequestParam(defaultValue = "0") @Min(0) int offset) {
         TripService.Page page = trips.list(account, limit, offset);
         java.util.Map<UUID, com.aitravelplanner.trip.domain.PlanningSummary> planning = trips.planningOfAll(page.items());
-        return ApiResponse.page(page.items().stream().map(t -> TripSummaryResponse.from(t, planning.get(t.id()))).toList(),
+        java.util.Set<UUID> withItinerary = trips.withItinerary(page.items());
+        return ApiResponse.page(page.items().stream()
+                        .map(t -> TripSummaryResponse.from(t, planning.get(t.id()), withItinerary.contains(t.id())))
+                        .toList(),
                 new ApiResponse.Pagination(page.limit(), page.offset(), page.total()));
     }
 
@@ -85,7 +88,7 @@ public class TripController {
     @GetMapping(ApiPaths.TRIP_TRIP_BY_ID)
     public ApiResponse<TripResponse> get(@CurrentAccount AccountRef account, @PathVariable String tripId) {
         Trip trip = trips.get(account, tripId);
-        return ApiResponse.ok(TripResponse.from(trip, trips.planningOf(trip.id())));
+        return ApiResponse.ok(TripResponse.from(trip, trips.planningOf(trip.id()), trips.hasItinerary(trip.id())));
     }
 
     /**
@@ -96,7 +99,7 @@ public class TripController {
     public ApiResponse<TripResponse> update(@CurrentAccount AccountRef account, @PathVariable String tripId,
                                             @RequestBody JsonNode body) {
         Trip trip = trips.update(account, tripId, TripPatchRequest.parse(body));
-        return ApiResponse.ok(TripResponse.from(trip, trips.planningOf(trip.id())));
+        return ApiResponse.ok(TripResponse.from(trip, trips.planningOf(trip.id()), trips.hasItinerary(trip.id())));
     }
 
     /** Không có {@code Idempotency-Key}: gọi lại ⇒ {@code 404 TRIP_NOT_FOUND}, App coi là đã xoá (§2.6). */

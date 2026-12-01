@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /**
  * {@code Trip} của {@code trip-api.md} §3.4 — luôn trả đủ field, kể cả khi {@code null}.
- * {@code hasItinerary = false} và {@code planning = null} cố định tới khi có module itinerary/planner (TASK-005 §5.2).
+ * {@code hasItinerary} từ module itinerary (TASK-016), {@code planning} từ planner (TASK-012).
  */
 @JsonInclude(JsonInclude.Include.ALWAYS)
 public record TripResponse(UUID id, int version, List<Stop> destinations, LocalDate startDate, LocalDate endDate,
@@ -38,15 +38,16 @@ public record TripResponse(UUID id, int version, List<Stop> destinations, LocalD
     }
 
     public static TripResponse from(Trip t) {
-        return from(t, null);
+        return from(t, null, false);
     }
 
-    public static TripResponse from(Trip t, com.aitravelplanner.trip.domain.PlanningSummary planning) {
+    public static TripResponse from(Trip t, com.aitravelplanner.trip.domain.PlanningSummary planning,
+                                    boolean hasItinerary) {
         return new TripResponse(t.id(), t.version(),
                 t.destinations().stream().map(s -> new Stop(s.destinationId(), s.name(), s.order())).toList(),
                 t.startDate(), t.endDate(), t.calendarDays(), t.timezone(), t.budgetVnd(),
                 time(t.departureTime()), time(t.returnTime()), t.travelerCount(), t.interests(),
-                t.preferredTransport(), false, t.itineraryMismatch(), t.itineraryMismatchReasons(),
+                t.preferredTransport(), hasItinerary, t.itineraryMismatch(), t.itineraryMismatchReasons(),
                 PlanningSummary.of(planning),
                 t.createdAt(), t.updatedAt());
     }

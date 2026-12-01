@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /**
  * {@code TripSummary} của {@code trip-api.md} §3.5 — đúng 10 field, luôn trả cả field {@code null}.
- * {@code hasItinerary = false} và {@code planning = null} cố định tới khi có module itinerary/planner (TASK-006 §5.1).
+ * {@code hasItinerary} từ module itinerary (TASK-016), {@code planning} từ planner (TASK-012).
  */
 @JsonInclude(JsonInclude.Include.ALWAYS)
 public record TripSummaryResponse(UUID id, List<TripResponse.Stop> destinations, LocalDate startDate,
@@ -19,14 +19,15 @@ public record TripSummaryResponse(UUID id, List<TripResponse.Stop> destinations,
                                   Instant updatedAt) {
 
     public static TripSummaryResponse from(Trip t) {
-        return from(t, null);
+        return from(t, null, false);
     }
 
-    public static TripSummaryResponse from(Trip t, com.aitravelplanner.trip.domain.PlanningSummary planning) {
+    public static TripSummaryResponse from(Trip t, com.aitravelplanner.trip.domain.PlanningSummary planning,
+                                           boolean hasItinerary) {
         return new TripSummaryResponse(t.id(),
                 t.destinations().stream().map(s -> new TripResponse.Stop(s.destinationId(), s.name(), s.order()))
                         .toList(),
-                t.startDate(), t.endDate(), t.calendarDays(), t.budgetVnd(), false, t.itineraryMismatch(),
+                t.startDate(), t.endDate(), t.calendarDays(), t.budgetVnd(), hasItinerary, t.itineraryMismatch(),
                 TripResponse.PlanningSummary.of(planning),
                 t.updatedAt());
     }

@@ -38,20 +38,19 @@ public class TripService {
 
     static final String DETAIL_CURRENT_VERSION = "currentVersion";
 
-    /** Chưa có module itinerary ⇒ chưa chuyến đi nào có lịch trình (TASK-007 §11 Q1). */
-    private static final boolean HAS_ITINERARY = false;
-
     private final TripRepository trips;
     private final DestinationService destinations;
     private final TransactionTemplate tx;
     private final Clock clock;
     private final TripPlanningPort planning;
+    private final TripItineraryPort itineraries;
 
     public TripService(TripRepository trips, DestinationService destinations, TransactionTemplate tx, Clock clock,
-                       TripPlanningPort planning) {
+                       TripPlanningPort planning, TripItineraryPort itineraries) {
         this.trips = trips;
         this.destinations = destinations;
         this.planning = planning;
+        this.itineraries = itineraries;
         this.tx = tx;
         this.clock = clock;
     }
@@ -135,7 +134,8 @@ public class TripService {
         Trip updated;
         try {
             updated = tx.execute(s -> {
-                TripEntity entity = trips.findByIdAndAccountId(id, account.id())
+                // FOR UPDATE: không đua với chọn phương án (TASK-016 §6) — cờ lệch đọc hasItinerary trong khoá.
+                TripEntity entity = trips.lockByIdAndAccountId(id, account.id())
                         .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND));
                 if (entity.getVersion() != patch.version()) {
                     throw conflict(entity.getVersion());
@@ -148,7 +148,7 @@ public class TripService {
                             Map.of(ApiError.DETAIL_FIELD_ERRORS, invalid.fieldErrors()));
                 }
                 Trip.Draft draft = ((TripValidator.Valid) result).draft();
-                ItineraryMismatch.State mismatch = ItineraryMismatch.merge(HAS_ITINERARY, current.itineraryMismatch(),
+                ItineraryMismatch.State mismatch = ItineraryMismatch.merge(itineraries.hasItinerary(id), current.itineraryMismatch(),
                         current.itineraryMismatchReasons(), ItineraryMismatch.reasons(current, draft));
                 entity.apply(draft, mismatch, Instant.now(clock).truncatedTo(ChronoUnit.MILLIS));
                 trips.flush();
@@ -183,6 +183,29 @@ public class TripService {
             return Map.of();
         }
         return tx.execute(s -> planning.planningOfAll(page.stream().map(Trip::id).toList()));
+    }
+
+    /** {@code hasItinerary} của một chuyến đi ({@code trip-api.md} §3.4, TASK-016). */
+    public boolean hasItinerary(UUID tripId) {
+        return Boolean.TRUE.equals(tx.execute(s -> itineraries.hasItinerary(tripId)));
+    }
+
+    /** Chuyến đi đã có lịch trình trong cả trang, một truy vấn. */
+    public Set<UUID> withItinerary(List<Trip> page) {
+        if (page.isEmpty()) {
+            return Set.of();
+        }
+        return tx.execute(s -> itineraries.withItinerary(page.stream().map(Trip::id).toList()));
+    }
+
+    /**
+     * Chọn phương án làm lịch trình ⇒ xoá cờ lệch (AC-BE-36.5). Không tăng {@code version}, không đổi
+     * {@code updatedAt} của chuyến đi. Gọi trong giao dịch đang giữ khoá chuyến đi ({@link #lockForPlanning}).
+     */
+    public void clearItineraryMismatch(UUID tripId) {
+        TransactionTemplate mandatory = new TransactionTemplate(java.util.Objects.requireNonNull(tx.getTransactionManager()));
+        mandatory.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_MANDATORY);
+        mandatory.executeWithoutResult(s -> trips.clearItineraryMismatch(tripId));
     }
 
     static boolean changesPlanningInputs(Trip current, Trip.Draft draft) {

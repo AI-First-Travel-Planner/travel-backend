@@ -1,0 +1,50 @@
+package com.aitravelplanner.itinerary.api;
+
+import com.aitravelplanner.account.api.CurrentAccount;
+import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.common.api.ApiResponse;
+import com.aitravelplanner.common.idempotency.Idempotent;
+import com.aitravelplanner.common.idempotency.IdempotentExecution;
+import com.aitravelplanner.itinerary.api.dto.ItineraryResponse;
+import com.aitravelplanner.itinerary.api.dto.SelectionRequest;
+import com.aitravelplanner.itinerary.application.ItineraryService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+/** {@code itinerary-api.md} §2.6, §2.7 (TASK-016). Mọi endpoint cần tài khoản ATP (guard chung {@code /api/app}). */
+@RestController
+public class ItineraryController {
+
+    private final ItineraryService itineraries;
+    private final IdempotentExecution idempotent;
+
+    public ItineraryController(ItineraryService itineraries, IdempotentExecution idempotent) {
+        this.itineraries = itineraries;
+        this.idempotent = idempotent;
+    }
+
+    /** {@code 201} chọn mới hoặc thay lịch trình; {@code 200} đã chọn đúng phương án này. Chốt key cùng giao dịch. */
+    @PostMapping(ApiPaths.ITINERARY_TRIP_SELECTION)
+    @Idempotent
+    public ResponseEntity<ApiResponse<ItineraryResponse>> select(@CurrentAccount AccountRef account,
+                                                                 @PathVariable String tripId,
+                                                                 @Valid @RequestBody SelectionRequest body) {
+        return idempotent.runEntity(() -> {
+            ItineraryService.Selection s = itineraries.select(account, tripId, body.jobId(), body.optionId());
+            return ResponseEntity.status(s.created() ? HttpStatus.CREATED : HttpStatus.OK)
+                    .body(ApiResponse.ok(ItineraryResponse.from(s.itinerary())));
+        });
+    }
+
+    @GetMapping(ApiPaths.ITINERARY_TRIP_ITINERARY)
+    public ApiResponse<ItineraryResponse> get(@CurrentAccount AccountRef account, @PathVariable String tripId) {
+        return ApiResponse.ok(ItineraryResponse.from(itineraries.get(account, tripId)));
+    }
+}

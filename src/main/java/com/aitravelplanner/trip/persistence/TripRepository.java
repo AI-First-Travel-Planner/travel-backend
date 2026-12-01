@@ -34,4 +34,10 @@ public interface TripRepository extends JpaRepository<TripEntity, UUID> {
     @Modifying
     @Query("delete from TripEntity t where t.id = :id and t.accountId = :accountId")
     int deleteByIdAndAccountId(@Param("id") UUID id, @Param("accountId") UUID accountId);
+
+    /** Xoá cờ lệch khi chọn phương án (TASK-016) — câu lệnh thẳng, không qua {@code @Version}. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "UPDATE trip SET itinerary_mismatch = false, itinerary_mismatch_reasons = '{}' WHERE id = :id",
+            nativeQuery = true)
+    int clearItineraryMismatch(@Param("id") UUID id);
 }

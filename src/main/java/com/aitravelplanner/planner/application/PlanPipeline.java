@@ -1,9 +1,7 @@
 package com.aitravelplanner.planner.application;
 
 import com.aitravelplanner.costing.domain.CostCalculator;
-import com.aitravelplanner.costing.domain.CostCalculator.CostInput;
-import com.aitravelplanner.costing.domain.CostCalculator.LodgingStay;
-import com.aitravelplanner.costing.domain.CostCalculator.Price;
+import com.aitravelplanner.costing.application.PlanCostInputs;
 import com.aitravelplanner.costing.domain.CostEstimate;
 import com.aitravelplanner.integrations.ai.PlannerModel;
 import com.aitravelplanner.integrations.ai.PlannerModel.Candidate;
@@ -98,7 +96,7 @@ public class PlanPipeline {
             ScheduledPlan plan = scheduler.schedule(frame, selections, unknownLegBufferMinutes, activityIds);
             PlanValidator.ValidationResult result = validator.validate(frame, plan);
             if (result.isValid()) {
-                valid.add(new Evaluated(plan, cost(input, plan, dayDestinations, candidates), result.warnings()));
+                valid.add(new Evaluated(plan, cost(input, plan, candidates), result.warnings()));
             }
         }
         if (valid.isEmpty()) {
@@ -231,37 +229,18 @@ public class PlanPipeline {
         return out;
     }
 
-    /**
-     * Chi phí theo TASK-010. Chưa có lựa chọn lưu trú/ăn uống (FR-BE-27, 28) và giá chặng (FR-BE-29) ⇒ các khoản đó
-     * là {@code null} — không bịa giá.
-     */
-    private static CostEstimate cost(PlanningInput input, ScheduledPlan plan, List<UUID> dayDestinations,
-                                     Map<UUID, Place> candidates) {
-        Price unknown = new Price(null, null);
-        List<LodgingStay> lodging = new ArrayList<>();
-        int run = 0;
-        for (int i = 0; i < dayDestinations.size(); i++) {
-            run++;
-            boolean last = i == dayDestinations.size() - 1;
-            if (last || !dayDestinations.get(i + 1).equals(dayDestinations.get(i))) {
-                lodging.add(new LodgingStay(dayDestinations.get(i), run, unknown));
-                run = 0;
-            }
-        }
-        List<Price> dining = dayDestinations.stream().map(d -> unknown).toList();
-        List<Price> tickets = new ArrayList<>();
-        List<Price> legs = new ArrayList<>();
+    /** Chi phí theo TASK-010, đầu vào dựng chung với lịch trình đã lưu ({@link PlanCostInputs}, TASK-016). */
+    private static CostEstimate cost(PlanningInput input, ScheduledPlan plan, Map<UUID, Place> candidates) {
+        List<PlanCostInputs.DayCost> days = new ArrayList<>();
         for (ScheduledPlan.Day day : plan.days()) {
-            day.activities().forEach(a -> tickets.add(PlaceInputMapper.ticketPrice(candidates.get(a.place().id()))));
-            for (int k = 1; k < day.activities().size(); k++) {
-                legs.add(unknown);
-            }
+            days.add(new PlanCostInputs.DayCost(day.destinationId(), day.activities().stream()
+                    .map(a -> PlaceInputMapper.ticketPrice(candidates.get(a.place().id()))).toList()));
         }
         Set<com.aitravelplanner.common.domain.TransportMode> modes = input.transportMode() == null ? Set.of()
                 : Set.of(input.transportMode());
         Integer travelers = input.isTravelerCountAssumed() ? null : input.travelerCountUsed();
-        return CostCalculator.calculate(new CostInput(input.calendarDays(), travelers, input.budgetVnd(), lodging,
-                dining, tickets, legs, modes), input.createdAt());
+        return CostCalculator.calculate(PlanCostInputs.of(days, travelers, input.budgetVnd(), modes),
+                input.createdAt());
     }
 
     private record Evaluated(ScheduledPlan plan, CostEstimate cost, List<PlanValidator.Warning> warnings) {
