@@ -85,7 +85,10 @@ class PlanJobLifecycleIT {
             Thread.sleep(20);
         }
 
-        assertThat(STAGES).containsSubsequence(seen);
+        // Job mock chạy nhanh nên có thể không bắt được stage nào; stage nào bắt được phải đúng thứ tự.
+        // (AssertJ containsSubsequence với danh sách rỗng báo lỗi — từng làm CI đỏ khi không bắt được stage.)
+        assertThat(STAGES).containsAll(seen);
+        assertThat(seen.stream().map(STAGES::indexOf).toList()).isSorted();
         assertThat((String) JsonPath.read(body, "$.data.status")).isEqualTo("succeeded");
         assertThat((Integer) JsonPath.read(body, "$.data.optionCount")).isBetween(1, 3);
         assertThat((Object) JsonPath.read(body, "$.data.stage")).isNull();
