@@ -19,6 +19,11 @@ public interface TripRepository extends JpaRepository<TripEntity, UUID> {
     @Query("select t from TripEntity t where t.id = :id and t.accountId = :accountId")
     Optional<TripEntity> lockByIdAndAccountId(@Param("id") UUID id, @Param("accountId") UUID accountId);
 
+    /** Khoá chia sẻ ({@code FOR SHARE}): đọc lịch trình không xen giữa lúc chọn phương án đang thay (TASK-016). */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_READ)
+    @Query("select t from TripEntity t where t.id = :id and t.accountId = :accountId")
+    Optional<TripEntity> lockSharedByIdAndAccountId(@Param("id") UUID id, @Param("accountId") UUID accountId);
+
     /**
      * Một trang chuyến đi của tài khoản, sửa gần nhất trước (CQ-TR-02); {@code id} giảm dần khi {@code updatedAt}
      * trùng để phân trang ổn định. Dùng {@code offset} thô của contract, không quy đổi sang số trang.

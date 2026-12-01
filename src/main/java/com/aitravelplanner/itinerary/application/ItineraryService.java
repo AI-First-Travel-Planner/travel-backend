@@ -123,7 +123,8 @@ public class ItineraryService {
     /** Chuyến đi không có / của người khác ⇒ {@code TRIP_NOT_FOUND}; chưa chọn ⇒ {@code ITINERARY_NOT_FOUND}. */
     public ItineraryView get(AccountRef account, String tripId) {
         return tx.execute(s -> {
-            Trip trip = trips.get(account, tripId);
+            // FOR SHARE: chờ lần chọn phương án đang ghi commit, mọi câu đọc sau thấy cùng một lịch trình (review TASK-016).
+            Trip trip = trips.lockForRead(account, tripId);
             ItineraryEntity itinerary = itineraries.findByTripId(trip.id())
                     .orElseThrow(() -> new ApiException(ErrorCode.ITINERARY_NOT_FOUND));
             return view(trip, itinerary, account);
@@ -223,7 +224,8 @@ public class ItineraryService {
 
     /** Chặng {@code intercity} trước, rồi theo giờ bắt đầu của hoạt động đầu chặng, rồi id (TASK-016 §6). */
     private static Comparator<ItineraryLegEntity.Values> legOrder(Map<UUID, ItineraryActivityEntity> acts) {
-        return Comparator.<ItineraryLegEntity.Values>comparingInt(l -> "intercity".equals(l.scope()) ? 0 : 1)
+        return Comparator.<ItineraryLegEntity.Values>comparingInt(l -> com.aitravelplanner.itinerary.domain.LegScope.parse(l.scope())
+                        .filter(sc -> sc == com.aitravelplanner.itinerary.domain.LegScope.INTERCITY).isPresent() ? 0 : 1)
                 .thenComparing(l -> l.fromActivityId() == null || acts.get(l.fromActivityId()) == null ? null
                         : acts.get(l.fromActivityId()).getStartTime(), Comparator.nullsFirst(Comparator.naturalOrder()))
                 .thenComparing(ItineraryLegEntity.Values::id);
