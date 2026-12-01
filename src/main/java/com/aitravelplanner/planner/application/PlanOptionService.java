@@ -15,6 +15,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Phương án chờ chọn của một job ({@code itinerary-api.md} §2.4, TASK-012). Phát lại bản chụp đã lưu, không tính lại.
@@ -28,13 +29,15 @@ public class PlanOptionService {
     };
 
     private final PlanJobService jobs;
+    private final com.aitravelplanner.planner.persistence.PlanJobRepository jobRows;
     private final PlanOptionRepository options;
     private final TransactionTemplate tx;
     private final ObjectMapper json;
 
-    public PlanOptionService(PlanJobService jobs, PlanOptionRepository options, TransactionTemplate tx,
-                             ObjectMapper json) {
+    public PlanOptionService(PlanJobService jobs, com.aitravelplanner.planner.persistence.PlanJobRepository jobRows,
+                             PlanOptionRepository options, TransactionTemplate tx, ObjectMapper json) {
         this.jobs = jobs;
+        this.jobRows = jobRows;
         this.options = options;
         this.tx = tx;
         this.json = json;
@@ -57,6 +60,41 @@ public class PlanOptionService {
         }
         List<Map<String, Object>> page = all.stream().skip(offset).limit(limit).map(this::toPlanOption).toList();
         return new Page(page, all.size());
+    }
+
+    /** Phương án được chọn: {@code kind} ({@code valid}/{@code alternative}) + bản chụp {@code PlanOption} dạng JSON. */
+    public record PickedOption(UUID optionId, String kind, String snapshotJson) {
+    }
+
+    /**
+     * Lấy phương án để chọn làm lịch trình và bỏ mọi phương án chờ chọn của job ({@code itinerary-api.md} §2.6,
+     * TASK-016 FR-T016-1, 2). Phải gọi trong giao dịch của người chọn, đang giữ khoá dòng chuyến đi — nếu ghi lịch
+     * trình lỗi thì việc bỏ phương án rollback cùng. Job không có / id hỏng / không thuộc {@code tripId} ⇒
+     * {@code 404 PLANNER_OPTION_NOT_FOUND}; {@code cancelled} ⇒ {@code 410}; chưa {@code succeeded} ⇒ {@code 409};
+     * không còn phương án ⇒ {@code 410}; {@code optionId} không thuộc job ⇒ {@code 404}.
+     */
+    public PickedOption takeForSelection(UUID tripId, UUID jobId, UUID optionId) {
+        TransactionTemplate mandatory = new TransactionTemplate(java.util.Objects.requireNonNull(tx.getTransactionManager()));
+        mandatory.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_MANDATORY);
+        return mandatory.execute(s -> {
+            PlanJob job = jobRows.findById(jobId).map(com.aitravelplanner.planner.persistence.PlanJobEntity::toDomain)
+                    .filter(j -> j.tripId().equals(tripId))
+                    .orElseThrow(() -> new ApiException(ErrorCode.PLANNER_OPTION_NOT_FOUND));
+            if (job.status() == PlanJob.Status.CANCELLED) {
+                throw new ApiException(ErrorCode.PLANNER_OPTIONS_DISCARDED);
+            }
+            if (job.status() != PlanJob.Status.SUCCEEDED) {
+                throw new ApiException(ErrorCode.PLANNER_JOB_NOT_COMPLETED);
+            }
+            List<PlanOptionEntity> all = options.findByJobIdOrderByRankAsc(jobId);
+            if (all.isEmpty()) {
+                throw new ApiException(ErrorCode.PLANNER_OPTIONS_DISCARDED);
+            }
+            PlanOptionEntity picked = all.stream().filter(o -> o.getId().equals(optionId)).findFirst()
+                    .orElseThrow(() -> new ApiException(ErrorCode.PLANNER_OPTION_NOT_FOUND));
+            options.deleteAllInBatch(all);
+            return new PickedOption(picked.getId(), picked.getKind(), picked.getSnapshot());
+        });
     }
 
     /** {@code PlanOption} §3.2: cột ({@code id}, {@code jobId}, {@code rank}, {@code kind}, {@code createdAt}) + bản chụp. */

@@ -150,6 +150,13 @@ public enum ErrorCode {
     PLANNER_OPTIONS_DISCARDED(HttpStatus.GONE,
             "Các phương án này không còn. Vui lòng mở lại chuyến đi.",
             "These options are no longer available. Please reopen the trip."),
+    // TASK-016
+    PLANNER_OPTION_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy phương án.",
+            "Option not found."),
+    ITINERARY_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Chuyến đi chưa có lịch trình.",
+            "This trip has no itinerary yet."),
 
     // --- itinerary-api.md v0.1 §4.2: mã thất bại của job, trả trong PlanJob.failure (response 200), không phải lỗi HTTP ---
     PLANNER_AI_UNAVAILABLE(HttpStatus.OK,

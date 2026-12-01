@@ -1,0 +1,159 @@
+package com.aitravelplanner.itinerary.api;
+
+import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.itinerary.api.ItineraryTestSupport.Act;
+import com.aitravelplanner.support.TestData;
+import com.aitravelplanner.support.WebLayerTest;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
+import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_B;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P01;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P02;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.authed;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.count;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.createTrip;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.getItinerary;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.insertJob;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.insertOption;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.patchTrip;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.select;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+
+/** TASK-016 · FR-T016-4, 6, 7 · AC-T016-7 → 10 — {@code GET /itinerary/trips/{tripId}/itinerary}. */
+@WebLayerTest
+class ItineraryQueryIT {
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @BeforeEach
+    @AfterEach
+    void reset() {
+        TestData.reset(jdbc);
+    }
+
+    MockHttpServletResponse send(MockHttpServletRequestBuilder b) throws Exception {
+        return mvc.perform(b).andReturn().getResponse();
+    }
+
+    /** Chọn phương án: ngày 1 P01 09:00–10:00 (vé 120.000), ngày 2 P02 09:00–10:00 (vé 50.000, giờ chưa biết). */
+    record Saved(String tripId, Act day1, Act day2, String selectBody) {
+    }
+
+    Saved saved() throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        UUID job = insertJob(jdbc, tripId, "succeeded");
+        Act a1 = Act.of(1, P01, "09:00", "10:00");
+        Act a2 = Act.of(2, P02, "09:00", "10:00");
+        UUID opt = insertOption(jdbc, job, 1, "valid", List.of(a1, a2));
+        MockHttpServletResponse r = send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), job, opt));
+        assertThat(r.getStatus()).isEqualTo(201);
+        return new Saved(tripId, a1, a2, r.getContentAsString());
+    }
+
+    static Map<String, Object> category(String json, String name) {
+        List<Map<String, Object>> c = JsonPath.read(json, "$.data.costEstimate.categories[?(@.category == '" + name
+                + "')]");
+        assertThat(c).hasSize(1);
+        return c.get(0);
+    }
+
+    @Test
+    void get_returnsSameItineraryAsSelected_allFields() throws Exception {
+        Saved s = saved();
+
+        MockHttpServletResponse r = send(getItinerary(s.tripId(), TOKEN_USER_A));
+
+        assertThat(r.getStatus()).isEqualTo(200);
+        String json = r.getContentAsString();
+        assertThat((Object) JsonPath.read(json, "$.data.days")).isEqualTo(JsonPath.read(s.selectBody(), "$.data.days"));
+        assertThat((Integer) JsonPath.read(json, "$.data.version")).isEqualTo(1);
+        Map<String, Object> day = JsonPath.read(json, "$.data.days[0]");
+        assertThat(day.keySet()).containsExactlyInAnyOrder("date", "dayIndex", "destinationId",
+                "isIntercityTravelDay", "activities", "legs", "diningOptions");
+        Map<String, Object> act = JsonPath.read(json, "$.data.days[0].activities[0]");
+        assertThat(act.keySet()).containsExactlyInAnyOrder("id", "date", "startTime", "endTime", "place", "isPinned",
+                "isManuallyEdited", "warnings");
+        assertThat(act.get("id")).isEqualTo(s.day1().id().toString());
+        assertThat((List<String>) JsonPath.read(json, "$.data.days[1].activities[0].warnings[*].type"))
+                .containsExactly("opening_hours_unknown");
+        assertThat((String) JsonPath.read(json, "$.data.days[1].date"))
+                .isEqualTo(ItineraryTestSupport.start().plusDays(1).toString());
+        Map<String, Object> cost = JsonPath.read(json, "$.data.costEstimate");
+        assertThat(cost.keySet()).containsExactlyInAnyOrder("isEstimate", "totalVnd", "budgetVnd", "isOverBudget",
+                "overBudgetVnd", "isIncomplete", "notIncluded", "travelerCountUsed", "isTravelerCountAssumed",
+                "categories", "calculatedAt");
+        assertThat(category(json, "attraction_tickets").get("amountVnd")).isEqualTo(340000);
+        assertThat((Integer) JsonPath.read(json, "$.data.costEstimate.budgetVnd")).isEqualTo(9000000);
+    }
+
+    @Test
+    void travelerCountChanged_costRecalculated_activitiesKept() throws Exception {
+        Saved s = saved();
+        assertThat(send(patchTrip(s.tripId(), TOKEN_USER_A, "{\"version\":1,\"travelerCount\":4}")).getStatus())
+                .isEqualTo(200);
+
+        String json = send(getItinerary(s.tripId(), TOKEN_USER_A)).getContentAsString();
+
+        assertThat((Integer) JsonPath.read(json, "$.data.costEstimate.travelerCountUsed")).isEqualTo(4);
+        assertThat(category(json, "attraction_tickets").get("amountVnd")).isEqualTo(680000);
+        assertThat((Object) JsonPath.read(json, "$.data.days")).isEqualTo(JsonPath.read(s.selectBody(), "$.data.days"));
+        assertThat((Boolean) JsonPath.read(json, "$.data.mismatch.isMismatched")).isFalse();
+    }
+
+    @Test
+    void datesChanged_mismatchTrue_daysKept() throws Exception {
+        Saved s = saved();
+        String start = ItineraryTestSupport.start().plusDays(3).toString();
+        String end = ItineraryTestSupport.start().plusDays(4).toString();
+        assertThat(send(patchTrip(s.tripId(), TOKEN_USER_A, "{\"version\":1,\"startDate\":\"" + start
+                + "\",\"endDate\":\"" + end + "\"}")).getStatus()).isEqualTo(200);
+
+        String json = send(getItinerary(s.tripId(), TOKEN_USER_A)).getContentAsString();
+
+        assertThat((Boolean) JsonPath.read(json, "$.data.mismatch.isMismatched")).isTrue();
+        assertThat((List<String>) JsonPath.read(json, "$.data.mismatch.reasons")).containsExactly("dates_changed");
+        assertThat((String) JsonPath.read(json, "$.data.days[0].date"))
+                .isEqualTo(ItineraryTestSupport.start().toString());
+    }
+
+    @Test
+    void notSelected_404ItineraryNotFound_otherUser_404TripNotFound() throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        MockHttpServletResponse r = send(getItinerary(tripId, TOKEN_USER_A));
+        assertThat(r.getStatus()).isEqualTo(404);
+        assertThat((String) JsonPath.read(r.getContentAsString(), "$.error.code")).isEqualTo("ITINERARY_NOT_FOUND");
+
+        Saved s = saved();
+        r = send(getItinerary(s.tripId(), TOKEN_USER_B));
+        assertThat(r.getStatus()).isEqualTo(404);
+        assertThat((String) JsonPath.read(r.getContentAsString(), "$.error.code")).isEqualTo("TRIP_NOT_FOUND");
+    }
+
+    @Test
+    void deleteTrip_removesItinerary() throws Exception {
+        Saved s = saved();
+        assertThat(send(authed(delete(ApiPaths.TRIP_TRIP_BY_ID, s.tripId()), TOKEN_USER_A)).getStatus())
+                .isEqualTo(200);
+        assertThat(count(jdbc, "SELECT count(*) FROM itinerary WHERE trip_id = ?", UUID.fromString(s.tripId())))
+                .isZero();
+        assertThat(count(jdbc, "SELECT count(*) FROM itinerary_day")).isZero();
+    }
+}

@@ -1,7 +1,6 @@
 package com.aitravelplanner.planner.application;
 
 import com.aitravelplanner.costing.domain.CostCalculator.Price;
-import com.aitravelplanner.costing.domain.CostEstimate.Source;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.DataStatus;
 import com.aitravelplanner.planner.domain.SchedulablePlace;
@@ -47,13 +46,8 @@ public final class PlaceInputMapper {
         return new SchedulablePlace(place.id(), place.type(), minutes, periods, closedDates);
     }
 
-    /** Giá vé/người của địa điểm tham quan; thiếu giá ⇒ {@code Price(null)}. */
+    /** Giá vé/người của địa điểm tham quan; thiếu giá ⇒ {@code Price(null)} (cùng cách với lịch trình — TASK-016). */
     public static Price ticketPrice(Place place) {
-        Place.PlacePrice price = place.price();
-        Long amount = price != null && price.status() == DataStatus.KNOWN ? price.amountVnd() : null;
-        String name = price != null && price.source() != null ? price.source() : place.source();
-        java.time.Instant updatedAt = price != null && price.updatedAt() != null ? price.updatedAt()
-                : place.updatedAt();
-        return new Price(amount, new Source(name, updatedAt));
+        return com.aitravelplanner.costing.application.PlanCostInputs.ticketPrice(place);
     }
 }

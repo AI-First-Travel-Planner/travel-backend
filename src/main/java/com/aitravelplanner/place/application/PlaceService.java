@@ -60,6 +60,15 @@ public class PlaceService {
         return source.placesOf(destinationId);
     }
 
+    /** Địa điểm của các điểm đến, theo id — một lần đọc cho cả lịch trình (TASK-016). */
+    public Map<UUID, Place> placesById(java.util.Collection<UUID> destinationIds) {
+        Map<UUID, Place> out = new java.util.HashMap<>();
+        for (UUID destinationId : new java.util.LinkedHashSet<>(destinationIds)) {
+            source.placesOf(destinationId).forEach(p -> out.put(p.id(), p));
+        }
+        return out;
+    }
+
     /**
      * {@code GET /place/destinations/{destinationId}/places} ({@code place-api.md} §2.1). Tham số nhận dạng chuỗi để
      * mọi giá trị sai ra {@code 422 PLACE_QUERY_INVALID}, kể cả không phải số. Điểm đến kiểm trước tham số.

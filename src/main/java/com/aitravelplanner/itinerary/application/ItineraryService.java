@@ -1,0 +1,268 @@
+package com.aitravelplanner.itinerary.application;
+
+import com.aitravelplanner.account.application.TravelProfileService;
+import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.account.domain.TravelProfile;
+import com.aitravelplanner.common.api.ApiException;
+import com.aitravelplanner.common.api.ErrorCode;
+import com.aitravelplanner.common.domain.TransportMode;
+import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.costing.application.PlanCostInputs;
+import com.aitravelplanner.costing.domain.CostCalculator;
+import com.aitravelplanner.costing.domain.CostEstimate;
+import com.aitravelplanner.itinerary.domain.ActivityWarnings;
+import com.aitravelplanner.itinerary.persistence.ItineraryActivityEntity;
+import com.aitravelplanner.itinerary.persistence.ItineraryActivityRepository;
+import com.aitravelplanner.itinerary.persistence.ItineraryDayEntity;
+import com.aitravelplanner.itinerary.persistence.ItineraryDayRepository;
+import com.aitravelplanner.itinerary.persistence.ItineraryEntity;
+import com.aitravelplanner.itinerary.persistence.ItineraryLegEntity;
+import com.aitravelplanner.itinerary.persistence.ItineraryLegRepository;
+import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
+import com.aitravelplanner.place.application.PlaceService;
+import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.planner.application.PlanOptionService;
+import com.aitravelplanner.trip.application.TripService;
+import com.aitravelplanner.trip.domain.Trip;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Chọn phương án làm lịch trình (FR-BE-36) và xem lịch trình đã lưu (FR-BE-37) — TASK-016. Gọi {@code trip} (khoá
+ * chuyến đi, xoá cờ lệch), {@code planner} (lấy và bỏ phương án), {@code place}, {@code account}, {@code costing}
+ * qua service của từng module (rule 03 luật 4).
+ */
+@Service
+public class ItineraryService {
+
+    private static final Logger log = LoggerFactory.getLogger(ItineraryService.class);
+
+    private final TripService trips;
+    private final PlanOptionService planOptions;
+    private final PlaceService places;
+    private final TravelProfileService profiles;
+    private final ItineraryRepository itineraries;
+    private final ItineraryDayRepository days;
+    private final ItineraryActivityRepository activities;
+    private final ItineraryLegRepository legs;
+    private final TransactionTemplate tx;
+    private final ObjectMapper json;
+    private final Clock clock;
+
+    public ItineraryService(TripService trips, PlanOptionService planOptions, PlaceService places,
+                            TravelProfileService profiles, ItineraryRepository itineraries, ItineraryDayRepository days,
+                            ItineraryActivityRepository activities, ItineraryLegRepository legs,
+                            TransactionTemplate tx, ObjectMapper json, Clock clock) {
+        this.trips = trips;
+        this.planOptions = planOptions;
+        this.places = places;
+        this.profiles = profiles;
+        this.itineraries = itineraries;
+        this.days = days;
+        this.activities = activities;
+        this.legs = legs;
+        this.tx = tx;
+        this.json = json;
+        this.clock = clock;
+    }
+
+    /** @param created {@code true} ⇒ vừa lưu (201); {@code false} ⇒ đã chọn đúng phương án này trước đó (200) */
+    public record Selection(ItineraryView itinerary, boolean created) {
+    }
+
+    /**
+     * Một giao dịch (tham gia giao dịch idempotency của người gọi nếu có): khoá chuyến đi → đã chọn đúng phương án
+     * này ⇒ trả lịch trình hiện tại → lấy phương án và bỏ mọi phương án của job → ghi/thay lịch trình → xoá cờ lệch.
+     * Lỗi ở bất kỳ bước nào ⇒ rollback cả, phương án chờ chọn còn nguyên (TASK-016 §6).
+     */
+    public Selection select(AccountRef account, String tripId, UUID jobId, UUID optionId) {
+        return tx.execute(s -> {
+            Trip trip = trips.lockForPlanning(account, tripId);
+            ItineraryEntity current = itineraries.findByTripId(trip.id()).orElse(null);
+            if (current != null && current.getSourceOptionId().equals(optionId)) {
+                return new Selection(view(trips.get(account, tripId), current, account), false);
+            }
+            PlanOptionService.PickedOption picked = planOptions.takeForSelection(trip.id(), jobId, optionId);
+            SelectedOption option = parse(picked.snapshotJson());
+            Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
+            ItineraryEntity itinerary = current;
+            if (itinerary == null) {
+                itinerary = ItineraryEntity.create(UuidV7.next(), trip.id());
+            } else {
+                days.deleteByItineraryId(itinerary.getId());
+            }
+            itinerary.select(picked.kind(), picked.optionId(), option.timezone(),
+                    write(option.unscheduledSuggestions()), write(option.lodgingOptions()), now);
+            itineraries.saveAndFlush(itinerary);
+            saveDays(itinerary.getId(), option, now);
+            trips.clearItineraryMismatch(trip.id());
+            log.info("itinerary selected tripId={} version={} kind={}", trip.id(), itinerary.getVersion(),
+                    picked.kind());
+            ItineraryEntity saved = itineraries.findByTripId(trip.id()).orElseThrow();
+            return new Selection(view(trips.get(account, tripId), saved, account), true);
+        });
+    }
+
+    /** Chuyến đi không có / của người khác ⇒ {@code TRIP_NOT_FOUND}; chưa chọn ⇒ {@code ITINERARY_NOT_FOUND}. */
+    public ItineraryView get(AccountRef account, String tripId) {
+        return tx.execute(s -> {
+            // FOR SHARE: chờ lần chọn phương án đang ghi commit, mọi câu đọc sau thấy cùng một lịch trình (review TASK-016).
+            Trip trip = trips.lockForRead(account, tripId);
+            ItineraryEntity itinerary = itineraries.findByTripId(trip.id())
+                    .orElseThrow(() -> new ApiException(ErrorCode.ITINERARY_NOT_FOUND));
+            return view(trip, itinerary, account);
+        });
+    }
+
+    private void saveDays(UUID itineraryId, SelectedOption option, Instant now) {
+        List<ItineraryDayEntity> dayRows = new ArrayList<>();
+        List<ItineraryActivityEntity> activityRows = new ArrayList<>();
+        List<ItineraryLegEntity> legRows = new ArrayList<>();
+        for (SelectedOption.Day d : option.days()) {
+            ItineraryDayEntity day = ItineraryDayEntity.of(UuidV7.next(), itineraryId, d.date(), d.dayIndex(),
+                    d.destinationId(), d.isIntercityTravelDay(), write(d.diningOptions()));
+            dayRows.add(day);
+            for (SelectedOption.Activity a : nullSafe(d.activities())) {
+                activityRows.add(ItineraryActivityEntity.of(a.id(), day.getId(), a.place().id(), a.startTime(),
+                        a.endTime(), a.isPinned(), a.isManuallyEdited(), now));
+            }
+            for (SelectedOption.Leg l : nullSafe(d.legs())) {
+                legRows.add(ItineraryLegEntity.of(day.getId(), new ItineraryLegEntity.Values(l.id(), l.scope(),
+                        l.fromActivityId(), l.toActivityId(), l.fromDestinationId(), l.toDestinationId(),
+                        l.transportMode(), intOf(l.duration() == null ? null : l.duration().minutes()),
+                        intOf(l.distance() == null ? null : l.distance().meters()),
+                        l.cost() == null ? null : l.cost().amountVnd(), l.source().name(), l.source().isEstimate(),
+                        l.source().updatedAt(), l.routeStatus())));
+            }
+        }
+        days.saveAllAndFlush(dayRows);
+        activities.saveAllAndFlush(activityRows);
+        legs.saveAllAndFlush(legRows);
+    }
+
+    /** Ghép lịch trình đã lưu với dữ liệu địa điểm, cảnh báo, chi phí theo chuyến đi hiện tại (FR-T016-4). */
+    private ItineraryView view(Trip trip, ItineraryEntity itinerary, AccountRef account) {
+        List<ItineraryDayEntity> dayRows = days.findByItineraryIdOrderByDayIndexAsc(itinerary.getId());
+        List<UUID> dayIds = dayRows.stream().map(ItineraryDayEntity::getId).toList();
+        Map<UUID, List<ItineraryActivityEntity>> actsByDay = new HashMap<>();
+        Map<UUID, ItineraryActivityEntity> actById = new HashMap<>();
+        if (!dayIds.isEmpty()) {
+            for (ItineraryActivityEntity a : activities.findByDayIdInOrderByStartTimeAscEndTimeAsc(dayIds)) {
+                actsByDay.computeIfAbsent(a.getDayId(), k -> new ArrayList<>()).add(a);
+                actById.put(a.getId(), a);
+            }
+        }
+        Map<UUID, List<ItineraryLegEntity.Values>> legsByDay = new HashMap<>();
+        if (!dayIds.isEmpty()) {
+            legs.findByDayIdIn(dayIds).forEach(l -> legsByDay.computeIfAbsent(l.getDayId(), k -> new ArrayList<>())
+                    .add(l.values()));
+        }
+        Set<UUID> destinationIds = new java.util.LinkedHashSet<>();
+        dayRows.forEach(d -> destinationIds.add(d.getDestinationId()));
+        trip.destinations().forEach(st -> destinationIds.add(st.destinationId()));
+        Map<UUID, Place> placeById = places.placesById(destinationIds);
+
+        List<ItineraryView.Day> outDays = new ArrayList<>();
+        List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
+        for (ItineraryDayEntity d : dayRows) {
+            List<ItineraryActivityEntity> acts = actsByDay.getOrDefault(d.getId(), List.of());
+            List<ActivityWarnings.Slot> slots = new ArrayList<>();
+            Map<UUID, Place> placeOfActivity = new LinkedHashMap<>();
+            for (ItineraryActivityEntity a : acts) {
+                Place place = placeById.get(a.getPlaceId());
+                if (place == null) {
+                    // OQ-BE-12: địa điểm bị gỡ khỏi dữ liệu — chưa quyết cách xử lý (TASK-016 §6).
+                    log.error("itinerary place missing tripId={} placeId={}", trip.id(), a.getPlaceId());
+                    throw new IllegalStateException("place not found " + a.getPlaceId());
+                }
+                placeOfActivity.put(a.getId(), place);
+                slots.add(new ActivityWarnings.Slot(a.getId(), d.getDayDate(), a.getStartTime(), a.getEndTime(),
+                        place));
+            }
+            Map<UUID, List<ActivityWarnings.Warning>> warnings = ActivityWarnings.of(slots);
+            List<ItineraryView.Activity> outActs = acts.stream()
+                    .map(a -> new ItineraryView.Activity(a.getId(), d.getDayDate(), a.getStartTime(), a.getEndTime(),
+                            placeOfActivity.get(a.getId()), a.isPinned(), a.isManuallyEdited(),
+                            warnings.getOrDefault(a.getId(), List.of())))
+                    .toList();
+            List<ItineraryLegEntity.Values> dayLegs = new ArrayList<>(legsByDay.getOrDefault(d.getId(), List.of()));
+            dayLegs.sort(legOrder(actById));
+            outDays.add(new ItineraryView.Day(d.getDayDate(), d.getDayIndex(), d.getDestinationId(),
+                    d.isIntercityTravelDay(), outActs, List.copyOf(dayLegs), read(d.getDiningOptions())));
+            costDays.add(new PlanCostInputs.DayCost(d.getDestinationId(), acts.stream()
+                    .map(a -> PlanCostInputs.ticketPrice(placeOfActivity.get(a.getId()))).toList()));
+        }
+
+        TravelProfile profile = profiles.get(account);
+        TransportMode mode = trip.preferredTransport() != null ? trip.preferredTransport()
+                : profile == null ? null : profile.preferredTransport();
+        CostEstimate cost = CostCalculator.calculate(PlanCostInputs.of(costDays, trip.travelerCount(),
+                trip.budgetVnd(), mode == null ? Set.of() : Set.of(mode)), clock.instant().truncatedTo(ChronoUnit.MILLIS));
+
+        return new ItineraryView(trip.id(), itinerary.getVersion(), itinerary.getSourceOptionKind(),
+                itinerary.getTimezone(), trip.itineraryMismatch(), trip.itineraryMismatchReasons(), outDays,
+                read(itinerary.getUnscheduledSuggestions()), read(itinerary.getLodgingOptions()), cost,
+                itinerary.getSelectedAt(), itinerary.getUpdatedAt());
+    }
+
+    /** Chặng {@code intercity} trước, rồi theo giờ bắt đầu của hoạt động đầu chặng, rồi id (TASK-016 §6). */
+    private static Comparator<ItineraryLegEntity.Values> legOrder(Map<UUID, ItineraryActivityEntity> acts) {
+        return Comparator.<ItineraryLegEntity.Values>comparingInt(l -> com.aitravelplanner.itinerary.domain.LegScope.parse(l.scope())
+                        .filter(sc -> sc == com.aitravelplanner.itinerary.domain.LegScope.INTERCITY).isPresent() ? 0 : 1)
+                .thenComparing(l -> l.fromActivityId() == null || acts.get(l.fromActivityId()) == null ? null
+                        : acts.get(l.fromActivityId()).getStartTime(), Comparator.nullsFirst(Comparator.naturalOrder()))
+                .thenComparing(ItineraryLegEntity.Values::id);
+    }
+
+    private SelectedOption parse(String snapshot) {
+        try {
+            return json.readValue(snapshot, SelectedOption.class);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("corrupt plan option snapshot", e);
+        }
+    }
+
+    private String write(JsonNode node) {
+        if (node == null || node.isNull() || node.isMissingNode()) {
+            return "[]";
+        }
+        try {
+            return json.writeValueAsString(node);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("cannot serialize itinerary json", e);
+        }
+    }
+
+    private JsonNode read(String value) {
+        try {
+            return json.readTree(value);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("corrupt itinerary json", e);
+        }
+    }
+
+    private static <T> List<T> nullSafe(List<T> list) {
+        return list == null ? List.of() : list;
+    }
+
+    private static Integer intOf(Long value) {
+        return value == null ? null : Math.toIntExact(value);
+    }
+}

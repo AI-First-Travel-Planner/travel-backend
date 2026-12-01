@@ -5,6 +5,7 @@ import com.aitravelplanner.common.api.ErrorCode;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.request.RequestAttributes;
@@ -53,6 +54,34 @@ public class IdempotentExecution {
             }
             T value = action.get();
             service.completeInTransaction(recordId, ownerToken, status.value(), serialize(value));
+            faults.beforeCommit();
+            return value;
+        });
+        faults.afterCommit();
+        return result;
+    }
+
+    /**
+     * Như {@link #run} nhưng status quyết theo kết quả (vd {@code 201} tạo mới, {@code 200} đã có — TASK-016). Bản ghi
+     * idempotency lưu đúng status và body của {@link ResponseEntity} để gửi lại cùng key nhận lại y hệt.
+     */
+    public <T> ResponseEntity<T> runEntity(Supplier<ResponseEntity<T>> action) {
+        RequestAttributes attrs = RequestContextHolder.getRequestAttributes();
+        Object record = attrs == null ? null
+                : attrs.getAttribute(IdempotencyInterceptor.RECORD_ATTRIBUTE, RequestAttributes.SCOPE_REQUEST);
+        Object token = attrs == null ? null
+                : attrs.getAttribute(IdempotencyInterceptor.TOKEN_ATTRIBUTE, RequestAttributes.SCOPE_REQUEST);
+        if (!(record instanceof UUID recordId) || !(token instanceof UUID ownerToken)) {
+            return action.get();
+        }
+        faults.beforeLock();
+        ResponseEntity<T> result = tx.execute(s -> {
+            if (!service.lockOwned(recordId, ownerToken)) {
+                throw new ApiException(ErrorCode.COMMON_IDEMPOTENCY_IN_PROGRESS);
+            }
+            ResponseEntity<T> value = action.get();
+            service.completeInTransaction(recordId, ownerToken, value.getStatusCode().value(),
+                    serialize(value.getBody()));
             faults.beforeCommit();
             return value;
         });
