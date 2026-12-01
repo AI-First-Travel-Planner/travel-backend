@@ -24,6 +24,10 @@ public final class ApiPaths {
     public static final String PLACE = APP_V1 + "/place";
     public static final String PLACE_DESTINATION_PLACES = PLACE + "/destinations/{destinationId}/places";
 
+    public static final String PLANNER = APP_V1 + "/planner";
+    public static final String PLANNER_TRIP_PLAN_JOBS = PLANNER + "/trips/{tripId}/plan-jobs";
+    public static final String PLANNER_PLAN_JOB_BY_ID = PLANNER + "/plan-jobs/{jobId}";
+
     private ApiPaths() {
     }
 }

@@ -1,0 +1,168 @@
+package com.aitravelplanner.planner.application;
+
+import com.aitravelplanner.account.application.TravelProfileService;
+import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.common.api.ErrorCode;
+import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.place.application.PlaceService;
+import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.planner.domain.PlanningInput;
+import com.aitravelplanner.planner.persistence.PlanJobRepository;
+import com.aitravelplanner.planner.persistence.PlanOptionEntity;
+import com.aitravelplanner.planner.persistence.PlanOptionRepository;
+import com.aitravelplanner.trip.domain.Trip;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Supplier;
+
+/**
+ * Chạy job tạo phương án trên thread pool (TASK-015 FR-T015-4, 5; ADR-E02 Decision 3). Mọi lần ghi có điều kiện theo
+ * trạng thái: job đã bị xoá (xoá chuyến đi), đã quá giờ hoặc đã kết thúc thì kết quả về sau bị bỏ, không lỗi.
+ * Không log đầu vào/đầu ra AI (AC-AI-04.5).
+ */
+@Component
+public class PlanJobRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(PlanJobRunner.class);
+
+    private final PlanJobRepository jobs;
+    private final PlanOptionRepository options;
+    private final PlanPipeline pipeline;
+    private final TravelProfileService profiles;
+    private final PlaceService places;
+    private final PlanOptionSnapshotFactory snapshots;
+    private final ThreadPoolTaskExecutor executor;
+    private final TransactionTemplate tx;
+    private final Clock clock;
+    /** Ngưỡng toàn job (⏳ OQ-22). Không final để IT đặt ngắn lại. */
+    private Duration timeout;
+
+    public PlanJobRunner(PlanJobRepository jobs, PlanOptionRepository options, PlanPipeline pipeline,
+                         TravelProfileService profiles, PlaceService places, PlanOptionSnapshotFactory snapshots,
+                         @Qualifier(PlannerExecutorConfig.PLAN_JOB_EXECUTOR) ThreadPoolTaskExecutor executor,
+                         TransactionTemplate tx, Clock clock,
+                         @Value("${app.planner.job-timeout-seconds:55}") long timeoutSeconds) {
+        this.jobs = jobs;
+        this.options = options;
+        this.pipeline = pipeline;
+        this.profiles = profiles;
+        this.places = places;
+        this.snapshots = snapshots;
+        this.executor = executor;
+        this.tx = tx;
+        this.clock = clock;
+        this.timeout = Duration.ofSeconds(timeoutSeconds);
+    }
+
+    /** Phương án đã sẵn sàng để lưu. */
+    public record NewOption(int rank, String kind, String snapshotJson) {
+    }
+
+    /** Giao job cho thread pool; gọi sau khi giao dịch tạo job đã commit. */
+    public void submit(UUID jobId, AccountRef account, Trip trip) {
+        start(jobId, () -> generate(jobId, account, trip), () -> { });
+    }
+
+    /**
+     * @param work       phần việc trả phương án (pipeline); chạy trên thread pool sau khi job chuyển {@code running}
+     * @param onFinished gọi sau khi đã ghi kết quả (hoặc bỏ kết quả)
+     */
+    public void start(UUID jobId, Supplier<List<NewOption>> work, Runnable onFinished) {
+        CompletableFuture<List<NewOption>> future;
+        try {
+            future = CompletableFuture.supplyAsync(() -> {
+                Integer claimed = tx.execute(s -> jobs.markRunning(jobId, now()));
+                if (claimed == null || claimed == 0) {
+                    throw new JobGoneException();
+                }
+                return work.get();
+            }, executor);
+        } catch (RejectedExecutionException e) { // gồm TaskRejectedException
+            log.warn("plan job rejected, queue full jobId={}", jobId);
+            fail(jobId, ErrorCode.PLANNER_INTERNAL_ERROR);
+            onFinished.run();
+            return;
+        }
+        future.orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS)
+                .whenComplete((result, error) -> {
+                    try {
+                        finish(jobId, result, error);
+                    } finally {
+                        onFinished.run();
+                    }
+                });
+    }
+
+    private List<NewOption> generate(UUID jobId, AccountRef account, Trip trip) {
+        PlanningInput input = PlanningInputFactory.from(trip, profiles.get(account), clock.instant());
+        Map<UUID, Place> byId = new LinkedHashMap<>();
+        input.destinationIds().forEach(d -> places.placesOf(d).forEach(p -> byId.put(p.id(), p)));
+        PlanPipeline.PipelineResult result = pipeline.run(input,
+                stage -> tx.execute(s -> jobs.updateStage(jobId, stage.value())), UuidV7::next);
+        return result.options().stream()
+                .map(o -> new NewOption(o.rank(), o.kind().value(), snapshots.toJson(o, input, byId)))
+                .toList();
+    }
+
+    private void finish(UUID jobId, List<NewOption> result, Throwable error) {
+        Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
+        if (cause == null) {
+            Instant now = now();
+            Boolean saved = tx.execute(s -> {
+                if (jobs.markSucceeded(jobId, (short) result.size(), now) == 0) {
+                    return false; // đã xoá, quá giờ hoặc kết thúc ⇒ bỏ kết quả
+                }
+                options.saveAll(result.stream()
+                        .map(o -> PlanOptionEntity.of(UuidV7.next(), jobId, o.rank(), o.kind(), o.snapshotJson(), now))
+                        .toList());
+                return true;
+            });
+            log.info("plan job finished jobId={} status={} options={}", jobId,
+                    Boolean.TRUE.equals(saved) ? "succeeded" : "dropped", result.size());
+        } else if (cause instanceof JobGoneException) {
+            log.info("plan job no longer queued jobId={}", jobId);
+        } else if (cause instanceof TimeoutException) {
+            fail(jobId, ErrorCode.PLANNER_TIMEOUT);
+        } else if (cause instanceof PlanGenerationException pge) {
+            fail(jobId, ErrorCode.valueOf(pge.failure().code()));
+        } else {
+            log.error("plan job failed unexpectedly jobId={} error={}", jobId, cause.getClass().getSimpleName());
+            fail(jobId, ErrorCode.PLANNER_INTERNAL_ERROR);
+        }
+    }
+
+    private void fail(UUID jobId, ErrorCode code) {
+        Integer n = tx.execute(s -> jobs.markFailed(jobId, code.name(), now()));
+        log.info("plan job failed jobId={} code={} updated={}", jobId, code.name(), n);
+    }
+
+    private Instant now() {
+        return clock.instant().truncatedTo(ChronoUnit.MICROS);
+    }
+
+    /** Job không còn ở {@code queued} (đã xoá cùng chuyến đi hoặc đã bị đánh dấu thất bại). */
+    static final class JobGoneException extends RuntimeException {
+        JobGoneException() {
+            super(null, null, false, false);
+        }
+    }
+}
