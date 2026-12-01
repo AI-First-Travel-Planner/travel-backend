@@ -1,0 +1,95 @@
+package com.aitravelplanner.planner.application;
+
+import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.common.api.ApiException;
+import com.aitravelplanner.common.api.ErrorCode;
+import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.planner.domain.PlanJob;
+import com.aitravelplanner.planner.persistence.PlanJobEntity;
+import com.aitravelplanner.planner.persistence.PlanJobRepository;
+import com.aitravelplanner.planner.persistence.PlanOptionRepository;
+import com.aitravelplanner.trip.application.TripService;
+import com.aitravelplanner.trip.domain.Trip;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.Clock;
+import java.time.temporal.ChronoUnit;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Tạo và đọc job tạo phương án ({@code itinerary-api.md} §2.1, §2.2; TASK-015 FR-T015-1 → 3). Đọc chuyến đi qua
+ * {@link TripService} (kiểm chủ sở hữu, rule 03 luật 4), không đọc thẳng bảng {@code trip}.
+ */
+@Service
+public class PlanJobService {
+
+    private static final Logger log = LoggerFactory.getLogger(PlanJobService.class);
+
+    private final TripService trips;
+    private final PlanJobRepository jobs;
+    private final PlanOptionRepository options;
+    private final PlanJobRunner runner;
+    private final TransactionTemplate tx;
+    private final Clock clock;
+
+    public PlanJobService(TripService trips, PlanJobRepository jobs, PlanOptionRepository options,
+                          PlanJobRunner runner, TransactionTemplate tx, Clock clock) {
+        this.trips = trips;
+        this.jobs = jobs;
+        this.options = options;
+        this.runner = runner;
+        this.tx = tx;
+        this.clock = clock;
+    }
+
+    /**
+     * Xoá phương án chờ chọn của job trước + tạo job {@code queued} trong một giao dịch, rồi giao runner sau khi commit.
+     * Đã có job đang chạy (unique một phần ở CSDL) ⇒ {@code 409 PLANNER_JOB_ALREADY_RUNNING} + {@code activeJobId}.
+     */
+    public PlanJob create(AccountRef account, String tripId) {
+        Trip trip = trips.get(account, tripId);
+        UUID jobId = UuidV7.next();
+        PlanJob job;
+        try {
+            job = tx.execute(s -> {
+                options.deleteByTripId(trip.id());
+                return jobs.saveAndFlush(PlanJobEntity.queued(jobId, trip.id(),
+                        clock.instant().truncatedTo(ChronoUnit.MICROS))).toDomain();
+            });
+        } catch (DataIntegrityViolationException e) {
+            UUID active = tx.execute(s -> jobs.findActiveByTripId(trip.id()).map(PlanJobEntity::getId).orElse(null));
+            if (active == null) {
+                throw e;
+            }
+            throw new ApiException(ErrorCode.PLANNER_JOB_ALREADY_RUNNING, Map.of("activeJobId", active));
+        }
+        log.info("plan job created jobId={} tripId={}", jobId, trip.id());
+        runner.submit(jobId, account, trip);
+        return job;
+    }
+
+    /** Job không có, id hỏng, hoặc thuộc chuyến đi của người khác ⇒ {@code PLANNER_JOB_NOT_FOUND} (R-03). */
+    public PlanJob get(AccountRef account, String jobId) {
+        UUID id;
+        try {
+            id = UUID.fromString(jobId);
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(ErrorCode.PLANNER_JOB_NOT_FOUND);
+        }
+        PlanJob job = tx.execute(s -> jobs.findById(id).map(PlanJobEntity::toDomain).orElse(null));
+        if (job == null) {
+            throw new ApiException(ErrorCode.PLANNER_JOB_NOT_FOUND);
+        }
+        try {
+            trips.get(account, job.tripId().toString());
+        } catch (ApiException e) {
+            throw new ApiException(ErrorCode.PLANNER_JOB_NOT_FOUND);
+        }
+        return job;
+    }
+}

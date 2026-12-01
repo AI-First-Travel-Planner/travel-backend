@@ -134,7 +134,32 @@ public enum ErrorCode {
     // Cũng là fieldErrors[].code tại type, q, limit, offset (contract chưa có mã riêng theo trường — TASK-008 §11)
     PLACE_QUERY_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
             "Điều kiện tìm kiếm chưa hợp lệ.",
-            "Invalid search parameters.");
+            "Invalid search parameters."),
+
+    // --- itinerary-api.md v0.1 §4.1 (TASK-015) ---
+    PLANNER_JOB_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy lượt tạo lịch trình.",
+            "Generation job not found."),
+    PLANNER_JOB_ALREADY_RUNNING(HttpStatus.CONFLICT,
+            "Chuyến đi đang được tạo lịch trình, vui lòng chờ.",
+            "An itinerary is already being generated for this trip."),
+
+    // --- itinerary-api.md v0.1 §4.2: mã thất bại của job, trả trong PlanJob.failure (response 200), không phải lỗi HTTP ---
+    PLANNER_AI_UNAVAILABLE(HttpStatus.OK,
+            "Chưa tạo được lịch trình do dịch vụ AI đang lỗi. Lịch trình đã lưu (nếu có) được giữ nguyên.",
+            "Could not generate itineraries: AI service error. Your saved itinerary is unchanged."),
+    PLANNER_TIMEOUT(HttpStatus.OK,
+            "Tạo lịch trình quá lâu, vui lòng thử lại.",
+            "Generation took too long, please retry."),
+    PLANNER_NO_OPTION(HttpStatus.OK,
+            "Chưa tạo được phương án nào cho chuyến đi này. Bạn thử đổi ngày hoặc điểm đến.",
+            "No itinerary option could be generated for this trip."),
+    PLANNER_PLACE_DATA_UNAVAILABLE(HttpStatus.OK,
+            "Điểm đến chưa đủ dữ liệu để tạo lịch trình.",
+            "Not enough place data for this destination yet."),
+    PLANNER_INTERNAL_ERROR(HttpStatus.OK,
+            "Có lỗi khi tạo lịch trình, vui lòng thử lại.",
+            "Something went wrong, please retry.");
 
     private final HttpStatus status;
     private final String messageVi;

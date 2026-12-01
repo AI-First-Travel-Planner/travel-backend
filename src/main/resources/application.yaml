@@ -68,6 +68,13 @@ app:
   planner:
     # Khoảng đệm giữa hai hoạt động khi chưa biết thời gian chặng (⏳ OQ-BE-03, TASK-011)
     unknown-leg-buffer-minutes: 15
+    # Ngưỡng toàn job (⏳ OQ-22, Bình chốt 01/12/2026) ⇒ PLANNER_TIMEOUT (TASK-015)
+    job-timeout-seconds: 55
+    # Thread pool chạy job nền (ADR-E02 Decision 3); hàng đợi đầy ⇒ job failed ngay
+    executor:
+      core-size: 2
+      max-size: 4
+      queue-capacity: 50
   # Điều khoản hiện hành (account-api.md §2.1). Prod: bắt buộc đặt qua biến môi trường, URL https (OQ-BE-01)
   legal:
     terms-version: ${APP_LEGAL_TERMS_VERSION:mock-1}
