@@ -32,14 +32,17 @@ public class IdempotencyInterceptor implements HandlerInterceptor {
     public static final String HEADER = "Idempotency-Key";
     public static final String REPLAYED_HEADER = "Idempotent-Replayed";
     static final int MAX_KEY_LENGTH = 64;
-    private static final String RECORD_ATTRIBUTE = IdempotencyInterceptor.class.getName() + ".RECORD";
+    static final String RECORD_ATTRIBUTE = IdempotencyInterceptor.class.getName() + ".RECORD";
+    static final String TOKEN_ATTRIBUTE = IdempotencyInterceptor.class.getName() + ".TOKEN";
 
     private final IdempotencyService service;
     private final ObjectMapper objectMapper;
+    private final IdempotencyFaults faults;
 
-    public IdempotencyInterceptor(IdempotencyService service, ObjectMapper objectMapper) {
+    public IdempotencyInterceptor(IdempotencyService service, ObjectMapper objectMapper, IdempotencyFaults faults) {
         this.service = service;
         this.objectMapper = objectMapper;
+        this.faults = faults;
     }
 
     @Override
@@ -60,6 +63,7 @@ public class IdempotencyInterceptor implements HandlerInterceptor {
         switch (decision.kind()) {
             case PROCEED -> {
                 request.setAttribute(RECORD_ATTRIBUTE, decision.recordId());
+                request.setAttribute(TOKEN_ATTRIBUTE, decision.ownerToken());
                 return true;
             }
             case REPLAY -> {
@@ -74,17 +78,21 @@ public class IdempotencyInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
                                 Exception ex) {
-        if (!(request.getAttribute(RECORD_ATTRIBUTE) instanceof UUID recordId)) {
+        if (!(request.getAttribute(RECORD_ATTRIBUTE) instanceof UUID recordId)
+                || !(request.getAttribute(TOKEN_ATTRIBUTE) instanceof UUID ownerToken)) {
             return;
+        }
+        if (faults.consumeSuppressCleanup()) {
+            return; // test mô phỏng tiến trình chết: không chốt, không xoá (BUG-003)
         }
         int status = response.getStatus();
         if (ex != null || status >= 500) {
-            service.abandon(recordId);
+            service.abandon(recordId, ownerToken);
             return;
         }
         ContentCachingResponseWrapper cached = WebUtils.getNativeResponse(response, ContentCachingResponseWrapper.class);
         byte[] body = cached == null ? new byte[0] : cached.getContentAsByteArray();
-        service.complete(recordId, status, body.length == 0 ? null : new String(body, StandardCharsets.UTF_8));
+        service.complete(recordId, ownerToken, status, body.length == 0 ? null : new String(body, StandardCharsets.UTF_8));
     }
 
     private static void replay(HttpServletResponse response, IdempotencyService.Decision decision) throws IOException {

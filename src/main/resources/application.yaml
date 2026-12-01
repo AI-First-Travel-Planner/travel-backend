@@ -83,6 +83,8 @@ app:
   # Giữ Idempotency-Key 24 giờ (ADR-E02 Decision 6; CQ-AC-06 còn mở), dọn mỗi giờ
   idempotency:
     ttl: PT24H
+    # Giữ chỗ bản ghi in_progress: hết hạn mà chưa chốt ⇒ lần chạy trước đã chết trước commit, request sau giành quyền (BUG-003)
+    lease: PT60S
     cleanup-cron: "0 7 * * * *"
 
 # Mọi dòng log có correlationId (rule 04); không log token, email (NFR-ATP-03)

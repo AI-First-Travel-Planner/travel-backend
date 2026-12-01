@@ -55,6 +55,14 @@ public class IdempotencyRecord implements Persistable<UUID> {
     @Column(name = "expires_at", nullable = false, columnDefinition = "timestamptz")
     private Instant expiresAt;
 
+    /** Request đang giữ bản ghi {@code in_progress} (V7, BUG-003); {@code null} với bản ghi cũ. */
+    @Column(name = "owner_token", columnDefinition = "uuid")
+    private UUID ownerToken;
+
+    /** Hết hạn mà vẫn {@code in_progress} ⇒ được giành quyền; {@code null} với bản ghi cũ (không giành quyền). */
+    @Column(name = "lease_until", columnDefinition = "timestamptz")
+    private Instant leaseUntil;
+
     @Transient
     private boolean isNew;
 
@@ -62,7 +70,8 @@ public class IdempotencyRecord implements Persistable<UUID> {
     }
 
     static IdempotencyRecord inProgress(String scope, String method, String path, String idemKey,
-                                        String requestHash, Instant now, Instant expiresAt) {
+                                        String requestHash, Instant now, Instant expiresAt, UUID ownerToken,
+                                        Instant leaseUntil) {
         IdempotencyRecord r = new IdempotencyRecord();
         r.id = UuidV7.next();
         r.scope = scope;
@@ -73,6 +82,8 @@ public class IdempotencyRecord implements Persistable<UUID> {
         r.state = IN_PROGRESS;
         r.createdAt = now;
         r.expiresAt = expiresAt;
+        r.ownerToken = ownerToken;
+        r.leaseUntil = leaseUntil;
         r.isNew = true;
         return r;
     }
@@ -85,6 +96,11 @@ public class IdempotencyRecord implements Persistable<UUID> {
 
     boolean isExpired(Instant now) {
         return !expiresAt.isAfter(now);
+    }
+
+    /** Bản ghi từ V7 trở đi, giữ chỗ đã hết hạn ⇒ lần chạy trước đã chết trước commit. */
+    boolean isLeaseExpired(Instant now) {
+        return leaseUntil != null && !leaseUntil.isAfter(now);
     }
 
     boolean isInProgress() {

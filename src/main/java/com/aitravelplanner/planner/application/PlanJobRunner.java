@@ -68,7 +68,10 @@ public class PlanJobRunner {
         this.places = places;
         this.snapshots = snapshots;
         this.executor = executor;
-        this.tx = tx;
+        // Giao dịch độc lập cho mọi lần ghi của runner: có thể được gọi trong afterCommit của giao dịch tạo job
+        // (executor từ chối) — khi đó REQUIRED sẽ "tham gia" giao dịch đã commit và lệnh ghi bị mất (review PR #22).
+        this.tx = new TransactionTemplate(java.util.Objects.requireNonNull(tx.getTransactionManager()));
+        this.tx.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.clock = clock;
         this.timeout = Duration.ofSeconds(timeoutSeconds);
     }
