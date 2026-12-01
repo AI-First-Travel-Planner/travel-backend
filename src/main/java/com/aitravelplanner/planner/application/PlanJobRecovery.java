@@ -25,10 +25,32 @@ public class PlanJobRecovery {
     private final TransactionTemplate tx;
     private final Clock clock;
 
-    public PlanJobRecovery(PlanJobRepository jobs, TransactionTemplate tx, Clock clock) {
+    /** Ngưỡng quét: thời hạn job + biên, để không đụng job còn trong hạn (OQ-22). */
+    private final java.time.Duration staleAfter;
+
+    public PlanJobRecovery(PlanJobRepository jobs, TransactionTemplate tx, Clock clock,
+                           @org.springframework.beans.factory.annotation.Value("${app.planner.job-timeout-seconds:55}")
+                           long timeoutSeconds) {
         this.jobs = jobs;
         this.tx = tx;
         this.clock = clock;
+        this.staleAfter = java.time.Duration.ofSeconds(timeoutSeconds).plusMinutes(1);
+    }
+
+    /**
+     * Quét định kỳ (BUG-004, review): job quá {@code job-timeout + 1 phút} mà vẫn {@code queued}/{@code running} — runner
+     * không ghi được kết quả lẫn {@code failed} (CSDL lỗi) — thành {@code failed PLANNER_INTERNAL_ERROR}, để chuyến đi
+     * không bị {@code 409} tới khi khởi động lại.
+     */
+    @org.springframework.scheduling.annotation.Scheduled(fixedDelayString = "PT1M", initialDelayString = "PT1M")
+    public int sweepStale() {
+        java.time.Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+        Integer n = tx.execute(s -> jobs.failStale(ErrorCode.PLANNER_INTERNAL_ERROR.name(), now.minus(staleAfter), now));
+        int count = n == null ? 0 : n;
+        if (count > 0) {
+            log.warn("stale plan jobs marked failed count={}", count);
+        }
+        return count;
     }
 
     @EventListener(ApplicationReadyEvent.class)
