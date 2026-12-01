@@ -1,0 +1,185 @@
+package com.aitravelplanner.costing.domain;
+
+import com.aitravelplanner.common.domain.TransportMode;
+import com.aitravelplanner.costing.domain.CostEstimate.CategoryCost;
+import com.aitravelplanner.costing.domain.CostEstimate.CostCategory;
+import com.aitravelplanner.costing.domain.CostEstimate.CostStatus;
+import com.aitravelplanner.costing.domain.CostEstimate.Source;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Tính chi phí ước tính theo công thức {@code itinerary-api.md} §3.8 (FR-BE-30, 31; TASK-010): hàm thuần, không I/O,
+ * không gọi AI. Cùng đầu vào ⇒ cùng kết quả.
+ */
+public final class CostCalculator {
+
+    private static final int MEALS_PER_DAY = 3;
+    private static final Set<TransportMode> PERSONAL_VEHICLES = Set.of(TransportMode.MOTORBIKE,
+            TransportMode.PRIVATE_CAR);
+
+    private CostCalculator() {
+    }
+
+    /** Giá của một khoản; {@code amountVnd = null} là thiếu giá, {@code 0} là miễn phí đã biết. */
+    public record Price(Long amountVnd, Source source) {
+
+        public Price {
+            if (amountVnd != null && amountVnd < 0) {
+                throw new IllegalArgumentException("amountVnd must be >= 0 or null");
+            }
+        }
+    }
+
+    /**
+     * Lưu trú tại một điểm đến.
+     *
+     * @param days              số ngày được chia cho điểm đến
+     * @param roomPricePerNight giá phòng/đêm của lựa chọn lưu trú 1
+     */
+    public record LodgingStay(UUID destinationId, int days, Price roomPricePerNight) {
+
+        public LodgingStay {
+            Objects.requireNonNull(destinationId, "destinationId");
+            Objects.requireNonNull(roomPricePerNight, "roomPricePerNight");
+            if (days < 1) {
+                throw new IllegalArgumentException("days must be >= 1");
+            }
+        }
+    }
+
+    /**
+     * @param travelerCount     {@code null} ⇒ tạm tính 1 người
+     * @param lodging           theo thứ tự điểm đến; tổng {@code days} = số ngày lịch
+     * @param diningByDay       giá lựa chọn ăn uống 1 của từng ngày (một bữa/người)
+     * @param attractionTickets giá vé/người của từng hoạt động có vé
+     * @param intracityLegs     chi phí từng chặng nội thành, tính theo xe cho cả nhóm
+     * @param transportModes    phương tiện phương án dùng — quyết nhóm gửi xe
+     */
+    public record CostInput(int calendarDays, Integer travelerCount, long budgetVnd, List<LodgingStay> lodging,
+                            List<Price> diningByDay, List<Price> attractionTickets, List<Price> intracityLegs,
+                            Set<TransportMode> transportModes) {
+
+        public CostInput {
+            if (calendarDays < 1) {
+                throw new IllegalArgumentException("calendarDays must be >= 1");
+            }
+            if (travelerCount != null && travelerCount < 1) {
+                throw new IllegalArgumentException("travelerCount must be >= 1 or null");
+            }
+            if (budgetVnd < 0) {
+                throw new IllegalArgumentException("budgetVnd must be >= 0");
+            }
+            lodging = List.copyOf(lodging);
+            diningByDay = List.copyOf(diningByDay);
+            attractionTickets = List.copyOf(attractionTickets);
+            intracityLegs = List.copyOf(intracityLegs);
+            transportModes = Set.copyOf(transportModes);
+            if (lodging.isEmpty() || lodging.stream().mapToInt(LodgingStay::days).sum() != calendarDays) {
+                throw new IllegalArgumentException("lodging days must sum to calendarDays");
+            }
+            if (diningByDay.size() != calendarDays) {
+                throw new IllegalArgumentException("one dining price per calendar day");
+            }
+        }
+    }
+
+    public static CostEstimate calculate(CostInput in, Instant calculatedAt) {
+        Objects.requireNonNull(in, "in");
+        Objects.requireNonNull(calculatedAt, "calculatedAt");
+        boolean assumed = in.travelerCount() == null;
+        int travelers = assumed ? 1 : in.travelerCount();
+        long rooms = (travelers + 1L) / 2;
+
+        List<CategoryCost> categories = new ArrayList<>();
+        categories.add(lodging(in, rooms));
+        categories.add(sum(CostCategory.DINING, in.diningByDay(), (long) travelers * MEALS_PER_DAY, true));
+        categories.add(sum(CostCategory.ATTRACTION_TICKETS, in.attractionTickets(), travelers, false));
+        categories.add(sum(CostCategory.TRANSPORT, in.intracityLegs(), 1, false));
+        categories.add(parking(in.transportModes()));
+
+        long known = 0;
+        List<CostCategory> notIncluded = new ArrayList<>();
+        for (CategoryCost c : categories) {
+            if (c.amountVnd() != null) {
+                known = Math.addExact(known, c.amountVnd());
+            }
+            if (c.status().isMissing()) {
+                notIncluded.add(c.category());
+            }
+        }
+        long contingency = contingencyOf(known);
+        categories.add(new CategoryCost(CostCategory.CONTINGENCY, contingency, CostStatus.KNOWN, false, List.of()));
+
+        long total = Math.addExact(known, contingency);
+        boolean over = total > in.budgetVnd();
+        return new CostEstimate(true, total, in.budgetVnd(), over, over ? total - in.budgetVnd() : 0L,
+                !notIncluded.isEmpty(), notIncluded, travelers, assumed, categories, calculatedAt);
+    }
+
+    /** Dự phòng = 10% tổng đã biết, làm tròn lên bội 1.000 VND (AC-BE-30.3). */
+    static long contingencyOf(long knownTotal) {
+        return Math.ceilDiv(knownTotal, 10_000L) * 1_000L;
+    }
+
+    /** Σ theo điểm đến: giá phòng × số đêm × số phòng; số đêm = số ngày, điểm đến cuối trừ 1 (AC-BE-30.1). */
+    private static CategoryCost lodging(CostInput in, long rooms) {
+        if (in.calendarDays() == 1) {
+            return new CategoryCost(CostCategory.LODGING, null, CostStatus.NOT_APPLICABLE, true, List.of());
+        }
+        List<Price> prices = new ArrayList<>();
+        List<Long> quantities = new ArrayList<>();
+        int last = in.lodging().size() - 1;
+        for (int i = 0; i <= last; i++) {
+            LodgingStay stay = in.lodging().get(i);
+            int nights = i == last ? stay.days() - 1 : stay.days();
+            if (nights > 0) {
+                prices.add(stay.roomPricePerNight());
+                quantities.add(nights * rooms);
+            }
+        }
+        return aggregate(CostCategory.LODGING, prices, quantities, true);
+    }
+
+    /** ⏳ OQ-BE-08: chưa có nguồn giá gửi xe ⇒ dùng xe cá nhân thì {@code unknown}, không thì không áp dụng. */
+    private static CategoryCost parking(Set<TransportMode> modes) {
+        boolean applies = modes.stream().anyMatch(PERSONAL_VEHICLES::contains);
+        return new CategoryCost(CostCategory.PARKING, null,
+                applies ? CostStatus.UNKNOWN : CostStatus.NOT_APPLICABLE, false, List.of());
+    }
+
+    private static CategoryCost sum(CostCategory category, List<Price> prices, long quantity, boolean topChoice) {
+        return aggregate(category, prices, prices.stream().map(p -> quantity).toList(), topChoice);
+    }
+
+    /** Cộng các khoản đã biết; có khoản thiếu ⇒ {@code partial} (còn phần đã biết) hoặc {@code unknown}. */
+    private static CategoryCost aggregate(CostCategory category, List<Price> prices, List<Long> quantities,
+                                          boolean topChoice) {
+        long total = 0;
+        int knownCount = 0;
+        List<Source> sources = new ArrayList<>();
+        for (int i = 0; i < prices.size(); i++) {
+            Price price = prices.get(i);
+            if (price.amountVnd() == null) {
+                continue;
+            }
+            knownCount++;
+            total = Math.addExact(total, Math.multiplyExact(price.amountVnd(), quantities.get(i)));
+            if (price.source() != null && !sources.contains(price.source())) {
+                sources.add(price.source());
+            }
+        }
+        if (knownCount == prices.size()) {
+            return new CategoryCost(category, total, CostStatus.KNOWN, topChoice, sources);
+        }
+        if (knownCount == 0) {
+            return new CategoryCost(category, null, CostStatus.UNKNOWN, topChoice, sources);
+        }
+        return new CategoryCost(category, total, CostStatus.PARTIAL, topChoice, sources);
+    }
+}
