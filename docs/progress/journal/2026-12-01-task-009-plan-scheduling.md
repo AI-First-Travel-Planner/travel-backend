@@ -21,3 +21,5 @@
 - Thêm ngoài danh sách §12 của phiếu: `TripFrame.java` (khung chuyến đi: ngày đi, số ngày, điểm đến, giờ đi/về, giờ tạo) — dùng chung cho bộ xếp giờ và bộ kiểm để hai bên tính khung giờ ngày giống nhau.
 - Loại vi phạm nội bộ ngoài hai loại của contract (`time_overlap`, `outside_opening_hours`): `day_count_mismatch`, `day_date_mismatch`, `destination_split_invalid`, `outside_day_window`, `visit_duration_unknown`, `invalid_time_range`, `empty_day`. Phương án thay thế (FR-BE-25) chỉ được dùng hai loại của contract.
 - Câu hỏi còn mở: tạo hôm nay lúc 19:10 (không có giờ đi) ⇒ khung 19:30–21:00 dưới 2 giờ nhưng không do giờ đi/giờ về nên không được miễn ngày rỗng theo câu chữ AC-BE-24.4 — cần Sang xác nhận có miễn không.
+- Bằng chứng DoD: `./gradlew clean build` xanh — 35 suite, 274 test, 0 lỗi (Docker + Testcontainers PostGIS); test riêng TASK-009: `PlanSchedulerTest` 20, `PlanValidatorTest` 31.
+- Chưa có: review, `registry.md` không đổi (task không có endpoint).
