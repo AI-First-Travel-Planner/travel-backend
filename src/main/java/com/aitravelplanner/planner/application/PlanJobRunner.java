@@ -130,15 +130,26 @@ public class PlanJobRunner {
         Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
         if (cause == null) {
             Instant now = now();
-            Boolean saved = tx.execute(s -> {
-                if (jobs.markSucceeded(jobId, (short) result.size(), now) == 0) {
-                    return false; // đã xoá, quá giờ hoặc kết thúc ⇒ bỏ kết quả
-                }
-                options.saveAll(result.stream()
-                        .map(o -> PlanOptionEntity.of(UuidV7.next(), jobId, o.rank(), o.kind(), o.snapshotJson(), now))
-                        .toList());
-                return true;
-            });
+            Boolean saved;
+            try {
+                saved = tx.execute(s -> {
+                    if (jobs.markSucceeded(jobId, (short) result.size(), now) == 0) {
+                        return false; // đã xoá, quá giờ hoặc kết thúc ⇒ bỏ kết quả
+                    }
+                    options.saveAll(result.stream()
+                            .map(o -> PlanOptionEntity.of(UuidV7.next(), jobId, o.rank(), o.kind(), o.snapshotJson(),
+                                    now))
+                            .toList());
+                    options.flush();
+                    return true;
+                });
+            } catch (RuntimeException saveFailed) {
+                // Giao dịch lưu kết quả đã rollback (cả markSucceeded lẫn phương án) ⇒ job còn running; ghi failed bằng
+                // giao dịch độc lập, có điều kiện nên không ghi đè job đã huỷ hoặc đã xoá (BUG-004).
+                log.error("plan job result not saved jobId={} error={}", jobId, saveFailed.getClass().getSimpleName());
+                fail(jobId, ErrorCode.PLANNER_INTERNAL_ERROR);
+                return;
+            }
             log.info("plan job finished jobId={} status={} options={}", jobId,
                     Boolean.TRUE.equals(saved) ? "succeeded" : "dropped", result.size());
         } else if (cause instanceof JobGoneException) {
@@ -153,9 +164,15 @@ public class PlanJobRunner {
         }
     }
 
+    /** Ghi {@code failed} có điều kiện ({@code queued}/{@code running}); CSDL không ghi được ⇒ để recovery lúc khởi động. */
     private void fail(UUID jobId, ErrorCode code) {
-        Integer n = tx.execute(s -> jobs.markFailed(jobId, code.name(), now()));
-        log.info("plan job failed jobId={} code={} updated={}", jobId, code.name(), n);
+        try {
+            Integer n = tx.execute(s -> jobs.markFailed(jobId, code.name(), now()));
+            log.info("plan job failed jobId={} code={} updated={}", jobId, code.name(), n);
+        } catch (RuntimeException dbDown) {
+            log.error("plan job failure not recorded jobId={} code={} error={}", jobId, code.name(),
+                    dbDown.getClass().getSimpleName());
+        }
     }
 
     private Instant now() {
