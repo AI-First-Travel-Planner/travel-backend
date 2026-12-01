@@ -89,7 +89,10 @@ public class TripService {
     public Trip lockForPlanning(AccountRef account, String tripId) {
         UUID id = parseId(tripId);
         Map<UUID, String> names = names(destinations.all());
-        return tx.execute(s -> trips.lockByIdAndAccountId(id, account.id())
+        // MANDATORY: gọi ngoài giao dịch thì khoá nhả ngay khi trả về, mất bảo đảm thứ tự (review BUG-005) ⇒ báo lỗi.
+        TransactionTemplate mandatory = new TransactionTemplate(java.util.Objects.requireNonNull(tx.getTransactionManager()));
+        mandatory.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_MANDATORY);
+        return mandatory.execute(s -> trips.lockByIdAndAccountId(id, account.id())
                 .map(e -> e.toDomain(names))
                 .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND)));
     }
