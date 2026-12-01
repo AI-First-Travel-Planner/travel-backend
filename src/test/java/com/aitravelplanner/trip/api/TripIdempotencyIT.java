@@ -68,7 +68,18 @@ class TripIdempotencyIT {
     }
 
     MockHttpServletResponse send(String key, String json) throws Exception {
-        return mvc.perform(create(key, json)).andReturn().getResponse();
+        MockHttpServletResponse r = mvc.perform(create(key, json)).andReturn().getResponse();
+        evidence(r);
+        return r;
+    }
+
+    /** Ghi bằng chứng vào system-out của báo cáo test: HTTP, mã lỗi hoặc id chuyến, header phát lại, số chuyến trong DB. */
+    void evidence(MockHttpServletResponse r) throws Exception {
+        String content = r.getContentAsString();
+        String what = content.contains("\"error\"") ? JsonPath.read(content, "$.error.code")
+                : content.contains("\"id\"") ? "tripId=" + JsonPath.read(content, "$.data.id") : content;
+        System.out.println("EVIDENCE http=" + r.getStatus() + " " + what + " replayed="
+                + r.getHeader(IdempotencyInterceptor.REPLAYED_HEADER) + " tripsInDb=" + trips());
     }
 
     int trips() {
