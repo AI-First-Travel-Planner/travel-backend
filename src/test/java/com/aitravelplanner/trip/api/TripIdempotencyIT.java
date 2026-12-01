@@ -212,6 +212,73 @@ class TripIdempotencyIT {
         }
     }
 
+    /**
+     * Request cũ mất quyền (giữ chỗ hết hạn, request mới đã giành) rồi mới dọn dẹp: không được chốt bản ghi của request
+     * mới bằng response 409 của mình. Request mới vẫn tạo đúng một chuyến.
+     */
+    @Test
+    void staleOwnerConflict_doesNotCompleteRecordTakenOver() throws Exception {
+        staleOwnerScenario(false, 409, "COMMON_IDEMPOTENCY_IN_PROGRESS");
+    }
+
+    /** Như trên nhưng request cũ lỗi 5xx: bước dọn dẹp không được xoá bản ghi request mới đang giữ. */
+    @Test
+    void staleOwnerServerError_doesNotDeleteRecordTakenOver() throws Exception {
+        staleOwnerScenario(true, 500, "COMMON_INTERNAL_ERROR");
+    }
+
+    void staleOwnerScenario(boolean oldFails, int oldStatus, String oldCode) throws Exception {
+        String key = UUID.randomUUID().toString();
+        CountDownLatch aInside = new CountDownLatch(1);
+        CountDownLatch aRelease = new CountDownLatch(1);
+        CountDownLatch bInside = new CountDownLatch(1);
+        CountDownLatch bRelease = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            faults.pauseBeforeLock(aInside, aRelease, oldFails);
+            Future<MockHttpServletResponse> a = pool.submit(() -> send(key, body(9_000_000L)));
+            assertThat(aInside.await(10, TimeUnit.SECONDS)).isTrue();
+
+            jdbc.update("UPDATE idempotency_key SET lease_until = now() - interval '1 second' WHERE idem_key = ?", key);
+            String tokenA = jdbc.queryForObject("SELECT owner_token::text FROM idempotency_key WHERE idem_key = ?",
+                    String.class, key);
+            faults.pauseBeforeLock(bInside, bRelease, false);
+            Future<MockHttpServletResponse> b = pool.submit(() -> send(key, body(9_000_000L)));
+            assertThat(bInside.await(10, TimeUnit.SECONDS)).isTrue();
+            String tokenB = jdbc.queryForObject("SELECT owner_token::text FROM idempotency_key WHERE idem_key = ?",
+                    String.class, key);
+            assertThat(tokenB).isNotEqualTo(tokenA);
+
+            aRelease.countDown();
+            MockHttpServletResponse oldResponse = a.get(10, TimeUnit.SECONDS);
+            assertThat(oldResponse.getStatus()).isEqualTo(oldStatus);
+            assertThat(errorCode(oldResponse)).isEqualTo(oldCode);
+            // Bản ghi vẫn của request mới, còn in_progress — không bị chốt hay xoá bởi request cũ.
+            assertThat(state(key)).isEqualTo("in_progress");
+            assertThat(jdbc.queryForObject("SELECT owner_token::text FROM idempotency_key WHERE idem_key = ?",
+                    String.class, key)).isEqualTo(tokenB);
+            assertThat(trips()).isZero();
+
+            bRelease.countDown();
+            MockHttpServletResponse newResponse = b.get(10, TimeUnit.SECONDS);
+            assertThat(newResponse.getStatus()).isEqualTo(201);
+            assertThat(state(key)).isEqualTo("completed");
+            assertThat(jdbc.queryForObject("SELECT response_status FROM idempotency_key WHERE idem_key = ?",
+                    Integer.class, key)).isEqualTo(201);
+            assertThat(trips()).isEqualTo(1);
+
+            MockHttpServletResponse retry = send(key, body(9_000_000L));
+            assertThat(retry.getStatus()).isEqualTo(201);
+            assertThat(retry.getHeader(IdempotencyInterceptor.REPLAYED_HEADER)).isEqualTo("true");
+            assertThat(tripId(retry)).isEqualTo(tripId(newResponse));
+            assertThat(trips()).isEqualTo(1);
+        } finally {
+            aRelease.countDown();
+            bRelease.countDown();
+            pool.shutdownNow();
+        }
+    }
+
     /** Ca 4 — cùng khoá, khác nội dung. */
     @Test
     void case4_sameKeyDifferentBody_422Mismatch_noSecondTrip() throws Exception {

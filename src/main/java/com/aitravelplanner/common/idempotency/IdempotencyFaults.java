@@ -2,6 +2,8 @@ package com.aitravelplanner.common.idempotency;
 
 import org.springframework.stereotype.Component;
 
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -26,7 +28,14 @@ public class IdempotencyFaults {
     private volatile CountDownLatch inside;
     private volatile CountDownLatch release;
 
+    /** Dừng trước khi khoá bản ghi; mỗi lần đăng ký áp cho đúng một request, theo thứ tự tới điểm dừng. */
+    private record Pause(CountDownLatch inside, CountDownLatch release, boolean failAfterRelease) {
+    }
+
+    private final Queue<Pause> beforeLock = new ConcurrentLinkedQueue<>();
+
     public void clear() {
+        beforeLock.clear();
         mode = Mode.NONE;
         suppressCleanup = false;
         inside = null;
@@ -53,6 +62,30 @@ public class IdempotencyFaults {
         this.inside = inside;
         this.release = release;
         mode = Mode.PAUSE_BEFORE_COMMIT;
+    }
+
+    /**
+     * Request tới lượt sẽ dừng ngay trước khi khoá bản ghi (chưa giữ khoá) tới khi {@code release} mở; sau đó ném lỗi
+     * 5xx nếu {@code failAfterRelease}. Dùng dựng ca request cũ mất quyền trong khi request mới đã giành.
+     */
+    public void pauseBeforeLock(CountDownLatch inside, CountDownLatch release, boolean failAfterRelease) {
+        beforeLock.add(new Pause(inside, release, failAfterRelease));
+    }
+
+    void beforeLock() {
+        Pause p = beforeLock.poll();
+        if (p == null) {
+            return;
+        }
+        p.inside().countDown();
+        try {
+            p.release().await(10, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        if (p.failAfterRelease()) {
+            throw new SimulatedFailure("simulated failure of the stale owner");
+        }
     }
 
     void beforeCommit() {

@@ -46,6 +46,7 @@ public class IdempotentExecution {
         if (!(record instanceof UUID recordId) || !(token instanceof UUID ownerToken)) {
             return action.get(); // không qua interceptor (không có @Idempotent) — giữ hành vi cũ
         }
+        faults.beforeLock();
         T result = tx.execute(s -> {
             if (!service.lockOwned(recordId, ownerToken)) {
                 throw new ApiException(ErrorCode.COMMON_IDEMPOTENCY_IN_PROGRESS);
