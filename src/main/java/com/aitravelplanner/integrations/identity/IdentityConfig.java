@@ -48,6 +48,13 @@ public class IdentityConfig {
             log.warn("Identity provider: MOCK (magic tokens 'mock:*' accepted). Never use in prod.");
             return new MockIdentityProvider();
         }
+        // Emulator nhận token không ký ⇒ ai cũng đăng nhập được. Prod dùng Firebase thật thì từ chối khởi động khi biến
+        // emulator có mặt (Environment gồm cả biến môi trường của tiến trình mà SDK đọc).
+        String emulator = environment.getProperty(EMULATOR_ENV);
+        if (emulator != null && !emulator.isBlank() && environment.acceptsProfiles(Profiles.of("prod"))) {
+            throw new IllegalStateException(EMULATOR_ENV + " is set with profile 'prod': the Firebase Auth Emulator "
+                    + "accepts unsigned tokens and must never be used in a deployed environment");
+        }
         FirebaseApp app = firebaseApp(properties.firebase(), resourceLoader);
         return new FirebaseIdentityProvider(FirebaseAuth.getInstance(app));
     }
