@@ -298,6 +298,24 @@ class DeleteAccountIT {
         assertThat(mockIdp().deletedSubjects()).isEmpty();
     }
 
+    /** Review TASK-017: tài khoản bị tạo lại (đua với lần xoá trước) vẫn xoá được, bước IdP chạy lại. */
+    @Test
+    void accountRecreatedAfterDeletion_deletableAgain() throws Exception {
+        registeredWithData();
+        assertThat(deleteMe(TOKEN_GOOGLE_NEW).getStatus()).isEqualTo(200);
+        // dựng lại dòng tài khoản như request đăng ký đang bay commit sau lần xoá
+        jdbc.update("INSERT INTO account (id, firebase_uid, email, email_verification, sign_in_methods, created_at, "
+                + "updated_at) VALUES (?, ?, 'google-new@example.com', 'not_required', "
+                + "ARRAY['google']::varchar(32)[], now(), now())", UUID.randomUUID(), SUB);
+
+        MockHttpServletResponse again = deleteMe(TOKEN_GOOGLE_NEW);
+
+        assertThat(again.getStatus()).isEqualTo(200);
+        assertThat(count("SELECT count(*) FROM account WHERE firebase_uid = ?", SUB)).isZero();
+        assertThat(count("SELECT count(*) FROM deletion_log")).isEqualTo(1);
+        assertThat(mockIdp().deletedSubjects()).containsExactly(SUB, SUB);
+    }
+
     @Test
     void otherAccountsUnaffected() throws Exception {
         registeredWithData();

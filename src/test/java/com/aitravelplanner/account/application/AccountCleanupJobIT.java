@@ -36,12 +36,14 @@ class AccountCleanupJobIT {
                 MockAccountSeeder.USER_A_ID, MockAccountSeeder.USER_A_ID);
         jdbc.update("INSERT INTO deletion_log (id, account_hash, requested_via, deleted_at, idp_deleted_at, purge_after) "
                 + "VALUES (?, 'h-old', 'app', now() - interval '31 days', now(), now() - interval '1 day'), "
-                + "(?, 'h-live', 'app', now(), now(), now() + interval '30 days')", UUID.randomUUID(), UUID.randomUUID());
+                + "(?, 'h-live', 'app', now(), now(), now() + interval '30 days'), "
+                + "(?, 'h-idp-pending', 'app', now() - interval '31 days', null, now() - interval '1 day')",
+                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
 
         job.run();
 
         assertThat(jdbc.queryForList("SELECT token_hash FROM revoked_token", String.class)).containsExactly("live");
         assertThat(jdbc.queryForList("SELECT account_hash FROM deletion_log", String.class))
-                .containsExactly("h-live");
+                .containsExactlyInAnyOrder("h-live", "h-idp-pending");
     }
 }

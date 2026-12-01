@@ -108,6 +108,19 @@ class SignOutIT {
         assertThat(jdbc.queryForObject("SELECT expires_at > now() FROM revoked_token", Boolean.class)).isTrue();
     }
 
+    /** Review TASK-017: CSDL không kiểm được phiên ⇒ 503 có envelope, không lỗi trần. */
+    @Test
+    void sessionCheckFails_503Envelope() throws Exception {
+        jdbc.execute("ALTER TABLE revoked_token RENAME TO revoked_token_off");
+        try {
+            MockHttpServletResponse r = send(authed(get(ApiPaths.ACCOUNT_ME), TOKEN_USER_A));
+            assertThat(r.getStatus()).isEqualTo(503);
+            assertThat(code(r)).isEqualTo("COMMON_SERVICE_UNAVAILABLE");
+        } finally {
+            jdbc.execute("ALTER TABLE revoked_token_off RENAME TO revoked_token");
+        }
+    }
+
     @Test
     void unregisteredIdentity_403() throws Exception {
         MockHttpServletResponse r = send(authed(post(ApiPaths.ACCOUNT_SIGN_OUT),
