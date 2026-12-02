@@ -60,6 +60,32 @@ class PlanPipelineEvalTest {
     }
 
     @Test
+    void eval03_malformedIdFromModel_rejected_restKept() {
+        UUID known = UUID.fromString("01900000-0000-7000-8000-0000000e0201");
+        PlannerModel.DayChoice day1 = new PlannerModel.DayChoice(1, java.util.Arrays.asList(null, known),
+                java.util.List.of(), java.util.List.of());
+        PlannerModel.DayChoice day2 = new PlannerModel.DayChoice(2, java.util.List.of(known), java.util.List.of(),
+                java.util.List.of());
+        PipelineResult r = run(req -> new PlannerResponse(java.util.List.of(
+                new PlannerModel.OptionChoice(java.util.List.of(day1, day2)))));
+
+        assertThat(r.rejected()).singleElement()
+                .satisfies(x -> assertThat(x.reason()).isEqualTo(RejectReason.UNKNOWN_PLACE));
+        assertThat(r.options()).hasSize(1);
+    }
+
+    @Test
+    void nonRetryableModelError_calledOnce() {
+        int[] calls = {0};
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> run(req -> {
+            calls[0]++;
+            throw new PlannerModel.PlannerModelException("http 403", false);
+        })).isInstanceOf(PlanGenerationException.class);
+        assertThat(calls[0]).isEqualTo(1);
+    }
+
+    @Test
     void eval02_everyValidOptionHasNoViolation_aiSelfReportedFlagIgnored() {
         PlanningInput in = input(9_000_000L, 2, DA_NANG);
         PipelineResult r = run(req -> fixture);

@@ -56,6 +56,16 @@ dependencies {
     implementation 'com.google.firebase:firebase-admin:9.2.0'
 }
 
+// Prompt có version ở prompts/ (rule 07) lên classpath, cả khi chạy từ IDE
+sourceSets {
+	main {
+		resources {
+			srcDir 'prompts'
+			exclude 'README.md'
+		}
+	}
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 }

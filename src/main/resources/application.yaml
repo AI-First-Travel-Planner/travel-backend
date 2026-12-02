@@ -59,9 +59,13 @@ app:
     # Dữ liệu địa điểm: chỉ có mock tới khi ADR-E04 Accepted; real ⇒ không khởi động (TASK-008)
     places:
       mode: ${INTEGRATION_PLACES:mock}
-    # AI sinh phương án: chỉ có mock tới khi ADR-E03 Accepted; real ⇒ không khởi động (TASK-011)
+    # AI sinh phương án: real = Gemini, bắt buộc có GEMINI_API_KEY (ADR-E03). Mã mô hình ghim tại đây, đổi = commit
+    # spec(prompt) + chạy lại eval (rule 07)
     ai:
       mode: ${INTEGRATION_AI:mock}
+      gemini:
+        api-key: ${GEMINI_API_KEY:}
+        model: gemini-3.5-flash-lite
     firebase:
       config-path: ${FIREBASE_CONFIG_PATH:}
       project-id: ${FIREBASE_PROJECT_ID:demo-travel}

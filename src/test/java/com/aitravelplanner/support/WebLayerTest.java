@@ -12,7 +12,7 @@ import java.lang.annotation.Target;
 
 /**
  * Nạp toàn bộ ứng dụng qua MockMvc (filter, Spring Security, interceptor, advice) với Postgres/PostGIS thật
- * trong Testcontainers. Identity luôn ở chế độ mock, tài khoản mock được seed lúc khởi động.
+ * trong Testcontainers. Identity và AI luôn ở chế độ mock, tài khoản mock được seed lúc khởi động.
  * Cần Docker đang chạy. Mọi test dùng annotation này chung một context và một container.
  *
  * <p>TASK-003 thay cách loại CSDL của TASK-002: từ TASK-003 tầng web phụ thuộc bảng {@code account}.
@@ -23,6 +23,7 @@ import java.lang.annotation.Target;
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {
         "app.integration.identity.mode=mock",
+        "app.integration.ai.mode=mock",
         "app.legal.terms-version=mock-1"
 })
 public @interface WebLayerTest {
