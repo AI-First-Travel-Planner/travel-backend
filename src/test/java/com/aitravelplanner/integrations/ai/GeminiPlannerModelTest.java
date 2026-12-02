@@ -261,6 +261,43 @@ class GeminiPlannerModelTest {
         assertThat(plan().options().get(0).days().get(0).morning()).containsExactly(null, PLACE);
     }
 
+    /** Không ép kiểu, không bỏ qua chữ thừa sau JSON: sai schema thì phải thử lại (AC-AI-03.1). */
+    @ParameterizedTest
+    @ValueSource(strings = {"1.75", "1.0", "\"1\"", "true"})
+    void dayIndexNotInteger_retryable(String dayIndex) throws IOException {
+        reply = envelope(VALID.replace("\"dayIndex\":1", "\"dayIndex\":" + dayIndex), "STOP");
+
+        assertRetryable(true);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {" chữ thừa", "{}", "]"})
+    void textAfterJson_retryable(String trailing) throws IOException {
+        reply = envelope(VALID + trailing, "STOP");
+
+        assertRetryable(true);
+    }
+
+    @Test
+    void textAfterReplyEnvelope_retryable() throws IOException {
+        reply = envelope(VALID, "STOP") + " chữ thừa";
+
+        assertRetryable(true);
+    }
+
+    /** Chỉ mã đã biết được vào log và thông điệp; giá trị lạ, kể cả viết hoa, thành UNKNOWN (AC-AI-04.5). */
+    @Test
+    void unknownCodes_notInMessageOrLog(CapturedOutput output) throws IOException {
+        reply = envelope("", "SECRET_VALUE");
+        assertThatThrownBy(this::plan).hasMessage("finish reason UNKNOWN");
+        reply = "{\"promptFeedback\":{\"blockReason\":\"SECRET_VALUE\"}}";
+        assertThatThrownBy(this::plan).hasMessage("prompt blocked UNKNOWN");
+        status = 503;
+        reply = "{\"error\":{\"status\":\"SECRET_VALUE\"}}";
+        assertThatThrownBy(this::plan).hasMessage("http 503 UNKNOWN");
+        assertThat(output.getAll()).doesNotContain("SECRET_VALUE");
+    }
+
     /** Chuỗi 36 ký tự và 24 ký tự đi đường riêng trong bộ đọc UUID mặc định của Jackson. */
     @ParameterizedTest
     @ValueSource(strings = {"01900000-0000-7000-8000-0000000e02zz", "0190000-00000-7000-8000-0000000e0201",
