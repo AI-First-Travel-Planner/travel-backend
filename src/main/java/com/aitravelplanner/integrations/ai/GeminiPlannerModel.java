@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
@@ -46,6 +47,14 @@ class GeminiPlannerModel implements PlannerModel {
     private static final Set<String> CONTENT_BLOCKED = Set.of("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII",
             "RECITATION");
 
+    /** Mã lỗi gRPC, {@code finishReason} và {@code blockReason} được phép xuất hiện trong log. */
+    private static final Set<String> KNOWN_CODES = Set.of(
+            "INVALID_ARGUMENT", "FAILED_PRECONDITION", "OUT_OF_RANGE", "UNAUTHENTICATED", "PERMISSION_DENIED",
+            "NOT_FOUND", "ALREADY_EXISTS", "ABORTED", "RESOURCE_EXHAUSTED", "CANCELLED", "DATA_LOSS", "INTERNAL",
+            "UNIMPLEMENTED", "UNAVAILABLE", "DEADLINE_EXCEEDED",
+            "MAX_TOKENS", "SAFETY", "RECITATION", "LANGUAGE", "OTHER", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII",
+            "MALFORMED_FUNCTION_CALL", "IMAGE_SAFETY", "FINISH_REASON_UNSPECIFIED", "BLOCK_REASON_UNSPECIFIED");
+
     /** Thứ tự cố định: đầu ra có cấu trúc đi theo thứ tự schema. */
     private static final List<String> DAY_FIELDS = List.of("dayIndex", "morning", "afternoon", "evening");
 
@@ -54,6 +63,10 @@ class GeminiPlannerModel implements PlannerModel {
             .addModule(new JavaTimeModule())
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
             .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            // Không ép kiểu, không bỏ qua chữ thừa sau JSON: sai schema là lỗi, pipeline thử lại (AC-AI-03.1)
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
+            .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
             .addModule(new SimpleModule().addDeserializer(UUID.class, new PlaceIdDeserializer()))
             .build();
 
@@ -182,9 +195,9 @@ class GeminiPlannerModel implements PlannerModel {
         }
     }
 
-    /** Chỉ giữ mã enum của Google, không đưa chữ tự do của phản hồi vào log. */
+    /** Chỉ giữ mã đã biết của Google; giá trị lạ thành UNKNOWN để không đưa chữ của phản hồi vào log. */
     private static String code(String value) {
-        return value.matches("[A-Z_]{1,60}") ? value : "UNKNOWN";
+        return KNOWN_CODES.contains(value) ? value : "UNKNOWN";
     }
 
     private void logCall(String outcome, long startedNanos, JsonNode reply) {
