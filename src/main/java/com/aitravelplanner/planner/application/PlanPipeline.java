@@ -72,6 +72,14 @@ public class PlanPipeline {
      * @throws PlanGenerationException khi không sinh được phương án nào
      */
     public PipelineResult run(PlanningInput input, Consumer<PlanStage> stages, Supplier<UUID> activityIds) {
+        return run(input, stages, activityIds, () -> { });
+    }
+
+    /**
+     * @param beforeModelCall gọi trước mỗi lần gọi AI (gồm lần thử lại); ném lỗi để dừng, lỗi giữ nguyên ra ngoài
+     */
+    public PipelineResult run(PlanningInput input, Consumer<PlanStage> stages, Supplier<UUID> activityIds,
+                              Runnable beforeModelCall) {
         Objects.requireNonNull(input, "input");
         stages.accept(PlanStage.ANALYZING_REQUEST);
         TripFrame frame = input.toFrame();
@@ -81,7 +89,8 @@ public class PlanPipeline {
         Map<UUID, Place> candidates = loadCandidates(input);
 
         stages.accept(PlanStage.GENERATING_CANDIDATES);
-        PlannerResponse response = callModel(request(input, frame, dayDestinations, candidates), input.calendarDays());
+        PlannerResponse response = callModel(request(input, frame, dayDestinations, candidates), input.calendarDays(),
+                beforeModelCall);
 
         stages.accept(PlanStage.VALIDATING_AND_COSTING);
         List<RejectedPlace> rejected = new ArrayList<>();
@@ -133,9 +142,10 @@ public class PlanPipeline {
         return out;
     }
 
-    private PlannerResponse callModel(PlannerRequest request, int calendarDays) {
+    private PlannerResponse callModel(PlannerRequest request, int calendarDays, Runnable beforeModelCall) {
         RuntimeException last = null;
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            beforeModelCall.run();
             try {
                 PlannerResponse response = model.plan(request);
                 if (isWellFormed(response, calendarDays)) {

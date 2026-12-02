@@ -6,6 +6,7 @@ import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.planner.domain.PlanJob;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.persistence.PlanJobRepository;
 import com.aitravelplanner.planner.persistence.PlanOptionEntity;
@@ -32,6 +33,8 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -53,7 +56,7 @@ public class PlanJobRunner {
     private final ThreadPoolTaskExecutor executor;
     private final TransactionTemplate tx;
     private final Clock clock;
-    /** Ngưỡng toàn job (⏳ OQ-22). Không final để IT đặt ngắn lại. */
+    /** Ngưỡng toàn job (⏳ OQ-22), tính từ lúc giao job, gồm thời gian chờ. Không final để IT đặt ngắn lại. */
     private Duration timeout;
 
     public PlanJobRunner(PlanJobRepository jobs, PlanOptionRepository options, PlanPipeline pipeline,
@@ -82,48 +85,69 @@ public class PlanJobRunner {
 
     /** Giao job cho thread pool; gọi sau khi giao dịch tạo job đã commit. */
     public void submit(UUID jobId, AccountRef account, Trip trip) {
-        start(jobId, () -> generate(jobId, account, trip), () -> { });
+        start(jobId, ended -> generate(jobId, account, trip, ended), () -> { });
+    }
+
+    /** Như {@link #start(UUID, Function, Runnable)} với phần việc không cần biết job đã kết thúc hay chưa. */
+    public void start(UUID jobId, Supplier<List<NewOption>> work, Runnable onFinished) {
+        start(jobId, ended -> work.get(), onFinished);
     }
 
     /**
-     * @param work       phần việc trả phương án (pipeline); chạy trên thread pool sau khi job chuyển {@code running}
+     * @param work       phần việc trả phương án (pipeline); chạy trên thread pool sau khi job chuyển {@code running};
+     *                   tham số cho biết job đã quá giờ chưa (không phụ thuộc lệnh ghi CSDL)
      * @param onFinished gọi sau khi đã ghi kết quả (hoặc bỏ kết quả)
      */
-    public void start(UUID jobId, Supplier<List<NewOption>> work, Runnable onFinished) {
-        CompletableFuture<List<NewOption>> future;
+    private void start(UUID jobId, Function<BooleanSupplier, List<NewOption>> work, Runnable onFinished) {
+        CompletableFuture<List<NewOption>> future = new CompletableFuture<>();
+        future.whenComplete((result, error) -> {
+            try {
+                finish(jobId, result, error);
+            } finally {
+                onFinished.run();
+            }
+        });
         try {
-            future = CompletableFuture.supplyAsync(() -> {
-                Integer claimed = tx.execute(s -> jobs.markRunning(jobId, now()));
-                if (claimed == null || claimed == 0) {
-                    throw new JobGoneException();
-                }
-                return work.get();
-            }, executor);
+            executor.execute(() -> runClaimed(jobId, work, future));
         } catch (RejectedExecutionException e) { // gồm TaskRejectedException
             log.warn("plan job rejected, queue full jobId={}", jobId);
             fail(jobId, ErrorCode.PLANNER_INTERNAL_ERROR);
             onFinished.run();
             return;
         }
-        future.orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS)
-                .whenComplete((result, error) -> {
-                    try {
-                        finish(jobId, result, error);
-                    } finally {
-                        onFinished.run();
-                    }
-                });
+        future.orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS);
     }
 
-    private List<NewOption> generate(UUID jobId, AccountRef account, Trip trip) {
+    private void runClaimed(UUID jobId, Function<BooleanSupplier, List<NewOption>> work,
+                            CompletableFuture<List<NewOption>> future) {
+        try {
+            Integer claimed = tx.execute(s -> jobs.markRunning(jobId, now()));
+            if (claimed == null || claimed == 0) {
+                throw new JobGoneException();
+            }
+            future.complete(work.apply(future::isDone));
+        } catch (Throwable t) {
+            future.completeExceptionally(t);
+        }
+    }
+
+    private List<NewOption> generate(UUID jobId, AccountRef account, Trip trip, BooleanSupplier ended) {
         PlanningInput input = PlanningInputFactory.from(trip, profiles.get(account), clock.instant());
         Map<UUID, Place> byId = new LinkedHashMap<>();
         input.destinationIds().forEach(d -> places.placesOf(d).forEach(p -> byId.put(p.id(), p)));
         PlanPipeline.PipelineResult result = pipeline.run(input,
-                stage -> tx.execute(s -> jobs.updateStage(jobId, stage.value())), UuidV7::next);
+                stage -> tx.execute(s -> jobs.updateStage(jobId, stage.value())), UuidV7::next,
+                () -> requireRunning(jobId, ended));
         return result.options().stream()
                 .map(o -> new NewOption(o.rank(), o.kind().value(), snapshots.toJson(o, input, byId)))
                 .toList();
+    }
+
+    /** Job đã quá giờ, bị huỷ hoặc bị xoá ⇒ không gọi AI nữa, trả thread cho job khác (BUG-007). */
+    private void requireRunning(UUID jobId, BooleanSupplier ended) {
+        if (ended.getAsBoolean() || !jobs.existsByIdAndStatus(jobId, PlanJob.Status.RUNNING.value())) {
+            throw new JobGoneException();
+        }
     }
 
     private void finish(UUID jobId, List<NewOption> result, Throwable error) {
@@ -153,7 +177,7 @@ public class PlanJobRunner {
             log.info("plan job finished jobId={} status={} options={}", jobId,
                     Boolean.TRUE.equals(saved) ? "succeeded" : "dropped", result.size());
         } else if (cause instanceof JobGoneException) {
-            log.info("plan job no longer queued jobId={}", jobId);
+            log.info("plan job no longer active jobId={}", jobId);
         } else if (cause instanceof TimeoutException) {
             fail(jobId, ErrorCode.PLANNER_TIMEOUT);
         } else if (cause instanceof PlanGenerationException pge) {
@@ -179,7 +203,7 @@ public class PlanJobRunner {
         return clock.instant().truncatedTo(ChronoUnit.MICROS);
     }
 
-    /** Job không còn ở {@code queued} (đã xoá cùng chuyến đi hoặc đã bị đánh dấu thất bại). */
+    /** Job không còn chờ hoặc chạy (đã xoá cùng chuyến đi, bị huỷ hoặc đã bị đánh dấu thất bại). */
     static final class JobGoneException extends RuntimeException {
         JobGoneException() {
             super(null, null, false, false);

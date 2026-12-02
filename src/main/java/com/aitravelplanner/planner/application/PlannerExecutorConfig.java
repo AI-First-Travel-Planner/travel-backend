@@ -12,8 +12,8 @@ public class PlannerExecutorConfig {
     public static final String PLAN_JOB_EXECUTOR = "planJobExecutor";
 
     @Bean(PLAN_JOB_EXECUTOR)
-    public ThreadPoolTaskExecutor planJobExecutor(@Value("${app.planner.executor.core-size:2}") int core,
-                                                  @Value("${app.planner.executor.max-size:4}") int max,
+    public ThreadPoolTaskExecutor planJobExecutor(@Value("${app.planner.executor.core-size:8}") int core,
+                                                  @Value("${app.planner.executor.max-size:8}") int max,
                                                   @Value("${app.planner.executor.queue-capacity:50}") int queue) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(core);
