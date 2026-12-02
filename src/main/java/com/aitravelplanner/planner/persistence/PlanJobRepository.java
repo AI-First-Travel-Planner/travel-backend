@@ -22,6 +22,8 @@ public interface PlanJobRepository extends JpaRepository<PlanJobEntity, UUID> {
     @Query("update PlanJobEntity j set j.status = 'running', j.startedAt = :now where j.id = :id and j.status = 'queued'")
     int markRunning(@Param("id") UUID id, @Param("now") Instant now);
 
+    boolean existsByIdAndStatus(UUID id, String status);
+
     @Modifying
     @Query("update PlanJobEntity j set j.stage = :stage where j.id = :id and j.status = 'running'")
     int updateStage(@Param("id") UUID id, @Param("stage") String stage);
