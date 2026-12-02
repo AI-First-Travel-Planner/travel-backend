@@ -146,6 +146,9 @@ public class PlanPipeline {
                 last = e;
             }
             log.warn("planner model attempt {} failed: {}", attempt, last.getClass().getSimpleName());
+            if (last instanceof PlannerModel.PlannerModelException pme && !pme.isRetryable()) {
+                break; // AC-AI-03.1: chỉ thử lại lỗi mạng, 5xx, sai schema
+            }
         }
         throw new PlanGenerationException(Failure.AI_UNAVAILABLE, last.getClass().getSimpleName());
     }

@@ -70,12 +70,25 @@ public interface PlannerModel {
 
     class PlannerModelException extends RuntimeException {
 
+        private final boolean retryable;
+
         public PlannerModelException(String message) {
+            this(message, true);
+        }
+
+        /** @param retryable {@code false} khi gọi lại cùng yêu cầu chắc chắn vô ích (4xx, bị chặn nội dung) */
+        public PlannerModelException(String message, boolean retryable) {
             super(message);
+            this.retryable = retryable;
         }
 
         public PlannerModelException(String message, Throwable cause) {
             super(message, cause);
+            this.retryable = true;
+        }
+
+        public boolean isRetryable() {
+            return retryable;
         }
     }
 }
