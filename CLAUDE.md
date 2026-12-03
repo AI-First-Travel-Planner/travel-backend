@@ -13,7 +13,7 @@
 
 ## Rules — tự nạp từ `.claude/rules/`, KHÔNG `@import`
 - 🔴 `00-authority.md` thắng khi xung đột — chủ dự án chốt tại chỗ = đã duyệt, agent ghi vết rồi làm tiếp
-- `01` hard rules · `02` stack (✅ E02, E03, E05; ⏳ điền tiếp khi E04, E06 Accepted) · `03` cấu trúc · `04` quy ước · `05` lệnh · `06` commit · `07` AI · `09` ecosystem · `10` không ghi AI/agent là người làm
+- `01` hard rules · `02` stack (✅ E02, E03, E04, E05; ⏳ điền tiếp khi E06 Accepted) · `03` cấu trúc · `04` quy ước · `05` lệnh · `06` commit · `07` AI · `09` ecosystem · `10` không ghi AI/agent là người làm
 
 ## Quy trình
 - `/task-write` → `/task-review` (PASS) → `/implement-task` → agent `reviewer` → `/finish-task` · bug: `/fix-bug` (A/B/C)

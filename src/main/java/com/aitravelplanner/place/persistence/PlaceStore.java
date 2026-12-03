@@ -171,6 +171,72 @@ public class PlaceStore {
                 });
     }
 
+    /** Một dòng {@code place} đọc ra (TASK-021). Toạ độ {@code null} khi không định vị được. */
+    public record StoredPlace(UUID id, UUID destinationId, String type, String name, Double lat, Double lng,
+                              List<String> interestTags, List<String> dishes, Integer visitMinutes,
+                              String visitSource, Instant visitUpdatedAt, Long priceAmountVnd, String priceUnit,
+                              String priceSource, Instant priceUpdatedAt, java.math.BigDecimal rating,
+                              Integer ratingCount, String providerUrl, String openingHoursStatus,
+                              String openingHoursSource, Instant openingHoursUpdatedAt, String source,
+                              Instant sourceUpdatedAt) {
+    }
+
+    /** Mọi địa điểm của điểm đến — một câu truy vấn. */
+    public List<StoredPlace> placesOf(UUID destinationId) {
+        return jdbc.query("SELECT id, destination_id, type, name, ST_Y(location::geometry) AS lat, "
+                + "ST_X(location::geometry) AS lng, interest_tags, dishes, visit_minutes, visit_source, "
+                + "visit_updated_at, price_amount_vnd, price_unit, price_source, price_updated_at, rating, rating_count, "
+                + "provider_url, opening_hours_status, opening_hours_source, opening_hours_updated_at, source, "
+                + "source_updated_at FROM place WHERE destination_id = ? ORDER BY id", (rs, i) -> new StoredPlace(
+                rs.getObject("id", UUID.class), rs.getObject("destination_id", UUID.class), rs.getString("type"),
+                rs.getString("name"), rs.getObject("lat", Double.class), rs.getObject("lng", Double.class),
+                strings(rs.getArray("interest_tags")), nullableStrings(rs.getArray("dishes")),
+                rs.getObject("visit_minutes", Integer.class), rs.getString("visit_source"),
+                instant(rs.getTimestamp("visit_updated_at")), rs.getObject("price_amount_vnd", Long.class),
+                rs.getString("price_unit"), rs.getString("price_source"), instant(rs.getTimestamp("price_updated_at")),
+                rs.getBigDecimal("rating"), rs.getObject("rating_count", Integer.class), rs.getString("provider_url"),
+                rs.getString("opening_hours_status"), rs.getString("opening_hours_source"),
+                instant(rs.getTimestamp("opening_hours_updated_at")), rs.getString("source"),
+                instant(rs.getTimestamp("source_updated_at"))), destinationId);
+    }
+
+    /** Giờ mở cửa của mọi địa điểm thuộc điểm đến — một câu truy vấn. */
+    public List<Period> periodsOf(UUID destinationId) {
+        return jdbc.query("SELECT p.id, p.place_id, p.day_of_week, p.is_closed, p.open_time, p.close_time "
+                + "FROM place_opening_period p JOIN place x ON x.id = p.place_id WHERE x.destination_id = ? "
+                + "ORDER BY p.place_id, p.day_of_week, p.open_time", (rs, i) -> new Period(
+                rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getShort(3), rs.getBoolean(4),
+                rs.getObject(5, LocalTime.class), rs.getObject(6, LocalTime.class)), destinationId);
+    }
+
+    /** Ngày đóng cửa của mọi địa điểm thuộc điểm đến — một câu truy vấn. */
+    public List<ClosedDate> closedDatesOf(UUID destinationId) {
+        return jdbc.query("SELECT c.place_id, c.closed_on FROM place_closed_date c JOIN place x ON x.id = c.place_id "
+                + "WHERE x.destination_id = ? ORDER BY c.place_id, c.closed_on", (rs, i) -> new ClosedDate(
+                rs.getObject(1, UUID.class), rs.getObject(2, LocalDate.class)), destinationId);
+    }
+
+    private static List<String> strings(Array array) throws SQLException {
+        List<String> out = nullableStrings(array);
+        return out == null ? List.of() : out;
+    }
+
+    private static List<String> nullableStrings(Array array) throws SQLException {
+        if (array == null) {
+            return null;
+        }
+        Object[] values = (Object[]) array.getArray();
+        List<String> out = new java.util.ArrayList<>(values.length);
+        for (Object v : values) {
+            out.add((String) v);
+        }
+        return List.copyOf(out);
+    }
+
+    private static Instant instant(Timestamp ts) {
+        return ts == null ? null : ts.toInstant();
+    }
+
     private static Array textArray(Connection con, List<String> values) throws SQLException {
         return con.createArrayOf("text", values.toArray());
     }

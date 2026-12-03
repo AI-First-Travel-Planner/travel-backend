@@ -1,0 +1,145 @@
+package com.aitravelplanner.place.persistence;
+
+import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.place.application.PlaceFile;
+import com.aitravelplanner.place.application.PlaceLoadService;
+import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.place.domain.Place.DataStatus;
+import com.aitravelplanner.place.domain.Place.PriceUnit;
+import com.aitravelplanner.support.WebLayerTest;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.io.InputStream;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
+/** TASK-021 · AC-T021-1, AC-T021-3 — {@link DbPlaceSource} đọc lại dữ liệu đã nạp. */
+@WebLayerTest
+class DbPlaceSourceIT {
+
+    static final UUID HA_NOI = UUID.fromString("01900000-0000-7000-8000-000000000001");
+    static final UUID DA_NANG = UUID.fromString("01900000-0000-7000-8000-000000000002");
+
+    @Autowired
+    PlaceLoadService loader;
+
+    @Autowired
+    PlaceStore store;
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    Map<String, Place> bySourceRef;
+
+    static PlaceFile sample() throws Exception {
+        try (InputStream in = DbPlaceSourceIT.class.getResourceAsStream("/places/ha_noi-sample.json")) {
+            return PlaceFile.read(in);
+        }
+    }
+
+    @BeforeEach
+    void load() throws Exception {
+        loader.load(sample());
+        Map<UUID, String> refs = jdbc.query("SELECT id, source_ref FROM place", (rs, i) ->
+                Map.entry(rs.getObject(1, UUID.class), rs.getString(2))).stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        bySourceRef = new DbPlaceSource(store).placesOf(HA_NOI).stream()
+                .collect(Collectors.toMap(p -> refs.get(p.id()), Function.identity()));
+    }
+
+    @AfterEach
+    void clean() {
+        jdbc.update("DELETE FROM place");
+    }
+
+    @Test
+    void fullPlace_allFieldsBack() {
+        Place p = bySourceRef.get("osm:way/23164428");
+        assertThat(p.destinationId()).isEqualTo(HA_NOI);
+        assertThat(p.type()).isEqualTo(Place.PlaceType.ATTRACTION);
+        assertThat(p.name()).isEqualTo("Văn Miếu – Quốc Tử Giám");
+        assertThat(p.coordinates().lat()).isEqualByComparingTo(new BigDecimal("21.0293"));
+        assertThat(p.coordinates().lng()).isEqualByComparingTo(new BigDecimal("105.8355"));
+        assertThat(p.interestTags()).containsExactly(Interest.CULTURE_HISTORY, Interest.PHOTOGRAPHY);
+        assertThat(p.dishes()).isNull();
+        assertThat(p.openingHours().status()).isEqualTo(DataStatus.KNOWN);
+        assertThat(p.openingHours().weekly()).hasSize(7).allSatisfy(d -> {
+            assertThat(d.closed()).isFalse();
+            assertThat(d.periods()).containsExactly(new Place.Period(LocalTime.of(8, 0), LocalTime.of(17, 0)));
+        });
+        assertThat(p.openingHours().closedDates()).containsExactly(LocalDate.of(2027, 1, 29));
+        assertThat(p.openingHours().source()).isEqualTo("nhập tay");
+        assertThat(p.openingHours().updatedAt()).isEqualTo(Instant.parse("2026-12-02T00:00:00Z"));
+        assertThat(p.visitDuration()).isEqualTo(new Place.VisitDuration(90, DataStatus.KNOWN, "nhập tay", null));
+        assertThat(p.price()).isEqualTo(new Place.PlacePrice(70000L, DataStatus.KNOWN, PriceUnit.PER_PERSON, true,
+                "nhập tay", Instant.parse("2026-12-02T00:00:00Z")));
+        assertThat(p.rating()).isNull();
+        assertThat(p.ratingCount()).isNull();
+        assertThat(p.providerUrl()).isEqualTo("https://vanmieu.gov.vn/");
+        assertThat(p.source()).isEqualTo("OSM");
+        assertThat(p.updatedAt()).isEqualTo(Instant.parse("2026-12-01T00:00:00Z"));
+    }
+
+    @Test
+    void missingFields_nullAndUnknown_neverZero() {
+        Place p = bySourceRef.get("osm:node/1001");
+        assertThat(p.openingHours().status()).isEqualTo(DataStatus.UNKNOWN);
+        assertThat(p.openingHours().weekly()).isNull();
+        assertThat(p.openingHours().source()).isNull();
+        assertThat(p.visitDuration()).isEqualTo(new Place.VisitDuration(null, DataStatus.UNKNOWN, null, null));
+        assertThat(p.price()).isEqualTo(new Place.PlacePrice(null, DataStatus.UNKNOWN, PriceUnit.PER_PERSON, true,
+                null, null));
+        assertThat(p.providerUrl()).isNull();
+        assertThat(p.updatedAt()).isNull();
+
+        Place lodging = bySourceRef.get("osm:relation/2002");
+        assertThat(lodging.coordinates()).isNull();
+        assertThat(lodging.price().unit()).isEqualTo(PriceUnit.PER_ROOM_NIGHT);
+        assertThat(lodging.price().amountVnd()).isEqualTo(800000L);
+        assertThat(lodging.interestTags()).isEmpty();
+    }
+
+    @Test
+    void closedDay_multiplePeriods_overnight() {
+        Place p = bySourceRef.get("manual:bia-hoi-ta-hien");
+        assertThat(p.dishes()).containsExactly("bia hơi", "nem chua rán");
+        List<Place.DayHours> w = p.openingHours().weekly();
+        assertThat(w.get(0)).isEqualTo(new Place.DayHours(1, true, List.of()));
+        assertThat(w.get(1).periods()).containsExactly(new Place.Period(LocalTime.of(17, 0), LocalTime.of(1, 0)));
+        assertThat(w.get(5).periods()).containsExactly(
+                new Place.Period(LocalTime.of(10, 0), LocalTime.of(14, 0)),
+                new Place.Period(LocalTime.of(17, 0), LocalTime.of(2, 0)));
+        assertThat(p.openingHours().closedDates()).isEmpty();
+    }
+
+    @Test
+    void destinationNotLoaded_empty() {
+        assertThat(new DbPlaceSource(store).placesOf(DA_NANG)).isEmpty();
+    }
+
+    @Test
+    void queryCount_doesNotGrowWithPlaces() {
+        PlaceStore counted = spy(new PlaceStore(jdbc));
+        assertThat(new DbPlaceSource(counted).placesOf(HA_NOI)).hasSize(4);
+        verify(counted, times(1)).placesOf(any());
+        verify(counted, times(1)).periodsOf(any());
+        verify(counted, times(1)).closedDatesOf(any());
+    }
+}
