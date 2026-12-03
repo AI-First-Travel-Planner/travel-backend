@@ -1,0 +1,979 @@
+{
+  "destination": "ha_noi",
+  "bounds": {
+    "minLat": 20.99,
+    "minLng": 105.78,
+    "maxLat": 21.08,
+    "maxLng": 105.89
+  },
+  "places": [
+    {
+      "sourceRef": "osm:node/445345255",
+      "type": "attraction",
+      "name": "Nhà 48 phố Hàng Ngang",
+      "coordinates": {
+        "lat": 21.034328,
+        "lng": 105.850439
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/6605457432",
+      "type": "attraction",
+      "name": "В.И. Ленину",
+      "coordinates": {
+        "lat": 21.031696,
+        "lng": 105.839388
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:relation/16640104",
+      "type": "attraction",
+      "name": "Đền Bà Kiệu",
+      "coordinates": {
+        "lat": 21.031107,
+        "lng": 105.853457
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:relation/19179452",
+      "type": "attraction",
+      "name": "Đền Hai Bà Trưng",
+      "coordinates": {
+        "lat": 21.012188,
+        "lng": 105.85509
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:relation/21843768",
+      "type": "attraction",
+      "name": "Phố đường tàu Hà Nội",
+      "coordinates": {
+        "lat": 21.029974,
+        "lng": 105.843128
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/9566542",
+      "type": "attraction",
+      "name": "Cầu Thê Húc",
+      "coordinates": {
+        "lat": 21.030769,
+        "lng": 105.852782
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/28912942",
+      "type": "attraction",
+      "name": "Nhà thờ Lớn",
+      "coordinates": {
+        "lat": 21.028659,
+        "lng": 105.848851
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/28945667",
+      "type": "attraction",
+      "name": "Công viên Thủ Lệ",
+      "coordinates": {
+        "lat": 21.030741,
+        "lng": 105.80664
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "providerUrl": "https://hanoizoo.com/"
+    },
+    {
+      "sourceRef": "osm:way/37625751",
+      "type": "attraction",
+      "name": "Lăng Chủ tịch Hồ Chí Minh",
+      "coordinates": {
+        "lat": 21.036762,
+        "lng": 105.834692
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "10:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "10:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "10:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/37629143",
+      "type": "attraction",
+      "name": "Bảo tàng Hồ Chí Minh",
+      "coordinates": {
+        "lat": 21.035618,
+        "lng": 105.832625
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "14:00",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "14:00",
+                "close": "16:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "providerUrl": "https://baotanghochiminh.vn/"
+    },
+    {
+      "sourceRef": "osm:way/37629570",
+      "type": "attraction",
+      "name": "Phủ Chủ Tịch",
+      "coordinates": {
+        "lat": 21.039302,
+        "lng": 105.834441
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/37933050",
+      "type": "attraction",
+      "name": "Nhà hát Lớn",
+      "coordinates": {
+        "lat": 21.024192,
+        "lng": 105.857825
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/8939472327",
+      "type": "dining",
+      "name": "TAYTA Coffee",
+      "coordinates": {
+        "lat": 21.060083,
+        "lng": 105.830565
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/11521920518",
+      "type": "dining",
+      "name": "AHA Cafe",
+      "coordinates": {
+        "lat": 21.034792,
+        "lng": 105.811193
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/10114776452",
+      "type": "dining",
+      "name": "Skyline Coffee",
+      "coordinates": {
+        "lat": 21.016724,
+        "lng": 105.821196
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/2399239576",
+      "type": "dining",
+      "name": "Ofukuro",
+      "coordinates": {
+        "lat": 21.028511,
+        "lng": 105.806208
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/11883463169",
+      "type": "dining",
+      "name": "Thích nhất mỳ",
+      "coordinates": {
+        "lat": 21.06152,
+        "lng": 105.826722
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": true,
+            "periods": []
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/11254919076",
+      "type": "dining",
+      "name": "Bún Ốc Chuối Đậu",
+      "coordinates": {
+        "lat": 21.005957,
+        "lng": 105.845838
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/13884420696",
+      "type": "dining",
+      "name": "Highlands Coffee",
+      "coordinates": {
+        "lat": 21.073197,
+        "lng": 105.816008
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/11649543053",
+      "type": "dining",
+      "name": "Cafe Bánh Mỳ",
+      "coordinates": {
+        "lat": 21.015332,
+        "lng": 105.850503
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/6142520285",
+      "type": "dining",
+      "name": "Nhà Hàng Garden House 2",
+      "coordinates": {
+        "lat": 21.036102,
+        "lng": 105.852481
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/11591740420",
+      "type": "dining",
+      "name": "Sushila",
+      "coordinates": {
+        "lat": 21.015392,
+        "lng": 105.849808
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "providerUrl": "https://sushila.vn/"
+    },
+    {
+      "sourceRef": "osm:way/1331658942",
+      "type": "dining",
+      "name": "KPub",
+      "coordinates": {
+        "lat": 20.996392,
+        "lng": 105.869318
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/995391083",
+      "type": "dining",
+      "name": "Cà Phê Cosa Nostra",
+      "coordinates": {
+        "lat": 21.025509,
+        "lng": 105.857987
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/13536421742",
+      "type": "lodging",
+      "name": "D'Lux Hotel",
+      "coordinates": {
+        "lat": 21.049417,
+        "lng": 105.865499
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://dluxhotel.com/"
+    },
+    {
+      "sourceRef": "osm:node/5713788598",
+      "type": "lodging",
+      "name": "The Artisan Lakeview Hotel",
+      "coordinates": {
+        "lat": 21.031496,
+        "lng": 105.850543
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/11564316621",
+      "type": "lodging",
+      "name": "Nhà nghỉ Sao Mai",
+      "coordinates": {
+        "lat": 21.045036,
+        "lng": 105.78461
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/708488386",
+      "type": "lodging",
+      "name": "Khách Sạn Hanoi Youth",
+      "coordinates": {
+        "lat": 21.033115,
+        "lng": 105.850488
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/1238050541",
+      "type": "lodging",
+      "name": "Camellia Residence Hanoi",
+      "coordinates": {
+        "lat": 21.014521,
+        "lng": 105.850595
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/7216005385",
+      "type": "lodging",
+      "name": "RedDoorz @ Tong Duy Tan",
+      "coordinates": {
+        "lat": 21.029287,
+        "lng": 105.84367
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    }
+  ]
+}

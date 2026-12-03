@@ -1,11 +1,14 @@
 package com.aitravelplanner.integrations.places;
 
+import com.aitravelplanner.place.persistence.DbPlaceSource;
+import com.aitravelplanner.place.persistence.PlaceStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
-/** TASK-008 · FR-T008-6 · R-BE-09 · ADR-E07 — chọn adapter dữ liệu địa điểm theo {@code INTEGRATION_PLACES}. */
+/** TASK-008 · FR-T008-6 · TASK-021 FR-T021-1 · R-BE-09 · ADR-E07 — chọn adapter dữ liệu địa điểm theo {@code INTEGRATION_PLACES}. */
 class PlaceSourceConfigTest {
 
     final ApplicationContextRunner runner = new ApplicationContextRunner()
@@ -30,12 +33,18 @@ class PlaceSourceConfigTest {
                 .run(ctx -> assertThat(ctx).hasFailed());
     }
 
+    /** TASK-021 thay ca {@code real} của TASK-008 (bảng delta): {@code real} ⇒ đọc CSDL. */
     @Test
-    void real_failsToStart_noRealSourceYet() {
+    void real_usesDbPlaceSource() {
         runner.withPropertyValues("app.integration.places.mode=real")
-                .run(ctx -> {
-                    assertThat(ctx).hasFailed();
-                    assertThat(ctx.getStartupFailure()).rootCause().hasMessageContaining("ADR-E04");
-                });
+                .withBean(PlaceStore.class, () -> mock(PlaceStore.class))
+                .run(ctx -> assertThat(ctx).hasNotFailed().getBean(PlaceSource.class)
+                        .isInstanceOf(DbPlaceSource.class));
+    }
+
+    @Test
+    void unknownMode_failsToStart() {
+        runner.withPropertyValues("app.integration.places.mode=osm")
+                .run(ctx -> assertThat(ctx).hasFailed());
     }
 }
