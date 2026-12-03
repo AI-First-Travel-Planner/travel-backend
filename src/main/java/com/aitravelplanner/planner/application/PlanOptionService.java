@@ -97,8 +97,11 @@ public class PlanOptionService {
         });
     }
 
-    /** {@code PlanOption} §3.2: cột ({@code id}, {@code jobId}, {@code rank}, {@code kind}, {@code createdAt}) + bản chụp. */
-    private Map<String, Object> toPlanOption(PlanOptionEntity e) {
+    /**
+     * {@code PlanOption} §3.2: cột ({@code id}, {@code jobId}, {@code rank}, {@code kind}, {@code createdAt}) + bản chụp.
+     * Dùng chung cho danh sách phương án và bản chụp lúc báo phương án (TASK-019).
+     */
+    Map<String, Object> toPlanOption(PlanOptionEntity e) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("id", e.getId());
         out.put("jobId", e.getJobId());

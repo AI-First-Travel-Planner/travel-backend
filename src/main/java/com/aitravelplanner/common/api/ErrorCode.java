@@ -157,6 +157,14 @@ public enum ErrorCode {
     ITINERARY_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Chuyến đi chưa có lịch trình.",
             "This trip has no itinerary yet."),
+    // TASK-019 (itinerary-api.md v0.4 §2.5, §4.1)
+    PLANNER_REPORT_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Nội dung báo chưa hợp lệ.",
+            "Invalid report."),
+    // Mã lỗi tại trường (fieldErrors[].code) của PLANNER_REPORT_INVALID
+    PLANNER_REPORT_REASON_TOO_LONG(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Lý do quá dài.",
+            "Reason is too long."),
 
     // --- itinerary-api.md v0.1 §4.2: mã thất bại của job, trả trong PlanJob.failure (response 200), không phải lỗi HTTP ---
     PLANNER_AI_UNAVAILABLE(HttpStatus.OK,
