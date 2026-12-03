@@ -14,6 +14,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -53,6 +55,9 @@ class ReportPlanOptionIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    PlatformTransactionManager txManager;
 
     @BeforeEach
     @AfterEach
@@ -203,6 +208,69 @@ class ReportPlanOptionIT {
         assertThat(r.getStatus()).isEqualTo(410);
         assertThat(code(r)).isEqualTo("PLANNER_OPTIONS_DISCARDED");
         assertThat(reports()).isZero();
+    }
+
+    /**
+     * Review TASK-019: chọn phương án (giữ khoá ghi chuyến đi rồi xoá phương án) đang chạy khi báo lần đầu ⇒ báo cáo
+     * chờ chọn phương án commit rồi trả {@code 410}, không ghi báo cáo cho phương án đã bị bỏ.
+     */
+    @Test
+    void firstReport_whileSelectionHoldsTripLock_waitsThen410() throws Exception {
+        Job job = succeededJob();
+        CountDownLatch locked = new CountDownLatch(1);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<?> selection = pool.submit(() -> new TransactionTemplate(txManager).executeWithoutResult(s -> {
+                jdbc.queryForList("SELECT id FROM trip WHERE id = ?::uuid FOR UPDATE", job.tripId());
+                locked.countDown();
+                try {
+                    Thread.sleep(1_000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                jdbc.update("DELETE FROM plan_option WHERE job_id = ?::uuid", job.jobId());
+            }));
+            assertThat(locked.await(10, TimeUnit.SECONDS)).isTrue();
+
+            MockHttpServletResponse r = report(job, "{}");
+
+            selection.get(10, TimeUnit.SECONDS);
+            assertThat(r.getStatus()).isEqualTo(410);
+            assertThat(code(r)).isEqualTo("PLANNER_OPTIONS_DISCARDED");
+            assertThat(reports()).isZero();
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    /** Review TASK-019: chuyến đi bị xoá trong lúc báo ⇒ {@code 404}, không {@code 500} vì vướng FK. */
+    @Test
+    void firstReport_whileTripBeingDeleted_404() throws Exception {
+        Job job = succeededJob();
+        CountDownLatch locked = new CountDownLatch(1);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<?> deletion = pool.submit(() -> new TransactionTemplate(txManager).executeWithoutResult(s -> {
+                jdbc.queryForList("SELECT id FROM trip WHERE id = ?::uuid FOR UPDATE", job.tripId());
+                locked.countDown();
+                try {
+                    Thread.sleep(1_000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                jdbc.update("DELETE FROM trip WHERE id = ?::uuid", job.tripId());
+            }));
+            assertThat(locked.await(10, TimeUnit.SECONDS)).isTrue();
+
+            MockHttpServletResponse r = report(job, "{}");
+
+            deletion.get(10, TimeUnit.SECONDS);
+            assertThat(r.getStatus()).isEqualTo(404);
+            assertThat(code(r)).isEqualTo("PLANNER_OPTION_NOT_FOUND");
+            assertThat(reports()).isZero();
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     /** TC-6 · AC-T019-4. */
