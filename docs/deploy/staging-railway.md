@@ -10,7 +10,7 @@
 | `postgis` | image `postgis/postgis:16-3.4` | DB/user `travel_staging`, volume gắn `/var/lib/postgresql/data`, `PGDATA=/var/lib/postgresql/data/pgdata`, **không** bật public networking |
 | `travel-backend` | repo GitHub `travel-backend`, nhánh `main` | Build bằng `Dockerfile` ở gốc repo, một replica; health check và restart policy đặt trong Service Settings |
 
-Dự án Railway: `travel-staging`, môi trường `staging`. Vùng và gói: ghi vào bảng "Thông tin dự án" bên dưới khi tạo.
+Dự án Railway: `travel-staging`, môi trường `staging`. Vùng, gói, tên miền: bảng "Thông tin dự án" bên dưới.
 
 ## Dựng dịch vụ backend (làm một lần)
 
@@ -63,7 +63,7 @@ APP_LEGAL_PRIVACY_URL=https://example.invalid/privacy
 ## Kiểm sau mỗi lần deploy
 
 ```powershell
-curl.exe -s -o NUL -w "%{http_code}" https://<tên-miền>.up.railway.app/healthz
+curl.exe -s -o NUL -w "%{http_code}" https://travel-backend-staging-50a365ac.up.railway.app/healthz
 ```
 
 Phải trả 200. Sau đó chạy bộ Postman (mục dưới) và ghi một dòng vào `docs/progress/DEPLOYS.md`.
@@ -78,7 +78,7 @@ Staging dùng Firebase thật nên token `mock:*` bị từ chối (`401`). Cầ
 ID token sống một giờ. Không lưu token vào file trong repo; truyền bằng dòng lệnh:
 
 ```powershell
-npx newman run postman/travel-backend.postman_collection.json -e postman/staging.postman_environment.json --env-var "baseUrl=https://<tên-miền>.up.railway.app" --env-var "token=<ID token>"
+npx newman run postman/travel-backend.postman_collection.json -e postman/staging.postman_environment.json --env-var "baseUrl=https://travel-backend-staging-50a365ac.up.railway.app" --env-var "token=<ID token>"
 ```
 
 Tài khoản thử dùng chung danh sách người dùng Firebase với máy local (cùng dự án), nhưng dữ liệu CSDL tách riêng.
@@ -96,7 +96,7 @@ Tài khoản thử dùng chung danh sách người dùng Firebase với máy loc
 | Mục | Giá trị |
 |---|---|
 | Dự án / môi trường | `travel-staging` / `staging` |
-| Vùng | ⏳ điền khi tạo |
-| Gói | Trial (30 ngày hoặc 5 USD), ⏳ chọn gói khi hết |
-| Tên miền backend | ⏳ điền sau Generate Domain |
+| Vùng | Southeast Asia, Singapore (`asia-southeast1-eqsg3a`) |
+| Gói | Trial (30 ngày hoặc 5 USD); hết Trial thì chọn gói trả phí, cập nhật dòng này |
+| Tên miền backend | https://travel-backend-staging-50a365ac.up.railway.app |
 | Firebase | `ai-planner-g14` |
