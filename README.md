@@ -128,6 +128,20 @@ chmod +x gradlew
 ./gradlew bootRun
 ```
 
+### Nạp dữ liệu địa điểm
+
+Mỗi điểm đến một tệp `data/places/<code>.json` (định dạng: TASK-020 §5). Kiểm tệp và xem độ phủ, không ghi CSDL:
+
+```powershell
+.\gradlew.bat bootRun --args="--app.places.command=validate --app.places.file=data/places/ha_noi.json --server.port=0"
+```
+
+Nạp vào CSDL (một giao dịch, lỗi thì không ghi gì) — thay `validate` bằng `load`. Lệnh chạy xong thì thoát, mã 0 là đạt.
+
+- Chỉ chạy `load` lúc máy chủ không có người dùng: người dùng chọn phương án đúng lúc `load` xoá địa điểm đó thì lịch trình mất địa điểm.
+- `load` từ chối nếu tệp bỏ địa điểm đang nằm trong lịch trình đã lưu hoặc phương án chờ chọn.
+- Chữ tiếng Việt hiện sai trong cửa sổ PowerShell: chạy `$env:JAVA_TOOL_OPTIONS="-Dstdout.encoding=UTF-8"` và `chcp 65001` trước lệnh.
+
 ### Chạy bằng Docker (giống staging)
 
 ```powershell

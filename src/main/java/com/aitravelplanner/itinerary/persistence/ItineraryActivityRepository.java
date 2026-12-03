@@ -1,6 +1,8 @@
 package com.aitravelplanner.itinerary.persistence;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
@@ -10,4 +12,8 @@ import java.util.UUID;
 public interface ItineraryActivityRepository extends JpaRepository<ItineraryActivityEntity, UUID> {
 
     List<ItineraryActivityEntity> findByDayIdInOrderByStartTimeAscEndTimeAsc(Collection<UUID> dayIds);
+
+    /** Trong {@code placeIds}, các địa điểm có trong lịch trình đã lưu (TASK-020 FR-T020-5). */
+    @Query("select distinct a.placeId from ItineraryActivityEntity a where a.placeId in :placeIds")
+    List<UUID> findPlaceIdsIn(@Param("placeIds") Collection<UUID> placeIds);
 }
