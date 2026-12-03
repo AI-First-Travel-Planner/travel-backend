@@ -4,6 +4,10 @@
 > Kiểm tự động: `FlywayMigrationVersionsTest` (không cần Docker) + CI `./gradlew clean build` cho mọi PR.
 > ⏳ Quy ước này chờ Backend TL chốt (đề xuất 16/11/2026 sau BUG-002). Đường khác đang cân nhắc: version theo thời gian (`V2026_11_16_1030__…`) từ V6 trở đi.
 
+## Mục Lục
+1. [Quy tắc](#quy-tắc)
+2. [Bảng](#bảng)
+
 ## Quy tắc
 - File: `src/main/resources/db/migration/V{n}__{mô_tả_snake_case}.sql`, forward-only — **không sửa** file đã merge vào `main`; sai thì thêm version mới.
 - Mỗi migration thuộc đúng một TASK/BUG và một module sở hữu (rule 03). Không tạo sẵn bảng cho task chưa viết phiếu.
@@ -24,5 +28,6 @@
 | V7 | `V7__idempotency_lease.sql` | BUG-003 | common | Bình | trên `main` (PR #22) |
 | V8 | `V8__itinerary.sql` | TASK-016 | itinerary | Bình | trên `main` (PR #27) |
 | V9 | `V9__account_deletion_sign_out.sql` | TASK-017 | account | Bình | PR TASK-017 |
+| V10 | `V10__extended_domain_tables.sql` | chờ tách TASK | account, analytics, chat, costing, itinerary, social, trip | | giữ chỗ (nhánh `backend/feat/trip-management-sync`, chỉ bảng mới) |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.
