@@ -7,7 +7,7 @@
 - Ngôn ngữ + phiên bản (ghim): **Java 21 LTS** (Gradle toolchain trong `build.gradle`)
 - Framework: **Spring Boot 3.5.6** (ghim trong `build.gradle`), Gradle wrapper; modular monolith một tiến trình, job nền bằng `ThreadPoolTaskExecutor` + bảng `plan_jobs` (ADR-E02 Decision 3)
 - Lưu trữ chính: **PostgreSQL 16 + PostGIS** (Spring Data JPA/Hibernate + Hibernate Spatial) · migration: **Flyway** (forward-only; `ddl-auto: validate`, cấm `update`)
-- Hạ tầng triển khai: **một VPS + Docker Compose** (nhà cung cấp, vị trí, tên miền chốt sau khi test local; lộ trình Google Cloud sau — ADR-E02 Decision 4) · môi trường: `dev` · `staging` · `prod`
+- Hạ tầng triển khai: **staging trên Railway** — image từ `Dockerfile` (JRE 21, user không phải root), Postgres `postgis/postgis:16-3.4` mạng riêng, một replica (ADR-E02 Decision 4 sửa 03/12/2026, TASK-022, `docs/deploy/staging-railway.md`) · GĐ1 không dựng prod · môi trường: `dev` · `staging`
 
 ## Validation, log, cấu hình
 - Validation request: **Bean Validation** (`spring-boot-starter-validation`); đầu ra AI parse vào `record` bằng Jackson rồi kiểm schema

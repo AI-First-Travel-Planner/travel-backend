@@ -1,0 +1,22 @@
+# TASK-022 · Không đưa bí mật, spec, kết quả build vào image
+.env
+.env.*
+secrets/
+# Khoá service account để nhầm trong src/main/resources sẽ bị đóng gói vào app.jar
+**/*service-account*.json
+**/*firebase-adminsdk*.json
+specs/
+build/
+bin/
+.gradle/
+.git/
+.github/
+.claude/
+.notes/
+.vscode/
+docs/
+postman/
+evals/
+src/test/
+*.md
+!prompts/**/*.md
