@@ -49,7 +49,8 @@ Thông tin kết nối trong `application.yml` phải khớp với thông tin c�
 - Chọn project **TravelPlannerAI**.
 - Vào **Project settings → Service accounts → Firebase Admin SDK**.
 - Chọn **Generate new private key** để tải file JSON.
-- Đổi tên thành `firebase-service-account.json` và đặt vào `src/main/resources/`.
+- Đổi tên thành `firebase-service-account.json`, đặt vào thư mục `secrets/` ở gốc repo, rồi trong `.env` đặt `FIREBASE_CONFIG_PATH=file:./secrets/firebase-service-account.json`.
+- Không đặt khoá trong `src/main/resources/`: file ở đó bị đóng gói vào `app.jar`.
 
 **Lưu ý:** Không push file `firebase-service-account.json` lên GitHub vì chứa khóa bí mật.
 

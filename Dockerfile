@@ -5,6 +5,8 @@ FROM eclipse-temurin:21-jdk AS build
 WORKDIR /src
 COPY gradlew settings.gradle build.gradle ./
 COPY gradle gradle
+# Git lưu gradlew mode 100644: build từ checkout sạch (Railway) không có quyền chạy ⇒ đặt lại ở đây
+RUN chmod +x gradlew
 # Tải dependency trước để Docker giữ lớp cache khi chỉ đổi mã nguồn
 RUN ./gradlew --no-daemon -q dependencies > /dev/null
 COPY src/main src/main

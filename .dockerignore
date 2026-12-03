@@ -2,6 +2,9 @@
 .env
 .env.*
 secrets/
+# Khoá service account để nhầm trong src/main/resources sẽ bị đóng gói vào app.jar
+**/*service-account*.json
+**/*firebase-adminsdk*.json
 specs/
 build/
 bin/

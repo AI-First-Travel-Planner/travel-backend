@@ -1,0 +1,1006 @@
+{
+  "info": {
+    "name": "AI Travel Planner – travel-backend (local)",
+    "description": "Bộ request cho /api/app/v1 (account, trip, place) và /healthz.\n\nCách dùng: chọn environment \"AI Travel Planner – Local\" (baseUrl, token). Auth Bearer {{token}} đặt ở cấp collection,\nmọi request kế thừa (Legal và Healthz không cần token). Token mock (INTEGRATION_IDENTITY=mock):\nmock:user-a, mock:user-b, mock:user-unverified (đã có tài khoản), mock:google-new (chưa có tài khoản ⇒ 403 ACCOUNT_NOT_REGISTERED, gọi POST /account/me trước), mock:expired.\n\nChạy theo thứ tự: \"Tạo chuyến đi\" lưu tripId + tripVersion vào biến collection, các request trip phía sau dùng lại.\nNgày đi/về được tính tự động (hôm nay +7 và +9 ngày, giờ VN) vì startDate không được ở quá khứ.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "tripId",
+      "value": ""
+    },
+    {
+      "key": "tripVersion",
+      "value": "1"
+    },
+    {
+      "key": "tripStartDate",
+      "value": ""
+    },
+    {
+      "key": "tripEndDate",
+      "value": ""
+    },
+    {
+      "key": "termsVersion",
+      "value": "mock-1"
+    },
+    {
+      "key": "destHaNoi",
+      "value": "01900000-0000-7000-8000-000000000001"
+    },
+    {
+      "key": "destDaNang",
+      "value": "01900000-0000-7000-8000-000000000002"
+    },
+    {
+      "key": "destHoiAn",
+      "value": "01900000-0000-7000-8000-000000000003"
+    },
+    {
+      "key": "destDaLat",
+      "value": "01900000-0000-7000-8000-000000000004"
+    },
+    {
+      "key": "destTpHcm",
+      "value": "01900000-0000-7000-8000-000000000005"
+    },
+    {
+      "key": "destVungTau",
+      "value": "01900000-0000-7000-8000-000000000006"
+    },
+    {
+      "key": "planTripId",
+      "value": ""
+    },
+    {
+      "key": "planJobId",
+      "value": ""
+    },
+    {
+      "key": "planOptionId",
+      "value": ""
+    },
+    {
+      "key": "planPolls",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Healthz",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"status UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/healthz",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "healthz"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Account",
+      "item": [
+        {
+          "name": "Điều khoản (legal)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.collectionVariables.set(\"termsVersion\", pm.response.json().data.termsVersion);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/legal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "legal"
+              ]
+            },
+            "description": "Không cần token. Lưu termsVersion để POST /account/me dùng.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tạo tài khoản (đồng ý điều khoản)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 hoặc 201\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc với POST; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me"
+              ]
+            },
+            "description": "201 khi tạo mới, 200 khi token đã có tài khoản (mock:user-a được seed sẵn). Đổi token thành mock:google-new để thử tạo mới.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consent\": {\n    \"accepted\": true,\n    \"termsVersion\": \"{{termsVersion}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tài khoản của tôi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Xem hồ sơ du lịch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me/travel-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me",
+                "travel-profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Lưu hồ sơ du lịch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me/travel-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me",
+                "travel-profile"
+              ]
+            },
+            "description": "Ghi đè toàn bộ; field vắng = trống. interests: food, nature, beach, culture_history, shopping, entertainment, photography, relaxation. travelStyle: budget, balanced, comfort. preferredTransport: plane, train, coach, private_car, walking, motorbike, taxi_ride_hailing.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 25,\n  \"interests\": [\n    \"food\",\n    \"beach\"\n  ],\n  \"travelStyle\": \"balanced\",\n  \"usualBudgetVnd\": 5000000,\n  \"preferredTransport\": \"plane\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Trip",
+      "item": [
+        {
+          "name": "Danh sách điểm đến",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test(\"có 6 điểm đến mẫu\", () => pm.expect(pm.response.json().pagination.total).to.eql(6));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/trip/destinations?limit=20&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "trip",
+                "destinations"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tạo chuyến đi",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ngày theo giờ Việt Nam (UTC+7): đi sau 7 ngày, về sau 9 ngày",
+                  "const vn = (days) => new Date(Date.now() + 7 * 3600e3 + days * 86400e3).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set(\"tripStartDate\", vn(7));",
+                  "pm.collectionVariables.set(\"tripEndDate\", vn(9));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "const body = pm.response.json();",
+                  "if (body.success && body.data) {",
+                  "    pm.collectionVariables.set(\"tripId\", body.data.id);",
+                  "    pm.collectionVariables.set(\"tripVersion\", body.data.version);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc với POST; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/trip/trips",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "trip",
+                "trips"
+              ]
+            },
+            "description": "destinationIds 1–5 id trong danh mục, không nhiều hơn số ngày; tối đa 14 ngày; budgetVnd > 0; giờ dạng HH:mm; travelerCount 1–20. Ngày tính ở pre-request script.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationIds\": [\n    \"{{destDaNang}}\",\n    \"{{destHoiAn}}\"\n  ],\n  \"startDate\": \"{{tripStartDate}}\",\n  \"endDate\": \"{{tripEndDate}}\",\n  \"budgetVnd\": 8000000,\n  \"departureTime\": \"08:00\",\n  \"returnTime\": \"18:00\",\n  \"travelerCount\": 2,\n  \"interests\": [\n    \"food\",\n    \"beach\",\n    \"culture_history\"\n  ],\n  \"preferredTransport\": \"plane\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Danh sách chuyến đi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/trip/trips?limit=20&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "trip",
+                "trips"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Xem chuyến đi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "const body = pm.response.json();",
+                  "if (body.success && body.data) {",
+                  "    pm.collectionVariables.set(\"tripId\", body.data.id);",
+                  "    pm.collectionVariables.set(\"tripVersion\", body.data.version);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/trip/trips/{{tripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "trip",
+                "trips",
+                "{{tripId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sửa chuyến đi (merge-patch)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "const body = pm.response.json();",
+                  "if (body.success && body.data) {",
+                  "    pm.collectionVariables.set(\"tripId\", body.data.id);",
+                  "    pm.collectionVariables.set(\"tripVersion\", body.data.version);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/trip/trips/{{tripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "trip",
+                "trips",
+                "{{tripId}}"
+              ]
+            },
+            "description": "Content-Type phải là application/merge-patch+json. version bắt buộc, lấy từ lần đọc gần nhất (biến tripVersion tự cập nhật); gửi version cũ ⇒ 409. Chỉ gửi field muốn đổi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{tripVersion}},\n  \"budgetVnd\": 10000000,\n  \"travelerCount\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Xoá chuyến đi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/trip/trips/{{tripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "trip",
+                "trips",
+                "{{tripId}}"
+              ]
+            },
+            "description": "Gọi lại lần hai ⇒ 404 TRIP_NOT_FOUND."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Place",
+      "item": [
+        {
+          "name": "Tìm địa điểm theo điểm đến",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/place/destinations/{{destDaNang}}/places?type=attraction&q=bien&limit=20&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "place",
+                "destinations",
+                "{{destDaNang}}",
+                "places"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "attraction"
+                },
+                {
+                  "key": "q",
+                  "value": "bien",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "type: attraction | lodging | dining (tuỳ chọn). q: 2–100 ký tự (tuỳ chọn, bật lên để thử). limit 1–50, offset ≥ 0."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lập lịch (SP-01)",
+      "description": "Tạo chuyến đi → tạo job → chờ job xong → lấy phương án → chọn → mở lịch trình → xoá chuyến đi. Staging chạy AI mock (INTEGRATION_AI=mock).",
+      "item": [
+        {
+          "name": "SP-01 · Tạo chuyến đi",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const vn = (days) => new Date(Date.now() + 7 * 3600e3 + days * 86400e3).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set(\"tripStartDate\", vn(7));",
+                  "pm.collectionVariables.set(\"tripEndDate\", vn(8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"planTripId\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/trip/trips",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "trip",
+                "trips"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationIds\": [\"{{destDaNang}}\"],\n  \"startDate\": \"{{tripStartDate}}\",\n  \"endDate\": \"{{tripEndDate}}\",\n  \"budgetVnd\": 8000000,\n  \"travelerCount\": 2,\n  \"interests\": [\"food\", \"beach\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SP-01 · Tạo job lập lịch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "pm.collectionVariables.set(\"planJobId\", pm.response.json().data.id);",
+                  "pm.collectionVariables.set(\"planPolls\", 0);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/planner/trips/{{planTripId}}/plan-jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "planner",
+                "trips",
+                "{{planTripId}}",
+                "plan-jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SP-01 · Chờ job xong",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (Number(pm.collectionVariables.get(\"planPolls\")) > 0) { setTimeout(() => {}, 2000); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const status = pm.response.json().data.status;",
+                  "const polls = Number(pm.collectionVariables.get(\"planPolls\")) + 1;",
+                  "pm.collectionVariables.set(\"planPolls\", polls);",
+                  "if ((status === \"queued\" || status === \"running\") && polls < 30) {",
+                  "    postman.setNextRequest(pm.info.requestName);",
+                  "} else {",
+                  "    pm.test(\"job succeeded\", () => pm.expect(status).to.eql(\"succeeded\"));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/planner/plan-jobs/{{planJobId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "planner",
+                "plan-jobs",
+                "{{planJobId}}"
+              ]
+            },
+            "description": "Gọi lại tối đa 30 lần, cách 2 giây, tới khi job không còn queued/running."
+          },
+          "response": []
+        },
+        {
+          "name": "SP-01 · Lấy phương án",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().data;",
+                  "pm.test(\"có ít nhất một phương án\", () => pm.expect(items.length).to.be.above(0));",
+                  "if (items.length > 0) { pm.collectionVariables.set(\"planOptionId\", items[0].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/planner/plan-jobs/{{planJobId}}/options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "planner",
+                "plan-jobs",
+                "{{planJobId}}",
+                "options"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SP-01 · Chọn phương án",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/selection",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "selection"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobId\": \"{{planJobId}}\",\n  \"optionId\": \"{{planOptionId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SP-01 · Mở lịch trình",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"có ngày\", () => pm.expect(pm.response.json().data.days.length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SP-01 · Xoá chuyến đi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204 hoặc 200\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/trip/trips/{{planTripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "trip",
+                "trips",
+                "{{planTripId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

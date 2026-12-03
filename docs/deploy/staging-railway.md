@@ -8,15 +8,18 @@
 | Dịch vụ Railway | Nguồn | Ghi chú |
 |---|---|---|
 | `postgis` | image `postgis/postgis:16-3.4` | DB/user `travel_staging`, volume gắn `/var/lib/postgresql/data`, `PGDATA=/var/lib/postgresql/data/pgdata`, **không** bật public networking |
-| `travel-backend` | repo GitHub `travel-backend`, nhánh `main` | Build bằng `Dockerfile` ở gốc repo (`railway.json`), một replica |
+| `travel-backend` | repo GitHub `travel-backend`, nhánh `main` | Build bằng `Dockerfile` ở gốc repo, một replica; health check và restart policy đặt trong Service Settings |
 
 Dự án Railway: `travel-staging`, môi trường `staging`. Vùng và gói: ghi vào bảng "Thông tin dự án" bên dưới khi tạo.
 
 ## Dựng dịch vụ backend (làm một lần)
 
-1. Trong dự án `travel-staging` → **Create** → **GitHub Repo** → chọn `travel-backend`. Railway đọc `railway.json`: builder `DOCKERFILE`, healthcheck `/healthz`, khởi động lại khi lỗi tối đa 3 lần.
+1. Trong dự án `travel-staging` → **Create** → **GitHub Repo** → chọn `travel-backend`. Railway thấy `Dockerfile` ở gốc repo thì build bằng Dockerfile.
 2. **Settings** của dịch vụ:
    - Source → Branch: `main` (mỗi commit vào `main` tự build và deploy).
+   - Deploy → **Healthcheck Path**: `/healthz`. Thời gian chờ để mặc định 300 giây (đổi được bằng biến `RAILWAY_HEALTHCHECK_TIMEOUT_SEC`).
+   - Deploy → **Restart Policy**: `On Failure`.
+   - Repo không có `railway.json`: Railway đã bỏ Config as Code, service mới không dùng được (tài liệu Railway "Config as Code", đọc 03/12/2026). Thay thế là Railway IaC (`.railway/railway.ts`), chưa dùng ở staging này.
    - Deploy → Replicas: **1**. Không tăng: job lập lịch chạy trong tiến trình, `PlanJobRecovery` đánh lỗi job dở khi khởi động.
    - Networking → **Generate Domain** (cổng do Railway cấp qua `PORT`, script khởi động tự chuyển sang `SERVER_PORT`).
 3. **Variables** của dịch vụ backend (Raw Editor). `${{postgis.…}}` là biến tham chiếu sang dịch vụ CSDL; tên dịch vụ phải đúng `postgis`.
@@ -55,7 +58,7 @@ APP_LEGAL_PRIVACY_URL=https://example.invalid/privacy
 
    Dán vào biến rồi chép một thứ khác vào clipboard để xoá.
 
-5. **Deploy**. Log đúng có dòng Flyway `Successfully applied 9 migrations` (lần đầu, CSDL trống) và `Started TravelBackendApplication`. Railway chỉ chuyển sang bản mới khi `/healthz` trả 200; bản lỗi thì bản cũ vẫn chạy.
+5. **Deploy**. Sau deployment đầu tiên, mở tab Deployments xem bản đó có bước healthcheck `/healthz` và chỉ chuyển sang Active sau khi qua; nếu không thấy, kiểm lại hai mục Healthcheck Path và Restart Policy ở bước 2. Log đúng có dòng Flyway `Successfully applied 9 migrations` (lần đầu, CSDL trống) và `Started TravelBackendApplication`. Railway chỉ chuyển sang bản mới khi `/healthz` trả 200; bản lỗi thì bản cũ vẫn chạy.
 
 ## Kiểm sau mỗi lần deploy
 
