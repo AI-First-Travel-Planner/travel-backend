@@ -13,5 +13,6 @@
 | Build | `./gradlew build` |
 | Migration tạo / áp / trạng thái | tạo: thêm `src/main/resources/db/migration/V{n}__{mô_tả}.sql` (forward-only) · áp: tự chạy khi `bootRun` và khi test (`spring.flyway.enabled: true`) · trạng thái: `<điền>` (chưa cấu hình plugin Flyway cho Gradle) |
 | Chạy eval AI | `<điền>` (rule 07; thư mục `evals/` chưa có) |
+| Dữ liệu địa điểm: kiểm · nạp | `./gradlew bootRun --args="--app.places.command=validate --app.places.file=data/places/<code>.json --server.port=0"` · thay `validate` bằng `load` để ghi (TASK-020; chỉ chạy `load` lúc máy chủ không có người dùng) |
 | Kiểm tra sức khoẻ | `GET /healthz` → 200 |
 | Va chạm file giữa task | `bash .claude/skills/_shared/task-collision.sh <NHOM_VIEC> [TASK-NNN]` |
