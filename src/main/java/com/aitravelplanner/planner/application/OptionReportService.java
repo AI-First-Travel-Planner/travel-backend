@@ -11,6 +11,7 @@ import com.aitravelplanner.planner.persistence.PlanOptionEntity;
 import com.aitravelplanner.planner.persistence.PlanOptionReportEntity;
 import com.aitravelplanner.planner.persistence.PlanOptionReportRepository;
 import com.aitravelplanner.planner.persistence.PlanOptionRepository;
+import com.aitravelplanner.trip.application.TripService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -39,6 +40,7 @@ public class OptionReportService {
     static final int REASON_MAX_CODE_POINTS = 1000;
 
     private final PlanJobService jobs;
+    private final TripService trips;
     private final PlanOptionService planOptions;
     private final PlanOptionRepository options;
     private final PlanOptionReportRepository reports;
@@ -46,10 +48,12 @@ public class OptionReportService {
     private final ObjectMapper json;
     private final Clock clock;
 
-    public OptionReportService(PlanJobService jobs, PlanOptionService planOptions, PlanOptionRepository options,
+    public OptionReportService(PlanJobService jobs, TripService trips, PlanOptionService planOptions,
+                               PlanOptionRepository options,
                                PlanOptionReportRepository reports, TransactionTemplate tx, ObjectMapper json,
                                Clock clock) {
         this.jobs = jobs;
+        this.trips = trips;
         this.planOptions = planOptions;
         this.options = options;
         this.reports = reports;
@@ -64,8 +68,8 @@ public class OptionReportService {
 
     /**
      * Thứ tự kiểm theo TASK-019 §6: lý do ({@code 422}) → báo cáo có sẵn ⇒ {@code 200} → job và quyền ({@code 404}) →
-     * trạng thái job, phương án còn hay không ({@code 404}/{@code 410}) → ghi ⇒ {@code 201}. Chạy trong giao dịch của
-     * người gọi nếu có (chốt {@code Idempotency-Key} cùng giao dịch).
+     * khoá chia sẻ chuyến đi → trạng thái job, phương án còn hay không ({@code 404}/{@code 410}) → ghi ⇒ {@code 201}.
+     * Chạy trong giao dịch của người gọi nếu có (chốt {@code Idempotency-Key} cùng giao dịch).
      */
     public Report report(AccountRef account, String jobId, String optionId, JsonNode reasonNode) {
         String reason = reason(reasonNode);
@@ -77,6 +81,7 @@ public class OptionReportService {
                 return existingFor(existing, jobUuid);
             }
             PlanJob job = ownedJob(account, jobId);
+            lockTrip(account, job);
             if (job.status() == PlanJob.Status.CANCELLED) {
                 throw new ApiException(ErrorCode.PLANNER_OPTIONS_DISCARDED);
             }
@@ -113,6 +118,23 @@ public class OptionReportService {
 
     private static Report toReport(PlanOptionReportEntity e, boolean created) {
         return new Report(e.getId(), e.getTripId(), e.getOptionId(), e.getCreatedAt(), created);
+    }
+
+    /**
+     * Khoá chia sẻ dòng chuyến đi tới hết giao dịch: chọn phương án (giữ khoá ghi, xoá {@code plan_option}) và xoá chuyến
+     * đi, xoá tài khoản phải chờ báo cáo commit, hoặc báo cáo chờ chúng. Không khoá ⇒ báo lần đầu có thể nhận {@code 201}
+     * cho phương án vừa bị bỏ, hoặc vướng FK {@code trip_id} khi chuyến đi vừa bị xoá ⇒ {@code 500} (review TASK-019).
+     * Chuyến đi đã mất ⇒ {@code 404}.
+     */
+    private void lockTrip(AccountRef account, PlanJob job) {
+        try {
+            trips.lockForRead(account, job.tripId().toString());
+        } catch (ApiException e) {
+            if (e.code() == ErrorCode.TRIP_NOT_FOUND) {
+                throw new ApiException(ErrorCode.PLANNER_OPTION_NOT_FOUND);
+            }
+            throw e;
+        }
     }
 
     /** Job không có, id hỏng, thuộc người khác ⇒ {@code PLANNER_OPTION_NOT_FOUND} (contract §2.5 chỉ có mã này). */

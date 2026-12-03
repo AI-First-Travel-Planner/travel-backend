@@ -11,9 +11,13 @@
 - Rà giao dịch:
   - Chết giữa chừng: một giao dịch cho báo cáo và khoá idempotency; chết trước commit ⇒ không còn gì, gửi lại cùng key chạy như lần đầu.
   - Hai request chồng nhau: khác key ⇒ unique ở CSDL + `ON CONFLICT`, request sau chờ request trước commit rồi đọc lại dòng đã có ⇒ `200`; cùng key ⇒ lớp idempotency trả `409 COMMON_IDEMPOTENCY_IN_PROGRESS` hoặc phát lại.
-  - Báo cùng lúc với chọn phương án: không khoá dòng chuyến đi; báo cáo hoặc ghi được với bản chụp đầy đủ, hoặc thấy phương án đã bỏ ⇒ `410`. Báo cáo không đổi trạng thái nào mà chọn phương án dựa vào.
+  - Báo cùng lúc với chọn phương án, tạo job mới, xoá chuyến đi, xoá tài khoản: khoá chia sẻ dòng chuyến đi (`TripService.lockForRead`) trước khi đọc phương án. Bên kia giữ khoá ghi ⇒ báo cáo chờ, rồi thấy phương án đã bỏ ⇒ `410`, hoặc chuyến đi đã mất ⇒ `404`.
   - Ghi lỗi: ngoại lệ trong giao dịch ⇒ rollback cả báo cáo lẫn khoá idempotency.
+- Review (`/code-review` medium):
+  - Báo lần đầu đua với chọn phương án trả `201` cho phương án vừa bị bỏ (trái §2.5 v0.4), và đua với xoá chuyến đi vướng FK `trip_id` ⇒ `500`. Sửa: khoá chia sẻ chuyến đi. Lệch §6 của phiếu (ghi "không khoá dòng chuyến đi"). Thêm hai test tái hiện, đỏ trước khi sửa.
+  - Body không phải object JSON (`"abc"`, `[]`) ⇒ `400 COMMON_BAD_REQUEST` như mọi endpoint (BUG-001); `422` chỉ cho `reason` sai kiểu như FR-T019-3. Giữ nguyên.
+  - `MIGRATIONS.md` thiếu dòng V10 (TASK-020): thêm luôn.
 - Lệch phiếu: thêm index `ix_plan_option_report_trip (trip_id)` cho xoá chuyến đi dò theo FK (phiếu §5b chỉ nêu index `created_at`).
 - Thứ tự TDD: `test(TASK-019)` đỏ trước (21 test lỗi vì chưa có bảng, endpoint), rồi `feat(TASK-019)`.
-- Bằng chứng: `ReportPlanOptionIT` 12, `DeleteAccountIT`, `DeleteTripIT` xanh; `./gradlew build` xanh: 69 suite, 526 test, 0 lỗi, 0 bỏ qua.
+- Bằng chứng: `ReportPlanOptionIT` 14, `DeleteAccountIT`, `DeleteTripIT` xanh; `./gradlew build` xanh: 69 suite, 528 test, 0 lỗi, 0 bỏ qua.
 - Còn lại: dòng `report` trong `registry.md` đổi sang `impl` ở PR travel-spec sau khi PR đồng bộ registry merge (tránh xung đột dòng kề nhau).
