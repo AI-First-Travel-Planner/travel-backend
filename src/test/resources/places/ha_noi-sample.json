@@ -1,0 +1,67 @@
+{
+  "destination": "ha_noi",
+  "bounds": { "minLat": 20.95, "minLng": 105.75, "maxLat": 21.10, "maxLng": 105.90 },
+  "places": [
+    {
+      "sourceRef": "osm:way/23164428",
+      "type": "attraction",
+      "name": "Văn Miếu – Quốc Tử Giám",
+      "coordinates": { "lat": 21.0293, "lng": 105.8355 },
+      "interestTags": ["culture_history", "photography"],
+      "source": { "name": "OSM", "updatedAt": "2026-12-01T00:00:00Z" },
+      "openingHours": {
+        "weekly": [
+          { "dayOfWeek": 1, "isClosed": false, "periods": [{ "open": "08:00", "close": "17:00" }] },
+          { "dayOfWeek": 2, "isClosed": false, "periods": [{ "open": "08:00", "close": "17:00" }] },
+          { "dayOfWeek": 3, "isClosed": false, "periods": [{ "open": "08:00", "close": "17:00" }] },
+          { "dayOfWeek": 4, "isClosed": false, "periods": [{ "open": "08:00", "close": "17:00" }] },
+          { "dayOfWeek": 5, "isClosed": false, "periods": [{ "open": "08:00", "close": "17:00" }] },
+          { "dayOfWeek": 6, "isClosed": false, "periods": [{ "open": "08:00", "close": "17:00" }] },
+          { "dayOfWeek": 7, "isClosed": false, "periods": [{ "open": "08:00", "close": "17:00" }] }
+        ],
+        "closedDates": ["2027-01-29"],
+        "source": { "name": "nhập tay", "url": "https://vanmieu.gov.vn/", "updatedAt": "2026-12-02T00:00:00Z", "enteredBy": "Bình" }
+      },
+      "visitDuration": { "minutes": 90, "source": { "name": "nhập tay", "url": "https://vanmieu.gov.vn/" } },
+      "price": { "amountVnd": 70000, "source": { "name": "nhập tay", "url": "https://vanmieu.gov.vn/", "updatedAt": "2026-12-02T00:00:00Z" } },
+      "providerUrl": "https://vanmieu.gov.vn/"
+    },
+    {
+      "sourceRef": "osm:node/1001",
+      "type": "attraction",
+      "name": "Hồ Hoàn Kiếm",
+      "coordinates": { "lat": 21.0287, "lng": 105.8524 },
+      "interestTags": ["nature", "relaxation"],
+      "source": { "name": "OSM" }
+    },
+    {
+      "sourceRef": "manual:bia-hoi-ta-hien",
+      "type": "dining",
+      "name": "Bia hơi Tạ Hiện",
+      "coordinates": { "lat": 21.0353, "lng": 105.8517 },
+      "interestTags": [],
+      "dishes": ["bia hơi", "nem chua rán"],
+      "source": { "name": "nhập tay" },
+      "openingHours": {
+        "weekly": [
+          { "dayOfWeek": 1, "isClosed": true, "periods": [] },
+          { "dayOfWeek": 2, "isClosed": false, "periods": [{ "open": "17:00", "close": "01:00" }] },
+          { "dayOfWeek": 3, "isClosed": false, "periods": [{ "open": "17:00", "close": "01:00" }] },
+          { "dayOfWeek": 4, "isClosed": false, "periods": [{ "open": "17:00", "close": "01:00" }] },
+          { "dayOfWeek": 5, "isClosed": false, "periods": [{ "open": "17:00", "close": "01:00" }] },
+          { "dayOfWeek": 6, "isClosed": false, "periods": [{ "open": "10:00", "close": "14:00" }, { "open": "17:00", "close": "02:00" }] },
+          { "dayOfWeek": 7, "isClosed": false, "periods": [{ "open": "17:00", "close": "02:00" }] }
+        ],
+        "source": { "name": "nhập tay", "url": "https://example.vn/ta-hien" }
+      }
+    },
+    {
+      "sourceRef": "osm:relation/2002",
+      "type": "lodging",
+      "name": "Khách sạn Phố Cổ",
+      "interestTags": [],
+      "source": { "name": "OSM" },
+      "price": { "amountVnd": 800000, "source": { "name": "Booking", "updatedAt": "2026-12-01T00:00:00Z" } }
+    }
+  ]
+}
