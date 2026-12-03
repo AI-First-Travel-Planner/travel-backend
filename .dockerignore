@@ -1,0 +1,19 @@
+# TASK-022 · Không đưa bí mật, spec, kết quả build vào image
+.env
+.env.*
+secrets/
+specs/
+build/
+bin/
+.gradle/
+.git/
+.github/
+.claude/
+.notes/
+.vscode/
+docs/
+postman/
+evals/
+src/test/
+*.md
+!prompts/**/*.md

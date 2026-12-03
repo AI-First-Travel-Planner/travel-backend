@@ -127,6 +127,15 @@ chmod +x gradlew
 ./gradlew bootRun
 ```
 
+### Chạy bằng Docker (giống staging)
+
+```powershell
+docker build -t travel-backend .
+docker run --rm -p 8080:8080 --env-file .env -e POSTGRES_HOST=host.docker.internal travel-backend
+```
+
+Image chạy bằng user không phải root, migration Flyway chạy lúc khởi động. Khoá Firebase truyền qua biến `FIREBASE_SERVICE_ACCOUNT_B64` (base64 của file khoá). Staging trên Railway: `docs/deploy/staging-railway.md`.
+
 ##  4. Kiến trúc hệ thống
 
 Dự án áp dụng **Monolithic Architecture**, trong đó các chức năng backend được tổ chức trong cùng một ứng dụng Spring Boot.
