@@ -34,6 +34,13 @@ public final class ApiPaths {
     public static final String ITINERARY_TRIP_ITINERARY = ITINERARY + "/trips/{tripId}/itinerary";
     public static final String ITINERARY_TRIP_SELECTION = ITINERARY_TRIP_ITINERARY + "/selection";
 
+    // --- Đường dẫn các module mở rộng (social, recommendations, travel assist) ---
+    public static final String AI = APP_V1 + "/ai";
+    public static final String PLACES = APP_V1 + "/places";
+    public static final String COMMUNITY = APP_V1 + "/community";
+    public static final String RECOMMENDATIONS = APP_V1 + "/recommendations";
+    public static final String RECOMMENDATION_LOGS = APP_V1 + "/recommendation-logs";
+
     private ApiPaths() {
     }
 }

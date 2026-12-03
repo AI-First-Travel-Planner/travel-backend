@@ -17,6 +17,7 @@ repositories {
 dependencyManagement {
 	imports {
 		mavenBom "org.springframework.ai:spring-ai-bom:1.1.0"
+		mavenBom "org.springframework.ai:spring-ai-bom:1.1.8"
 	}
 }
 
@@ -54,6 +55,16 @@ dependencies {
 
 	// Firebase Admin (danh tính, ADR-E06) — KHÔNG dùng FCM tới GĐ2 (FL-29)
     implementation 'com.google.firebase:firebase-admin:9.2.0'
+
+	// AI Gemini qua Spring AI (mặc định tắt qua AiModelToggle, chờ ADR-E03 + Tech Lead duyệt)
+	implementation 'org.springframework.ai:spring-ai-starter-model-google-genai'
+	implementation 'org.springframework.ai:spring-ai-starter-model-google-genai-embedding'
+}
+
+processResources {
+	from('prompts') {
+		into 'prompts'
+	}
 }
 
 // Prompt có version ở prompts/ (rule 07) lên classpath, cả khi chạy từ IDE
@@ -68,4 +79,5 @@ sourceSets {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	environment.remove('DEBUG')
 }
