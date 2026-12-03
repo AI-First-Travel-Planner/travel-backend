@@ -1,0 +1,105 @@
+package com.aitravelplanner.place.persistence;
+
+import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.integrations.places.PlaceSource;
+import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.place.domain.Place.Coordinates;
+import com.aitravelplanner.place.domain.Place.DataStatus;
+import com.aitravelplanner.place.domain.Place.DayHours;
+import com.aitravelplanner.place.domain.Place.OpeningHours;
+import com.aitravelplanner.place.domain.Place.Period;
+import com.aitravelplanner.place.domain.Place.PlacePrice;
+import com.aitravelplanner.place.domain.Place.PlaceType;
+import com.aitravelplanner.place.domain.Place.PriceUnit;
+import com.aitravelplanner.place.domain.Place.VisitDuration;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Bản thật của {@link PlaceSource}: đọc bảng {@code place*} đã nạp bằng lệnh {@code load} (TASK-021, ADR-E04).
+ * Ba câu truy vấn cho một điểm đến, không phụ thuộc số địa điểm. Thiếu ≠ 0: cột {@code NULL} ⇒ {@code null} +
+ * {@link DataStatus#UNKNOWN}. {@code PlaceSourceConfig} chọn bản này khi {@code INTEGRATION_PLACES=real}.
+ */
+public class DbPlaceSource implements PlaceSource {
+
+    private static final int COORDINATE_SCALE = 6;
+
+    private final PlaceStore store;
+
+    public DbPlaceSource(PlaceStore store) {
+        this.store = store;
+    }
+
+    @Override
+    public List<Place> placesOf(UUID destinationId) {
+        List<PlaceStore.StoredPlace> rows = store.placesOf(destinationId);
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, List<PlaceStore.Period>> periods = new HashMap<>();
+        store.periodsOf(destinationId).forEach(p -> periods.computeIfAbsent(p.placeId(), k -> new ArrayList<>()).add(p));
+        Map<UUID, List<LocalDate>> closed = new HashMap<>();
+        store.closedDatesOf(destinationId)
+                .forEach(c -> closed.computeIfAbsent(c.placeId(), k -> new ArrayList<>()).add(c.closedOn()));
+
+        List<Place> out = new ArrayList<>(rows.size());
+        for (PlaceStore.StoredPlace r : rows) {
+            out.add(toPlace(r, periods.getOrDefault(r.id(), List.of()), closed.getOrDefault(r.id(), List.of())));
+        }
+        return List.copyOf(out);
+    }
+
+    static Place toPlace(PlaceStore.StoredPlace r, List<PlaceStore.Period> periods, List<LocalDate> closedDates) {
+        PlaceType type = PlaceType.parse(r.type())
+                .orElseThrow(() -> new IllegalStateException("unknown place type in db: " + r.type()));
+        Coordinates coordinates = r.lat() == null || r.lng() == null ? null
+                : new Coordinates(scale(r.lat()), scale(r.lng()));
+        List<Interest> tags = r.interestTags().stream().map(t -> Interest.parse(t)
+                .orElseThrow(() -> new IllegalStateException("unknown interest tag in db: " + t))).toList();
+        List<String> dishes = type == PlaceType.DINING ? r.dishes() : null;
+
+        VisitDuration visit = r.visitMinutes() == null
+                ? new VisitDuration(null, DataStatus.UNKNOWN, null, null)
+                : new VisitDuration(r.visitMinutes(), DataStatus.KNOWN, r.visitSource(), r.visitUpdatedAt());
+        PriceUnit unit = "per_room_night".equals(r.priceUnit()) ? PriceUnit.PER_ROOM_NIGHT : PriceUnit.PER_PERSON;
+        PlacePrice price = r.priceAmountVnd() == null
+                ? new PlacePrice(null, DataStatus.UNKNOWN, unit, true, null, null)
+                : new PlacePrice(r.priceAmountVnd(), DataStatus.KNOWN, unit, true, r.priceSource(), r.priceUpdatedAt());
+
+        return new Place(r.id(), r.destinationId(), type, r.name(), coordinates, tags, dishes,
+                openingHours(r, periods, closedDates), visit, price, r.rating(), r.ratingCount(), r.providerUrl(),
+                r.source(), r.sourceUpdatedAt());
+    }
+
+    private static OpeningHours openingHours(PlaceStore.StoredPlace r, List<PlaceStore.Period> periods,
+                                             List<LocalDate> closedDates) {
+        List<LocalDate> dates = closedDates.stream().sorted().toList();
+        if (!"known".equals(r.openingHoursStatus())) {
+            return new OpeningHours(DataStatus.UNKNOWN, null, dates, null, null);
+        }
+        List<DayHours> weekly = new ArrayList<>(7);
+        for (int day = 1; day <= 7; day++) {
+            final int d = day;
+            List<PlaceStore.Period> ofDay = periods.stream().filter(p -> p.dayOfWeek() == d).toList();
+            boolean isClosed = ofDay.isEmpty() || ofDay.stream().anyMatch(PlaceStore.Period::closed);
+            List<Period> ps = isClosed ? List.of() : ofDay.stream()
+                    .sorted(Comparator.comparing(PlaceStore.Period::open))
+                    .map(p -> new Period(p.open(), p.close())).toList();
+            weekly.add(new DayHours(day, isClosed, ps));
+        }
+        return new OpeningHours(DataStatus.KNOWN, List.copyOf(weekly), dates, r.openingHoursSource(),
+                r.openingHoursUpdatedAt());
+    }
+
+    private static BigDecimal scale(double value) {
+        return BigDecimal.valueOf(value).setScale(COORDINATE_SCALE, RoundingMode.HALF_UP).stripTrailingZeros();
+    }
+}
