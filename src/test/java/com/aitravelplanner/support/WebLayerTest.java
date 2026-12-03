@@ -24,6 +24,7 @@ import java.lang.annotation.Target;
 @TestPropertySource(properties = {
         "app.integration.identity.mode=mock",
         "app.integration.ai.mode=mock",
+        "app.integration.maps.mode=mock",
         "app.legal.terms-version=mock-1"
 })
 public @interface WebLayerTest {

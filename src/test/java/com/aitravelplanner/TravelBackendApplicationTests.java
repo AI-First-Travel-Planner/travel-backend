@@ -9,7 +9,10 @@ import org.springframework.boot.test.context.SpringBootTest;
  * trong {@code .env}, nên chạy được trên CI.
  */
 @SpringBootTest(classes = {TravelBackendApplication.class, PostgisContainerConfig.class},
-		properties = "app.integration.ai.mode=mock")
+		properties = {
+				"app.integration.ai.mode=mock",
+				"app.integration.maps.mode=mock"
+		})
 class TravelBackendApplicationTests {
 
 	@Test

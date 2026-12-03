@@ -35,6 +35,20 @@ public class DestinationEntity {
     protected DestinationEntity() {
     }
 
+    public Integer getSortOrder() {
+        return sortOrder;
+    }
+
+    public static DestinationEntity create(UUID id, String code, String name, String timezone, int sortOrder) {
+        DestinationEntity e = new DestinationEntity();
+        e.id = id;
+        e.code = code;
+        e.name = name;
+        e.timezone = timezone;
+        e.sortOrder = sortOrder;
+        return e;
+    }
+
     public Destination toDomain() {
         return new Destination(id, code, name, timezone);
     }
