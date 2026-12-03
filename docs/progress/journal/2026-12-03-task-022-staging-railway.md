@@ -22,3 +22,10 @@
   2. README hướng dẫn đặt khoá Firebase trong `src/main/resources/` ⇒ có thể bị đóng gói vào `app.jar`. Sửa: `.dockerignore` loại `**/*service-account*.json`, `**/*firebase-adminsdk*.json`; README và `.env.example` chuyển sang `secrets/` + `FIREBASE_CONFIG_PATH=file:./secrets/…`.
   3. Railway đã bỏ Config as Code, service mới không dùng `railway.json` (tài liệu Railway đọc 03/12/2026, hạn chót 2027-01-01 cho service cũ). Sửa: xoá `railway.json` (lệch §12), runbook đặt Healthcheck Path và Restart Policy trong Service Settings, kiểm ở deployment đầu tiên.
   4. Smoke test chưa có trong repo và chưa đi qua lập lịch. Sửa: đưa `postman/` vào repo (không có token thật), thêm thư mục "Lập lịch (SP-01)": tạo chuyến đi, tạo job, chờ `succeeded`, lấy phương án, chọn, mở lịch trình, xoá chuyến đi.
+- Chốt AC-T022-4 và AC-T022-5 trên Railway staging (Bình chạy và xác minh, 03/12/2026):
+  - PR #34 merge vào `main` tại `8198c5e`; Railway tự build `Dockerfile` từ `main`, bắt đầu deploy 17:47 ICT.
+  - AC-T022-4 đạt: Flyway áp đủ 9 migration lên CSDL trống, deployment chuyển Active sau khi healthcheck `/healthz` qua; `GET https://travel-backend-staging-50a365ac.up.railway.app/healthz` ⇒ 200. `GET /api/app/v1/account/me` ⇒ 401 khi thiếu token và khi dùng token mock (`INTEGRATION_IDENTITY=real`).
+  - AC-T022-5 đạt: newman với tài khoản thử Firebase `ai-planner-g14` ⇒ 21 request, 38 kiểm tra, 0 lỗi; riêng thư mục "Lập lịch (SP-01)" ⇒ 8 lượt gọi, 11 kiểm tra, 0 lỗi.
+  - Staging vẫn dùng AI mock và địa điểm mock (`INTEGRATION_AI=mock`, `INTEGRATION_PLACES=mock`).
+  - Thông tin dự án điền vào `docs/deploy/staging-railway.md`: vùng Southeast Asia, Singapore (`asia-southeast1-eqsg3a`), gói Trial, tên miền `https://travel-backend-staging-50a365ac.up.railway.app`; `postman/staging.postman_environment.json` trỏ `baseUrl` về tên miền này. Dòng deploy đầu tiên ghi ở `docs/progress/DEPLOYS.md`.
+  - TASK-022 xong toàn bộ AC.
