@@ -1,22 +1,24 @@
 package com.aitravelplanner.integrations.geocoding;
 
-import java.time.Duration;
-import java.util.Arrays;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.convert.DurationStyle;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpHeaders;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
+import java.time.Duration;
+import java.util.Locale;
+
 /**
- * Chọn adapter tìm điểm đến theo {@code app.integration.maps.mode} (journal 2026-11-04-no-mock-criteria-planner):
+ * Chọn adapter tìm điểm đến theo {@code app.integration.maps.mode} ({@code INTEGRATION_MAPS}, ADR-E07):
  * <ul>
- *   <li>{@code real} (mặc định): có {@code MAPBOX_ACCESS_TOKEN} ⇒ Mapbox Geocoding v6 (ADR-E05); không có ⇒ Photon
- *       (OpenStreetMap, không cần khoá) — không còn danh sách thành phố mock khi chạy.</li>
- *   <li>{@code mock}: danh sách cố định — chỉ dùng cho test (ADR-E07).</li>
+ *   <li>{@code mock}: bản mock nội bộ (danh mục chính đọc từ Database). Prod không chạy mock.</li>
+ *   <li>{@code real}: Mapbox Geocoding v6 — bắt buộc có {@code MAPBOX_ACCESS_TOKEN} (ADR-E05).</li>
  * </ul>
  */
 @Configuration
@@ -26,41 +28,42 @@ public class GeocodingConfig {
 
     @Bean
     public GeocodingClient geocodingClient(
-            @Value("${app.experimental.maps.mode:mock}") String mode,
-            @Value("${app.experimental.maps.mapbox.access-token:}") String accessToken,
-            @Value("${app.experimental.maps.mapbox.base-url:https://api.mapbox.com}") String baseUrl,
-            @Value("${app.experimental.maps.mapbox.country:vn}") String country,
-            @Value("${app.experimental.maps.mapbox.language:vi}") String language,
-            @Value("${app.experimental.maps.mapbox.types:place,locality,district,region}") String types,
-            @Value("${app.experimental.maps.mapbox.timeout:PT5S}") Duration timeout,
-            @Value("${app.experimental.maps.photon.base-url:https://photon.komoot.io}") String photonUrl,
-            @Value("${app.experimental.maps.photon.layers:city,district,locality,state}") String photonLayers,
-            @Value("${app.experimental.maps.photon.timeout:PT10S}") Duration photonTimeout,
-            @Value("${app.experimental.images.user-agent:ai-travel-planner-backend/0.1}") String userAgent) {
-        if (!"real".equalsIgnoreCase(mode == null ? "" : mode.trim())) {
-            log.info("Geocoding adapter: MOCK (default off until ADR-E05 integration approved)");
-            return new MockGeocodingClient();
+            @Value("${app.integration.maps.mode:${INTEGRATION_MAPS:mock}}") String mode,
+            @Value("${app.integration.maps.mapbox.access-token:${MAPBOX_ACCESS_TOKEN:}}") String accessToken,
+            @Value("${app.integration.maps.mapbox.base-url:https://api.mapbox.com}") String baseUrl,
+            @Value("${app.integration.maps.mapbox.country:vn}") String country,
+            @Value("${app.integration.maps.mapbox.language:vi}") String language,
+            @Value("${app.integration.maps.mapbox.types:place,locality,district,region}") String types,
+            @Value("${app.integration.maps.mapbox.timeout:PT5S}") String timeoutRaw,
+            Environment environment) {
+        String normalizedMode = mode == null ? "" : mode.trim().toLowerCase(Locale.ROOT);
+        Duration timeout = (timeoutRaw == null || timeoutRaw.isBlank())
+                ? Duration.ofSeconds(5)
+                : DurationStyle.detectAndParse(timeoutRaw.trim());
+        switch (normalizedMode) {
+            case "mock" -> {
+                if (environment.acceptsProfiles(Profiles.of("prod"))) {
+                    throw new IllegalStateException("INTEGRATION_MAPS=mock is not allowed with profile 'prod'");
+                }
+                log.info("Geocoding adapter: MOCK");
+                return new MockGeocodingClient();
+            }
+            case "real" -> {
+                if (accessToken == null || accessToken.isBlank()) {
+                    throw new IllegalStateException("INTEGRATION_MAPS=real requires MAPBOX_ACCESS_TOKEN (ADR-E05)");
+                }
+                log.info("Geocoding adapter: Mapbox Geocoding v6, country={}", country);
+                return new MapboxGeocodingClient(restClient(baseUrl, timeout),
+                        new MapboxGeocodingClient.Settings(accessToken.trim(), country, language, types));
+            }
+            default -> throw new IllegalStateException("INTEGRATION_MAPS must be 'mock' or 'real'");
         }
-        if (accessToken != null && !accessToken.isBlank()) {
-            log.info("Geocoding adapter: Mapbox Geocoding v6, country={}", country);
-            return new MapboxGeocodingClient(restClient(baseUrl, timeout, null),
-                    new MapboxGeocodingClient.Settings(accessToken.trim(), country, language, types));
-        }
-        log.info("Geocoding adapter: Photon (OpenStreetMap) — no MAPBOX_ACCESS_TOKEN, country={}", country);
-        return new PhotonGeocodingClient(restClient(photonUrl, photonTimeout, userAgent),
-                new PhotonGeocodingClient.Settings(country.toUpperCase(java.util.Locale.ROOT),
-                        Arrays.stream(photonLayers.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList()));
     }
 
-    private static RestClient restClient(String baseUrl, Duration timeout, String userAgent) {
+    private static RestClient restClient(String baseUrl, Duration timeout) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(timeout);
         factory.setReadTimeout(timeout);
-        RestClient.Builder builder = RestClient.builder().baseUrl(baseUrl).requestFactory(factory);
-        if (userAgent != null) {
-            // Máy chủ công cộng của komoot yêu cầu User-Agent nhận diện được; không ghi email/thông tin người dùng
-            builder.defaultHeader(HttpHeaders.USER_AGENT, userAgent);
-        }
-        return builder.build();
+        return RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
     }
 }

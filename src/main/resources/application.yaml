@@ -59,6 +59,16 @@ app:
     # Dữ liệu địa điểm: chỉ có mock tới khi ADR-E04 Accepted; real ⇒ không khởi động (TASK-008)
     places:
       mode: ${INTEGRATION_PLACES:mock}
+    # Tìm điểm đến: mock = Database hiện tại; real = Mapbox Geocoding v6 bằng MAPBOX_ACCESS_TOKEN (ADR-E05)
+    maps:
+      mode: ${INTEGRATION_MAPS:mock}
+      mapbox:
+        access-token: ${MAPBOX_ACCESS_TOKEN:}
+        base-url: ${MAPBOX_BASE_URL:https://api.mapbox.com}
+        country: ${MAPBOX_COUNTRY:vn}
+        language: ${MAPBOX_LANGUAGE:vi}
+        types: ${MAPBOX_TYPES:place,locality,district,region}
+        timeout: ${MAPBOX_TIMEOUT:PT5S}
     # AI sinh phương án: real = Gemini, bắt buộc có GEMINI_API_KEY (ADR-E03). Mã mô hình ghim tại đây, đổi = commit
     # spec(prompt) + chạy lại eval (rule 07)
     ai:
