@@ -5,6 +5,7 @@ import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.planner.domain.PlanJob;
+import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.planner.persistence.PlanJobEntity;
 import com.aitravelplanner.planner.persistence.PlanJobRepository;
 import com.aitravelplanner.planner.persistence.PlanOptionRepository;
@@ -20,7 +21,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -36,16 +39,19 @@ public class PlanJobService {
     private final PlanJobRepository jobs;
     private final PlanOptionRepository options;
     private final PlanJobRunner runner;
+    private final PlannerItineraryPort itineraries;
     private final TransactionTemplate tx;
     private final TransactionTemplate requiresNew;
     private final Clock clock;
 
     public PlanJobService(TripService trips, PlanJobRepository jobs, PlanOptionRepository options,
-                          PlanJobRunner runner, TransactionTemplate tx, Clock clock) {
+                          PlanJobRunner runner, PlannerItineraryPort itineraries, TransactionTemplate tx,
+                          Clock clock) {
         this.trips = trips;
         this.jobs = jobs;
         this.options = options;
         this.runner = runner;
+        this.itineraries = itineraries;
         this.tx = tx;
         this.requiresNew = new TransactionTemplate(java.util.Objects.requireNonNull(tx.getTransactionManager()));
         this.requiresNew.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -58,7 +64,7 @@ public class PlanJobService {
      */
     public PlanJob create(AccountRef account, String tripId) {
         UUID jobId = UuidV7.next();
-        record Created(PlanJob job, Trip trip) {
+        record Created(PlanJob job, Trip trip, List<RetainedActivity> retained) {
         }
         Created created;
         try {
@@ -71,9 +77,12 @@ public class PlanJobService {
                     throw new ApiException(ErrorCode.PLANNER_JOB_ALREADY_RUNNING, Map.of("activeJobId", running));
                 }
                 options.deleteByTripId(trip.id());
-                PlanJob job = jobs.saveAndFlush(PlanJobEntity.queued(jobId, trip.id(),
+                // Chụp hoạt động giữ lại trong khoá chuyến đi (TASK-023 FR-T023-1): đã có lịch trình ⇒ regenerate.
+                Optional<List<RetainedActivity>> saved = itineraries.retainedFor(trip.id());
+                PlanJob.Kind kind = saved.isPresent() ? PlanJob.Kind.REGENERATE : PlanJob.Kind.INITIAL;
+                PlanJob job = jobs.saveAndFlush(PlanJobEntity.queued(jobId, trip.id(), kind,
                         clock.instant().truncatedTo(ChronoUnit.MICROS))).toDomain();
-                return new Created(job, trip);
+                return new Created(job, trip, saved.orElse(List.of()));
             });
         } catch (DataIntegrityViolationException e) {
             // Thua cuộc đua với request khác: giao dịch ngoài (nếu có) đã huỷ ⇒ đọc job đang chạy ở giao dịch mới.
@@ -85,9 +94,11 @@ public class PlanJobService {
             throw new ApiException(ErrorCode.PLANNER_JOB_ALREADY_RUNNING, Map.of("activeJobId", active));
         }
         Trip trip = created.trip();
-        log.info("plan job created jobId={} tripId={}", jobId, trip.id());
-        // Runner lập kế hoạch từ đúng bản chuyến đi đã đọc trong khoá.
-        submitAfterCommit(() -> runner.submit(jobId, account, trip));
+        List<RetainedActivity> retained = created.retained();
+        log.info("plan job created jobId={} tripId={} kind={} retained={}", jobId, trip.id(),
+                created.job().kind().value(), retained.size());
+        // Runner lập kế hoạch từ đúng bản chuyến đi và hoạt động giữ lại đã đọc trong khoá.
+        submitAfterCommit(() -> runner.submit(jobId, account, trip, retained));
         return created.job();
     }
 

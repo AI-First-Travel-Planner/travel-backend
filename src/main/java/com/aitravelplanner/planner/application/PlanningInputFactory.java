@@ -4,6 +4,7 @@ import com.aitravelplanner.account.domain.TravelProfile;
 import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.planner.domain.PlanningInput;
+import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.trip.domain.Trip;
 
 import java.time.Instant;
@@ -22,6 +23,11 @@ public final class PlanningInputFactory {
     }
 
     public static PlanningInput from(Trip trip, TravelProfile profile, Instant now) {
+        return from(trip, profile, now, List.of());
+    }
+
+    /** Như trên, kèm hoạt động giữ lại khi tạo lại (TASK-023 FR-T023-1). */
+    public static PlanningInput from(Trip trip, TravelProfile profile, Instant now, List<RetainedActivity> retained) {
         Objects.requireNonNull(trip, "trip");
         Objects.requireNonNull(now, "now");
         TravelProfile p = profile == null ? TravelProfile.empty() : profile;
@@ -40,7 +46,7 @@ public final class PlanningInputFactory {
 
         return new PlanningInput(trip.id(), destinations, trip.startDate(), trip.endDate(), trip.timezone(),
                 trip.budgetVnd(), trip.departureTime(), trip.returnTime(), now, local,
-                assumed ? 1 : trip.travelerCount(), assumed, interests, interests.isEmpty(), transport);
+                assumed ? 1 : trip.travelerCount(), assumed, interests, interests.isEmpty(), transport, retained);
     }
 
     private static boolean isEmpty(List<?> list) {

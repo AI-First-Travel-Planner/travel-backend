@@ -21,6 +21,7 @@ import com.aitravelplanner.planner.domain.PlanScheduler;
 import com.aitravelplanner.planner.domain.PlanStage;
 import com.aitravelplanner.planner.domain.PlanValidator;
 import com.aitravelplanner.planner.domain.PlanningInput;
+import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.planner.domain.ScheduledPlan;
 import com.aitravelplanner.planner.domain.SchedulablePlace;
 import com.aitravelplanner.planner.domain.TripFrame;
@@ -29,8 +30,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -83,10 +87,12 @@ public class PlanPipeline {
         Objects.requireNonNull(input, "input");
         stages.accept(PlanStage.ANALYZING_REQUEST);
         TripFrame frame = input.toFrame();
-        List<UUID> dayDestinations = PlanScheduler.splitDays(input.destinationIds(), input.calendarDays());
 
         stages.accept(PlanStage.LOADING_PLACE_DATA);
         Map<UUID, Place> candidates = loadCandidates(input);
+        List<UUID> dayDestinations = splitDays(input, candidates);
+        Set<UUID> retainedPlaceIds = new HashSet<>();
+        input.retained().forEach(r -> retainedPlaceIds.add(r.placeId()));
 
         stages.accept(PlanStage.GENERATING_CANDIDATES);
         PlannerResponse response = callModel(request(input, frame, dayDestinations, candidates), input.calendarDays(),
@@ -96,14 +102,19 @@ public class PlanPipeline {
         List<RejectedPlace> rejected = new ArrayList<>();
         List<Evaluated> valid = new ArrayList<>();
         Set<List<DayChoice>> seen = new HashSet<>();
+        Set<List<List<Object>>> seenPlans = new HashSet<>();
         for (OptionChoice option : response.options()) {
             List<DayChoice> days = option.days().stream().sorted(Comparator.comparingInt(DayChoice::dayIndex)).toList();
             if (!seen.add(days)) {
                 continue; // phương án AI trùng hệt ⇒ giữ một (BRULE-ATP-10)
             }
-            List<DaySelection> selections = selections(days, dayDestinations, candidates, rejected);
-            ScheduledPlan plan = scheduler.schedule(frame, selections, unknownLegBufferMinutes, activityIds);
-            PlanValidator.ValidationResult result = validator.validate(frame, plan);
+            List<DaySelection> selections = selections(days, dayDestinations, candidates, retainedPlaceIds, rejected);
+            ScheduledPlan plan = scheduler.schedule(frame, selections, unknownLegBufferMinutes, activityIds,
+                    retainedActivities(input, candidates, activityIds));
+            if (!seenPlans.add(scheduleKey(plan))) {
+                continue; // khác nhau ở đầu ra AI nhưng giống hệt sau khi lọc và xếp giờ ⇒ giữ một (BRULE-ATP-10)
+            }
+            PlanValidator.ValidationResult result = validator.validate(frame, plan, input.retained());
             if (result.isValid()) {
                 valid.add(new Evaluated(plan, cost(input, plan, candidates), result.warnings()));
             }
@@ -210,9 +221,68 @@ public class PlanPipeline {
         return new Candidate(p.id(), p.destinationId(), p.name(), p.type(), p.interestTags(), hours, minutes, price);
     }
 
-    /** Lọc ID lạ theo điểm đến của từng ngày (AC-BE-22.2) và dựng đầu vào bộ xếp giờ. */
+    /**
+     * Chia ngày cho điểm đến (FR-T009-3); khi tạo lại, ngày có hoạt động giữ lại phải thuộc điểm đến của nó (TASK-023
+     * FR-T023-2). Hoạt động giữ lại ngoài ngày chuyến đi, địa điểm không còn trong dữ liệu của chuyến đi, hai điểm đến
+     * cùng một ngày, hoặc không chia được ⇒ {@code PLANNER_NO_OPTION}, chưa gọi AI (⏳ CQ-IT-06 đường (a), FR-T023-6).
+     */
+    private static List<UUID> splitDays(PlanningInput input, Map<UUID, Place> candidates) {
+        if (input.retained().isEmpty()) {
+            return PlanScheduler.splitDays(input.destinationIds(), input.calendarDays());
+        }
+        Map<Integer, UUID> required = new HashMap<>();
+        for (RetainedActivity r : input.retained()) {
+            Place place = candidates.get(r.placeId());
+            if (r.date().isBefore(input.startDate()) || r.date().isAfter(input.endDate()) || place == null) {
+                throw retainedConflict();
+            }
+            int dayIndex = (int) ChronoUnit.DAYS.between(input.startDate(), r.date()) + 1;
+            UUID previous = required.putIfAbsent(dayIndex, place.destinationId());
+            if (previous != null && !previous.equals(place.destinationId())) {
+                throw retainedConflict();
+            }
+        }
+        return PlanScheduler.splitDaysRetaining(input.destinationIds(), input.calendarDays(), required)
+                .orElseThrow(PlanPipeline::retainedConflict);
+    }
+
+    /** Khoá so trùng của lịch đã xếp: mỗi ngày là dãy (địa điểm, giờ bắt đầu, giờ kết thúc, cờ) — bỏ qua id hoạt động. */
+    private static List<List<Object>> scheduleKey(ScheduledPlan plan) {
+        List<List<Object>> key = new ArrayList<>();
+        for (ScheduledPlan.Day day : plan.days()) {
+            List<Object> d = new ArrayList<>();
+            for (ScheduledPlan.Activity a : day.activities()) {
+                d.add(List.of(a.place().id(), a.startTime(), a.endTime(), a.pinned(), a.manuallyEdited()));
+            }
+            key.add(d);
+        }
+        return key;
+    }
+
+    private static PlanGenerationException retainedConflict() {
+        return new PlanGenerationException(Failure.NO_OPTION, "retained activities do not fit the trip");
+    }
+
+    /** Hoạt động giữ lại theo ngày, id mới cho từng phương án (A-T023-2), địa điểm lấy từ dữ liệu hiện tại. */
+    private static Map<LocalDate, List<ScheduledPlan.Activity>> retainedActivities(PlanningInput input,
+                                                                                   Map<UUID, Place> candidates,
+                                                                                   Supplier<UUID> activityIds) {
+        Map<LocalDate, List<ScheduledPlan.Activity>> out = new HashMap<>();
+        for (RetainedActivity r : input.retained()) {
+            SchedulablePlace place = PlaceInputMapper.toSchedulable(candidates.get(r.placeId()));
+            out.computeIfAbsent(r.date(), d -> new ArrayList<>()).add(new ScheduledPlan.Activity(activityIds.get(),
+                    r.date(), r.startTime(), r.endTime(), place, r.pinned(), r.manuallyEdited()));
+        }
+        return out;
+    }
+
+    /**
+     * Lọc ID lạ theo điểm đến của từng ngày (AC-BE-22.2), địa điểm trùng hoạt động giữ lại (TASK-023 FR-T023-3) và dựng
+     * đầu vào bộ xếp giờ.
+     */
     private static List<DaySelection> selections(List<DayChoice> days, List<UUID> dayDestinations,
-                                                 Map<UUID, Place> candidates, List<RejectedPlace> rejected) {
+                                                 Map<UUID, Place> candidates, Set<UUID> retainedPlaceIds,
+                                                 List<RejectedPlace> rejected) {
         List<DaySelection> out = new ArrayList<>();
         for (DayChoice day : days) {
             UUID destination = dayDestinations.get(day.dayIndex() - 1);
@@ -225,6 +295,7 @@ public class PlanPipeline {
                 RejectReason reason = place == null ? RejectReason.UNKNOWN_PLACE
                         : !place.destinationId().equals(destination) ? RejectReason.WRONG_DESTINATION
                         : place.type() != PlaceType.ATTRACTION ? RejectReason.NOT_ATTRACTION
+                        : retainedPlaceIds.contains(id) ? RejectReason.DUPLICATE_RETAINED
                         : null;
                 if (reason != null) {
                     rejected.add(new RejectedPlace(id, day.dayIndex(), reason));
@@ -274,7 +345,9 @@ public class PlanPipeline {
     public enum RejectReason {
         UNKNOWN_PLACE("unknown_place"),
         WRONG_DESTINATION("wrong_destination"),
-        NOT_ATTRACTION("not_attraction");
+        NOT_ATTRACTION("not_attraction"),
+        /** Địa điểm đã có trong hoạt động giữ lại (TASK-023). */
+        DUPLICATE_RETAINED("duplicate_retained");
 
         private final String value;
 

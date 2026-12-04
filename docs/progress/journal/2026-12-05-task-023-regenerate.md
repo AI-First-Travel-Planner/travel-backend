@@ -1,0 +1,25 @@
+# 2026-12-05 · TASK-023 · Tạo lại lịch trình, phần tất định (CH-023 1/2)
+
+- Spec: FRS TASK-023 (travel-spec `ac08dd2`, PR travel-spec #38), ghim ở commit `chore(specs)` đầu nhánh. Không đổi contract: `itinerary-api.md` v0.4 §2.1 đã có `kind = regenerate`.
+- Nhánh: `backend/feat/task-023-regenerate`, cắt từ `main` `470a683`.
+- Ghi nhận: Bình chốt 05/12/2026 — tách chain CH-023 (phiếu này tất định, TASK-024 phần AI); tạm áp CQ-IT-06 đường (a) bằng `PLANNER_NO_OPTION` (chờ Sang chốt); giả định A-T023-1 (vi phạm chỉ giữa các hoạt động giữ lại không chặn phương án). Không treo luật nào.
+- Việc đã làm:
+  - `PlannerItineraryPort` (planner khai báo) + `PlannerItineraryAdapter` (itinerary triển khai): đọc hoạt động `is_pinned` hoặc `is_manually_edited` theo ngày lịch của `itinerary_day`. Trả `Optional<List<RetainedActivity>>` (rỗng ⇒ chưa có lịch trình) thay cho kiểu bọc `RetainedSnapshot` ở §5 của phiếu — cùng nghĩa, bớt một kiểu.
+  - `PlanJobService.create`: đọc cổng trong giao dịch tạo job, sau `lockForPlanning`; có lịch trình ⇒ `kind = regenerate`. Danh sách chụp lúc tạo job, chuyển cho runner sau commit.
+  - `PlanScheduler.splitDaysRetaining`: chia liền khối theo thứ tự mới, ngày có hoạt động giữ lại thuộc đúng điểm đến của nó, gần chia đều nhất, hoà ⇒ điểm đến đứng trước nhiều ngày hơn. `schedule(…, retained)`: chép nguyên hoạt động giữ lại, địa điểm AI chọn vào khoảng trống, cách hoạt động giữ lại ≥ khoảng đệm chặng.
+  - `PlanValidator.validate(…, retained)`: kiểm số lần xuất hiện của từng hoạt động giữ lại và hoạt động mang cờ lạ (`RETAINED_ACTIVITY_MISMATCH`, nội bộ); miễn thời lượng, khung giờ, giờ mở cửa cho hoạt động giữ lại và bỏ qua chồng giờ giữa hai hoạt động giữ lại.
+  - `PlanPipeline`: chia ngày sau khi nạp dữ liệu (cần điểm đến của địa điểm giữ lại); ngoài ngày, địa điểm không còn trong dữ liệu, hai điểm đến cùng ngày hoặc không chia được ⇒ `PLANNER_NO_OPTION` trước khi gọi AI. Loại địa điểm AI chọn trùng hoạt động giữ lại (`DUPLICATE_RETAINED`). Hoạt động giữ lại nhận id mới mỗi phương án.
+  - `ScheduledPlan.Activity` mang hai cờ; `PlanOptionSnapshotFactory` ghi cờ thật thay cho `false`.
+- Rà giao dịch:
+  - Chết giữa chừng: đọc lịch trình và tạo job cùng một giao dịch, cùng khoá chuyến đi; chết trước commit ⇒ không có job. Runner chạy sau commit như cũ.
+  - Hai request chồng nhau: unique job đang chạy giữ như cũ. Chọn phương án hoặc sửa tay sau khi tạo job không ảnh hưởng job đó (danh sách đã chụp — §6 phiếu).
+  - Ghi lỗi: không thêm lần ghi nào; job thất bại giữ lịch trình (chỉ `selection` thay lịch trình).
+- Review (`/code-review` medium):
+  - Hai phương án AI khác nhau chỉ ở địa điểm trùng hoạt động giữ lại ⇒ giống hệt sau khi lọc nhưng vẫn ra hai phương án. Sửa: so trùng thêm trên lịch đã xếp. Test tái hiện đỏ trước khi sửa.
+  - Hai hoạt động giữ lại giống hệt nhau ⇒ mọi phương án không hợp lệ. Sửa: đếm theo số lần có trong lịch trình đã lưu. Test tái hiện đỏ trước khi sửa.
+  - Hoạt động giữ lại có giờ kết thúc không sau giờ bắt đầu vẫn bị `INVALID_TIME_RANGE`: giữ nguyên — sửa tay chặn giờ bắt đầu sau giờ kết thúc (AC-F28.4), trường hợp bằng nhau còn chờ CQ-IT-02.
+  - Phương án không có cảnh báo chồng giờ giữa hai hoạt động giữ lại: giữ nguyên — cảnh báo của phương án hiện chỉ có `opening_hours_unknown`; lịch trình sau khi chọn vẫn tính cảnh báo như sửa tay. Ghi cho TASK-024 hoặc phiếu sửa tay.
+- Thứ tự TDD: `test(TASK-023)` đỏ trước (không biên dịch được vì chưa có API mới), thêm `test(TASK-023)` theo review (2 test đỏ), rồi `feat(TASK-023)`.
+- Sửa dựng test: `RegeneratePlanJobIT.patchTrip` thiếu `version` (khoá lạc quan của PATCH chuyến đi) ⇒ `422`; thêm đọc `version` trước khi PATCH. Không đổi giá trị kỳ vọng.
+- Bằng chứng: `RegeneratePlanJobIT` 6/6 xanh; `./gradlew build` xanh: 70 suite, 563 test, 0 lỗi, 0 bỏ qua. Lần build đầu sau khi bật lại Docker có 1 lỗi hạ tầng (container Postgres thoát mã 137 lúc khởi động), chạy lại xanh.
+- Còn lại: `registry.md` dòng `POST …/plan-jobs` bỏ ghi chú "`regenerate` chưa có" ở PR travel-spec riêng; TASK-024 (gửi hoạt động giữ lại cho AI, prompt v5 dựa trên v3).
