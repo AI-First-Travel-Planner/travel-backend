@@ -4,6 +4,7 @@ import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.time.LocalDate;
@@ -28,14 +29,37 @@ public interface PlannerModel {
      */
     record PlannerRequest(List<Destination> destinations, LocalDate startDate, LocalDate endDate, int calendarDays,
                           List<Day> days, long budgetVnd, int travelerCount, List<Interest> interests,
-                          boolean usePopularPlaces, TransportMode transportMode, List<Candidate> candidates) {
+                          boolean usePopularPlaces, TransportMode transportMode, List<Candidate> candidates,
+                          List<Retained> retained) {
 
         public PlannerRequest {
             destinations = List.copyOf(destinations);
             days = List.copyOf(days);
             interests = List.copyOf(interests);
             candidates = List.copyOf(candidates);
+            retained = retained == null ? List.of() : List.copyOf(retained);
         }
+
+        /** Không có hoạt động giữ lại ({@code retained = []}). */
+        public PlannerRequest(List<Destination> destinations, LocalDate startDate, LocalDate endDate,
+                              int calendarDays, List<Day> days, long budgetVnd, int travelerCount,
+                              List<Interest> interests, boolean usePopularPlaces, TransportMode transportMode,
+                              List<Candidate> candidates) {
+            this(destinations, startDate, endDate, calendarDays, days, budgetVnd, travelerCount, interests,
+                    usePopularPlaces, transportMode, candidates, List.of());
+        }
+    }
+
+    /**
+     * Hoạt động người dùng đã ghim hoặc sửa tay khi tạo lại (TASK-024 FR-T024-1; §3.11 "hoạt động cố định/sửa tay
+     * khi tạo lại"). Chỉ ngày, địa điểm, giờ — không cờ, không id hoạt động hay lịch trình.
+     *
+     * @param dayIndex ngày theo cách chia ngày hiện tại, khớp {@link Day#dayIndex()}
+     * @param startTime giờ địa phương, gửi dạng {@code HH:mm} (TASK-024 §5)
+     */
+    record Retained(int dayIndex, LocalDate date, UUID placeId,
+                    @JsonFormat(pattern = "HH:mm") LocalTime startTime,
+                    @JsonFormat(pattern = "HH:mm") LocalTime endTime) {
     }
 
     record Destination(UUID destinationId, String name, int order) {
