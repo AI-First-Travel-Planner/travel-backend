@@ -121,10 +121,15 @@ class RegeneratePlanJobIT {
         return raw.stream().map(Act::of).toList();
     }
 
+    /** PATCH chuyến đi kèm {@code version} hiện tại (khoá lạc quan, {@code trip-api.md} §2.4). */
     void patchTrip(String tripId, String json) throws Exception {
+        String trip = mvc.perform(authed(get(ApiPaths.TRIP_TRIP_BY_ID, tripId), TOKEN_USER_A))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        int version = JsonPath.read(trip, "$.data.version");
         mvc.perform(authed(patch(ApiPaths.TRIP_TRIP_BY_ID, tripId), TOKEN_USER_A)
                         .contentType(MERGE_PATCH)
-                        .content(json))
+                        .content("{\"version\":" + version + "," + json.substring(1)))
                 .andExpect(status().isOk());
     }
 
