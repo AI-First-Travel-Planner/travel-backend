@@ -1,13 +1,13 @@
 # Tech Stack Rules — afp-backend
 
-> ✅ **ADR-E02, E05 đã `Accepted` (Sang duyệt 26/10/2026)**, ADR-E03 `Accepted` 02/12/2026 — phần nền tảng, bản đồ, đăng nhập điền dưới đây. ⏳ Còn chờ ADR-E04 (dữ liệu địa điểm), ADR-E06 (email, chờ spike) — dòng nào ghi `<điền>` thì chưa thêm package liên quan (hard rule #5).
+> ✅ **ADR-E02, E05 đã `Accepted` (Sang duyệt 26/10/2026)**, ADR-E03 `Accepted` 02/12/2026, ADR-E04 `Accepted` 03/12/2026 — phần nền tảng, bản đồ, đăng nhập, dữ liệu địa điểm điền dưới đây. ⏳ Còn chờ ADR-E06 (email, chờ spike) — dòng nào ghi `<điền>` thì chưa thêm package liên quan (hard rule #5).
 > TL sở hữu file này. Điền ngay sau khi ADR `Accepted`, cùng PR với ADR.
 
 ## Nền tảng
 - Ngôn ngữ + phiên bản (ghim): **Java 21 LTS** (Gradle toolchain trong `build.gradle`)
 - Framework: **Spring Boot 3.5.6** (ghim trong `build.gradle`), Gradle wrapper; modular monolith một tiến trình, job nền bằng `ThreadPoolTaskExecutor` + bảng `plan_jobs` (ADR-E02 Decision 3)
 - Lưu trữ chính: **PostgreSQL 16 + PostGIS** (Spring Data JPA/Hibernate + Hibernate Spatial) · migration: **Flyway** (forward-only; `ddl-auto: validate`, cấm `update`)
-- Hạ tầng triển khai: **một VPS + Docker Compose** (nhà cung cấp, vị trí, tên miền chốt sau khi test local; lộ trình Google Cloud sau — ADR-E02 Decision 4) · môi trường: `dev` · `staging` · `prod`
+- Hạ tầng triển khai: **staging trên Railway** — image từ `Dockerfile` (JRE 21, user không phải root), Postgres `postgis/postgis:16-3.4` mạng riêng, một replica (ADR-E02 Decision 4 sửa 03/12/2026, TASK-022, `docs/deploy/staging-railway.md`) · GĐ1 không dựng prod · môi trường: `dev` · `staging`
 
 ## Validation, log, cấu hình
 - Validation request: **Bean Validation** (`spring-boot-starter-validation`); đầu ra AI parse vào `record` bằng Jackson rồi kiểm schema
@@ -18,7 +18,7 @@
 | Dịch vụ | Nhà cung cấp | Gói/SDK (ghim) | Mock | ADR |
 |---|---|---|---|---|
 | AI sinh phương án | **Google Gemini** (dòng Flash, gói trả phí); dự phòng OpenAI — chưa dựng | gọi REST `generateContent` bằng HTTP client của Spring, không thêm thư viện; ghim **`gemini-3.5-flash-lite`** (`application.yaml`) | ✅ | E03 |
-| Dữ liệu địa điểm | `<điền>` | | ✅ | E04 |
+| Dữ liệu địa điểm | **OSM** (bản trích Geofabrik, ODbL) + nhập tay có nguồn | không gọi dịch vụ lúc chạy, không thêm thư viện; nạp tệp `data/places/<code>.json` bằng lệnh `load` (TASK-020), `real` đọc bảng `place*` (`DbPlaceSource`, TASK-021); `scripts/osm-places.py` chỉ dùng thư viện chuẩn Python | ✅ | E04 |
 | Bản đồ / tuyến | **Mapbox** (Directions, Matrix, Geocoding) | gọi REST bằng HTTP client của Spring, không thêm thư viện; phiên bản API + điều khoản lưu đệm ghim sau spike | ✅ | E05 |
 | Email | `<điền>` (local: Mailpit) | | ✅ | E06 |
 | Đăng nhập Google | **Firebase Authentication** | `com.google.firebase:firebase-admin:9.2.0`; local dùng Firebase Auth Emulator | — | E06 |

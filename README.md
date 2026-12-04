@@ -49,7 +49,8 @@ Thông tin kết nối trong `application.yml` phải khớp với thông tin c�
 - Chọn project **TravelPlannerAI**.
 - Vào **Project settings → Service accounts → Firebase Admin SDK**.
 - Chọn **Generate new private key** để tải file JSON.
-- Đổi tên thành `firebase-service-account.json` và đặt vào `src/main/resources/`.
+- Đổi tên thành `firebase-service-account.json`, đặt vào thư mục `secrets/` ở gốc repo, rồi trong `.env` đặt `FIREBASE_CONFIG_PATH=file:./secrets/firebase-service-account.json`.
+- Không đặt khoá trong `src/main/resources/`: file ở đó bị đóng gói vào `app.jar`.
 
 **Lưu ý:** Không push file `firebase-service-account.json` lên GitHub vì chứa khóa bí mật.
 
@@ -126,6 +127,29 @@ Nếu gặp lỗi quyền thực thi trên macOS/Linux:
 chmod +x gradlew
 ./gradlew bootRun
 ```
+
+### Nạp dữ liệu địa điểm
+
+Mỗi điểm đến một tệp `data/places/<code>.json` (định dạng: TASK-020 §5). Kiểm tệp và xem độ phủ, không ghi CSDL:
+
+```powershell
+.\gradlew.bat bootRun --args="--app.places.command=validate --app.places.file=data/places/ha_noi.json --server.port=0"
+```
+
+Nạp vào CSDL (một giao dịch, lỗi thì không ghi gì) — thay `validate` bằng `load`. Lệnh chạy xong thì thoát, mã 0 là đạt.
+
+- Chỉ chạy `load` lúc máy chủ không có người dùng: người dùng chọn phương án đúng lúc `load` xoá địa điểm đó thì lịch trình mất địa điểm.
+- `load` từ chối nếu tệp bỏ địa điểm đang nằm trong lịch trình đã lưu hoặc phương án chờ chọn.
+- Chữ tiếng Việt hiện sai trong cửa sổ PowerShell: chạy `$env:JAVA_TOOL_OPTIONS="-Dstdout.encoding=UTF-8"` và `chcp 65001` trước lệnh.
+
+### Chạy bằng Docker (giống staging)
+
+```powershell
+docker build -t travel-backend .
+docker run --rm -p 8080:8080 --env-file .env -e POSTGRES_HOST=host.docker.internal travel-backend
+```
+
+Image chạy bằng user không phải root, migration Flyway chạy lúc khởi động. Khoá Firebase truyền qua biến `FIREBASE_SERVICE_ACCOUNT_B64` (base64 của file khoá). Staging trên Railway: `docs/deploy/staging-railway.md`.
 
 ##  4. Kiến trúc hệ thống
 

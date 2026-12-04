@@ -57,6 +57,7 @@ app:
     identity:
       mode: ${INTEGRATION_IDENTITY:mock}
     # Dữ liệu địa điểm: chỉ có mock tới khi ADR-E04 Accepted; real ⇒ không khởi động (TASK-008)
+    # places: real = đọc bảng place* đã nạp bằng lệnh load (ADR-E04, TASK-020/021); bật real thì CSDL phải bắt đầu trống
     places:
       mode: ${INTEGRATION_PLACES:mock}
     # Tìm điểm đến: mock = Database hiện tại; real = Mapbox Geocoding v6 bằng MAPBOX_ACCESS_TOKEN (ADR-E05)
