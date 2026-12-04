@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(ApiPaths.RECOMMENDATION_LOGS)
 @Validated
-@Tag(name = "Recommendation Logs", description = "Lịch sử gợi ý của tài khoản đang đăng nhập")
+@Tag(name = "recommendation-logs-controller", description = "Lịch sử gợi ý của tài khoản đang đăng nhập")
 public class RecommendationLogController {
 
     private final RecommendationLogService service;
@@ -44,7 +44,7 @@ public class RecommendationLogController {
     }
 
     @GetMapping
-    @Operation(summary = "API-20: Lịch sử gợi ý của tài khoản (phân trang, mới nhất trước)")
+    @Operation(summary = "Lịch sử gợi ý của tài khoản (phân trang, mới nhất trước)")
     public ApiResponse<PageData<RecommendationLogSummaryResponse>> list(
             @CurrentAccount AccountRef account,
             @RequestParam(defaultValue = "0") @Min(0) int page,
@@ -57,7 +57,7 @@ public class RecommendationLogController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "API-21: Chi tiết một lượt gợi ý (chỉ chủ log; request/response đã lọc dữ liệu nhạy cảm)")
+    @Operation(summary = "Chi tiết một lượt gợi ý (chỉ chủ log; request/response đã lọc dữ liệu nhạy cảm)")
     public ApiResponse<RecommendationLogDetailResponse> get(@CurrentAccount AccountRef account,
                                                             @PathVariable UUID id) {
         RecommendationLogEntity l = service.getMine(id, account.id());

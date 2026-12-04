@@ -38,7 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(ApiPaths.RECOMMENDATIONS)
 @Validated
-@Tag(name = "Recommendations", description = "Địa điểm, quán ăn, chỗ ở, di chuyển theo điểm đến; địa điểm quanh vị trí")
+@Tag(name = "recommendations-controller", description = "Địa điểm, quán ăn, chỗ ở, di chuyển theo điểm đến; địa điểm quanh vị trí")
 public class RecommendationController {
 
     static final List<String> SIGHTS = List.of("ATTRACTION", "ACTIVITY");
@@ -58,7 +58,7 @@ public class RecommendationController {
     }
 
     @GetMapping("/places")
-    @Operation(summary = "API-16: Điểm tham quan / hoạt động")
+    @Operation(summary = "Điểm tham quan / hoạt động")
     public ApiResponse<List<PlaceRecommendationResponse>> getPlaceRecommendations(
             @CurrentAccount AccountRef account,
             @RequestParam UUID destinationId, @RequestParam(defaultValue = "0") @Min(0) int page,
@@ -67,7 +67,7 @@ public class RecommendationController {
     }
 
     @GetMapping("/restaurants")
-    @Operation(summary = "API-17: Quán ăn")
+    @Operation(summary = "Quán ăn")
     public ApiResponse<List<PlaceRecommendationResponse>> getRestaurantRecommendations(
             @CurrentAccount AccountRef account,
             @RequestParam UUID destinationId, @RequestParam(defaultValue = "0") @Min(0) int page,
@@ -76,7 +76,7 @@ public class RecommendationController {
     }
 
     @GetMapping("/hotels")
-    @Operation(summary = "API-18: Chỗ ở")
+    @Operation(summary = "Chỗ ở")
     public ApiResponse<List<PlaceRecommendationResponse>> getHotelRecommendations(
             @CurrentAccount AccountRef account,
             @RequestParam UUID destinationId, @RequestParam(defaultValue = "0") @Min(0) int page,
@@ -85,7 +85,7 @@ public class RecommendationController {
     }
 
     @GetMapping("/transports")
-    @Operation(summary = "API-19: Phương tiện / điểm di chuyển")
+    @Operation(summary = "Phương tiện / điểm di chuyển")
     public ApiResponse<List<PlaceRecommendationResponse>> getTransportRecommendations(
             @CurrentAccount AccountRef account,
             @RequestParam UUID destinationId, @RequestParam(defaultValue = "0") @Min(0) int page,

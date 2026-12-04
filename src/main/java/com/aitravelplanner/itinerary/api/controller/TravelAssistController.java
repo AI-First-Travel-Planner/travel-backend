@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @Validated
-@Tag(name = "Travel Assist", description = "Thời tiết, nguy cơ trễ, gợi ý gần vị trí")
+@Tag(name = "travel-assist-controller", description = "Thời tiết, nguy cơ trễ, gợi ý gần vị trí")
 public class TravelAssistController {
 
     static final int DEFAULT_RADIUS_METERS = 1500;
@@ -61,7 +61,7 @@ public class TravelAssistController {
     }
 
     @PostMapping(ApiPaths.AI + "/weather-adaptation")
-    @Operation(summary = "API-30: Đề xuất đổi lịch theo thời tiết client gửi — 501, địa điểm chưa có thuộc tính "
+    @Operation(summary = "Đề xuất đổi lịch theo thời tiết client gửi — 501, địa điểm chưa có thuộc tính "
             + "trong nhà/ngoài trời để biết hoạt động nào bị ảnh hưởng")
     public ApiResponse<Map<String, Object>> weatherAdaptation(@CurrentAccount AccountRef account,
                                                               @Valid @RequestBody WeatherAdaptationRequest request) {
@@ -70,7 +70,7 @@ public class TravelAssistController {
     }
 
     @PostMapping(ApiPaths.AI + "/delay-alert")
-    @Operation(summary = "API-31: Nguy cơ trễ từ thời điểm + vị trí người dùng gửi (HIGH · NONE · UNKNOWN); "
+    @Operation(summary = "Nguy cơ trễ từ thời điểm + vị trí người dùng gửi (HIGH · NONE · UNKNOWN); "
             + "không lưu vị trí")
     public ApiResponse<DelayAlertResponse> delayAlert(@CurrentAccount AccountRef account,
                                                       @Valid @RequestBody DelayAlertRequest request) {
@@ -98,7 +98,7 @@ public class TravelAssistController {
     }
 
     @PostMapping(ApiPaths.AI + "/nearby-suggestions")
-    @Operation(summary = "API-34: Địa điểm gần vị trí người dùng gửi (gần trước; lọc theo chuyến nếu có tripId). "
+    @Operation(summary = "Địa điểm gần vị trí người dùng gửi (gần trước; lọc theo chuyến nếu có tripId). "
             + "context chưa được diễn giải; không lưu vị trí")
     public ApiResponse<NearbySuggestionsResponse> nearbySuggestions(
             @CurrentAccount AccountRef account, @Valid @RequestBody NearbySuggestionsRequest request) {

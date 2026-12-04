@@ -33,7 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(ApiPaths.PLACES + "/{placeId}/reviews")
 @Validated
-@Tag(name = "Reviews", description = "Đánh giá địa điểm")
+@Tag(name = "reviews-controller", description = "Đánh giá địa điểm")
 public class ReviewController {
 
     private final ReviewService reviewService;

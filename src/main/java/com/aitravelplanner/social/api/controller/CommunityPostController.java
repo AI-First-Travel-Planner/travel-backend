@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @Validated
-@Tag(name = "Community", description = "Bài viết cộng đồng")
+@Tag(name = "community-controller", description = "Bài viết cộng đồng")
 public class CommunityPostController {
 
     private final CommunityPostService postService;
@@ -38,7 +38,7 @@ public class CommunityPostController {
 
     @PostMapping(ApiPaths.COMMUNITY + "/posts")
     @Operation(summary = "Đăng bài (ngoài contract v3.0); kèm itineraryId ⇒ chia sẻ lịch trình, "
-            + "bài công khai ⇒ chuyến được công khai, dùng được cho API-15/32")
+            + "bài công khai ⇒ chuyến được công khai")
     public ResponseEntity<ApiResponse<CommunityPostResponse>> createPost(
             @CurrentAccount AccountRef account, @Valid @RequestBody CommunityPostRequest request) {
         CommunityPostEntity post = postService.create(account.id(), request.title(), request.content(),
@@ -56,7 +56,7 @@ public class CommunityPostController {
     }
 
     @GetMapping(ApiPaths.COMMUNITY + "/itineraries")
-    @Operation(summary = "API-15: Duyệt lịch trình cộng đồng (bài viết công khai)")
+    @Operation(summary = "Duyệt lịch trình cộng đồng (bài viết công khai)")
     public ApiResponse<List<CommunityPostResponse>> browseItineraries(
             @CurrentAccount AccountRef account,
             @RequestParam(defaultValue = "0") @Min(0) int page,
