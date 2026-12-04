@@ -147,6 +147,28 @@ class DeleteTripIT {
         assertThat(count("SELECT count(*) FROM destination")).isEqualTo(6);
     }
 
+    /** TASK-019 AC-T019-7 · ⏳ CQ-TR-05 (tạm xoá): báo cáo phương án của chuyến đi mất cùng chuyến đi. */
+    @Test
+    void delete_trip_removesItsOptionReports_keepsOthers() throws Exception {
+        String gone = createTrip(TOKEN_USER_A);
+        String keep = createTrip(TOKEN_USER_A);
+        UUID account = jdbc.queryForObject("SELECT account_id FROM trip WHERE id = ?::uuid", UUID.class, gone);
+        for (String trip : new String[] {gone, keep}) {
+            UUID job = UUID.randomUUID();
+            jdbc.update("INSERT INTO plan_job (id, trip_id, kind, status, created_at) "
+                    + "VALUES (?, ?::uuid, 'initial', 'succeeded', now())", job, trip);
+            jdbc.update("INSERT INTO plan_option_report (id, account_id, trip_id, job_id, option_id, option_snapshot, "
+                    + "reason, created_at) VALUES (?, ?, ?::uuid, ?, ?, '{}'::jsonb, null, now())",
+                    UUID.randomUUID(), account, trip, job, UUID.randomUUID());
+        }
+
+        mvc.perform(authed(delete(ApiPaths.TRIP_TRIP_BY_ID, gone), TOKEN_USER_A))
+                .andExpect(status().isOk());
+
+        assertThat(count("SELECT count(*) FROM plan_option_report WHERE trip_id = ?::uuid", gone)).isZero();
+        assertThat(count("SELECT count(*) FROM plan_option_report WHERE trip_id = ?::uuid", keep)).isEqualTo(1);
+    }
+
     @Test
     void delete_noToken_returns401() throws Exception {
         mvc.perform(delete(ApiPaths.TRIP_TRIP_BY_ID, UUID.randomUUID().toString()))

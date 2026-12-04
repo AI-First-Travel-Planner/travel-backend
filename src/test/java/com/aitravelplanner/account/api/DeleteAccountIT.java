@@ -42,7 +42,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-/** TASK-017 · FR-T017-3 → 6, 8 · AC-T017-4 → 8 — {@code DELETE /account/me}. */
+/** TASK-017 · FR-T017-3 → 6, 8 · AC-T017-4 → 8 — {@code DELETE /account/me}. TASK-019 AC-T019-7: báo cáo phương án. */
 @WebLayerTest
 class DeleteAccountIT {
 
@@ -123,6 +123,10 @@ class DeleteAccountIT {
                 job, trips.get(0));
         jdbc.update("INSERT INTO plan_option (id, job_id, rank, kind, snapshot, created_at) "
                 + "VALUES (?, ?, 1, 'valid', '{}'::jsonb, now())", UUID.randomUUID(), job);
+        // TASK-019: báo cáo phương án gắn tài khoản và chuyến đi (AC-T019-7)
+        jdbc.update("INSERT INTO plan_option_report (id, account_id, trip_id, job_id, option_id, option_snapshot, "
+                + "reason, created_at) VALUES (?, ?, ?, ?, ?, '{}'::jsonb, 'lý do', now())",
+                UUID.randomUUID(), accountId, trips.get(0), job, UUID.randomUUID());
         UUID itinerary = UUID.randomUUID();
         jdbc.update("INSERT INTO itinerary (id, trip_id, version, source_option_kind, source_option_id, timezone, "
                 + "unscheduled_suggestions, lodging_options, selected_at, updated_at) "
@@ -142,6 +146,7 @@ class DeleteAccountIT {
         assertThat(count("SELECT count(*) FROM trip WHERE account_id = ?", accountId)).isZero();
         assertThat(count("SELECT count(*) FROM plan_job")).isZero();
         assertThat(count("SELECT count(*) FROM plan_option")).isZero();
+        assertThat(count("SELECT count(*) FROM plan_option_report WHERE account_id = ?", accountId)).isZero();
         assertThat(count("SELECT count(*) FROM itinerary")).isZero();
         assertThat(count("SELECT count(*) FROM itinerary_day")).isZero();
         assertThat(count("SELECT count(*) FROM idempotency_key WHERE scope = ?", "sub:" + SUB)).isZero();
