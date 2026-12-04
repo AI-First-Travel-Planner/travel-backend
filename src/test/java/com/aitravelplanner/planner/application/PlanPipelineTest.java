@@ -327,4 +327,20 @@ class PlanPipelineTest {
         assertThat(empty.options()).extracting(o -> o.plan()).isEqualTo(plain.options().stream().map(o -> o.plan())
                 .toList());
     }
+
+    @Test
+    void optionsIdenticalAfterDroppingRetainedDuplicates_keptOnce() {
+        // Review: hai phương án AI khác nhau chỉ ở địa điểm trùng hoạt động giữ lại ⇒ sau khi lọc giống hệt ⇒ giữ một
+        // (BRULE-ATP-10).
+        RetainedActivity pinned = retained(1, "0201", "14:00", "14:45", true, false);
+        PlannerModel model = req -> new PlannerResponse(List.of(
+                new OptionChoice(List.of(day(1, List.of(place("0201"), place("0205")), List.of()),
+                        day(2, List.of(place("0204")), List.of()))),
+                new OptionChoice(List.of(day(1, List.of(place("0205")), List.of()),
+                        day(2, List.of(place("0204")), List.of())))));
+
+        PipelineResult r = pipeline(model).run(withRetained(input(9_000_000L, 2, DA_NANG), pinned), s -> { }, ids());
+
+        assertThat(r.options()).hasSize(1);
+    }
 }

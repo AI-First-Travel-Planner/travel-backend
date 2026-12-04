@@ -422,4 +422,17 @@ class PlanValidatorTest {
 
         assertThat(r.violations()).extracting(Violation::type).contains(ViolationType.RETAINED_ACTIVITY_MISMATCH);
     }
+
+    @Test
+    void twoIdenticalRetainedActivities_bothPresent_valid() {
+        // Review: lịch trình đã lưu có hai hoạt động giữ lại giống hệt (cùng ngày, giờ, địa điểm, cờ) ⇒ phương án chép
+        // cả hai vẫn hợp lệ; thiếu một bản ⇒ không hợp lệ.
+        Activity a = kept(1, MONDAY, "10:00", "11:00", place(1, 60, OPEN_0800_1700), true, false);
+        Activity b = kept(2, MONDAY, "10:00", "11:00", a.place(), true, false);
+        List<RetainedActivity> retained = List.of(retainedOf(a), retainedOf(b));
+
+        assertThat(validator.validate(frame(1), plan(day(1, DA_NANG, a, b)), retained).isValid()).isTrue();
+        assertThat(validator.validate(frame(1), plan(day(1, DA_NANG, a)), retained).violations())
+                .extracting(Violation::type).contains(ViolationType.RETAINED_ACTIVITY_MISMATCH);
+    }
 }
