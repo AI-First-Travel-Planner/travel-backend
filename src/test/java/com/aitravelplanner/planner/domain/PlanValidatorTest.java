@@ -323,4 +323,103 @@ class PlanValidatorTest {
         assertThat(r.isValid()).isTrue();
         assertThat(r.warnings()).extracting(w -> w.activityId()).containsExactly(id(2));
     }
+
+    // --- TASK-023 · FR-T023-4 · AC-T023-2, AC-T023-8 ---
+
+    static Activity kept(int n, LocalDate date, String start, String end, SchedulablePlace place, boolean pinned,
+                         boolean edited) {
+        return new Activity(id(n), date, LocalTime.parse(start), LocalTime.parse(end), place, pinned, edited);
+    }
+
+    static RetainedActivity retainedOf(Activity a) {
+        return new RetainedActivity(a.date(), a.place().id(), a.startTime(), a.endTime(), a.pinned(),
+                a.manuallyEdited());
+    }
+
+    @Test
+    void retainedActivityPresentUnchanged_valid() {
+        Activity k = kept(1, MONDAY, "10:00", "11:00", place(1, 60, OPEN_0800_1700), true, false);
+        ScheduledPlan p = plan(day(1, DA_NANG, act(2, MONDAY, "08:00", "09:00"), k));
+
+        ValidationResult r = validator.validate(frame(1), p, List.of(retainedOf(k)));
+
+        assertThat(r.isValid()).isTrue();
+    }
+
+    @Test
+    void retainedActivityMissing_invalid() {
+        Activity k = kept(1, MONDAY, "10:00", "11:00", place(1, 60, OPEN_0800_1700), true, false);
+        ScheduledPlan p = plan(day(1, DA_NANG, act(2, MONDAY, "08:00", "09:00")));
+
+        ValidationResult r = validator.validate(frame(1), p, List.of(retainedOf(k)));
+
+        assertThat(r.isValid()).isFalse();
+        assertThat(r.violations()).extracting(Violation::type).contains(ViolationType.RETAINED_ACTIVITY_MISMATCH);
+    }
+
+    @Test
+    void retainedActivityTimeChanged_invalid() {
+        Activity k = kept(1, MONDAY, "10:00", "11:00", place(1, 60, OPEN_0800_1700), true, false);
+        Activity moved = kept(1, MONDAY, "10:30", "11:30", k.place(), true, false);
+
+        ValidationResult r = validator.validate(frame(1), plan(day(1, DA_NANG, moved)), List.of(retainedOf(k)));
+
+        assertThat(r.violations()).extracting(Violation::type).contains(ViolationType.RETAINED_ACTIVITY_MISMATCH);
+    }
+
+    @Test
+    void retainedActivityDuplicated_invalid() {
+        Activity k = kept(1, MONDAY, "10:00", "11:00", place(1, 60, OPEN_0800_1700), false, true);
+        Activity copy = kept(2, MONDAY, "10:00", "11:00", k.place(), false, true);
+
+        ValidationResult r = validator.validate(frame(1), plan(day(1, DA_NANG, k, copy)), List.of(retainedOf(k)));
+
+        assertThat(r.violations()).extracting(Violation::type).contains(ViolationType.RETAINED_ACTIVITY_MISMATCH);
+    }
+
+    @Test
+    void retainedFlagsChanged_invalid() {
+        Activity k = kept(1, MONDAY, "10:00", "11:00", place(1, 60, OPEN_0800_1700), true, false);
+        Activity unflagged = kept(1, MONDAY, "10:00", "11:00", k.place(), false, false);
+
+        ValidationResult r = validator.validate(frame(1), plan(day(1, DA_NANG, unflagged)), List.of(retainedOf(k)));
+
+        assertThat(r.violations()).extracting(Violation::type).contains(ViolationType.RETAINED_ACTIVITY_MISMATCH);
+    }
+
+    @Test
+    void aiActivityOverlapsRetained_invalidTimeOverlap() {
+        Activity k = kept(1, MONDAY, "10:00", "12:00", place(1, 120, OPEN_0800_1700), true, false);
+        Activity ai = act(2, MONDAY, "11:00", "12:30");
+
+        ValidationResult r = validator.validate(frame(1), plan(day(1, DA_NANG, k, ai)), List.of(retainedOf(k)));
+
+        assertThat(r.isValid()).isFalse();
+        assertThat(r.violations()).extracting(Violation::type).containsExactly(ViolationType.TIME_OVERLAP);
+    }
+
+    @Test
+    void violationsOnlyAmongRetained_stillValid() {
+        // Hai hoạt động giữ lại chồng giờ nhau; một cái ngoài giờ mở cửa; một cái thời lượng chưa biết; một cái ngoài
+        // khung giờ ngày — người dùng đã chọn giữ (A-T023-1).
+        Activity a = kept(1, MONDAY, "10:00", "12:00", place(1, 120, OPEN_0800_1700), true, false);
+        Activity b = kept(2, MONDAY, "11:00", "18:00", place(2, 420, OPEN_0800_1700), false, true);
+        Activity c = kept(3, MONDAY, "06:00", "07:00", place(3, null, null), true, true);
+
+        ValidationResult r = validator.validate(frame(1), plan(day(1, DA_NANG, c, a, b)),
+                List.of(retainedOf(a), retainedOf(b), retainedOf(c)));
+
+        assertThat(r.violations()).isEmpty();
+        assertThat(r.isValid()).isTrue();
+    }
+
+    @Test
+    void flaggedActivityNotInRetainedList_invalid() {
+        // Cờ chỉ đến từ lịch trình đã lưu; phương án có hoạt động mang cờ mà không có trong danh sách ⇒ không hợp lệ.
+        Activity k = kept(1, MONDAY, "10:00", "11:00", place(1, 60, OPEN_0800_1700), true, false);
+
+        ValidationResult r = validator.validate(frame(1), plan(day(1, DA_NANG, k)), List.of());
+
+        assertThat(r.violations()).extracting(Violation::type).contains(ViolationType.RETAINED_ACTIVITY_MISMATCH);
+    }
 }

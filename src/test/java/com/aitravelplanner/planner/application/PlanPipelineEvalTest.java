@@ -21,6 +21,7 @@ import static com.aitravelplanner.planner.application.PipelineFixtures.TRIP;
 import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
 import static com.aitravelplanner.planner.application.PipelineFixtures.placeService;
+import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -117,5 +118,31 @@ class PlanPipelineEvalTest {
         assertThat(JSON.readTree(json).fieldNames()).toIterable().containsExactlyInAnyOrder(
                 "destinations", "startDate", "endDate", "calendarDays", "days", "budgetVnd", "travelerCount",
                 "interests", "usePopularPlaces", "transportMode", "candidates");
+    }
+
+    /**
+     * TASK-023 (rule 07, eval tất định): cùng đầu ra AI cố định, chuyến đi có hoạt động giữ lại. AI chọn lại địa điểm
+     * đã giữ (…0201 ngày 1, …0205 ngày 2) và một ID lạ ⇒ ID trùng và ID lạ bị loại, mọi phương án còn nguyên hoạt động
+     * giữ lại.
+     */
+    @Test
+    void evalRegenerate_duplicateAndForeignIdsRejected_retainedIntactInEveryOption() {
+        var pinned = retained(1, "0201", "15:00", "15:45", true, false);
+        var edited = retained(2, "0205", "13:00", "14:00", false, true);
+        PlanningInput in = input(9_000_000L, 2, DA_NANG).withRetained(java.util.List.of(pinned, edited));
+
+        PipelineResult r = new PlanPipeline(placeService(), req -> fixture, 15).run(in, s -> { }, ids());
+
+        assertThat(r.rejected()).extracting(PlanPipeline.RejectedPlace::reason)
+                .containsOnly(RejectReason.UNKNOWN_PLACE, RejectReason.DUPLICATE_RETAINED)
+                .contains(RejectReason.UNKNOWN_PLACE, RejectReason.DUPLICATE_RETAINED);
+        assertThat(r.options()).hasSize(2).allSatisfy(o -> {
+            var all = o.plan().days().stream().flatMap(d -> d.activities().stream()).toList();
+            assertThat(all).filteredOn(pinned::matches).hasSize(1);
+            assertThat(all).filteredOn(edited::matches).hasSize(1);
+            assertThat(all).extracting(a -> a.place().id()).doesNotContain(FOREIGN);
+            assertThat(all).filteredOn(a -> a.place().id().equals(pinned.placeId())).hasSize(1);
+            assertThat(all).filteredOn(a -> a.place().id().equals(edited.placeId())).hasSize(1);
+        });
     }
 }

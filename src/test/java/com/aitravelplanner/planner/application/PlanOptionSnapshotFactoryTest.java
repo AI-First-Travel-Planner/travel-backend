@@ -18,6 +18,7 @@ import static com.aitravelplanner.planner.application.PipelineFixtures.DA_NANG;
 import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
 import static com.aitravelplanner.planner.application.PipelineFixtures.placeService;
+import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** TASK-015 §5b · bản chụp {@code plan_option.snapshot} theo {@code itinerary-api.md} §3.2 → §3.5, §3.8. */
@@ -114,5 +115,45 @@ class PlanOptionSnapshotFactoryTest {
         assertThat(leg.get("source").get("isEstimate").asBoolean()).isTrue();
         assertThat(leg.get("source").get("updatedAt").isNull()).isTrue();
         assertThat(leg.get("routeStatus").asText()).isEqualTo("unavailable");
+    }
+
+    /** TASK-023 FR-T023-5: hoạt động giữ lại mang đúng hai cờ; hoạt động AI chọn ⇒ cả hai {@code false}. */
+    @Test
+    void snapshot_retainedActivitiesKeepFlags_aiActivitiesFalse() throws Exception {
+        PlanningInput in = input(9_000_000L, 2, DA_NANG).withRetained(java.util.List.of(
+                retained(1, "0201", "14:00", "14:45", true, false),
+                retained(2, "0205", "09:00", "10:00", false, true)));
+        GeneratedOption option = new PlanPipeline(placeService(), new MockPlannerModel(), 15)
+                .run(in, s -> { }, ids()).options().get(0);
+        Map<UUID, Place> places = new LinkedHashMap<>();
+        new MockPlaceSource().placesOf(DA_NANG).forEach(p -> places.put(p.id(), p));
+
+        JsonNode root = JSON.readTree(new PlanOptionSnapshotFactory(JSON).toJson(option, in, places));
+
+        int pinned = 0;
+        int edited = 0;
+        for (JsonNode day : root.get("days")) {
+            for (JsonNode act : day.get("activities")) {
+                String placeId = act.get("place").get("id").asText();
+                boolean p = act.get("isPinned").asBoolean();
+                boolean e = act.get("isManuallyEdited").asBoolean();
+                if (placeId.endsWith("0201") && day.get("dayIndex").asInt() == 1) {
+                    assertThat(p).isTrue();
+                    assertThat(e).isFalse();
+                    assertThat(act.get("startTime").asText()).isEqualTo("14:00");
+                    pinned++;
+                } else if (placeId.endsWith("0205") && day.get("dayIndex").asInt() == 2) {
+                    assertThat(p).isFalse();
+                    assertThat(e).isTrue();
+                    assertThat(act.get("endTime").asText()).isEqualTo("10:00");
+                    edited++;
+                } else {
+                    assertThat(p).isFalse();
+                    assertThat(e).isFalse();
+                }
+            }
+        }
+        assertThat(pinned).isEqualTo(1);
+        assertThat(edited).isEqualTo(1);
     }
 }
