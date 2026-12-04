@@ -11,7 +11,9 @@ import com.aitravelplanner.planner.domain.TripFrame.DayWindow;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,7 +33,19 @@ public final class PlanScheduler {
      */
     public ScheduledPlan schedule(TripFrame frame, List<DaySelection> days, int unknownLegBufferMins,
                                   Supplier<UUID> activityIds) {
+        return schedule(frame, days, unknownLegBufferMins, activityIds, Map.of());
+    }
+
+    /**
+     * Như trên, có hoạt động giữ lại khi tạo lại (TASK-023 FR-T023-3): hoạt động giữ lại được chép nguyên vào ngày của
+     * nó; địa điểm AI chọn chỉ vào khoảng trống, cách hoạt động giữ lại liền kề ít nhất khoảng đệm chặng.
+     *
+     * @param retained hoạt động giữ lại theo ngày lịch (đã có id, cờ)
+     */
+    public ScheduledPlan schedule(TripFrame frame, List<DaySelection> days, int unknownLegBufferMins,
+                                  Supplier<UUID> activityIds, Map<LocalDate, List<Activity>> retained) {
         Objects.requireNonNull(frame, "frame");
+        Objects.requireNonNull(retained, "retained");
         Objects.requireNonNull(days, "days");
         Objects.requireNonNull(activityIds, "activityIds");
         if (unknownLegBufferMins < 0) {
@@ -47,6 +61,8 @@ public final class PlanScheduler {
             LocalDate date = frame.dateOf(dayIndex);
             boolean lateCreation = frame.isLateCreationDay(dayIndex);
             Optional<DayWindow> window = frame.windowOf(dayIndex);
+            List<Activity> kept = retained.getOrDefault(date, List.of()).stream()
+                    .sorted(Comparator.comparing(Activity::startTime)).toList();
             List<Activity> activities = new ArrayList<>();
 
             LocalTime cursor = window.map(DayWindow::start).orElse(null);
@@ -73,7 +89,8 @@ public final class PlanScheduler {
                     Integer leg = selection.legMinutesBefore().get(place.id());
                     earliest = plusMinutes(earliest, leg != null ? leg : unknownLegBufferMins);
                 }
-                LocalTime start = earliest == null ? null : findStart(place, date, earliest, window.get().end());
+                LocalTime start = earliest == null ? null
+                        : findStartAround(place, date, earliest, window.get().end(), kept, unknownLegBufferMins);
                 if (start == null) {
                     dropped.add(new DroppedPlace(place, date, DropReason.NO_FITTING_SLOT));
                     continue;
@@ -82,7 +99,10 @@ public final class PlanScheduler {
                 activities.add(new Activity(activityIds.get(), date, start, end, place));
                 cursor = end;
             }
-            outDays.add(new Day(date, dayIndex, selection.destinationId(), activities, selection.intercityLeg()));
+            List<Activity> merged = new ArrayList<>(kept);
+            merged.addAll(activities);
+            merged.sort(Comparator.comparing(Activity::startTime));
+            outDays.add(new Day(date, dayIndex, selection.destinationId(), merged, selection.intercityLeg()));
         }
         return new ScheduledPlan(outDays, unscheduled, dropped);
     }
@@ -109,6 +129,123 @@ public final class PlanScheduler {
             }
         }
         return List.copyOf(out);
+    }
+
+    /**
+     * Chia ngày như {@link #splitDays} nhưng mỗi ngày có hoạt động giữ lại phải thuộc đúng điểm đến của hoạt động đó
+     * (TASK-023 FR-T023-2). Chia liền khối theo thứ tự, mỗi điểm đến ≥1 ngày; trong các cách chia thoả, chọn cách có tổng
+     * chênh lệch số ngày so với chia đều nhỏ nhất, hoà thì cách có số ngày lớn hơn ở điểm đến đứng trước.
+     *
+     * @param requiredByDay điểm đến bắt buộc theo {@code dayIndex} (1-based)
+     * @return rỗng khi không có cách chia nào thoả
+     */
+    public static Optional<List<UUID>> splitDaysRetaining(List<UUID> destinationIds, int calendarDays,
+                                                         Map<Integer, UUID> requiredByDay) {
+        List<UUID> even = splitDays(destinationIds, calendarDays);
+        Objects.requireNonNull(requiredByDay, "requiredByDay");
+        if (requiredByDay.isEmpty()) {
+            return Optional.of(even);
+        }
+        int n = destinationIds.size();
+        int[] evenCounts = new int[n];
+        for (UUID d : even) {
+            evenCounts[destinationIds.indexOf(d)]++;
+        }
+        int[][] best = {null};
+        int[] bestCost = {Integer.MAX_VALUE};
+        search(destinationIds, calendarDays, requiredByDay, evenCounts, new int[n], 0, 1, 0, best, bestCost);
+        if (best[0] == null) {
+            return Optional.empty();
+        }
+        List<UUID> out = new ArrayList<>(calendarDays);
+        for (int i = 0; i < n; i++) {
+            for (int k = 0; k < best[0][i]; k++) {
+                out.add(destinationIds.get(i));
+            }
+        }
+        return Optional.of(List.copyOf(out));
+    }
+
+    /** Duyệt mọi cách chia liền khối (số ngày lịch nhỏ, ≤ vài chục ngày, ≤5 điểm đến); cắt nhánh vi phạm sớm. */
+    private static void search(List<UUID> destinations, int calendarDays, Map<Integer, UUID> required, int[] even,
+                               int[] counts, int position, int firstDay, int cost, int[][] best, int[] bestCost) {
+        int n = destinations.size();
+        if (position == n - 1) {
+            int count = calendarDays - firstDay + 1;
+            if (count < 1 || !blockAllowed(destinations.get(position), firstDay, count, required)) {
+                return;
+            }
+            counts[position] = count;
+            int total = cost + Math.abs(count - even[position]);
+            if (total < bestCost[0] || (total == bestCost[0] && descendingBefore(counts, best[0]))) {
+                bestCost[0] = total;
+                best[0] = counts.clone();
+            }
+            return;
+        }
+        int remainingAfter = n - position - 1;
+        for (int count = calendarDays - firstDay + 1 - remainingAfter; count >= 1; count--) {
+            if (!blockAllowed(destinations.get(position), firstDay, count, required)) {
+                continue;
+            }
+            counts[position] = count;
+            search(destinations, calendarDays, required, even, counts, position + 1, firstDay + count,
+                    cost + Math.abs(count - even[position]), best, bestCost);
+        }
+    }
+
+    private static boolean blockAllowed(UUID destination, int firstDay, int count, Map<Integer, UUID> required) {
+        for (int day = firstDay; day < firstDay + count; day++) {
+            UUID need = required.get(day);
+            if (need != null && !need.equals(destination)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean descendingBefore(int[] a, int[] b) {
+        if (b == null) {
+            return true;
+        }
+        for (int i = 0; i < a.length; i++) {
+            if (a[i] != b[i]) {
+                return a[i] > b[i];
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Như {@link #findStart}, thêm điều kiện không chạm hoạt động giữ lại: kết thúc + đệm ≤ giờ bắt đầu của nó, hoặc bắt
+     * đầu ≥ giờ kết thúc của nó + đệm (TASK-023 FR-T023-3).
+     */
+    private static LocalTime findStartAround(SchedulablePlace place, LocalDate date, LocalTime earliest,
+                                             LocalTime dayEnd, List<Activity> kept, int bufferMins) {
+        LocalTime from = earliest;
+        while (from != null) {
+            LocalTime start = findStart(place, date, from, dayEnd);
+            if (start == null) {
+                return null;
+            }
+            long s = start.toSecondOfDay();
+            long e = s + place.visitMinutes() * 60L;
+            long buffer = bufferMins * 60L;
+            Activity blocking = null;
+            for (Activity k : kept) {
+                long ks = k.startTime().toSecondOfDay();
+                long ke = k.endTime().toSecondOfDay();
+                if (e + buffer > ks && s < ke + buffer) {
+                    blocking = k;
+                    break;
+                }
+            }
+            if (blocking == null) {
+                return start;
+            }
+            from = plusMinutes(blocking.endTime(), bufferMins);
+        }
+        return null;
     }
 
     /** Giờ bắt đầu sớm nhất ≥ {@code earliest} để cả hoạt động nằm trong một ca mở cửa và trước {@code dayEnd}. */

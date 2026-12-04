@@ -5,6 +5,7 @@ import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.common.domain.TravelStyle;
 import com.aitravelplanner.planner.domain.PlanningInput;
+import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.trip.domain.Trip;
 import org.junit.jupiter.api.Test;
 
@@ -127,5 +128,21 @@ class PlanningInputFactoryTest {
         assertThat(in.toFrame().destinationIds()).containsExactly(DA_NANG, HOI_AN);
         assertThat(in.toFrame().departureTime()).isEqualTo(LocalTime.of(9, 0));
         assertThat(in.toFrame().createdAtLocal()).isEqualTo(LocalDateTime.of(2026, 12, 1, 9, 5));
+    }
+
+    /** TASK-023 FR-T023-1: không có hoạt động giữ lại ⇒ đầu vào như lần tạo đầu; có ⇒ mang nguyên danh sách. */
+    @Test
+    void retained_emptyEqualsInitialInput_listCarriedAsIs() {
+        Trip t = trip(2, List.of(Interest.NATURE), TransportMode.TAXI_RIDE_HAILING);
+        PlanningInput initial = PlanningInputFactory.from(t, TravelProfile.empty(), NOW);
+        PlanningInput empty = PlanningInputFactory.from(t, TravelProfile.empty(), NOW, List.of());
+        RetainedActivity kept = new RetainedActivity(LocalDate.of(2026, 12, 9), UUID.randomUUID(), LocalTime.of(9, 0),
+                LocalTime.of(10, 0), true, false);
+        PlanningInput withKept = PlanningInputFactory.from(t, TravelProfile.empty(), NOW, List.of(kept));
+
+        assertThat(initial.retained()).isEmpty();
+        assertThat(empty).isEqualTo(initial);
+        assertThat(withKept.retained()).containsExactly(kept);
+        assertThat(withKept.withRetained(List.of())).isEqualTo(initial);
     }
 }

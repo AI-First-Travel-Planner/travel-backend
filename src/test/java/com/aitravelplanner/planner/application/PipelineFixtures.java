@@ -4,11 +4,13 @@ import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.integrations.places.MockPlaceSource;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.planner.domain.PlanningInput;
+import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.trip.application.DestinationService;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -50,5 +52,12 @@ final class PipelineFixtures {
     static Supplier<UUID> ids() {
         int[] n = {0};
         return () -> new UUID(0x0190_0000_0000_7000L, 0x8000_0000_00ac_0000L + (++n[0]));
+    }
+
+    /** Hoạt động giữ lại (TASK-023) ở ngày {@code day} (1 = {@link #TUESDAY}), giờ {@code HH:mm}. */
+    static RetainedActivity retained(int day, String ddss, String start, String end, boolean pinned,
+                                     boolean manuallyEdited) {
+        return new RetainedActivity(TUESDAY.plusDays(day - 1L), place(ddss), LocalTime.parse(start),
+                LocalTime.parse(end), pinned, manuallyEdited);
     }
 }

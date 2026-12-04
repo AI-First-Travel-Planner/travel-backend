@@ -19,12 +19,13 @@ import java.util.UUID;
  * @param createdAt      thời điểm tạo (UTC) — dùng cho {@code CostEstimate.calculatedAt}
  * @param createdAtLocal thời điểm tạo theo giờ địa phương của chuyến đi — dùng cho khung giờ ngày 1
  * @param transportMode  phương tiện hiệu lực, {@code null} khi chuyến đi và hồ sơ đều trống
+ * @param retained       hoạt động giữ lại khi tạo lại (TASK-023), rỗng khi tạo lần đầu
  */
 public record PlanningInput(UUID tripId, List<Destination> destinations, LocalDate startDate, LocalDate endDate,
                             String timezone, long budgetVnd, LocalTime departureTime, LocalTime returnTime,
                             Instant createdAt, LocalDateTime createdAtLocal, int travelerCountUsed,
                             boolean isTravelerCountAssumed, List<Interest> interests, boolean usePopularPlaces,
-                            TransportMode transportMode) {
+                            TransportMode transportMode, List<RetainedActivity> retained) {
 
     public PlanningInput {
         Objects.requireNonNull(tripId, "tripId");
@@ -34,9 +35,27 @@ public record PlanningInput(UUID tripId, List<Destination> destinations, LocalDa
         Objects.requireNonNull(createdAt, "createdAt");
         Objects.requireNonNull(createdAtLocal, "createdAtLocal");
         interests = List.copyOf(interests);
+        retained = List.copyOf(retained == null ? List.of() : retained);
         if (destinations.isEmpty() || endDate.isBefore(startDate) || travelerCountUsed < 1) {
             throw new IllegalArgumentException("invalid planning input");
         }
+    }
+
+    /** Đầu vào lần tạo đầu: không có hoạt động giữ lại. */
+    public PlanningInput(UUID tripId, List<Destination> destinations, LocalDate startDate, LocalDate endDate,
+                         String timezone, long budgetVnd, LocalTime departureTime, LocalTime returnTime,
+                         Instant createdAt, LocalDateTime createdAtLocal, int travelerCountUsed,
+                         boolean isTravelerCountAssumed, List<Interest> interests, boolean usePopularPlaces,
+                         TransportMode transportMode) {
+        this(tripId, destinations, startDate, endDate, timezone, budgetVnd, departureTime, returnTime, createdAt,
+                createdAtLocal, travelerCountUsed, isTravelerCountAssumed, interests, usePopularPlaces, transportMode,
+                List.of());
+    }
+
+    public PlanningInput withRetained(List<RetainedActivity> activities) {
+        return new PlanningInput(tripId, destinations, startDate, endDate, timezone, budgetVnd, departureTime,
+                returnTime, createdAt, createdAtLocal, travelerCountUsed, isTravelerCountAssumed, interests,
+                usePopularPlaces, transportMode, activities);
     }
 
     public int calendarDays() {

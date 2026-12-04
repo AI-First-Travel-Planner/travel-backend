@@ -47,7 +47,12 @@ public record ScheduledPlan(List<Day> days, List<UnscheduledSuggestion> unschedu
         }
     }
 
-    public record Activity(UUID id, LocalDate date, LocalTime startTime, LocalTime endTime, SchedulablePlace place) {
+    /**
+     * @param pinned         hoạt động giữ lại đã ghim (TASK-023); hoạt động AI chọn ⇒ {@code false}
+     * @param manuallyEdited hoạt động giữ lại đã sửa tay (TASK-023); hoạt động AI chọn ⇒ {@code false}
+     */
+    public record Activity(UUID id, LocalDate date, LocalTime startTime, LocalTime endTime, SchedulablePlace place,
+                           boolean pinned, boolean manuallyEdited) {
 
         public Activity {
             Objects.requireNonNull(id, "id");
@@ -55,6 +60,16 @@ public record ScheduledPlan(List<Day> days, List<UnscheduledSuggestion> unschedu
             Objects.requireNonNull(startTime, "startTime");
             Objects.requireNonNull(endTime, "endTime");
             Objects.requireNonNull(place, "place");
+        }
+
+        /** Hoạt động do bộ xếp giờ đặt cho địa điểm AI chọn. */
+        public Activity(UUID id, LocalDate date, LocalTime startTime, LocalTime endTime, SchedulablePlace place) {
+            this(id, date, startTime, endTime, place, false, false);
+        }
+
+        /** Hoạt động giữ lại từ lịch trình đã lưu (ghim hoặc sửa tay). */
+        public boolean isRetained() {
+            return pinned || manuallyEdited;
         }
     }
 

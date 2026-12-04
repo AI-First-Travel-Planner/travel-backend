@@ -8,6 +8,7 @@ import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.domain.PlanJob;
 import com.aitravelplanner.planner.domain.PlanningInput;
+import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.planner.persistence.PlanJobRepository;
 import com.aitravelplanner.planner.persistence.PlanOptionEntity;
 import com.aitravelplanner.planner.persistence.PlanOptionRepository;
@@ -85,7 +86,12 @@ public class PlanJobRunner {
 
     /** Giao job cho thread pool; gọi sau khi giao dịch tạo job đã commit. */
     public void submit(UUID jobId, AccountRef account, Trip trip) {
-        start(jobId, ended -> generate(jobId, account, trip, ended), () -> { });
+        submit(jobId, account, trip, List.of());
+    }
+
+    /** Như trên, kèm hoạt động giữ lại đã chụp lúc tạo job (TASK-023). */
+    public void submit(UUID jobId, AccountRef account, Trip trip, List<RetainedActivity> retained) {
+        start(jobId, ended -> generate(jobId, account, trip, retained, ended), () -> { });
     }
 
     /** Như {@link #start(UUID, Function, Runnable)} với phần việc không cần biết job đã kết thúc hay chưa. */
@@ -131,8 +137,9 @@ public class PlanJobRunner {
         }
     }
 
-    private List<NewOption> generate(UUID jobId, AccountRef account, Trip trip, BooleanSupplier ended) {
-        PlanningInput input = PlanningInputFactory.from(trip, profiles.get(account), clock.instant());
+    private List<NewOption> generate(UUID jobId, AccountRef account, Trip trip, List<RetainedActivity> retained,
+                                     BooleanSupplier ended) {
+        PlanningInput input = PlanningInputFactory.from(trip, profiles.get(account), clock.instant(), retained);
         Map<UUID, Place> byId = new LinkedHashMap<>();
         input.destinationIds().forEach(d -> places.placesOf(d).forEach(p -> byId.put(p.id(), p)));
         PlanPipeline.PipelineResult result = pipeline.run(input,

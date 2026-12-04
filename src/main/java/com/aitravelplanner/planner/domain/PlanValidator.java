@@ -8,11 +8,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Bộ kiểm hợp lệ tất định (FR-BE-24, TASK-009): quyết phương án có hợp lệ không ({@code itinerary-api.md} §3.2),
@@ -21,10 +24,22 @@ import java.util.UUID;
 public final class PlanValidator {
 
     public ValidationResult validate(TripFrame frame, ScheduledPlan plan) {
+        return validate(frame, plan, List.of());
+    }
+
+    /**
+     * Như trên, có hoạt động giữ lại khi tạo lại (TASK-023 FR-T023-4): mỗi hoạt động giữ lại có đúng một bản trùng
+     * ngày, giờ, địa điểm, cờ; không hoạt động nào khác mang cờ. Vi phạm chỉ giữa các hoạt động giữ lại với nhau, hoặc
+     * của một hoạt động giữ lại với khung giờ, giờ mở cửa, thời lượng của chính nó, không làm phương án mất hợp lệ
+     * (người dùng đã chọn giữ — A-T023-1).
+     */
+    public ValidationResult validate(TripFrame frame, ScheduledPlan plan, List<RetainedActivity> retained) {
         Objects.requireNonNull(frame, "frame");
         Objects.requireNonNull(plan, "plan");
+        Objects.requireNonNull(retained, "retained");
         List<Violation> violations = new ArrayList<>();
         List<Warning> warnings = new ArrayList<>();
+        checkRetained(plan, retained, violations);
 
         if (plan.days().size() != frame.calendarDays()) {
             violations.add(Violation.ofPlan(ViolationType.DAY_COUNT_MISMATCH));
@@ -70,7 +85,7 @@ public final class PlanValidator {
         List<Activity> sorted = day.activities().stream()
                 .sorted(Comparator.comparing(Activity::startTime))
                 .toList();
-        Activity latestEnding = null;
+        List<Activity> earlier = new ArrayList<>();
         for (Activity activity : sorted) {
             SchedulablePlace place = activity.place();
             LocalDate date = day.date();
@@ -78,14 +93,20 @@ public final class PlanValidator {
                 violations.add(Violation.of(ViolationType.INVALID_TIME_RANGE, date, activity));
                 continue;
             }
+            Activity overlapped = latestEndingOverlap(earlier, activity);
+            earlier.add(activity);
+            if (overlapped != null) {
+                violations.add(new Violation(ViolationType.TIME_OVERLAP, date, activity.id(), overlapped.id()));
+            }
+            if (activity.isRetained()) {
+                // Giờ do người dùng giữ: không xét thời lượng, khung giờ, giờ mở cửa của chính nó (A-T023-1).
+                if (!place.isClosedOn(date) && !place.isOpeningHoursKnown()) {
+                    warnings.add(new Warning(WarningType.OPENING_HOURS_UNKNOWN, date, activity.id()));
+                }
+                continue;
+            }
             if (place.visitMinutes() == null) {
                 violations.add(Violation.of(ViolationType.VISIT_DURATION_UNKNOWN, date, activity));
-            }
-            if (latestEnding != null && activity.startTime().isBefore(latestEnding.endTime())) {
-                violations.add(new Violation(ViolationType.TIME_OVERLAP, date, activity.id(), latestEnding.id()));
-            }
-            if (latestEnding == null || activity.endTime().isAfter(latestEnding.endTime())) {
-                latestEnding = activity;
             }
             if (window.isEmpty() || !window.get().contains(activity.startTime(), activity.endTime())) {
                 violations.add(Violation.of(ViolationType.OUTSIDE_DAY_WINDOW, date, activity));
@@ -97,6 +118,44 @@ public final class PlanValidator {
             } else if (place.periodsOn(date).stream()
                     .noneMatch(p -> p.covers(activity.startTime(), activity.endTime()))) {
                 violations.add(Violation.of(ViolationType.OUTSIDE_OPENING_HOURS, date, activity));
+            }
+        }
+    }
+
+    /**
+     * Hoạt động trước đó chồng giờ với {@code activity}, chọn cái kết thúc muộn nhất (hoà ⇒ cái gặp trước); bỏ qua cặp
+     * hai hoạt động giữ lại. Không có hoạt động giữ lại ⇒ đúng như kiểm "kết thúc muộn nhất" của TASK-009.
+     */
+    private static Activity latestEndingOverlap(List<Activity> earlier, Activity activity) {
+        Activity found = null;
+        for (Activity b : earlier) {
+            if (activity.isRetained() && b.isRetained()) {
+                continue;
+            }
+            if (activity.startTime().isBefore(b.endTime())
+                    && (found == null || b.endTime().isAfter(found.endTime()))) {
+                found = b;
+            }
+        }
+        return found;
+    }
+
+    /** Mỗi hoạt động giữ lại đúng số lần nó có trong lịch trình đã lưu, nguyên ngày, giờ, địa điểm, cờ; hoạt động mang cờ phải là hoạt động giữ lại. */
+    private static void checkRetained(ScheduledPlan plan, List<RetainedActivity> retained,
+                                      List<Violation> violations) {
+        List<Activity> all = plan.days().stream().flatMap(d -> d.activities().stream()).toList();
+        Map<RetainedActivity, Long> expected = retained.stream()
+                .collect(Collectors.groupingBy(r -> r, LinkedHashMap::new, Collectors.counting()));
+        for (Map.Entry<RetainedActivity, Long> e : expected.entrySet()) {
+            RetainedActivity r = e.getKey();
+            long n = all.stream().filter(r::matches).count();
+            if (n != e.getValue()) {
+                violations.add(new Violation(ViolationType.RETAINED_ACTIVITY_MISMATCH, r.date(), null, null));
+            }
+        }
+        for (Activity a : all) {
+            if (a.isRetained() && retained.stream().noneMatch(r -> r.matches(a))) {
+                violations.add(Violation.of(ViolationType.RETAINED_ACTIVITY_MISMATCH, a.date(), a));
             }
         }
     }
@@ -118,7 +177,9 @@ public final class PlanValidator {
         OUTSIDE_DAY_WINDOW("outside_day_window"),
         VISIT_DURATION_UNKNOWN("visit_duration_unknown"),
         INVALID_TIME_RANGE("invalid_time_range"),
-        EMPTY_DAY("empty_day");
+        EMPTY_DAY("empty_day"),
+        /** Hoạt động giữ lại bị thiếu, lặp hoặc đổi (TASK-023). */
+        RETAINED_ACTIVITY_MISMATCH("retained_activity_mismatch");
 
         private final String value;
 

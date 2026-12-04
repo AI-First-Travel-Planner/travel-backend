@@ -56,11 +56,12 @@ public class PlanJobEntity implements Persistable<UUID> {
     protected PlanJobEntity() {
     }
 
-    public static PlanJobEntity queued(UUID id, UUID tripId, Instant now) {
+    /** @param kind {@code regenerate} khi chuyến đi đã có lịch trình lúc tạo job (TASK-023 FR-T023-1) */
+    public static PlanJobEntity queued(UUID id, UUID tripId, PlanJob.Kind kind, Instant now) {
         PlanJobEntity e = new PlanJobEntity();
         e.id = id;
         e.tripId = tripId;
-        e.kind = PlanJob.Kind.INITIAL.value();
+        e.kind = java.util.Objects.requireNonNull(kind, "kind").value();
         e.status = PlanJob.Status.QUEUED.value();
         e.createdAt = now;
         e.isNew = true;

@@ -303,4 +303,97 @@ class PlanSchedulerTest {
 
         assertThat(plan.days().get(1).activities().get(0).startTime()).isEqualTo(LocalTime.of(8, 15));
     }
+
+    // --- TASK-023 · FR-T023-2, FR-T023-3 · AC-T023-2, 5, 9 ---
+
+    @Test
+    void splitDaysRetaining_noRetained_sameAsEvenSplit() {
+        assertThat(PlanScheduler.splitDaysRetaining(List.of(DA_NANG, HOI_AN), 5, Map.of()))
+                .contains(PlanScheduler.splitDays(List.of(DA_NANG, HOI_AN), 5))
+                .contains(List.of(DA_NANG, DA_NANG, DA_NANG, HOI_AN, HOI_AN));
+    }
+
+    @Test
+    void splitDaysRetaining_newOrder_retainedDayKeepsItsDestination() {
+        // Thứ tự mới [Hội An, Đà Nẵng], hoạt động giữ lại của Đà Nẵng ở ngày 2 ⇒ (1, 4).
+        assertThat(PlanScheduler.splitDaysRetaining(List.of(HOI_AN, DA_NANG), 5, Map.of(2, DA_NANG)))
+                .contains(List.of(HOI_AN, DA_NANG, DA_NANG, DA_NANG, DA_NANG));
+    }
+
+    @Test
+    void splitDaysRetaining_noSplitSatisfiesRetained_empty() {
+        // Đà Nẵng ở ngày 2 và Hội An ở ngày 4, thứ tự [Hội An, Đà Nẵng] ⇒ không chia liền khối được.
+        assertThat(PlanScheduler.splitDaysRetaining(List.of(HOI_AN, DA_NANG), 5, Map.of(2, DA_NANG, 4, HOI_AN)))
+                .isEmpty();
+    }
+
+    @Test
+    void splitDaysRetaining_picksSplitClosestToEven() {
+        // [Đà Nẵng, Hội An], Hội An ở ngày 3 ⇒ (2, 3), không phải (1, 4) hay chia đều (3, 2).
+        assertThat(PlanScheduler.splitDaysRetaining(List.of(DA_NANG, HOI_AN), 5, Map.of(3, HOI_AN)))
+                .contains(List.of(DA_NANG, DA_NANG, HOI_AN, HOI_AN, HOI_AN));
+    }
+
+    @Test
+    void splitDaysRetaining_tieBreak_moreDaysForEarlierDestination() {
+        // 3 điểm đến, 7 ngày, chia đều (3, 2, 2); ngày 4 buộc thuộc điểm đến 3 ⇒ (2, 1, 4) lệch 4, (1, 2, 4) lệch 4,
+        // (3, 0, …) không hợp lệ; hoà ⇒ chọn (2, 1, 4).
+        UUID third = UUID.fromString("01900000-0000-7000-8000-000000000004");
+        assertThat(PlanScheduler.splitDaysRetaining(List.of(DA_NANG, HOI_AN, third), 7, Map.of(4, third)))
+                .contains(List.of(DA_NANG, DA_NANG, HOI_AN, third, third, third, third));
+    }
+
+    static Activity retained(int n, LocalDate date, String start, String end, boolean pinned, boolean edited) {
+        LocalTime s = LocalTime.parse(start);
+        LocalTime e = LocalTime.parse(end);
+        return new Activity(new UUID(0x0190_0000_0000_7000L, 0x8000_0000_00ff_0000L + n), date, s, e,
+                place(100 + n, (int) java.time.Duration.between(s, e).toMinutes()), pinned, edited);
+    }
+
+    @Test
+    void retainedActivity_aiPlacesFillGapsAroundIt() {
+        Activity kept = retained(1, MONDAY, "10:00", "12:00", true, false);
+
+        ScheduledPlan plan = scheduler.schedule(frame(1, null, null, CREATED_EARLIER),
+                List.of(day(DA_NANG, place(1, 90), place(2, 90))), 30, sequentialIds(),
+                Map.of(MONDAY, List.of(kept)));
+
+        List<Activity> acts = plan.days().get(0).activities();
+        assertThat(acts).hasSize(3);
+        assertThat(acts.get(0).place().id()).isEqualTo(placeId(1));
+        assertThat(acts.get(0).startTime()).isEqualTo(LocalTime.of(8, 0));
+        assertThat(acts.get(0).endTime()).isEqualTo(LocalTime.of(9, 30));
+        assertThat(acts.get(1)).isEqualTo(kept);
+        assertThat(acts.get(2).place().id()).isEqualTo(placeId(2));
+        assertThat(acts.get(2).startTime()).isEqualTo(LocalTime.of(12, 30));
+        assertThat(acts.get(2).endTime()).isEqualTo(LocalTime.of(14, 0));
+        assertThat(acts.get(0).pinned()).isFalse();
+        assertThat(acts.get(0).manuallyEdited()).isFalse();
+    }
+
+    @Test
+    void retainedActivity_gapTooSmall_aiPlaceDropped_retainedUnchanged() {
+        // Khung 08:00–21:00; giữ lại 08:30–20:30 ⇒ không còn khoảng 60 phút + đệm 30 phút.
+        Activity kept = retained(1, MONDAY, "08:30", "20:30", false, true);
+
+        ScheduledPlan plan = scheduler.schedule(frame(1, null, null, CREATED_EARLIER),
+                List.of(day(DA_NANG, place(1, 60))), 30, sequentialIds(), Map.of(MONDAY, List.of(kept)));
+
+        assertThat(plan.days().get(0).activities()).containsExactly(kept);
+        assertThat(plan.dropped()).extracting(ScheduledPlan.DroppedPlace::reason)
+                .containsExactly(DropReason.NO_FITTING_SLOT);
+    }
+
+    @Test
+    void retainedActivity_outsideWindowAndOnDayWithoutAiPlaces_keptAsIs() {
+        Activity early = retained(1, MONDAY, "06:00", "07:00", true, false);
+        Activity late = retained(2, MONDAY.plusDays(1), "21:30", "22:30", false, true);
+
+        ScheduledPlan plan = scheduler.schedule(frame(2, null, null, CREATED_EARLIER),
+                List.of(day(DA_NANG), day(DA_NANG)), BUFFER, sequentialIds(),
+                Map.of(MONDAY, List.of(early), MONDAY.plusDays(1), List.of(late)));
+
+        assertThat(plan.days().get(0).activities()).containsExactly(early);
+        assertThat(plan.days().get(1).activities()).containsExactly(late);
+    }
 }

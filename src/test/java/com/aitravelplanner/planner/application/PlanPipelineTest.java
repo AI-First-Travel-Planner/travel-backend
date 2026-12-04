@@ -12,6 +12,10 @@ import com.aitravelplanner.planner.application.PlanPipeline.PipelineResult;
 import com.aitravelplanner.planner.application.PlanPipeline.RejectReason;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.PlanStage;
+import com.aitravelplanner.planner.domain.PlanningInput;
+import com.aitravelplanner.planner.domain.RetainedActivity;
+import com.aitravelplanner.planner.domain.ScheduledPlan;
+import com.aitravelplanner.costing.domain.CostEstimate;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -25,6 +29,7 @@ import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
 import static com.aitravelplanner.planner.application.PipelineFixtures.place;
 import static com.aitravelplanner.planner.application.PipelineFixtures.placeService;
+import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.mockito.Mockito.mock;
@@ -200,5 +205,142 @@ class PlanPipelineTest {
         assertThat(o.costEstimate().isIncomplete()).isTrue();
         assertThat(o.costEstimate().notIncluded()).extracting(Enum::name)
                 .contains("LODGING", "DINING");
+    }
+
+    // --- TASK-023 · FR-T023-2 → 6 · AC-T023-2, 5, 7, 9 ---
+
+    static PlanningInput withRetained(PlanningInput in, RetainedActivity... retained) {
+        return in.withRetained(List.of(retained));
+    }
+
+    static long tickets(GeneratedOption o) {
+        return o.costEstimate().categories().stream()
+                .filter(c -> c.category() == CostEstimate.CostCategory.ATTRACTION_TICKETS)
+                .findFirst().orElseThrow().amountVnd();
+    }
+
+    @Test
+    void retained_inEveryOption_unchangedWithFlags_newIds() {
+        RetainedActivity pinned = retained(1, "0201", "14:00", "14:45", true, false);
+        RetainedActivity edited = retained(2, "0205", "09:00", "10:00", false, true);
+
+        PipelineResult r = pipeline(new MockPlannerModel())
+                .run(withRetained(input(9_000_000L, 2, DA_NANG), pinned, edited), s -> { }, ids());
+
+        assertThat(r.options()).isNotEmpty().allSatisfy(o -> {
+            List<ScheduledPlan.Activity> all = o.plan().days().stream().flatMap(d -> d.activities().stream()).toList();
+            assertThat(all).filteredOn(a -> pinned.matches(a)).hasSize(1);
+            assertThat(all).filteredOn(a -> edited.matches(a)).hasSize(1);
+            assertThat(all).filteredOn(a -> a.pinned() || a.manuallyEdited()).hasSize(2);
+            assertThat(o.plan().days().get(0).activities()).anyMatch(pinned::matches);
+            assertThat(o.plan().days().get(1).activities()).anyMatch(edited::matches);
+        });
+        assertThat(r.options()).flatExtracting(o -> o.plan().days()).flatExtracting(ScheduledPlan.Day::activities)
+                .extracting(ScheduledPlan.Activity::id).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void aiPicksRetainedPlace_rejectedAsDuplicate_onAnyDay() {
+        RetainedActivity pinned = retained(1, "0201", "14:00", "14:45", true, false);
+        PlannerModel model = req -> oneOption(
+                day(1, List.of(place("0201"), place("0205")), List.of()),
+                day(2, List.of(place("0201"), place("0204")), List.of()));
+
+        PipelineResult r = pipeline(model).run(withRetained(input(9_000_000L, 2, DA_NANG), pinned), s -> { }, ids());
+
+        assertThat(r.rejected()).extracting(PlanPipeline.RejectedPlace::reason)
+                .containsExactly(RejectReason.DUPLICATE_RETAINED, RejectReason.DUPLICATE_RETAINED);
+        assertThat(r.rejected()).extracting(PlanPipeline.RejectedPlace::dayIndex).containsExactly(1, 2);
+        ScheduledPlan plan = r.options().get(0).plan();
+        assertThat(plan.days().get(0).activities()).extracting(a -> a.place().id())
+                .containsExactly(place("0205"), place("0201"));
+        assertThat(plan.days().get(1).activities()).extracting(a -> a.place().id()).containsExactly(place("0204"));
+    }
+
+    @Test
+    void cost_includesTicketOfRetainedActivity() {
+        RetainedActivity pinned = retained(1, "0206", "14:00", "16:00", true, false);
+        PlannerModel withRetained = req -> oneOption(day(1, List.of(place("0205")), List.of()),
+                day(2, List.of(place("0204")), List.of()));
+        PlannerModel allByAi = req -> oneOption(day(1, List.of(place("0206"), place("0205")), List.of()),
+                day(2, List.of(place("0204")), List.of()));
+
+        GeneratedOption a = pipeline(withRetained)
+                .run(withRetained(input(9_000_000L, 2, DA_NANG), pinned), s -> { }, ids()).options().get(0);
+        GeneratedOption b = pipeline(allByAi).run(input(9_000_000L, 2, DA_NANG), s -> { }, ids()).options().get(0);
+
+        assertThat(tickets(a)).isPositive().isEqualTo(tickets(b));
+    }
+
+    @Test
+    void retainedOutsideTripDates_noOption_aiNotCalled() {
+        PlannerModel model = mock(PlannerModel.class);
+
+        PlanGenerationException e = catchThrowableOfType(PlanGenerationException.class, () -> pipeline(model)
+                .run(withRetained(input(9_000_000L, 2, DA_NANG), retained(3, "0201", "09:00", "09:45", true, false)),
+                        s -> { }, ids()));
+
+        assertThat(e.failure()).isEqualTo(Failure.NO_OPTION);
+        org.mockito.Mockito.verifyNoInteractions(model);
+    }
+
+    @Test
+    void retainedPlaceNotInTripData_noOption_aiNotCalled() {
+        PlannerModel model = mock(PlannerModel.class);
+        // …0301 thuộc Hội An, chuyến đi chỉ còn Đà Nẵng.
+        PlanGenerationException e = catchThrowableOfType(PlanGenerationException.class, () -> pipeline(model)
+                .run(withRetained(input(9_000_000L, 2, DA_NANG), retained(1, "0301", "09:00", "09:45", true, false)),
+                        s -> { }, ids()));
+
+        assertThat(e.failure()).isEqualTo(Failure.NO_OPTION);
+        org.mockito.Mockito.verifyNoInteractions(model);
+    }
+
+    @Test
+    void noSplitSatisfiesRetained_noOption_aiNotCalled() {
+        PlannerModel model = mock(PlannerModel.class);
+        // Thứ tự [Hội An, Đà Nẵng], 3 ngày: Đà Nẵng ở ngày 1 ⇒ Hội An không còn ngày nào đứng trước.
+        PlanGenerationException e = catchThrowableOfType(PlanGenerationException.class, () -> pipeline(model)
+                .run(withRetained(input(9_000_000L, 3, HOI_AN, DA_NANG), retained(1, "0201", "09:00", "09:45", true,
+                        false)), s -> { }, ids()));
+
+        assertThat(e.failure()).isEqualTo(Failure.NO_OPTION);
+        org.mockito.Mockito.verifyNoInteractions(model);
+    }
+
+    @Test
+    void newDestinationOrder_retainedDayKeepsItsDestination() {
+        // Thứ tự mới [Hội An, Đà Nẵng], 3 ngày; hoạt động Đà Nẵng ở ngày 2 ⇒ ngày 1 Hội An, ngày 2–3 Đà Nẵng.
+        PipelineResult r = pipeline(new MockPlannerModel()).run(withRetained(input(9_000_000L, 3, HOI_AN, DA_NANG),
+                retained(2, "0201", "14:00", "14:45", true, false)), s -> { }, ids());
+
+        assertThat(r.options()).isNotEmpty().allSatisfy(o -> assertThat(o.plan().days())
+                .extracting(ScheduledPlan.Day::destinationId).containsExactly(HOI_AN, DA_NANG, DA_NANG));
+    }
+
+    @Test
+    void noRetained_behavesAsInitial() {
+        PipelineResult plain = pipeline(new MockPlannerModel()).run(input(9_000_000L, 2, DA_NANG), s -> { }, ids());
+        PipelineResult empty = pipeline(new MockPlannerModel())
+                .run(withRetained(input(9_000_000L, 2, DA_NANG)), s -> { }, ids());
+
+        assertThat(empty.options()).extracting(o -> o.plan()).isEqualTo(plain.options().stream().map(o -> o.plan())
+                .toList());
+    }
+
+    @Test
+    void optionsIdenticalAfterDroppingRetainedDuplicates_keptOnce() {
+        // Review: hai phương án AI khác nhau chỉ ở địa điểm trùng hoạt động giữ lại ⇒ sau khi lọc giống hệt ⇒ giữ một
+        // (BRULE-ATP-10).
+        RetainedActivity pinned = retained(1, "0201", "14:00", "14:45", true, false);
+        PlannerModel model = req -> new PlannerResponse(List.of(
+                new OptionChoice(List.of(day(1, List.of(place("0201"), place("0205")), List.of()),
+                        day(2, List.of(place("0204")), List.of()))),
+                new OptionChoice(List.of(day(1, List.of(place("0205")), List.of()),
+                        day(2, List.of(place("0204")), List.of())))));
+
+        PipelineResult r = pipeline(model).run(withRetained(input(9_000_000L, 2, DA_NANG), pinned), s -> { }, ids());
+
+        assertThat(r.options()).hasSize(1);
     }
 }

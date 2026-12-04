@@ -56,8 +56,8 @@ public class PlanOptionSnapshotFactory {
                 act.put("startTime", a.startTime().format(HH_MM));
                 act.put("endTime", a.endTime().format(HH_MM));
                 act.put("place", PlaceResponse.from(places.get(a.place().id())));
-                act.put("isPinned", false);
-                act.put("isManuallyEdited", false);
+                act.put("isPinned", a.pinned()); // hoạt động giữ lại khi tạo lại mang cờ của nó (TASK-023)
+                act.put("isManuallyEdited", a.manuallyEdited());
                 List<Object> ws = new ArrayList<>();
                 for (PlanValidator.Warning w : warnings.getOrDefault(a.id(), List.of())) {
                     Map<String, Object> m = new LinkedHashMap<>();
