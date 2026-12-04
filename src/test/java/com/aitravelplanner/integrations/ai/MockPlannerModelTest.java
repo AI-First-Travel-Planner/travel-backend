@@ -7,6 +7,7 @@ import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerModelException;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerRequest;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
+import com.aitravelplanner.integrations.ai.PlannerModel.Retained;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +21,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** TASK-011 · FR-T011-2 · AC-AI-01.2 · kịch bản mock theo {@code budgetVnd} (§6). */
+/** TASK-011 · FR-T011-2 · AC-AI-01.2 · kịch bản mock theo {@code budgetVnd} (§6) · TASK-024 FR-T024-4. */
 class MockPlannerModelTest {
 
     static final UUID DA_NANG = UUID.fromString("01900000-0000-7000-8000-000000000002");
@@ -102,5 +103,48 @@ class MockPlannerModelTest {
     @Test
     void budget1000005_twoOptions() {
         assertThat(model.plan(request(1_000_005L, 2)).options()).hasSize(2);
+    }
+
+    static PlannerRequest withRetained(PlannerRequest r, List<Retained> retained) {
+        return new PlannerRequest(r.destinations(), r.startDate(), r.endDate(), r.calendarDays(), r.days(),
+                r.budgetVnd(), r.travelerCount(), r.interests(), r.usePopularPlaces(), r.transportMode(),
+                r.candidates(), retained);
+    }
+
+    static Retained retained(int dayIndex, int n, int startHour) {
+        return new Retained(dayIndex, START.plusDays(dayIndex - 1L), place(n), LocalTime.of(startHour, 0),
+                LocalTime.of(startHour + 1, 0));
+    }
+
+    // TC-7
+    @Test
+    void retained_placeNeverPicked_dayWithOneRetainedTakesTwo() {
+        PlannerResponse r = model.plan(withRetained(request(9_000_000L, 2), List.of(retained(1, 1, 9))));
+
+        assertThat(r.options()).hasSize(3).allSatisfy(o -> {
+            assertThat(flatten(o.days().get(0))).hasSize(2).doesNotContain(place(1));
+            assertThat(flatten(o.days().get(1))).hasSize(3).doesNotContain(place(1));
+        });
+    }
+
+    // TC-8
+    @Test
+    void dayWithThreeRetained_allSessionsEmpty() {
+        PlannerResponse r = model.plan(withRetained(request(9_000_000L, 2),
+                List.of(retained(2, 1, 9), retained(2, 2, 11), retained(2, 3, 14))));
+
+        assertThat(r.options()).allSatisfy(o -> {
+            assertThat(flatten(o.days().get(1))).isEmpty();
+            assertThat(flatten(o.days().get(0))).hasSize(3).doesNotContain(place(1), place(2), place(3));
+        });
+    }
+
+    // TC-9
+    @Test
+    void emptyRetained_sameAsBefore() {
+        PlannerRequest before = request(9_000_000L, 3);
+
+        assertThat(before.retained()).isEmpty();
+        assertThat(model.plan(withRetained(before, List.of()))).isEqualTo(model.plan(before));
     }
 }

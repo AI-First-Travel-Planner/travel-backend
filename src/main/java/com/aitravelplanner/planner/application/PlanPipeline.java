@@ -209,7 +209,21 @@ public class PlanPipeline {
         List<Candidate> list = candidates.values().stream().map(PlanPipeline::candidate).toList();
         return new PlannerRequest(destinations, input.startDate(), input.endDate(), input.calendarDays(), days,
                 input.budgetVnd(), input.travelerCountUsed(), input.interests(), input.usePopularPlaces(),
-                input.transportMode(), list);
+                input.transportMode(), list, retained(input));
+    }
+
+    /**
+     * Hoạt động giữ lại gửi AI (TASK-024 FR-T024-1): {@code dayIndex} theo ngày lịch trên chuyến đi hiện tại, sắp theo
+     * ngày rồi giờ bắt đầu. Chỉ gọi sau {@link #splitDays}, khi mọi ngày đã nằm trong chuyến đi.
+     */
+    private static List<PlannerModel.Retained> retained(PlanningInput input) {
+        return input.retained().stream()
+                .sorted(Comparator.comparing(RetainedActivity::date).thenComparing(RetainedActivity::startTime)
+                        .thenComparing(RetainedActivity::endTime))
+                .map(r -> new PlannerModel.Retained(
+                        (int) ChronoUnit.DAYS.between(input.startDate(), r.date()) + 1, r.date(), r.placeId(),
+                        r.startTime(), r.endTime()))
+                .toList();
     }
 
     private static Candidate candidate(Place p) {

@@ -5,14 +5,19 @@ import com.aitravelplanner.place.domain.Place.PlaceType;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
  * Bản mock tất định của {@link PlannerModel} (ADR-E07; TASK-011 §6). Chọn kịch bản theo {@code budgetVnd}; mặc định
  * phương án {@code k} lấy địa điểm tham quan của điểm đến theo id tăng dần, xoay vòng từ vị trí {@code k − 1},
  * mỗi ngày tối đa 2 sáng + 1 chiều. Chỉ dùng ID trong {@code candidates}. Không dùng ở prod.
+ * <p>Tạo lại (TASK-024 FR-T024-4): bỏ địa điểm của {@code retained} khỏi mọi ngày; ngày có {@code r} hoạt động giữ
+ * lại chọn tối đa {@code max(0, 3 − r)} địa điểm. {@code retained = []} ⇒ như trên. Mock không tính giờ trống: hoạt
+ * động giữ lại dài có thể khiến địa điểm mock chọn không có chỗ xếp.
  */
 public class MockPlannerModel implements PlannerModel {
 
@@ -35,9 +40,15 @@ public class MockPlannerModel implements PlannerModel {
         }
         int optionCount = request.budgetVnd() == TWO_OPTIONS ? 2 : 3;
 
+        Set<UUID> retainedPlaces = new HashSet<>();
+        Map<Integer, Integer> retainedPerDay = new HashMap<>();
+        for (Retained r : request.retained()) {
+            retainedPlaces.add(r.placeId());
+            retainedPerDay.merge(r.dayIndex(), 1, Integer::sum);
+        }
         Map<UUID, List<UUID>> attractions = new HashMap<>();
         for (Candidate c : request.candidates()) {
-            if (c.type() == PlaceType.ATTRACTION) {
+            if (c.type() == PlaceType.ATTRACTION && !retainedPlaces.contains(c.id())) {
                 attractions.computeIfAbsent(c.destinationId(), k -> new ArrayList<>()).add(c.id());
             }
         }
@@ -51,7 +62,9 @@ public class MockPlannerModel implements PlannerModel {
                 List<UUID> pool = attractions.getOrDefault(day.destinationId(), List.of());
                 int start = cursor.getOrDefault(day.destinationId(), k - 1);
                 List<UUID> picked = new ArrayList<>();
-                int take = Math.min(PER_DAY_MORNING + PER_DAY_AFTERNOON, pool.size());
+                int perDay = Math.max(0, PER_DAY_MORNING + PER_DAY_AFTERNOON
+                        - retainedPerDay.getOrDefault(day.dayIndex(), 0));
+                int take = Math.min(perDay, pool.size());
                 for (int i = 0; i < take; i++) {
                     picked.add(pool.get((start + i) % pool.size()));
                 }

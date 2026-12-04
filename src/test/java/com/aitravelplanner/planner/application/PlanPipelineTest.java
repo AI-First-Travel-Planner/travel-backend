@@ -7,6 +7,7 @@ import com.aitravelplanner.integrations.ai.PlannerModel.OptionChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerModelException;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerRequest;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
+import com.aitravelplanner.integrations.ai.PlannerModel.Retained;
 import com.aitravelplanner.planner.application.PlanGenerationException.Failure;
 import com.aitravelplanner.planner.application.PlanPipeline.PipelineResult;
 import com.aitravelplanner.planner.application.PlanPipeline.RejectReason;
@@ -18,6 +19,7 @@ import com.aitravelplanner.planner.domain.ScheduledPlan;
 import com.aitravelplanner.costing.domain.CostEstimate;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -25,6 +27,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.aitravelplanner.planner.application.PipelineFixtures.DA_NANG;
 import static com.aitravelplanner.planner.application.PipelineFixtures.HOI_AN;
+import static com.aitravelplanner.planner.application.PipelineFixtures.TUESDAY;
 import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
 import static com.aitravelplanner.planner.application.PipelineFixtures.place;
@@ -342,5 +345,53 @@ class PlanPipelineTest {
         PipelineResult r = pipeline(model).run(withRetained(input(9_000_000L, 2, DA_NANG), pinned), s -> { }, ids());
 
         assertThat(r.options()).hasSize(1);
+    }
+
+    /** Model ghi lại request gửi AI rồi trả như mock. */
+    static PlannerModel capturing(List<PlannerRequest> seen) {
+        MockPlannerModel real = new MockPlannerModel();
+        return req -> {
+            seen.add(req);
+            return real.plan(req);
+        };
+    }
+
+    // TASK-024 TC-1
+    @Test
+    void requestSentToAi_carriesRetained_byDayThenStart() {
+        List<PlannerRequest> seen = new ArrayList<>();
+
+        pipeline(capturing(seen)).run(withRetained(input(9_000_000L, 3, DA_NANG),
+                retained(3, "0204", "09:00", "10:30", false, true),
+                retained(2, "0201", "10:00", "11:00", true, false)), s -> { }, ids());
+
+        assertThat(seen).hasSize(1);
+        assertThat(seen.get(0).retained()).containsExactly(
+                new Retained(2, TUESDAY.plusDays(1), place("0201"), LocalTime.of(10, 0), LocalTime.of(11, 0)),
+                new Retained(3, TUESDAY.plusDays(2), place("0204"), LocalTime.of(9, 0), LocalTime.of(10, 30)));
+    }
+
+    // TASK-024 TC-2
+    @Test
+    void requestSentToAi_retainedDayIndexFollowsNewSplit() {
+        List<PlannerRequest> seen = new ArrayList<>();
+
+        pipeline(capturing(seen)).run(withRetained(input(9_000_000L, 3, HOI_AN, DA_NANG),
+                retained(2, "0201", "14:00", "14:45", true, false)), s -> { }, ids());
+
+        Retained r = seen.get(0).retained().get(0);
+        assertThat(r.dayIndex()).isEqualTo(2);
+        assertThat(r.date()).isEqualTo(TUESDAY.plusDays(1));
+        assertThat(seen.get(0).days().get(r.dayIndex() - 1).destinationId()).isEqualTo(DA_NANG);
+    }
+
+    // TASK-024 TC-3
+    @Test
+    void requestSentToAi_noRetained_emptyList() {
+        List<PlannerRequest> seen = new ArrayList<>();
+
+        pipeline(capturing(seen)).run(input(9_000_000L, 2, DA_NANG), s -> { }, ids());
+
+        assertThat(seen.get(0).retained()).isEmpty();
     }
 }

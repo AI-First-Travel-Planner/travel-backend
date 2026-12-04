@@ -117,7 +117,7 @@ class PlanPipelineEvalTest {
                 .doesNotContainIgnoringCase("account").doesNotContain("\"age\"").doesNotContain("travelStyle");
         assertThat(JSON.readTree(json).fieldNames()).toIterable().containsExactlyInAnyOrder(
                 "destinations", "startDate", "endDate", "calendarDays", "days", "budgetVnd", "travelerCount",
-                "interests", "usePopularPlaces", "transportMode", "candidates");
+                "interests", "usePopularPlaces", "transportMode", "candidates", "retained");
     }
 
     /**
@@ -143,6 +143,52 @@ class PlanPipelineEvalTest {
             assertThat(all).extracting(a -> a.place().id()).doesNotContain(FOREIGN);
             assertThat(all).filteredOn(a -> a.place().id().equals(pinned.placeId())).hasSize(1);
             assertThat(all).filteredOn(a -> a.place().id().equals(edited.placeId())).hasSize(1);
+        });
+    }
+
+    /**
+     * TASK-024 TC-10 (rule 07, EVAL-02): đầu ra AI làm đúng prompt v5 ({@code eval-regenerate.json}) ⇒ 3 phương án
+     * hợp lệ, mỗi phương án còn nguyên hoạt động giữ lại, không địa điểm nào bị loại vì trùng.
+     */
+    @Test
+    void evalRegenerate_aiFollowsV5_threeValidOptions_noDuplicateRejected() throws IOException {
+        PlannerResponse v5 = JSON.readValue(Path.of("evals/fixtures/planner/eval-regenerate.json").toFile(),
+                PlannerResponse.class);
+        var pinned = retained(1, "0201", "09:00", "09:45", true, false);
+        PlanningInput in = input(9_000_000L, 2, DA_NANG).withRetained(java.util.List.of(pinned));
+
+        PipelineResult r = new PlanPipeline(placeService(), req -> v5, 15).run(in, s -> { }, ids());
+
+        assertThat(r.rejected()).extracting(PlanPipeline.RejectedPlace::reason)
+                .doesNotContain(RejectReason.DUPLICATE_RETAINED);
+        assertThat(r.options()).hasSize(3).allSatisfy(o -> {
+            assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
+            var all = o.plan().days().stream().flatMap(d -> d.activities().stream()).toList();
+            assertThat(all).filteredOn(pinned::matches).hasSize(1);
+            assertThat(all).filteredOn(a -> a.place().id().equals(pinned.placeId())).hasSize(1);
+        });
+    }
+
+    /**
+     * TASK-024 TC-11 (rule 07): mock biết hoạt động giữ lại ⇒ không chọn lại địa điểm đã giữ, không còn lý do
+     * {@code DUPLICATE_RETAINED}; mọi phương án còn nguyên hai hoạt động giữ lại và có địa điểm AI chọn.
+     */
+    @Test
+    void evalRegenerate_mockAwareOfRetained_noDuplicateRejected() {
+        var pinned = retained(1, "0201", "09:00", "09:45", true, false);
+        var edited = retained(2, "0204", "14:00", "15:30", false, true);
+        PlanningInput in = input(9_000_000L, 2, DA_NANG).withRetained(java.util.List.of(pinned, edited));
+
+        PipelineResult r = new PlanPipeline(placeService(), new com.aitravelplanner.integrations.ai.MockPlannerModel(),
+                15).run(in, s -> { }, ids());
+
+        assertThat(r.rejected()).extracting(PlanPipeline.RejectedPlace::reason)
+                .doesNotContain(RejectReason.DUPLICATE_RETAINED);
+        assertThat(r.options()).isNotEmpty().allSatisfy(o -> {
+            var all = o.plan().days().stream().flatMap(d -> d.activities().stream()).toList();
+            assertThat(all).filteredOn(pinned::matches).hasSize(1);
+            assertThat(all).filteredOn(edited::matches).hasSize(1);
+            assertThat(all).filteredOn(a -> !a.isRetained()).isNotEmpty();
         });
     }
 }

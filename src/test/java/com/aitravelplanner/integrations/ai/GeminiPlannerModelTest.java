@@ -8,6 +8,7 @@ import com.aitravelplanner.integrations.ai.PlannerModel.Destination;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerModelException;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerRequest;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
+import com.aitravelplanner.integrations.ai.PlannerModel.Retained;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -121,7 +122,8 @@ class GeminiPlannerModelTest {
                         new Day(2, LocalDate.of(2026, 12, 9), DA_NANG, null, null)),
                 9_000_000L, 2, List.of(Interest.NATURE), false, TransportMode.MOTORBIKE,
                 List.of(new Candidate(PLACE, DA_NANG, PLACE_NAME, PlaceType.ATTRACTION, List.of(Interest.NATURE), null,
-                        45, null)));
+                        45, null)),
+                List.of(new Retained(1, LocalDate.of(2026, 12, 8), PLACE, LocalTime.of(9, 0), LocalTime.of(9, 45))));
     }
 
     static String envelope(String text, String finishReason) throws IOException {
@@ -172,7 +174,15 @@ class GeminiPlannerModelTest {
         JsonNode data = JSON.readTree(body.at("/contents/0/parts/0/text").asText());
         assertThat(data.fieldNames()).toIterable().containsExactlyInAnyOrder("destinations", "startDate", "endDate",
                 "calendarDays", "days", "budgetVnd", "travelerCount", "interests", "usePopularPlaces", "transportMode",
-                "candidates");
+                "candidates", "retained");
+        assertThat(data.at("/retained").size()).isEqualTo(1);
+        assertThat(data.at("/retained/0").fieldNames()).toIterable().containsExactlyInAnyOrder("dayIndex", "date",
+                "placeId", "startTime", "endTime");
+        assertThat(data.at("/retained/0/dayIndex").asInt()).isEqualTo(1);
+        assertThat(data.at("/retained/0/date").asText()).isEqualTo("2026-12-08");
+        assertThat(data.at("/retained/0/placeId").asText()).isEqualTo(PLACE.toString());
+        assertThat(data.at("/retained/0/startTime").asText()).isEqualTo("09:00");
+        assertThat(data.at("/retained/0/endTime").asText()).isEqualTo("09:45");
         assertThat(data.at("/startDate").asText()).isEqualTo("2026-12-08");
         assertThat(data.at("/days/1/windowStart").isNull()).isTrue();
         assertThat(data.at("/candidates/0/name").asText()).isEqualTo(PLACE_NAME);
@@ -393,7 +403,8 @@ class GeminiPlannerModelTest {
 
         plan();
 
-        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v3");
+        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v5").doesNotContain("\"retained\"")
+                .doesNotContain(PLACE_NAME);
     }
 
     @Test
@@ -412,7 +423,16 @@ class GeminiPlannerModelTest {
     void promptFile_hasVersion() {
         PlannerPrompt prompt = PlannerPrompt.load(GeminiPlannerModel.PROMPT);
 
-        assertThat(prompt.version()).isEqualTo("v3");
-        assertThat(prompt.instruction()).doesNotStartWith("---").contains("candidates");
+        assertThat(prompt.version()).isEqualTo("v5");
+        assertThat(prompt.instruction()).doesNotStartWith("---").contains("candidates").contains("retained");
+    }
+
+    @Test
+    void promptFile_pinsModel() throws IOException {
+        try (var in = GeminiPlannerModel.class.getResourceAsStream("/" + GeminiPlannerModel.PROMPT)) {
+            assertThat(in).isNotNull();
+            String raw = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v5");
+        }
     }
 }

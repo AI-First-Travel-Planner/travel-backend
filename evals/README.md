@@ -13,5 +13,6 @@ Bộ đánh giá AI của afp-backend (rule 07).
 Đầu ra AI cố định theo schema `PlannerResponse` (`TASK-011` §5.2), dùng thay lời gọi AI trong eval.
 
 - `planner/eval-foreign-id.json` — chuyến 2 ngày Đà Nẵng (địa điểm mock TASK-008), có ID lạ và cờ hợp lệ AI tự báo.
+- `planner/eval-regenerate.json` — chuyến tạo lại 2 ngày Đà Nẵng, giữ lại `…0e0201` ngày 1 09:00–09:45; đầu ra làm đúng prompt v5 (không chọn lại địa điểm giữ lại, 3 phương án khác nhau). TASK-024.
 
 Thêm fixture: một file một kịch bản, ghi mục đích ở `_comment`, dùng ID của `MockPlaceSource` (`01900000-0000-7000-8000-0000000e{DD}{SS}`).
