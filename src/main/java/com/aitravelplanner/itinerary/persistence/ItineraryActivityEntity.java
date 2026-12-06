@@ -67,6 +67,22 @@ public class ItineraryActivityEntity implements Persistable<UUID> {
         return e;
     }
 
+    /** Sửa tay (TASK-025): đặt ngày, địa điểm, giờ; {@code manuallyEdited} do bộ kiểm tính. */
+    public void edit(UUID dayId, UUID placeId, LocalTime start, LocalTime end, boolean manuallyEdited, Instant now) {
+        this.dayId = dayId;
+        this.placeId = placeId;
+        this.startTime = start;
+        this.endTime = end;
+        this.manuallyEdited = manuallyEdited;
+        this.updatedAt = now;
+    }
+
+    /** Đặt cờ cố định; không tính là sửa tay ({@code itinerary-api.md} §2.9). */
+    public void pin(boolean pinned, Instant now) {
+        this.pinned = pinned;
+        this.updatedAt = now;
+    }
+
     public UUID getDayId() {
         return dayId;
     }

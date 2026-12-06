@@ -240,6 +240,26 @@ class ItineraryEditIT {
         return amounts.get(0);
     }
 
+    // AC-T025-8 qua HTTP: isPinned được đọc từ body, không tính là sửa tay; vắng ⇒ giữ
+    @Test
+    void isPinnedInBody_pinsWithoutManualEdit_absentKeepsPin() throws Exception {
+        Saved s = saved();
+
+        MockHttpServletResponse pinned = put(s, 1, List.of(s.sameA()),
+                List.of(activity(s.b().id(), P02, "09:00", "10:00", true)));
+        MockHttpServletResponse kept = put(s, 2, List.of(s.sameA()),
+                List.of(activity(s.b().id(), P02, "11:00", "12:00")));
+
+        assertThat(pinned.getStatus()).isEqualTo(200);
+        Map<String, Object> b = activityOf(pinned.getContentAsString(), s.b().id());
+        assertThat(b.get("isPinned")).isEqualTo(true);
+        assertThat(b.get("isManuallyEdited")).isEqualTo(false);
+        assertThat(kept.getStatus()).isEqualTo(200);
+        Map<String, Object> after = activityOf(kept.getContentAsString(), s.b().id());
+        assertThat(after.get("isPinned")).isEqualTo(true);
+        assertThat(after.get("isManuallyEdited")).isEqualTo(true);
+    }
+
     // TC-20 · AC-T025-10
     @Test
     void activityLeftOut_deleted() throws Exception {

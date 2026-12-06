@@ -34,6 +34,8 @@ public final class ApiPaths {
     public static final String ITINERARY = APP_V1 + "/itinerary";
     public static final String ITINERARY_TRIP_ITINERARY = ITINERARY + "/trips/{tripId}/itinerary";
     public static final String ITINERARY_TRIP_SELECTION = ITINERARY_TRIP_ITINERARY + "/selection";
+    public static final String ITINERARY_TRIP_ACTIVITIES = ITINERARY_TRIP_ITINERARY + "/activities";
+    public static final String ITINERARY_TRIP_ACTIVITY = ITINERARY_TRIP_ACTIVITIES + "/{activityId}";
 
     private ApiPaths() {
     }

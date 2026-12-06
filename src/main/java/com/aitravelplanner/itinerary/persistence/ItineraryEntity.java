@@ -82,6 +82,12 @@ public class ItineraryEntity implements Persistable<UUID> {
         this.updatedAt = now;
     }
 
+    /** Lưu sửa tay hoặc đổi cờ cố định (TASK-025, TASK-027): {@code version} + 1. Gọi khi đang giữ khoá chuyến đi. */
+    public void markEdited(Instant now) {
+        this.version = this.version + 1;
+        this.updatedAt = now;
+    }
+
     public UUID getTripId() {
         return tripId;
     }

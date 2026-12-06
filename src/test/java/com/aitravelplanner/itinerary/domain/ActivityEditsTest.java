@@ -236,6 +236,14 @@ class ActivityEditsTest {
     }
 
     @Test
+    void nullPlaceId_placeNotAllowed_notException() {
+        List<FieldErrorItem> errs = errors(run(current(), days(List.of(sameA(), act(null, null, "11:00", "12:00")),
+                List.of(sameB()))));
+
+        assertThat(errs).extracting(FieldErrorItem::code).containsExactly("ITINERARY_PLACE_NOT_ALLOWED");
+    }
+
+    @Test
     void unchangedRequest_emptyPlan() {
         Plan p = plan(run(current(), days(List.of(sameA()), List.of(sameB()))));
 

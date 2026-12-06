@@ -1,0 +1,24 @@
+# 2026-12-06 · TASK-025 · Lưu sửa tay lịch trình (CH-025 1/3)
+
+- Spec: FRS TASK-025 (travel-spec `7a6b99a`, PR travel-spec #41), ghim ở commit `chore(specs)` đầu nhánh. Contract `itinerary-api.md` v0.4 §2.8, §4.1 — không đổi.
+- Nhánh: `backend/feat/task-025-manual-edit`, cắt từ `main` `2afc676`.
+- Ghi nhận: Bình duyệt tách chain CH-025 và phiếu ngày 05/12/2026 ("ok"); tên file journal giữ đúng §12 của phiếu (ngày viết phiếu), làm ngày 06/12/2026.
+- Việc đã làm:
+  - `PUT /api/app/v1/itinerary/trips/{tripId}/itinerary/activities`: `ItineraryController` → `ItineraryEditService` (một giao dịch: `lockForPlanning` → `ITINERARY_NOT_FOUND` → so `version`, lệch ⇒ `409` + `details.currentVersion` → kiểm nội dung → ghi → `version` + 1).
+  - `itinerary/domain/ActivityEdits` (hàm thuần): kiểm tập ngày, `HH:mm`, giờ bắt đầu/kết thúc, `id` lạ, `id` lặp, địa điểm được phép (chỉ hoạt động mới hoặc đổi địa điểm, theo điểm đến hiện tại của chuyến đi); gom đủ `fieldErrors`; ra danh sách sửa, thêm, xoá. `isManuallyEdited` bật khi đổi ngày, giờ hoặc địa điểm; `isPinned` vắng ⇒ giữ, có ⇒ đặt, không tính là sửa tay.
+  - Nền cho chain: 8 mã `ITINERARY_*` trong `ErrorCode`; `ApiPaths.ITINERARY_TRIP_ACTIVITIES`, `ITINERARY_TRIP_ACTIVITY`; `ItineraryEntity.markEdited`; `ItineraryActivityEntity.edit`, `pin`; `ItineraryService.view` mở cho package.
+  - Response dựng bằng cùng `view` của `GET …/itinerary` ⇒ cảnh báo và chi phí tính lại lúc đọc.
+- Quyết định tạm theo phiếu:
+  - ⏳ CQ-IT-02: giờ bắt đầu bằng giờ kết thúc ⇒ `ITINERARY_ACTIVITY_TIME_INVALID` (CSDL có `CHECK (end_time > start_time)`).
+  - ⏳ CQ-IT-03: thứ tự theo `startTime`; thứ tự mảng request không lưu.
+  - Chặng nội thành (AC-BE-38.6 phần chặng, 39.5): chưa có FR-BE-29, không tính lại.
+- Lệch phiếu (Type B, sửa spec ở PR riêng): TC-14 ghi "cả hai có `time_overlap` trỏ nhau", nhưng contract §2.8 (đứng trên TASK trong thứ tự nguồn) và `ActivityWarnings` hiện có chỉ gắn `time_overlap` lên hoạt động bắt đầu sau, trỏ hoạt động trước. Test viết theo contract; không đổi `ActivityWarnings`.
+- Thứ tự: `chore(specs)` → `test(TASK-025)` (đỏ: chưa biên dịch được vì chưa có `ActivityEdits`, `ApiPaths.ITINERARY_TRIP_ACTIVITIES`) → `feat(TASK-025)`.
+- Review (`/code-review` medium), xử lý:
+  - `isPinned` trong DTO thêm `@JsonProperty("isPinned")` như các DTO khác, và thêm IT `isPinnedInBody_pinsWithoutManualEdit_absentKeepsPin` (ghim qua HTTP, vắng giữ cờ).
+  - `placeId = null` ⇒ `ITINERARY_PLACE_NOT_ALLOWED` thay vì ném lỗi (thêm unit test); DTO vẫn chặn trước bằng `@NotNull`.
+  - Dựng response bằng chuyến đi đã khoá, bỏ lần đọc lại chuyến đi.
+  - Địa điểm từ "gợi ý chưa xếp giờ": thuộc TASK-026, giữ nguyên.
+  - Hai test thêm sau commit `test(` vì review, nằm trong commit `feat(`.
+- Rà giao dịch: chết giữa chừng ⇒ một giao dịch, rollback cả (TC-16 kiểm lịch trình không đổi); chồng request ⇒ khoá dòng chuyến đi + `version` (TC-17 hai lần cùng `version` ⇒ lần hai `409`); ghi lỗi ⇒ CHECK của CSDL không thể chạm vì bộ kiểm đã chặn trước.
+- Bằng chứng: `./gradlew build` xanh: 72 suite, 596 test, 0 lỗi, 0 bỏ qua (Docker Desktop phải chạy cho Testcontainers).
