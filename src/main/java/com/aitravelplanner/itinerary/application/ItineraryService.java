@@ -157,8 +157,11 @@ public class ItineraryService {
         legs.saveAllAndFlush(legRows);
     }
 
-    /** Ghép lịch trình đã lưu với dữ liệu địa điểm, cảnh báo, chi phí theo chuyến đi hiện tại (FR-T016-4). */
-    private ItineraryView view(Trip trip, ItineraryEntity itinerary, AccountRef account) {
+    /**
+     * Ghép lịch trình đã lưu với dữ liệu địa điểm, cảnh báo, chi phí theo chuyến đi hiện tại (FR-T016-4). Mở cho
+     * package: sửa tay (TASK-025) và ghim (TASK-027) trả cùng shape với {@code GET …/itinerary}.
+     */
+    ItineraryView view(Trip trip, ItineraryEntity itinerary, AccountRef account) {
         List<ItineraryDayEntity> dayRows = days.findByItineraryIdOrderByDayIndexAsc(itinerary.getId());
         List<UUID> dayIds = dayRows.stream().map(ItineraryDayEntity::getId).toList();
         Map<UUID, List<ItineraryActivityEntity>> actsByDay = new HashMap<>();

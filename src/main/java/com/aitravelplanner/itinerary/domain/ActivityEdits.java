@@ -1,0 +1,165 @@
+package com.aitravelplanner.itinerary.domain;
+
+import com.aitravelplanner.common.api.ErrorCode;
+import com.aitravelplanner.common.api.FieldErrorItem;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+/**
+ * Kiểm và tính thay đổi của một lần lưu sửa tay lịch trình ({@code itinerary-api.md} §2.8, TASK-025) — hàm thuần.
+ * Request là danh sách đầy đủ hoạt động của mọi ngày: hoạt động vắng mặt bị xoá. Mọi lỗi được gom lại; có lỗi thì
+ * không có thay đổi nào.
+ */
+public final class ActivityEdits {
+
+    /** {@code HH:mm}, 00:00 → 23:59, đúng hai chữ số mỗi phần. */
+    private static final Pattern HH_MM = Pattern.compile("([01]\\d|2[0-3]):[0-5]\\d");
+    private static final Pattern YYYY_MM_DD = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
+
+    private ActivityEdits() {
+    }
+
+    /** Hoạt động đang lưu. */
+    public record Current(UUID id, LocalDate date, UUID placeId, LocalTime start, LocalTime end, boolean pinned,
+                          boolean manuallyEdited) {
+    }
+
+    /** Một ngày của request; {@code date} giữ dạng chuỗi để báo đúng mã lỗi. */
+    public record InDay(String date, List<InActivity> activities) {
+    }
+
+    /** Một hoạt động của request; {@code id = null} ⇒ hoạt động mới; {@code isPinned = null} ⇒ giữ giá trị cũ. */
+    public record InActivity(UUID id, UUID placeId, String startTime, String endTime, Boolean isPinned) {
+    }
+
+    public sealed interface Result permits Invalid, Plan {
+    }
+
+    public record Invalid(List<FieldErrorItem> fieldErrors) implements Result {
+    }
+
+    /** Hoạt động có sẵn sau khi sửa (chỉ những hoạt động có thay đổi). */
+    public record Update(UUID id, LocalDate date, UUID placeId, LocalTime start, LocalTime end, boolean pinned,
+                         boolean manuallyEdited) {
+    }
+
+    /** Hoạt động mới; luôn là sửa tay. */
+    public record Create(LocalDate date, UUID placeId, LocalTime start, LocalTime end, boolean pinned) {
+    }
+
+    public record Plan(List<Update> updates, List<Create> creates, Set<UUID> deletes) implements Result {
+    }
+
+    /**
+     * @param current         hoạt động đang lưu của lịch trình
+     * @param itineraryDates  tập ngày của lịch trình
+     * @param allowedPlaceIds địa điểm được phép cho hoạt động mới hoặc đổi địa điểm (FR-T025-3)
+     * @param days            request
+     */
+    public static Result evaluate(List<Current> current, List<LocalDate> itineraryDates, Set<UUID> allowedPlaceIds,
+                                  List<InDay> days) {
+        Map<UUID, Current> byId = new HashMap<>();
+        current.forEach(c -> byId.put(c.id(), c));
+        List<FieldErrorItem> errors = new ArrayList<>();
+
+        List<LocalDate> dates = parseDates(days);
+        if (dates == null || dates.size() != new HashSet<>(dates).size()
+                || !new HashSet<>(dates).equals(new HashSet<>(itineraryDates))) {
+            errors.add(error("days", ErrorCode.ITINERARY_DAYS_MISMATCH));
+        }
+
+        Set<UUID> seen = new LinkedHashSet<>();
+        List<Update> updates = new ArrayList<>();
+        List<Create> creates = new ArrayList<>();
+        for (int d = 0; d < days.size(); d++) {
+            InDay day = days.get(d);
+            LocalDate date = dates == null ? null : dates.get(d);
+            for (int i = 0; i < day.activities().size(); i++) {
+                InActivity in = day.activities().get(i);
+                String at = "days[" + d + "].activities[" + i + "].";
+                Current old = null;
+                if (in.id() != null) {
+                    old = byId.get(in.id());
+                    if (old == null) {
+                        errors.add(error(at + "id", ErrorCode.ITINERARY_ACTIVITY_NOT_FOUND));
+                        continue;
+                    }
+                    if (!seen.add(in.id())) {
+                        errors.add(error(at + "id", ErrorCode.ITINERARY_ACTIVITY_DUPLICATED));
+                        continue;
+                    }
+                }
+                LocalTime start = time(in.startTime(), at + "startTime", errors);
+                LocalTime end = time(in.endTime(), at + "endTime", errors);
+                if (start != null && end != null && !start.isBefore(end)) {
+                    // ⏳ CQ-IT-02: bằng nhau cũng chặn (CHECK end_time > start_time, TASK-025 §6)
+                    errors.add(error(at + "startTime", ErrorCode.ITINERARY_ACTIVITY_TIME_INVALID));
+                }
+                boolean placeChanged = old == null || !old.placeId().equals(in.placeId());
+                if (placeChanged && (in.placeId() == null || !allowedPlaceIds.contains(in.placeId()))) {
+                    errors.add(error(at + "placeId", ErrorCode.ITINERARY_PLACE_NOT_ALLOWED));
+                }
+                if (!errors.isEmpty() || date == null) {
+                    continue;
+                }
+                if (old == null) {
+                    creates.add(new Create(date, in.placeId(), start, end, Boolean.TRUE.equals(in.isPinned())));
+                    continue;
+                }
+                boolean edited = !old.date().equals(date) || placeChanged || !old.start().equals(start)
+                        || !old.end().equals(end);
+                boolean pinned = in.isPinned() == null ? old.pinned() : in.isPinned();
+                if (edited || pinned != old.pinned()) {
+                    updates.add(new Update(old.id(), date, in.placeId(), start, end, pinned,
+                            old.manuallyEdited() || edited));
+                }
+            }
+        }
+        if (!errors.isEmpty()) {
+            return new Invalid(List.copyOf(errors));
+        }
+        Set<UUID> deletes = new LinkedHashSet<>();
+        current.stream().map(Current::id).filter(id -> !seen.contains(id)).forEach(deletes::add);
+        return new Plan(List.copyOf(updates), List.copyOf(creates), Set.copyOf(deletes));
+    }
+
+    /** {@code null} khi có ngày sai định dạng. */
+    private static List<LocalDate> parseDates(List<InDay> days) {
+        List<LocalDate> out = new ArrayList<>();
+        for (InDay day : days) {
+            if (day.date() == null || !YYYY_MM_DD.matcher(day.date()).matches()) {
+                return null;
+            }
+            try {
+                out.add(LocalDate.parse(day.date()));
+            } catch (DateTimeParseException e) {
+                return null;
+            }
+        }
+        return out;
+    }
+
+    private static LocalTime time(String value, String field, List<FieldErrorItem> errors) {
+        if (value == null || !HH_MM.matcher(value).matches()) {
+            errors.add(error(field, ErrorCode.ITINERARY_TIME_FORMAT_INVALID));
+            return null;
+        }
+        return LocalTime.parse(value);
+    }
+
+    private static FieldErrorItem error(String field, ErrorCode code) {
+        return new FieldErrorItem(field, code.name(), Objects.requireNonNull(code.messageVi()));
+    }
+}

@@ -17,6 +17,7 @@ import java.util.UUID;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Dựng chuyến đi, job {@code succeeded} và phương án chờ chọn cho IT của TASK-016. */
@@ -110,6 +111,32 @@ final class ItineraryTestSupport {
                 .header(IdempotencyInterceptor.HEADER, key)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body);
+    }
+
+    /** {@code PUT …/itinerary/activities} (TASK-025) với body JSON nguyên văn. */
+    static MockHttpServletRequestBuilder putActivities(String tripId, String token, String json) {
+        return authed(put(ApiPaths.ITINERARY_TRIP_ACTIVITIES, tripId), token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json);
+    }
+
+    /** Một hoạt động của body {@code PUT …/activities}; {@code id = null} ⇒ hoạt động mới. */
+    static String activity(Object id, String placeId, String start, String end) {
+        return "{\"id\":" + (id == null ? "null" : "\"" + id + "\"") + ",\"placeId\":\"" + placeId
+                + "\",\"startTime\":\"" + start + "\",\"endTime\":\"" + end + "\"}";
+    }
+
+    /** Như {@link #activity(Object, String, String, String)}, kèm {@code isPinned}. */
+    static String activity(Object id, String placeId, String start, String end, boolean pinned) {
+        String json = activity(id, placeId, start, end);
+        return json.substring(0, json.length() - 1) + ",\"isPinned\":" + pinned + "}";
+    }
+
+    /** Body {@code PUT …/activities} cho chuyến đi 2 ngày: mỗi tham số là danh sách hoạt động JSON của một ngày. */
+    static String activitiesBody(int version, List<String> day1, List<String> day2) {
+        return "{\"version\":" + version + ",\"days\":["
+                + "{\"date\":\"" + start() + "\",\"activities\":[" + String.join(",", day1) + "]},"
+                + "{\"date\":\"" + start().plusDays(1) + "\",\"activities\":[" + String.join(",", day2) + "]}]}";
     }
 
     static MockHttpServletRequestBuilder getItinerary(String tripId, String token) {
