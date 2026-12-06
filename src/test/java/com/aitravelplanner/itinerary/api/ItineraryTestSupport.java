@@ -70,6 +70,12 @@ final class ItineraryTestSupport {
 
     /** Chèn phương án {@code rank} vào job; trả id phương án. Bản chụp đúng shape {@code PlanOptionSnapshotFactory}. */
     static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts) {
+        return insertOption(jdbc, jobId, rank, kind, acts, List.of());
+    }
+
+    /** Như trên, kèm {@code unscheduledSuggestions} (mỗi phần tử là JSON từ {@link #suggestion}) — TASK-026. */
+    static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts,
+                             List<String> suggestions) {
         UUID id = UUID.randomUUID();
         StringBuilder days = new StringBuilder();
         for (int d = 1; d <= 2; d++) {
@@ -96,10 +102,18 @@ final class ItineraryTestSupport {
                     .append("],\"legs\":[],\"diningOptions\":[]}");
         }
         String snapshot = "{\"violations\":[],\"calendarDays\":2,\"timezone\":\"Asia/Ho_Chi_Minh\",\"days\":[" + days
-                + "],\"unscheduledSuggestions\":[],\"lodgingOptions\":[],\"costEstimate\":{}}";
+                + "],\"unscheduledSuggestions\":[" + String.join(",", suggestions)
+                + "],\"lodgingOptions\":[],\"costEstimate\":{}}";
         jdbc.update("INSERT INTO plan_option (id, job_id, rank, kind, snapshot, created_at) "
                 + "VALUES (?, ?, ?, ?, ?::jsonb, now())", id, jobId, rank, kind, snapshot);
         return id;
+    }
+
+    /** Một "gợi ý chưa xếp giờ" của bản chụp; {@code day} 1 hoặc 2 khi {@code no_time_slot}, {@code 0} ⇒ {@code date = null}. */
+    static String suggestion(String placeId, String reason, int day) {
+        String date = day == 0 ? "null" : "\"" + start().plusDays(day - 1L) + "\"";
+        return "{\"place\":{\"id\":\"" + placeId + "\",\"type\":\"attraction\"},\"reason\":\"" + reason
+                + "\",\"date\":" + date + "}";
     }
 
     static MockHttpServletRequestBuilder select(String tripId, String token, String key, Object jobId,
