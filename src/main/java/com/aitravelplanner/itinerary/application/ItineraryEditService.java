@@ -15,6 +15,10 @@ import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -26,13 +30,15 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 /**
- * Lưu chỉnh sửa thủ công lịch trình ({@code itinerary-api.md} §2.8, FR-BE-38, 39 — TASK-025). Một giao dịch: khoá
+ * Lưu chỉnh sửa thủ công lịch trình ({@code itinerary-api.md} §2.8, FR-BE-38, 39 — TASK-025, TASK-026). Một giao dịch: khoá
  * chuyến đi → lịch trình → {@code version} → kiểm nội dung → ghi. Lỗi ở bất kỳ bước nào ⇒ rollback cả.
  */
 @Service
@@ -48,11 +54,13 @@ public class ItineraryEditService {
     private final ItineraryDayRepository days;
     private final ItineraryActivityRepository activities;
     private final TransactionTemplate tx;
+    private final ObjectMapper json;
     private final Clock clock;
 
     public ItineraryEditService(TripService trips, PlaceService places, ItineraryService itineraryViews,
                                 ItineraryRepository itineraries, ItineraryDayRepository days,
-                                ItineraryActivityRepository activities, TransactionTemplate tx, Clock clock) {
+                                ItineraryActivityRepository activities, TransactionTemplate tx, ObjectMapper json,
+                                Clock clock) {
         this.trips = trips;
         this.places = places;
         this.itineraryViews = itineraryViews;
@@ -60,6 +68,7 @@ public class ItineraryEditService {
         this.days = days;
         this.activities = activities;
         this.tx = tx;
+        this.json = json;
         this.clock = clock;
     }
 
@@ -91,8 +100,15 @@ public class ItineraryEditService {
                             a.getStartTime(), a.getEndTime(), a.isPinned(), a.isManuallyEdited()));
                 }
             }
-            Set<UUID> allowed = places.placesById(trip.destinations().stream().map(Trip.Stop::destinationId)
-                    .toList()).keySet();
+            JsonNode suggestions = read(itinerary.getUnscheduledSuggestions());
+            Set<UUID> allowed = new HashSet<>(places.placesById(trip.destinations().stream()
+                    .map(Trip.Stop::destinationId).toList()).keySet());
+            // Gợi ý chỉ được nhận khi địa điểm còn đọc được qua điểm đến của ngày hoặc của chuyến đi — cùng phạm vi
+            // view() dùng để dựng response (review TASK-026).
+            Set<UUID> readable = new HashSet<>(allowed);
+            readable.addAll(places.placesById(dayRows.stream().map(ItineraryDayEntity::getDestinationId)
+                    .toList()).keySet());
+            suggestionPlaceIds(suggestions).stream().filter(readable::contains).forEach(allowed::add);
 
             ActivityEdits.Result result = ActivityEdits.evaluate(current,
                     dayRows.stream().map(ItineraryDayEntity::getDayDate).toList(), allowed, request);
@@ -118,11 +134,62 @@ public class ItineraryEditService {
                         c.start(), c.end(), c.pinned(), true, now));
             }
             activities.saveAllAndFlush(changed);
+            if (!plan.introducedPlaceIds().isEmpty()) {
+                itinerary.replaceUnscheduledSuggestions(withoutPlaces(suggestions, plan.introducedPlaceIds()));
+            }
             itinerary.markEdited(now);
             itineraries.saveAndFlush(itinerary);
             log.info("itinerary edited tripId={} version={} updated={} created={} deleted={}", trip.id(),
                     itinerary.getVersion(), plan.updates().size(), plan.creates().size(), plan.deletes().size());
             return itineraryViews.view(trip, itinerary, account);
         });
+    }
+
+    /** {@code place.id} của từng "gợi ý chưa xếp giờ" ({@code itinerary-api.md} §3.5). */
+    private static Set<UUID> suggestionPlaceIds(JsonNode suggestions) {
+        Set<UUID> ids = new HashSet<>();
+        for (JsonNode s : suggestions) {
+            placeId(s).ifPresent(ids::add);
+        }
+        return ids;
+    }
+
+    /** Bỏ mọi gợi ý có địa điểm vừa đưa vào lịch; phần còn lại giữ nguyên thứ tự và nội dung (FR-T026-2). */
+    private String withoutPlaces(JsonNode suggestions, Set<UUID> placeIds) {
+        ArrayNode kept = json.createArrayNode();
+        for (JsonNode s : suggestions) {
+            if (placeId(s).filter(placeIds::contains).isEmpty()) {
+                kept.add(s);
+            }
+        }
+        try {
+            return json.writeValueAsString(kept);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("cannot serialize unscheduled suggestions", e);
+        }
+    }
+
+    private static Optional<UUID> placeId(JsonNode suggestion) {
+        JsonNode id = suggestion.path("place").path("id");
+        if (!id.isTextual()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(UUID.fromString(id.asText()));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    private JsonNode read(String value) {
+        try {
+            JsonNode node = json.readTree(value);
+            if (node == null || !node.isArray()) {
+                throw new IllegalStateException("corrupt itinerary json: unscheduled_suggestions is not an array");
+            }
+            return node;
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("corrupt itinerary json", e);
+        }
     }
 }

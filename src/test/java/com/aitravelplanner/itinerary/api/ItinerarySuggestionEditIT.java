@@ -131,6 +131,27 @@ class ItinerarySuggestionEditIT {
         assertThat(suggestionPlaces(r.getContentAsString())).containsExactly(P02);
     }
 
+    // Review: gợi ý có địa điểm không còn đọc được (không thuộc điểm đến của ngày hay của chuyến đi) ⇒ 422, không 500
+    @Test
+    void suggestionPlaceUnreadable_placeNotAllowed() throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        UUID job = insertJob(jdbc, tripId, "succeeded");
+        Act a = Act.of(1, P01, "09:00", "10:00");
+        String hoiAnPlace = "01900000-0000-7000-8000-0000000e0301";
+        UUID opt = insertOption(jdbc, job, 1, "valid", List.of(a),
+                List.of(suggestion(hoiAnPlace, "visit_duration_unknown", 0)));
+        assertThat(send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), job, opt)).getStatus())
+                .isEqualTo(201);
+
+        MockHttpServletResponse r = send(putActivities(tripId, TOKEN_USER_A, activitiesBody(1,
+                List.of(activity(a.id(), P01, "09:00", "10:00"), activity(null, hoiAnPlace, "11:00", "12:00")),
+                List.of())));
+
+        assertThat(r.getStatus()).isEqualTo(422);
+        assertThat((List<String>) JsonPath.read(r.getContentAsString(), "$.error.details.fieldErrors[*].code"))
+                .containsExactly("ITINERARY_PLACE_NOT_ALLOWED");
+    }
+
     // TC-5 · AC-T026-3
     @Test
     void rejectedSave_suggestionsUnchanged() throws Exception {
