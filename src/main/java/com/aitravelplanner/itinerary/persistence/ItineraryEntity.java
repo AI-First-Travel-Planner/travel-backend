@@ -88,6 +88,11 @@ public class ItineraryEntity implements Persistable<UUID> {
         this.updatedAt = now;
     }
 
+    /** Thay "gợi ý chưa xếp giờ" (chuỗi JSON) sau khi đưa địa điểm vào lịch (TASK-026). */
+    public void replaceUnscheduledSuggestions(String unscheduledSuggestions) {
+        this.unscheduledSuggestions = unscheduledSuggestions;
+    }
+
     public UUID getTripId() {
         return tripId;
     }

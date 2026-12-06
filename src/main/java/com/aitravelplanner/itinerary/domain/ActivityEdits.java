@@ -59,13 +59,19 @@ public final class ActivityEdits {
     public record Create(LocalDate date, UUID placeId, LocalTime start, LocalTime end, boolean pinned) {
     }
 
-    public record Plan(List<Update> updates, List<Create> creates, Set<UUID> deletes) implements Result {
+    /**
+     * @param introducedPlaceIds địa điểm vừa đưa vào lịch: của hoạt động mới và hoạt động có sẵn đổi địa điểm (TASK-026
+     *                           dùng để bỏ khỏi "gợi ý chưa xếp giờ")
+     */
+    public record Plan(List<Update> updates, List<Create> creates, Set<UUID> deletes,
+                       Set<UUID> introducedPlaceIds) implements Result {
     }
 
     /**
      * @param current         hoạt động đang lưu của lịch trình
      * @param itineraryDates  tập ngày của lịch trình
-     * @param allowedPlaceIds địa điểm được phép cho hoạt động mới hoặc đổi địa điểm (FR-T025-3)
+     * @param allowedPlaceIds địa điểm được phép cho hoạt động mới hoặc đổi địa điểm: dữ liệu điểm đến hiện tại của chuyến
+     *                        đi (FR-T025-3) và "gợi ý chưa xếp giờ" của lịch trình (FR-T026-1)
      * @param days            request
      */
     public static Result evaluate(List<Current> current, List<LocalDate> itineraryDates, Set<UUID> allowedPlaceIds,
@@ -83,6 +89,7 @@ public final class ActivityEdits {
         Set<UUID> seen = new LinkedHashSet<>();
         List<Update> updates = new ArrayList<>();
         List<Create> creates = new ArrayList<>();
+        Set<UUID> introduced = new LinkedHashSet<>();
         for (int d = 0; d < days.size(); d++) {
             InDay day = days.get(d);
             LocalDate date = dates == null ? null : dates.get(d);
@@ -114,6 +121,9 @@ public final class ActivityEdits {
                 if (!errors.isEmpty() || date == null) {
                     continue;
                 }
+                if (placeChanged) {
+                    introduced.add(in.placeId());
+                }
                 if (old == null) {
                     creates.add(new Create(date, in.placeId(), start, end, Boolean.TRUE.equals(in.isPinned())));
                     continue;
@@ -132,7 +142,7 @@ public final class ActivityEdits {
         }
         Set<UUID> deletes = new LinkedHashSet<>();
         current.stream().map(Current::id).filter(id -> !seen.contains(id)).forEach(deletes::add);
-        return new Plan(List.copyOf(updates), List.copyOf(creates), Set.copyOf(deletes));
+        return new Plan(List.copyOf(updates), List.copyOf(creates), Set.copyOf(deletes), Set.copyOf(introduced));
     }
 
     /** {@code null} khi có ngày sai định dạng. */

@@ -243,6 +243,29 @@ class ActivityEditsTest {
         assertThat(errs).extracting(FieldErrorItem::code).containsExactly("ITINERARY_PLACE_NOT_ALLOWED");
     }
 
+    // TASK-026 TC-1
+    @Test
+    void newActivity_placeOnlyInSuggestions_allowedWhenPassed_introduced() {
+        Set<UUID> withSuggestion = Set.of(P1, P2, P4, OUTSIDE);
+
+        Plan p = plan(ActivityEdits.evaluate(current(), DATES, withSuggestion,
+                days(List.of(sameA(), act(null, OUTSIDE, "11:00", "12:30")), List.of(sameB()))));
+
+        assertThat(p.creates()).containsExactly(new Create(D1, OUTSIDE, LocalTime.of(11, 0), LocalTime.of(12, 30),
+                false));
+        assertThat(p.introducedPlaceIds()).containsExactly(OUTSIDE);
+    }
+
+    // TASK-026 TC-2
+    @Test
+    void introducedPlaces_onlyNewOrChangedPlace() {
+        Plan changed = plan(run(current(), days(List.of(act(A, P4, "09:00", "10:00")), List.of(sameB()))));
+        Plan kept = plan(run(current(), days(List.of(act(A, P1, "13:00", "14:00")), List.of(sameB()))));
+
+        assertThat(changed.introducedPlaceIds()).containsExactly(P4);
+        assertThat(kept.introducedPlaceIds()).isEmpty();
+    }
+
     @Test
     void unchangedRequest_emptyPlan() {
         Plan p = plan(run(current(), days(List.of(sameA()), List.of(sameB()))));
