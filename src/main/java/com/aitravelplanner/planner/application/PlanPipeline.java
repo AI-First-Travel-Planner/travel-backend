@@ -27,6 +27,7 @@ import com.aitravelplanner.planner.domain.SchedulablePlace;
 import com.aitravelplanner.planner.domain.TripFrame;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -60,14 +61,35 @@ public class PlanPipeline {
     private final PlaceService places;
     private final PlannerModel model;
     private final int unknownLegBufferMinutes;
+    private final long retryDelayMillis;
+    private final Sleeper sleeper;
     private final PlanScheduler scheduler = new PlanScheduler();
     private final PlanValidator validator = new PlanValidator();
 
+    /** Không chờ giữa hai lần gọi AI — cho test. */
+    public PlanPipeline(PlaceService places, PlannerModel model, int unknownLegBufferMinutes) {
+        this(places, model, unknownLegBufferMinutes, 0L, Thread::sleep);
+    }
+
+    @Autowired
     public PlanPipeline(PlaceService places, PlannerModel model,
-                        @Value("${app.planner.unknown-leg-buffer-minutes:15}") int unknownLegBufferMinutes) {
+                        @Value("${app.planner.unknown-leg-buffer-minutes:15}") int unknownLegBufferMinutes,
+                        @Value("${app.planner.ai-retry-delay-ms:2000}") long retryDelayMillis) {
+        this(places, model, unknownLegBufferMinutes, retryDelayMillis, Thread::sleep);
+    }
+
+    PlanPipeline(PlaceService places, PlannerModel model, int unknownLegBufferMinutes, long retryDelayMillis,
+                 Sleeper sleeper) {
         this.places = places;
         this.model = model;
         this.unknownLegBufferMinutes = unknownLegBufferMinutes;
+        this.retryDelayMillis = retryDelayMillis;
+        this.sleeper = sleeper;
+    }
+
+    @FunctionalInterface
+    interface Sleeper {
+        void sleep(long millis) throws InterruptedException;
     }
 
     /**
@@ -167,11 +189,29 @@ public class PlanPipeline {
                 last = e;
             }
             log.warn("planner model attempt {} failed: {}", attempt, last.getClass().getSimpleName());
-            if (last instanceof PlannerModel.PlannerModelException pme && !pme.isRetryable()) {
-                break; // AC-AI-03.1: chỉ thử lại lỗi mạng, 5xx, sai schema
+            if (last instanceof PlannerModel.PlannerModelException pme) {
+                if (!pme.isRetryable()) {
+                    break; // AC-AI-03.1: chỉ thử lại lỗi mạng, 5xx, sai schema
+                }
+                if (attempt < MAX_ATTEMPTS) {
+                    waitBeforeRetry(); // BUG-008: nhà cung cấp quá tải ⇒ gọi lại ngay thường gặp lại 503
+                }
             }
         }
         throw new PlanGenerationException(Failure.AI_UNAVAILABLE, last.getClass().getSimpleName());
+    }
+
+    /** Chờ {@code retryDelayMillis}; job bị huỷ (ngắt luồng) ⇒ giữ cờ ngắt, báo AI không dùng được. */
+    private void waitBeforeRetry() {
+        if (retryDelayMillis <= 0) {
+            return;
+        }
+        try {
+            sleeper.sleep(retryDelayMillis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new PlanGenerationException(Failure.AI_UNAVAILABLE, "interrupted while waiting to retry");
+        }
     }
 
     /** Schema §5.2: 1–3 phương án, mỗi phương án đúng {@code calendarDays} ngày, mỗi ngày 1..n đúng một lần. */
