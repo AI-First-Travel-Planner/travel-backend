@@ -61,6 +61,14 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/hai-ba-trung-temple",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
       }
     },
     {
@@ -75,6 +83,14 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://willflyforfood.net/the-perfect-3-day-hanoi-itinerary",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
       }
     },
     {
@@ -89,6 +105,14 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://willflyforfood.net/the-perfect-3-day-hanoi-itinerary",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
       }
     },
     {
@@ -103,6 +127,14 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://willflyforfood.net/the-perfect-3-day-hanoi-itinerary",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
       }
     },
     {
@@ -196,7 +228,15 @@
           "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
-      "providerUrl": "https://hanoizoo.com/"
+      "providerUrl": "https://hanoizoo.com/",
+      "visitDuration": {
+        "minutes": 150,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.holidify.com/places/hanoi/thu-le-park-sightseeing-121970.html",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/37625751",
@@ -361,7 +401,15 @@
           "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
-      "providerUrl": "https://baotanghochiminh.vn/"
+      "providerUrl": "https://baotanghochiminh.vn/",
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.nomadotravel.app/en/attractions/ho-chi-minh-museum",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/37629570",
