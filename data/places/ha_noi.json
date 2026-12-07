@@ -440,6 +440,708 @@
       }
     },
     {
+      "sourceRef": "osm:way/340128580",
+      "type": "attraction",
+      "name": "Nhà tù Hỏa Lò",
+      "coordinates": {
+        "lat": 21.025311,
+        "lng": 105.846425
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hoalo.vn/Home/Ve",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "providerUrl": "https://hoalo.vn/",
+      "visitDuration": {
+        "minutes": 75,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/hoa-lo-prison-in-hanoi-a-visitor-s-guide-to-the-hanoi-hilton",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hoalo.vn/Home/Ve",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/339936730",
+      "type": "attraction",
+      "name": "Bảo tàng Dân tộc học Việt Nam",
+      "coordinates": {
+        "lat": 21.040588,
+        "lng": 105.798733
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/vietnam-museum-of-ethnology-in-hanoi-tickets-opening-hours-and-what-not-to-miss",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "providerUrl": "https://www.vme.org.vn/",
+      "visitDuration": {
+        "minutes": 150,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/vietnam-museum-of-ethnology-in-hanoi-tickets-opening-hours-and-what-not-to-miss",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 40000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/vietnam-museum-of-ethnology-in-hanoi-tickets-opening-hours-and-what-not-to-miss",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/1582902152",
+      "type": "attraction",
+      "name": "Hoàng thành Thăng Long",
+      "coordinates": {
+        "lat": 21.036345,
+        "lng": 105.840404
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 150,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/imperial-citadel-of-thang-long-a-complete-guide-to-hanoi-s-unesco-fortress",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 70000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/imperial-citadel-of-thang-long-a-complete-guide-to-hanoi-s-unesco-fortress",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/220302249",
+      "type": "attraction",
+      "name": "Chùa Trấn Quốc",
+      "coordinates": {
+        "lat": 21.047876,
+        "lng": 105.836714
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/tran-quoc-pagoda-in-hanoi-opening-hours-dress-code-and-what-to-see",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/tran-quoc-pagoda-in-hanoi-opening-hours-dress-code-and-what-to-see",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/704147278",
+      "type": "attraction",
+      "name": "Bảo tàng Phụ nữ Việt Nam",
+      "coordinates": {
+        "lat": 21.023507,
+        "lng": 105.851573
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/vietnamese-womens-museum",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "providerUrl": "https://www.baotangphunu.org.vn/",
+      "visitDuration": {
+        "minutes": 105,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/vietnamese-womens-museum",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 40000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/vietnamese-womens-museum",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/178995262",
+      "type": "attraction",
+      "name": "Đền Ngọc Sơn",
+      "coordinates": {
+        "lat": 21.030728,
+        "lng": 105.852375
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/ngoc-son-temple",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/ngoc-son-temple",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/ngoc-son-temple",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/704134588",
+      "type": "attraction",
+      "name": "Chùa Quán Sứ",
+      "coordinates": {
+        "lat": 21.02446,
+        "lng": 105.845419
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/quan-su-pagoda",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/quan-su-pagoda",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/37933256",
+      "type": "attraction",
+      "name": "Bảo tàng Lịch sử Quốc gia Việt Nam",
+      "coordinates": {
+        "lat": 21.024538,
+        "lng": 105.859742
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/national-museum-of-vietnamese-history",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "providerUrl": "https://baotanglichsu.vn/",
+      "visitDuration": {
+        "minutes": 105,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/national-museum-of-vietnamese-history",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 40000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/national-museum-of-vietnamese-history",
+          "updatedAt": "2026-12-07T00:00:00Z"
+        }
+      }
+    },
+    {
       "sourceRef": "osm:node/8939472327",
       "type": "dining",
       "name": "TAYTA Coffee",
