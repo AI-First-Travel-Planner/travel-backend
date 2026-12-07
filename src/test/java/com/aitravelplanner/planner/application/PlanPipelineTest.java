@@ -129,6 +129,44 @@ class PlanPipelineTest {
         assertThat(r.options()).isNotEmpty();
     }
 
+    /** BUG-008: nhà cung cấp quá tải (5xx, lỗi mạng) ⇒ chờ trước lần thử lại, không gọi lại ngay. */
+    @Test
+    void modelError_waitsBeforeRetry() {
+        MockPlannerModel real = new MockPlannerModel();
+        List<String> events = new ArrayList<>();
+        PlannerModel flaky = req -> {
+            events.add("call");
+            if (events.size() == 1) {
+                throw new PlannerModelException("http 503 UNAVAILABLE");
+            }
+            return real.plan(req);
+        };
+        PlanPipeline p = new PlanPipeline(placeService(), flaky, BUFFER, 2_000L, ms -> events.add("sleep " + ms));
+
+        PipelineResult r = p.run(input(9_000_000L, 2, DA_NANG), s -> { }, ids());
+
+        assertThat(events).containsExactly("call", "sleep 2000", "call");
+        assertThat(r.options()).isNotEmpty();
+    }
+
+    /** BUG-008: sai schema không phải quá tải ⇒ thử lại ngay; lỗi không thử lại được ⇒ không chờ. */
+    @Test
+    void wrongSchemaOrNonRetryable_noWait() {
+        List<Long> sleeps = new ArrayList<>();
+        PlannerModel wrongSchema = req -> new PlannerResponse(List.of());
+        catchThrowableOfType(PlanGenerationException.class,
+                () -> new PlanPipeline(placeService(), wrongSchema, BUFFER, 2_000L, sleeps::add)
+                        .run(input(9_000_000L, 2, DA_NANG), s -> { }, ids()));
+        PlannerModel blocked = req -> {
+            throw new PlannerModelException("http 400 INVALID_ARGUMENT", false);
+        };
+        catchThrowableOfType(PlanGenerationException.class,
+                () -> new PlanPipeline(placeService(), blocked, BUFFER, 2_000L, sleeps::add)
+                        .run(input(9_000_000L, 2, DA_NANG), s -> { }, ids()));
+
+        assertThat(sleeps).isEmpty();
+    }
+
     @Test
     void wrongSchemaTwice_aiUnavailable() {
         // Sai số ngày (1 ngày cho chuyến 2 ngày) là sai schema.
