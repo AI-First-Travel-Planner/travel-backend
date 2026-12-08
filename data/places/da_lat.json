@@ -1,0 +1,4321 @@
+{
+  "destination": "da_lat",
+  "bounds": {
+    "minLat": 11.87,
+    "minLng": 108.37,
+    "maxLat": 12,
+    "maxLng": 108.52
+  },
+  "places": [
+    {
+      "sourceRef": "osm:node/1164597191",
+      "type": "attraction",
+      "name": "Thác Datanla",
+      "coordinates": {
+        "lat": 11.9012375,
+        "lng": 108.4489764
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/thacdatanla"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/5274759821",
+      "type": "attraction",
+      "name": "Dinh III Bảo Đại",
+      "coordinates": {
+        "lat": 11.9300468,
+        "lng": 108.4296735
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/dinhiii"
+        }
+      },
+      "price": {
+        "amountVnd": 60000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://lamdongtours.com/tin-cong-ty/lam-dong-tours-khao-sat-dinh-3-bao-dai/"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/4135863789",
+      "type": "attraction",
+      "name": "XQ Da Lat Historical Village",
+      "coordinates": {
+        "lat": 11.9772623,
+        "lng": 108.4474339
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/1152350875",
+      "type": "attraction",
+      "name": "Bảo Tàng Lâm Đồng",
+      "coordinates": {
+        "lat": 11.9405756,
+        "lng": 108.4599038
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:15",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:15",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:15",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:15",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:15",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:15",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:15",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/baotangld"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/4299365893",
+      "type": "attraction",
+      "name": "Coffee weasels plantation",
+      "coordinates": {
+        "lat": 11.9348406,
+        "lng": 108.4672653
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/6322222686",
+      "type": "attraction",
+      "name": "Garnet Cellar Farden",
+      "coordinates": {
+        "lat": 11.9108099,
+        "lng": 108.426294
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/13072770501",
+      "type": "attraction",
+      "name": "Làng Cổ Tích",
+      "coordinates": {
+        "lat": 11.9485347,
+        "lng": 108.4029778
+      },
+      "interestTags": [
+        "entertainment"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/langcotich"
+        }
+      },
+      "price": {
+        "amountVnd": 90000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://tgroup.vn/service/fairytale-land-da-lat"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/13057481101",
+      "type": "attraction",
+      "name": "Reo Có Gì",
+      "coordinates": {
+        "lat": 11.8883494,
+        "lng": 108.4129861
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/13953793101",
+      "type": "attraction",
+      "name": "Memories +84 Gallery",
+      "coordinates": {
+        "lat": 11.9550571,
+        "lng": 108.4424408
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/1515399859",
+      "type": "attraction",
+      "name": "Vườn dâu Công nghệ cao Bình Yên",
+      "coordinates": {
+        "lat": 11.9490043,
+        "lng": 108.4271711
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/521598336",
+      "type": "attraction",
+      "name": "French Quarter",
+      "coordinates": {
+        "lat": 11.9353629,
+        "lng": 108.4487921
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/1152345096",
+      "type": "attraction",
+      "name": "Dinh Bao Dai 1",
+      "coordinates": {
+        "lat": 11.9444549,
+        "lng": 108.4698681
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/dinh1dalat"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/473771564",
+      "type": "attraction",
+      "name": "Khu du lịch Thung Lũng Tình Yêu",
+      "coordinates": {
+        "lat": 11.9781111,
+        "lng": 108.4523852
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:15"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 180,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/thunglungtinhyeu"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/13057480901",
+      "type": "attraction",
+      "name": "Reo 20° Chill in Dalat",
+      "coordinates": {
+        "lat": 11.8881164,
+        "lng": 108.4129067
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/9633116697",
+      "type": "attraction",
+      "name": "Ar Ti So",
+      "coordinates": {
+        "lat": 11.9385347,
+        "lng": 108.4441353
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/9644488565",
+      "type": "attraction",
+      "name": "3D World",
+      "coordinates": {
+        "lat": 11.9429755,
+        "lng": 108.4380122
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/5661470624",
+      "type": "attraction",
+      "name": "Ga Đà Lạt",
+      "coordinates": {
+        "lat": 11.9415603,
+        "lng": 108.4542354
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/4956621222",
+      "type": "attraction",
+      "name": "Ngộ quán",
+      "coordinates": {
+        "lat": 11.940827,
+        "lng": 108.430796
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/4961718922",
+      "type": "attraction",
+      "name": "Nhà Pháp gần tu viện bỏ hoang",
+      "coordinates": {
+        "lat": 11.9410573,
+        "lng": 108.4635562
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/361692317",
+      "type": "attraction",
+      "name": "Museum Madam De Dalat",
+      "coordinates": {
+        "lat": 11.9463095,
+        "lng": 108.4261388
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/473088090",
+      "type": "attraction",
+      "name": "Viện Khoa học sự sống (cơ sở 2)",
+      "coordinates": {
+        "lat": 11.9715489,
+        "lng": 108.4220223
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/3377406129",
+      "type": "attraction",
+      "name": "Trại Mát",
+      "coordinates": {
+        "lat": 11.9460777,
+        "lng": 108.502033
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/6259080085",
+      "type": "attraction",
+      "name": "Miniature Landmarks",
+      "coordinates": {
+        "lat": 11.9932367,
+        "lng": 108.4474016
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/14411212200",
+      "type": "attraction",
+      "name": "Flower Fields",
+      "coordinates": {
+        "lat": 11.9493628,
+        "lng": 108.5047282
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/4368051989",
+      "type": "attraction",
+      "name": "Đường hầm điêu khắc",
+      "coordinates": {
+        "lat": 11.8828709,
+        "lng": 108.4112222
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/duonghamdieukhacdl"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/duonghamdieukhacdl"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/6175932386",
+      "type": "dining",
+      "name": "Cà phê Dõc Ga",
+      "coordinates": {
+        "lat": 11.9421295,
+        "lng": 108.4528364
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://facebook.com/garedecafe/"
+    },
+    {
+      "sourceRef": "osm:node/13420491001",
+      "type": "dining",
+      "name": "D'Lart Garden Drinking & Dining",
+      "coordinates": {
+        "lat": 11.9334266,
+        "lng": 108.4340366
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://dlartgarden.com/"
+    },
+    {
+      "sourceRef": "osm:node/7054523085",
+      "type": "dining",
+      "name": "Nha Hàng DownUnder HANA DaLat",
+      "coordinates": {
+        "lat": 11.9424181,
+        "lng": 108.4342766
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.dub.pub/"
+    },
+    {
+      "sourceRef": "osm:way/1304439984",
+      "type": "dining",
+      "name": "Highlands Coffee",
+      "coordinates": {
+        "lat": 11.9427243,
+        "lng": 108.4312225
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://fb.highlandscoffee.com.vn/"
+    },
+    {
+      "sourceRef": "osm:node/6253492986",
+      "type": "dining",
+      "name": "Emai italian restaurant",
+      "coordinates": {
+        "lat": 11.9467582,
+        "lng": 108.4327634
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://emaidalat.com/"
+    },
+    {
+      "sourceRef": "osm:node/12770400501",
+      "type": "dining",
+      "name": "Moto Laurie",
+      "coordinates": {
+        "lat": 11.9326659,
+        "lng": 108.4264109
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://motolaurie.com/"
+    },
+    {
+      "sourceRef": "osm:node/8427516522",
+      "type": "dining",
+      "name": "Kyoudai Coffee",
+      "coordinates": {
+        "lat": 11.9518328,
+        "lng": 108.4324474
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://kyoudai-coffee.business.site/?m=true"
+    },
+    {
+      "sourceRef": "osm:node/6031249126",
+      "type": "dining",
+      "name": "Royal Garden Cafe",
+      "coordinates": {
+        "lat": 11.9449344,
+        "lng": 108.4699174
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.royaldl.com/"
+    },
+    {
+      "sourceRef": "osm:node/12534048559",
+      "type": "dining",
+      "name": "Onion Coffee and Pastry Da Lat",
+      "coordinates": {
+        "lat": 11.9718718,
+        "lng": 108.4415823
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.facebook.com/profile.php?id=61572574761996"
+    },
+    {
+      "sourceRef": "osm:node/12753714622",
+      "type": "dining",
+      "name": "Tiệm nướng Trạm Dừng Chill",
+      "coordinates": {
+        "lat": 11.9540635,
+        "lng": 108.4945962
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "15:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "15:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "15:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "15:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "15:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "15:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "15:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.facebook.com/tiemnuongtramdungchill"
+    },
+    {
+      "sourceRef": "osm:node/5470270058",
+      "type": "dining",
+      "name": "Brew and Breakfast",
+      "coordinates": {
+        "lat": 11.9357221,
+        "lng": 108.4415459
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/6152514285",
+      "type": "dining",
+      "name": "Mỳ quảng Hội An",
+      "coordinates": {
+        "lat": 11.9402906,
+        "lng": 108.4488678
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/6152463985",
+      "type": "dining",
+      "name": "Bánh căn Nhà Chung",
+      "coordinates": {
+        "lat": 11.9364526,
+        "lng": 108.438458
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "10:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "10:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "10:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "10:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "10:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "10:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "10:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/13805380101",
+      "type": "dining",
+      "name": "Oh! My Kids Coffee",
+      "coordinates": {
+        "lat": 11.9356154,
+        "lng": 108.4355234
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/14302301501",
+      "type": "dining",
+      "name": "Banh Canh Ca Loc",
+      "coordinates": {
+        "lat": 11.9362406,
+        "lng": 108.4350326
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/13433887401",
+      "type": "dining",
+      "name": "An Lạc Tâm",
+      "coordinates": {
+        "lat": 11.9379961,
+        "lng": 108.4347804
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/4398906395",
+      "type": "dining",
+      "name": "Len's Cafe",
+      "coordinates": {
+        "lat": 11.9415297,
+        "lng": 108.4365897
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/14124211072",
+      "type": "dining",
+      "name": "Carrot",
+      "coordinates": {
+        "lat": 11.9372132,
+        "lng": 108.4335566
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/4749866721",
+      "type": "dining",
+      "name": "Quán nướng số 1 - Đà Lạt",
+      "coordinates": {
+        "lat": 11.9349081,
+        "lng": 108.4327446
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "16:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "16:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "16:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "16:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "16:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "16:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "16:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/7092963885",
+      "type": "dining",
+      "name": "Vegan Heaven",
+      "coordinates": {
+        "lat": 11.939452,
+        "lng": 108.4333545
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "14:15"
+              },
+              {
+                "open": "16:30",
+                "close": "21:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "14:15"
+              },
+              {
+                "open": "16:30",
+                "close": "21:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "14:15"
+              },
+              {
+                "open": "16:30",
+                "close": "21:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "14:15"
+              },
+              {
+                "open": "16:30",
+                "close": "21:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "14:15"
+              },
+              {
+                "open": "16:30",
+                "close": "21:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "14:15"
+              },
+              {
+                "open": "16:30",
+                "close": "21:15"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "14:15"
+              },
+              {
+                "open": "16:30",
+                "close": "21:15"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/12357866271",
+      "type": "lodging",
+      "name": "CC Xanh Xanh",
+      "coordinates": {
+        "lat": 11.9531417,
+        "lng": 108.4362576
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://izhotel.vnappmob.com/ccxanhxanh"
+    },
+    {
+      "sourceRef": "osm:node/4674136990",
+      "type": "lodging",
+      "name": "HomeFarm Homestay",
+      "coordinates": {
+        "lat": 11.9288582,
+        "lng": 108.4300408
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/7229668948",
+      "type": "lodging",
+      "name": "Lyly’s house",
+      "coordinates": {
+        "lat": 11.9657171,
+        "lng": 108.4361473
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/6278073886",
+      "type": "lodging",
+      "name": "Khách sạn Chuông",
+      "coordinates": {
+        "lat": 11.9350878,
+        "lng": 108.4403824
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://www.facebook.com/chuonghotel"
+    },
+    {
+      "sourceRef": "osm:node/1152347479",
+      "type": "lodging",
+      "name": "Khách sạn Mường Thanh Holiday Đà Lạt",
+      "coordinates": {
+        "lat": 11.9437523,
+        "lng": 108.4399969
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://holidaydalat.muongthanh.com/"
+    },
+    {
+      "sourceRef": "osm:node/13452791401",
+      "type": "lodging",
+      "name": "The Green House Da Lat",
+      "coordinates": {
+        "lat": 11.9372236,
+        "lng": 108.4344163
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://greenhousedalat.com/"
+    },
+    {
+      "sourceRef": "osm:way/1308553136",
+      "type": "lodging",
+      "name": "New Century Dalat Hotel",
+      "coordinates": {
+        "lat": 11.9238241,
+        "lng": 108.4431846
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://newcenturyhotel.vn"
+    },
+    {
+      "sourceRef": "osm:node/11222220477",
+      "type": "lodging",
+      "name": "Da Lat Apartments",
+      "coordinates": {
+        "lat": 11.9342998,
+        "lng": 108.4322813
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://airbtc.online/listing/da-lat-apartments-central-highlands-of-vietnam/"
+    },
+    {
+      "sourceRef": "osm:node/12882413805",
+      "type": "lodging",
+      "name": "Tiny Tigers Hostel",
+      "coordinates": {
+        "lat": 11.9374063,
+        "lng": 108.4291947
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://www.facebook.com/tinytigershome/"
+    },
+    {
+      "sourceRef": "osm:way/473547263",
+      "type": "attraction",
+      "name": "Vườn hoa Thành phố Đà Lạt",
+      "coordinates": {
+        "lat": 11.9540247,
+        "lng": 108.4502883
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/vuonhoathanhpho"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/361692265",
+      "type": "attraction",
+      "name": "Nhà thờ Domaine de Marie",
+      "coordinates": {
+        "lat": 11.9497804,
+        "lng": 108.4300139
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/nhathodomainedem"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/iv/nhathodomainedem"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/452519411",
+      "type": "attraction",
+      "name": "Nhà thờ Con Gà Đà Lạt",
+      "coordinates": {
+        "lat": 11.936339,
+        "lng": 108.4376043
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/nhathoconga"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:15",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:15",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:15",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:15",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:15",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:15",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:15",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/nhathoconga"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/nhathoconga"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/1303837487",
+      "type": "attraction",
+      "name": "Quảng trường Lâm Viên",
+      "coordinates": {
+        "lat": 11.9386671,
+        "lng": 108.4422101
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/quangtruonglamvien"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/1356287796",
+      "type": "attraction",
+      "name": "Thiền viện Trúc Lâm Đà Lạt",
+      "coordinates": {
+        "lat": 11.9038475,
+        "lng": 108.4364943
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/thienvientruclam"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://thedalat.com/diem-mien-phi-o-da-lat/"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/thienvientruclam"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/6165224585",
+      "type": "attraction",
+      "name": "Khu du lịch Lá Phong",
+      "coordinates": {
+        "lat": 11.9289112,
+        "lng": 108.4515958
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/khudulichlaphong"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/khudulichlaphong"
+        }
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/khudulichlaphong"
+        }
+      }
+    }
+  ]
+}
