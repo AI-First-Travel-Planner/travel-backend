@@ -11,14 +11,15 @@ import com.aitravelplanner.place.domain.Place.DataStatus;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
 /**
  * Dựng đầu vào {@code CostCalculator} từ danh sách ngày của một phương án hoặc lịch trình đã lưu — dùng chung cho
- * pipeline (TASK-011) và lịch trình khi đọc (TASK-016 §6) để hai nơi luôn cùng cách tính. Hàm thuần. Chưa có lựa chọn
- * lưu trú/ăn uống (FR-BE-27, 28) và giá chặng (FR-BE-29) ⇒ các khoản đó là {@code null} — không bịa giá.
+ * pipeline (TASK-011) và lịch trình khi đọc (TASK-016 §6) để hai nơi luôn cùng cách tính. Hàm thuần. Lưu trú, ăn uống
+ * lấy giá lựa chọn hạng 1 (TASK-028); chưa có giá chặng (FR-BE-29) ⇒ {@code null} — không bịa giá.
  */
 public final class PlanCostInputs {
 
@@ -41,6 +42,18 @@ public final class PlanCostInputs {
      * @param modes         phương tiện hiệu lực — quyết nhóm gửi xe
      */
     public static CostInput of(List<DayCost> days, Integer travelerCount, long budgetVnd, Set<TransportMode> modes) {
+        return of(days, Map.of(), days.stream().map(d -> UNKNOWN).toList(), travelerCount, budgetVnd, modes);
+    }
+
+    /**
+     * @param lodgingByDestination giá phòng/đêm của nơi ở hạng 1 theo điểm đến; thiếu điểm đến ⇒ {@code Price(null)}
+     * @param diningByDay          giá/người của quán hạng 1 từng ngày, cùng số phần tử với {@code days}
+     */
+    public static CostInput of(List<DayCost> days, Map<UUID, Price> lodgingByDestination, List<Price> diningByDay,
+                               Integer travelerCount, long budgetVnd, Set<TransportMode> modes) {
+        if (diningByDay.size() != days.size()) {
+            throw new IllegalArgumentException("one dining price per day");
+        }
         List<LodgingStay> lodging = new ArrayList<>();
         int run = 0;
         for (int i = 0; i < days.size(); i++) {
@@ -48,11 +61,10 @@ public final class PlanCostInputs {
             UUID destination = days.get(i).destinationId();
             boolean last = i == days.size() - 1;
             if (last || !days.get(i + 1).destinationId().equals(destination)) {
-                lodging.add(new LodgingStay(destination, run, UNKNOWN));
+                lodging.add(new LodgingStay(destination, run, lodgingByDestination.getOrDefault(destination, UNKNOWN)));
                 run = 0;
             }
         }
-        List<Price> dining = days.stream().map(d -> UNKNOWN).toList();
         List<Price> tickets = new ArrayList<>();
         List<Price> legs = new ArrayList<>();
         for (DayCost day : days) {
@@ -61,13 +73,30 @@ public final class PlanCostInputs {
                 legs.add(UNKNOWN);
             }
         }
-        return new CostInput(days.size(), travelerCount, budgetVnd, lodging, dining, tickets, legs, modes);
+        return new CostInput(days.size(), travelerCount, budgetVnd, lodging, diningByDay, tickets, legs, modes);
+    }
+
+    /** Giá phòng/đêm của nơi ở hạng 1; không có lựa chọn, chưa biết giá hoặc sai đơn vị ⇒ {@code Price(null)}. */
+    public static Price lodgingPrice(Place place) {
+        return place == null ? UNKNOWN : priceOf(place, Place.PriceUnit.PER_ROOM_NIGHT);
+    }
+
+    /** Giá/người của quán hạng 1; không có lựa chọn, chưa biết giá hoặc sai đơn vị ⇒ {@code Price(null)}. */
+    public static Price diningPrice(Place place) {
+        return place == null ? UNKNOWN : priceOf(place, Place.PriceUnit.PER_PERSON);
     }
 
     /** Giá vé/người của địa điểm tham quan; thiếu giá ⇒ {@code Price(null)} kèm nguồn. */
     public static Price ticketPrice(Place place) {
+        return priceOf(place, null);
+    }
+
+    /** {@code unit = null} ⇒ không kiểm đơn vị (vé, như TASK-016). Sai đơn vị ⇒ không đổi đơn vị, coi như thiếu. */
+    private static Price priceOf(Place place, Place.PriceUnit unit) {
         Place.PlacePrice price = place.price();
-        Long amount = price != null && price.status() == DataStatus.KNOWN ? price.amountVnd() : null;
+        boolean usable = price != null && price.status() == DataStatus.KNOWN
+                && (unit == null || price.unit() == unit);
+        Long amount = usable ? price.amountVnd() : null;
         String name = price != null && price.source() != null ? price.source() : place.source();
         Instant updatedAt = price != null && price.updatedAt() != null ? price.updatedAt() : place.updatedAt();
         return new Price(amount, new Source(name, updatedAt));

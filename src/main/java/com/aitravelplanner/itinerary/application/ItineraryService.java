@@ -9,6 +9,7 @@ import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.costing.application.PlanCostInputs;
 import com.aitravelplanner.costing.domain.CostCalculator;
+import com.aitravelplanner.costing.domain.CostCalculator.Price;
 import com.aitravelplanner.costing.domain.CostEstimate;
 import com.aitravelplanner.itinerary.domain.ActivityWarnings;
 import com.aitravelplanner.itinerary.persistence.ItineraryActivityEntity;
@@ -184,6 +185,7 @@ public class ItineraryService {
 
         List<ItineraryView.Day> outDays = new ArrayList<>();
         List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
+        List<Price> diningPrices = new ArrayList<>();
         for (ItineraryDayEntity d : dayRows) {
             List<ItineraryActivityEntity> acts = actsByDay.getOrDefault(d.getId(), List.of());
             List<ActivityWarnings.Slot> slots = new ArrayList<>();
@@ -207,8 +209,10 @@ public class ItineraryService {
                     .toList();
             List<ItineraryLegEntity.Values> dayLegs = new ArrayList<>(legsByDay.getOrDefault(d.getId(), List.of()));
             dayLegs.sort(legOrder(actById));
+            JsonNode dining = read(d.getDiningOptions());
             outDays.add(new ItineraryView.Day(d.getDayDate(), d.getDayIndex(), d.getDestinationId(),
-                    d.isIntercityTravelDay(), outActs, List.copyOf(dayLegs), read(d.getDiningOptions())));
+                    d.isIntercityTravelDay(), outActs, List.copyOf(dayLegs), dining));
+            diningPrices.add(PlanCostInputs.diningPrice(topChoice(dining, placeById, trip)));
             costDays.add(new PlanCostInputs.DayCost(d.getDestinationId(), acts.stream()
                     .map(a -> PlanCostInputs.ticketPrice(placeOfActivity.get(a.getId()))).toList()));
         }
@@ -216,13 +220,39 @@ public class ItineraryService {
         TravelProfile profile = profiles.get(account);
         TransportMode mode = trip.preferredTransport() != null ? trip.preferredTransport()
                 : profile == null ? null : profile.preferredTransport();
-        CostEstimate cost = CostCalculator.calculate(PlanCostInputs.of(costDays, trip.travelerCount(),
-                trip.budgetVnd(), mode == null ? Set.of() : Set.of(mode)), clock.instant().truncatedTo(ChronoUnit.MILLIS));
+        JsonNode lodgingOptions = read(itinerary.getLodgingOptions());
+        Map<UUID, Price> lodgingPrices = new HashMap<>();
+        for (JsonNode o : lodgingOptions) {
+            lodgingPrices.put(UUID.fromString(o.path("destinationId").asText()),
+                    PlanCostInputs.lodgingPrice(topChoice(o.path("choices"), placeById, trip)));
+        }
+        CostEstimate cost = CostCalculator.calculate(PlanCostInputs.of(costDays, lodgingPrices, diningPrices,
+                trip.travelerCount(), trip.budgetVnd(), mode == null ? Set.of() : Set.of(mode)),
+                clock.instant().truncatedTo(ChronoUnit.MILLIS));
 
         return new ItineraryView(trip.id(), itinerary.getVersion(), itinerary.getSourceOptionKind(),
                 itinerary.getTimezone(), trip.itineraryMismatch(), trip.itineraryMismatchReasons(), outDays,
-                read(itinerary.getUnscheduledSuggestions()), read(itinerary.getLodgingOptions()), cost,
+                read(itinerary.getUnscheduledSuggestions()), lodgingOptions, cost,
                 itinerary.getSelectedAt(), itinerary.getUpdatedAt());
+    }
+
+    /**
+     * Địa điểm của lựa chọn hạng 1 đã lưu (TASK-028 FR-T028-5), tra theo dữ liệu hiện tại. Không còn trong dữ liệu ⇒
+     * {@code null} (giá thiếu), không ném lỗi.
+     */
+    private static Place topChoice(JsonNode choices, Map<UUID, Place> placeById, Trip trip) {
+        for (JsonNode c : choices) {
+            if (c.path("rank").asInt() != 1) {
+                continue;
+            }
+            String id = c.path("place").path("id").asText(null);
+            Place place = id == null ? null : placeById.get(UUID.fromString(id));
+            if (place == null) {
+                log.warn("itinerary choice place missing tripId={} placeId={}", trip.id(), id);
+            }
+            return place;
+        }
+        return null;
     }
 
     /** Chặng {@code intercity} trước, rồi theo giờ bắt đầu của hoạt động đầu chặng, rồi id (TASK-016 §6). */

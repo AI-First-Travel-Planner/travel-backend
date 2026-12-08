@@ -22,6 +22,8 @@ import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOK
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_B;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P01;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P02;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P07_LODGING;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P09_DINING;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.authed;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.count;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.createTrip;
@@ -102,6 +104,44 @@ class ItineraryQueryIT {
                 "categories", "calculatedAt");
         assertThat(category(json, "attraction_tickets").get("amountVnd")).isEqualTo(340000);
         assertThat((Integer) JsonPath.read(json, "$.data.costEstimate.budgetVnd")).isEqualTo(9000000);
+    }
+
+    String savedWithStay(String lodgingPlaceId, String diningPlaceId) throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        UUID job = insertJob(jdbc, tripId, "succeeded");
+        UUID opt = insertOption(jdbc, job, 1, "valid", List.of(Act.of(1, P01, "09:00", "10:00")), List.of(),
+                lodgingPlaceId, diningPlaceId);
+        assertThat(send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), job, opt)).getStatus())
+                .isEqualTo(201);
+        return tripId;
+    }
+
+    /** TASK-028 TC-10: lựa chọn đi theo vào lịch trình; chi phí tính theo lựa chọn hạng 1 khi đọc. */
+    @Test
+    void tc10_stayChoicesKept_costUsesTopChoicePrices() throws Exception {
+        String tripId = savedWithStay(P07_LODGING, P09_DINING);
+
+        String json = send(getItinerary(tripId, TOKEN_USER_A)).getContentAsString();
+
+        assertThat((String) JsonPath.read(json, "$.data.lodgingOptions[0].choices[0].place.id")).isEqualTo(P07_LODGING);
+        assertThat((String) JsonPath.read(json, "$.data.days[1].diningOptions[0].place.id")).isEqualTo(P09_DINING);
+        // 2 người = 1 phòng × 1 đêm × 600.000; ăn uống 80.000 × 2 người × 3 bữa × 2 ngày.
+        assertThat(category(json, "lodging").get("amountVnd")).isEqualTo(600000);
+        assertThat(category(json, "lodging").get("status")).isEqualTo("known");
+        assertThat(category(json, "dining").get("amountVnd")).isEqualTo(960000);
+        assertThat(category(json, "dining").get("status")).isEqualTo("known");
+    }
+
+    /** TASK-028 TC-11: địa điểm của lựa chọn không còn trong dữ liệu ⇒ vẫn 200, khoản đó không có giá. */
+    @Test
+    void tc11_choicePlaceMissing_200_costUnknown() throws Exception {
+        String tripId = savedWithStay(null, "01900000-0000-7000-8000-0000000eff99");
+
+        MockHttpServletResponse r = send(getItinerary(tripId, TOKEN_USER_A));
+
+        assertThat(r.getStatus()).isEqualTo(200);
+        assertThat(category(r.getContentAsString(), "dining").get("status")).isEqualTo("unknown");
+        assertThat(category(r.getContentAsString(), "dining").get("amountVnd")).isNull();
     }
 
     @Test

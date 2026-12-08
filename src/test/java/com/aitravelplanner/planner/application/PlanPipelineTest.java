@@ -244,8 +244,9 @@ class PlanPipelineTest {
                 .options().get(0);
 
         assertThat(o.costEstimate().isIncomplete()).isTrue();
+        // TASK-028: lưu trú hạng 1 của mock có giá ⇒ đã tính; quán hạng 1 (…0e0210) chưa có giá ⇒ vẫn "chưa gồm".
         assertThat(o.costEstimate().notIncluded()).extracting(Enum::name)
-                .contains("LODGING", "DINING");
+                .contains("DINING").doesNotContain("LODGING");
     }
 
     // --- TASK-023 · FR-T023-2 → 6 · AC-T023-2, 5, 7, 9 ---
