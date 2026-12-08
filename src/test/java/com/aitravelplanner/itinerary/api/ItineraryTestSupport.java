@@ -28,6 +28,8 @@ final class ItineraryTestSupport {
     static final String P01 = "01900000-0000-7000-8000-0000000e0201";
     static final String P02 = "01900000-0000-7000-8000-0000000e0202";
     static final String P04 = "01900000-0000-7000-8000-0000000e0204";
+    static final String P07_LODGING = "01900000-0000-7000-8000-0000000e0207";
+    static final String P09_DINING = "01900000-0000-7000-8000-0000000e0209";
     static final MediaType MERGE_PATCH = MediaType.parseMediaType("application/merge-patch+json");
 
     private ItineraryTestSupport() {
@@ -76,6 +78,21 @@ final class ItineraryTestSupport {
     /** Như trên, kèm {@code unscheduledSuggestions} (mỗi phần tử là JSON từ {@link #suggestion}) — TASK-026. */
     static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts,
                              List<String> suggestions) {
+        return insertOption(jdbc, jobId, rank, kind, acts, suggestions, null, null);
+    }
+
+    /**
+     * Như trên, kèm một lựa chọn lưu trú hạng 1 cho Đà Nẵng và một lựa chọn ăn uống hạng 1 cho mỗi ngày (TASK-028);
+     * {@code null} ⇒ mảng rỗng.
+     */
+    static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts,
+                             List<String> suggestions, String lodgingPlaceId, String diningPlaceId) {
+        String dining = diningPlaceId == null ? "" : "{\"rank\":1,\"place\":{\"id\":\"" + diningPlaceId
+                + "\",\"type\":\"dining\"},\"isUsedForCost\":true}";
+        String lodging = lodgingPlaceId == null ? "" : "{\"destinationId\":\"" + DA_NANG
+                + "\",\"choices\":[{\"rank\":1,\"place\":{\"id\":\"" + lodgingPlaceId
+                + "\",\"type\":\"lodging\"},\"distance\":{\"meters\":null,\"status\":\"unknown\"},"
+                + "\"isUsedForCost\":true}]}";
         UUID id = UUID.randomUUID();
         StringBuilder days = new StringBuilder();
         for (int d = 1; d <= 2; d++) {
@@ -99,11 +116,11 @@ final class ItineraryTestSupport {
             days.append("{\"date\":\"").append(date).append("\",\"dayIndex\":").append(d)
                     .append(",\"destinationId\":\"").append(DA_NANG)
                     .append("\",\"isIntercityTravelDay\":false,\"activities\":[").append(as)
-                    .append("],\"legs\":[],\"diningOptions\":[]}");
+                    .append("],\"legs\":[],\"diningOptions\":[").append(dining).append("]}");
         }
         String snapshot = "{\"violations\":[],\"calendarDays\":2,\"timezone\":\"Asia/Ho_Chi_Minh\",\"days\":[" + days
                 + "],\"unscheduledSuggestions\":[" + String.join(",", suggestions)
-                + "],\"lodgingOptions\":[],\"costEstimate\":{}}";
+                + "],\"lodgingOptions\":[" + lodging + "],\"costEstimate\":{}}";
         jdbc.update("INSERT INTO plan_option (id, job_id, rank, kind, snapshot, created_at) "
                 + "VALUES (?, ?, ?, ?, ?::jsonb, now())", id, jobId, rank, kind, snapshot);
         return id;

@@ -95,6 +95,26 @@ class ListPlanOptionsIT {
         assertThat(options(jobId, TOKEN_USER_A, "").getStatus()).isEqualTo(200);
     }
 
+    /** TASK-028 TC-09: mọi phương án có lựa chọn lưu trú/ăn uống từ dữ liệu, giống nhau giữa các phương án. */
+    @Test
+    void tc09_everyOptionHasSameStayChoices() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L));
+
+        String json = options(jobId, TOKEN_USER_A, "").getContentAsString();
+
+        List<Object> lodging = JsonPath.read(json, "$.data[*].lodgingOptions");
+        List<Object> dining = JsonPath.read(json, "$.data[*].days[*].diningOptions");
+        assertThat(lodging).isNotEmpty().allSatisfy(l -> assertThat(l).isEqualTo(lodging.get(0)));
+        assertThat((List<?>) lodging.get(0)).hasSize(1);
+        List<String> lodgingIds = JsonPath.read(json, "$.data[0].lodgingOptions[0].choices[*].place.id");
+        assertThat(lodgingIds).isNotEmpty().hasSizeLessThanOrEqualTo(3);
+        List<String> types = JsonPath.read(json, "$.data[*].days[*].diningOptions[*].place.type");
+        assertThat(types).isNotEmpty().containsOnly("dining");
+        assertThat(dining).allSatisfy(d -> assertThat((List<?>) d).hasSizeLessThanOrEqualTo(3));
+        List<Boolean> topFlags = JsonPath.read(json, "$.data[*].days[*].diningOptions[0].isUsedForCost");
+        assertThat(topFlags).isNotEmpty().containsOnly(true);
+    }
+
     @Test
     void limitOffset_pagesByRank_outOfRange422() throws Exception {
         String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L));

@@ -6,9 +6,16 @@ import com.aitravelplanner.costing.domain.CostCalculator.CostInput;
 import com.aitravelplanner.costing.domain.CostCalculator.LodgingStay;
 import com.aitravelplanner.costing.domain.CostCalculator.Price;
 import com.aitravelplanner.costing.domain.CostEstimate.Source;
+import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.place.domain.Place.DataStatus;
+import com.aitravelplanner.place.domain.Place.PlacePrice;
+import com.aitravelplanner.place.domain.Place.PlaceType;
+import com.aitravelplanner.place.domain.Place.PriceUnit;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -47,5 +54,42 @@ class PlanCostInputsTest {
         assertThat(in.travelerCount()).isNull();
         assertThat(in.lodging()).extracting(LodgingStay::destinationId).containsExactly(A, B, A);
         assertThat(in.intracityLegs()).isEmpty();
+    }
+
+    static Place priced(PlaceType type, Long amount, DataStatus status, PriceUnit unit) {
+        PlacePrice price = new PlacePrice(amount, status, unit, true, "nguồn giá", Instant.parse("2026-12-01T00:00:00Z"));
+        return new Place(UUID.randomUUID(), A, type, "x", null, List.of(), null, null, null, price, null, null, null,
+                "nguồn", Instant.EPOCH);
+    }
+
+    /** TASK-028 TC-06: giá lựa chọn hạng 1 đi vào lưu trú (theo điểm đến) và ăn uống (theo ngày). */
+    @Test
+    void tc06_topChoicePrices_feedLodgingAndDining() {
+        Price room = PlanCostInputs.lodgingPrice(priced(PlaceType.LODGING, 500_000L, DataStatus.KNOWN,
+                PriceUnit.PER_ROOM_NIGHT));
+        Price meal = PlanCostInputs.diningPrice(priced(PlaceType.DINING, 100_000L, DataStatus.KNOWN,
+                PriceUnit.PER_PERSON));
+        assertThat(room.amountVnd()).isEqualTo(500_000L);
+        assertThat(room.source().name()).isEqualTo("nguồn giá");
+        assertThat(meal.amountVnd()).isEqualTo(100_000L);
+
+        CostInput in = PlanCostInputs.of(List.of(new DayCost(A, List.of()), new DayCost(A, List.of()),
+                new DayCost(B, List.of())), Map.of(A, room), List.of(meal, meal, PlanCostInputs.diningPrice(null)),
+                2, 5_000_000L, Set.of());
+
+        assertThat(in.lodging()).extracting(l -> l.roomPricePerNight().amountVnd()).containsExactly(500_000L, null);
+        assertThat(in.diningByDay()).extracting(Price::amountVnd).containsExactly(100_000L, 100_000L, null);
+    }
+
+    /** TASK-028 TC-07: sai đơn vị hoặc giá chưa biết ⇒ {@code Price(null)}, không đổi đơn vị, không dùng 0. */
+    @Test
+    void tc07_wrongUnitOrUnknown_isNull() {
+        assertThat(PlanCostInputs.lodgingPrice(priced(PlaceType.LODGING, 300_000L, DataStatus.KNOWN,
+                PriceUnit.PER_PERSON)).amountVnd()).isNull();
+        assertThat(PlanCostInputs.diningPrice(priced(PlaceType.DINING, null, DataStatus.UNKNOWN,
+                PriceUnit.PER_PERSON)).amountVnd()).isNull();
+        assertThat(PlanCostInputs.diningPrice(priced(PlaceType.DINING, 90_000L, DataStatus.KNOWN,
+                PriceUnit.PER_ROOM_NIGHT)).amountVnd()).isNull();
+        assertThat(PlanCostInputs.lodgingPrice(null).amountVnd()).isNull();
     }
 }

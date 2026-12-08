@@ -41,13 +41,36 @@ class PlanOptionSnapshotFactoryTest {
                 "timezone", "days", "unscheduledSuggestions", "lodgingOptions", "costEstimate");
         assertThat(root.get("violations").isEmpty()).isTrue();
         assertThat(root.get("calendarDays").asInt()).isEqualTo(2);
-        assertThat(root.get("lodgingOptions").isEmpty()).isTrue();
+        // TASK-028: lưu trú theo điểm đến (mock Đà Nẵng: 0207 rating 4.3 trước 0208 chưa có rating).
+        JsonNode lodgingOptions = root.get("lodgingOptions");
+        assertThat(lodgingOptions).hasSize(1);
+        assertThat(lodgingOptions.get(0).get("destinationId").asText()).isEqualTo(DA_NANG.toString());
+        JsonNode choices = lodgingOptions.get(0).get("choices");
+        assertThat(choices).hasSize(2);
+        assertThat(choices.get(0).fieldNames()).toIterable().containsExactlyInAnyOrder("rank", "place", "distance",
+                "isUsedForCost");
+        assertThat(choices.get(0).get("rank").asInt()).isEqualTo(1);
+        assertThat(choices.get(0).get("place").get("id").asText()).isEqualTo("01900000-0000-7000-8000-0000000e0207");
+        assertThat(choices.get(0).get("isUsedForCost").asBoolean()).isTrue();
+        assertThat(choices.get(1).get("place").get("id").asText()).isEqualTo("01900000-0000-7000-8000-0000000e0208");
+        assertThat(choices.get(1).get("isUsedForCost").asBoolean()).isFalse();
+        assertThat(choices.get(0).get("distance").get("meters").isNull()).isTrue();
+        assertThat(choices.get(0).get("distance").get("status").asText()).isEqualTo("unknown");
 
         JsonNode day = root.get("days").get(0);
         assertThat(day.fieldNames()).toIterable().containsExactlyInAnyOrder("date", "dayIndex", "destinationId",
                 "isIntercityTravelDay", "activities", "legs", "diningOptions");
         assertThat(day.get("date").asText()).isEqualTo("2026-12-08");
         assertThat(day.get("dayIndex").asInt()).isEqualTo(1);
+        // TASK-028: ăn uống theo ngày (0210 rating 4.7 trước 0209 rating 4.1); hạng 1 dùng tính chi phí.
+        JsonNode dining = day.get("diningOptions");
+        assertThat(dining).hasSize(2);
+        assertThat(dining.get(0).fieldNames()).toIterable().containsExactlyInAnyOrder("rank", "place",
+                "isUsedForCost");
+        assertThat(dining.get(0).get("place").get("id").asText()).isEqualTo("01900000-0000-7000-8000-0000000e0210");
+        assertThat(dining.get(0).get("isUsedForCost").asBoolean()).isTrue();
+        assertThat(dining.get(1).get("rank").asInt()).isEqualTo(2);
+        assertThat(dining.get(1).get("isUsedForCost").asBoolean()).isFalse();
 
         JsonNode act = day.get("activities").get(0);
         assertThat(act.fieldNames()).toIterable().containsExactlyInAnyOrder("id", "date", "startTime", "endTime",
@@ -71,11 +94,13 @@ class PlanOptionSnapshotFactoryTest {
         assertThat(cost.fieldNames()).toIterable().containsExactlyInAnyOrder("isEstimate", "totalVnd", "budgetVnd",
                 "isOverBudget", "overBudgetVnd", "isIncomplete", "notIncluded", "travelerCountUsed",
                 "isTravelerCountAssumed", "categories", "calculatedAt");
-        assertThat(cost.get("notIncluded").toString()).contains("\"lodging\"").contains("\"dining\"");
+        // TASK-028: lưu trú hạng 1 có giá 600.000/phòng/đêm, 2 người = 1 phòng, 1 đêm; quán hạng 1 chưa có giá.
+        assertThat(cost.get("notIncluded").toString()).doesNotContain("\"lodging\"").contains("\"dining\"");
         JsonNode lodging = cost.get("categories").get(0);
         assertThat(lodging.get("category").asText()).isEqualTo("lodging");
-        assertThat(lodging.get("status").asText()).isEqualTo("unknown");
-        assertThat(lodging.get("amountVnd").isNull()).isTrue();
+        assertThat(lodging.get("status").asText()).isEqualTo("known");
+        assertThat(lodging.get("amountVnd").asLong()).isEqualTo(600_000L);
+        assertThat(lodging.get("basedOnTopChoice").asBoolean()).isTrue();
         assertThat(cost.get("calculatedAt").asText()).isEqualTo("2026-12-01T02:00:00Z");
     }
     /** TASK-012 FR-T012-6 · {@code itinerary-api.md} v0.3 §3.6: ngày liên tỉnh có một chặng intercity, phương tiện null. */
