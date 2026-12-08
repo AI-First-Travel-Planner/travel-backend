@@ -18,7 +18,7 @@ import static com.aitravelplanner.routing.application.RoutingFakes.place;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** TASK-030 §10 TC-05 — {@code route_cache} (V13) với Postgres thật (FR-T030-4). */
+/** TASK-030 §10 TC-05 — {@code route_cache} (V13) với Postgres thật (FR-T030-4); TASK-031 §10 TC-10. */
 @WebLayerTest
 class RouteServiceIT {
 
@@ -99,6 +99,14 @@ class RouteServiceIT {
 
         assertThatThrownBy(() -> service.route(a, b, RouteProfile.AUTO))
                 .isInstanceOf(com.aitravelplanner.integrations.routes.RouteUnavailableException.class);
+        assertThat(rows()).isZero();
+    }
+
+    @Test
+    void task031_tc10_estimated_notCached() {
+        provider.answer = p -> RouteResult.estimated(720, 1_000);
+
+        assertThat(service.route(a, b, RouteProfile.PEDESTRIAN)).isEqualTo(RouteResult.estimated(720, 1_000));
         assertThat(rows()).isZero();
     }
 }

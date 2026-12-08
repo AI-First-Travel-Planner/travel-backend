@@ -2,7 +2,9 @@ package com.aitravelplanner.planner.application;
 
 import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.integrations.ai.MockPlannerModel;
+import com.aitravelplanner.integrations.routes.EstimatedWalkingProvider;
 import com.aitravelplanner.integrations.routes.MockRouteProvider;
+import com.aitravelplanner.integrations.routes.ModalRouteProvider;
 import com.aitravelplanner.integrations.routes.RouteResult;
 import com.aitravelplanner.planner.application.PlanPipeline.PipelineResult;
 import com.aitravelplanner.planner.domain.GeneratedOption;
@@ -28,16 +30,23 @@ import static com.aitravelplanner.planner.application.PipelineFixtures.input;
 import static com.aitravelplanner.planner.application.PipelineFixtures.placeService;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** TASK-030 §10 TC-10, TC-11 — chặng nội thành trong phương án (FR-T030-7 → FR-T030-9). */
+/**
+ * TASK-030 §10 TC-10, TC-11 — chặng nội thành trong phương án (FR-T030-7 → FR-T030-9). TASK-031 §10 TC-08 — nguồn
+ * chặng theo phương tiện.
+ */
 class PlanPipelineRoutingTest {
 
     static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
 
     static PlanningInput motorbike(PlanningInput in) {
+        return withMode(in, TransportMode.MOTORBIKE);
+    }
+
+    static PlanningInput withMode(PlanningInput in, TransportMode mode) {
         return new PlanningInput(in.tripId(), in.destinations(), in.startDate(), in.endDate(), in.timezone(),
                 in.budgetVnd(), in.departureTime(), in.returnTime(), in.createdAt(), in.createdAtLocal(),
                 in.travelerCountUsed(), in.isTravelerCountAssumed(), in.interests(), in.usePopularPlaces(),
-                TransportMode.MOTORBIKE, in.retained());
+                mode, in.retained());
     }
 
     @Test
@@ -128,5 +137,45 @@ class PlanPipelineRoutingTest {
                 .run(input(9_000_000L, 2, DA_NANG), s -> { }, ids());
 
         assertThat(r.options()).allSatisfy(o -> assertThat(o.intracityLegs()).isEmpty());
+    }
+
+    /** Nguồn xe giả mang tên, phiên bản của Vietmap; không gọi mạng. */
+    static final class FakeVietmap extends MockRouteProvider {
+        @Override
+        public String dataVersion() {
+            return "vietmap-route-v4";
+        }
+
+        @Override
+        public String sourceName(com.aitravelplanner.integrations.routes.RouteProfile profile) {
+            return "Vietmap";
+        }
+    }
+
+    static List<IntracityLeg> legsWith(TransportMode mode) {
+        RouteService routes = RoutingFakes.service(new ModalRouteProvider(new FakeVietmap(),
+                new EstimatedWalkingProvider()));
+        PipelineResult r = new PlanPipeline(placeService(), new MockPlannerModel(), routes, 15)
+                .run(withMode(input(9_000_000L, 2, DA_NANG), mode), s -> { }, ids());
+        assertThat(r.options()).isNotEmpty();
+        return r.options().stream().flatMap(o -> o.intracityLegs().stream()).flatMap(List::stream).toList();
+    }
+
+    @Test
+    void task031_tc08_vehicleLegs_sourceVietmap() {
+        assertThat(legsWith(TransportMode.MOTORBIKE)).isNotEmpty().allSatisfy(l -> {
+            assertThat(l.sourceName()).isEqualTo("Vietmap");
+            assertThat(l.sourceUpdatedAt()).isNull();
+        });
+    }
+
+    @Test
+    void task031_tc08_walkingLegs_estimated_unavailableWithTimes() {
+        assertThat(legsWith(TransportMode.WALKING)).isNotEmpty().allSatisfy(l -> {
+            assertThat(l.sourceName()).isEqualTo("Ước lượng theo đường chim bay");
+            assertThat(l.routeAvailable()).isFalse();
+            assertThat(l.durationMinutes()).isNotNull();
+            assertThat(l.distanceMeters()).isNotNull();
+        });
     }
 }
