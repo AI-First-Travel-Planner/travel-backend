@@ -64,6 +64,34 @@ class PlaceServiceTest {
         assertThat(service.placesOf(DA_NANG)).isEqualTo(source.placesOf(DA_NANG));
     }
 
+    /** TASK-029 TC-08 — địa điểm đã ẩn: không có trong tìm kiếm, ứng viên, tập hợp lệ cho sửa tay; có khi đọc lịch trình. */
+    @Test
+    void tc08_retiredPlace_onlyInPlacesById() {
+        PlaceSource base = new MockPlaceSource();
+        List<Place> all = base.placesOf(DA_NANG);
+        Place retired = all.get(0);
+        List<Place> active = all.subList(1, all.size());
+        PlaceSource source = new PlaceSource() {
+            @Override
+            public List<Place> placesOf(UUID destinationId) {
+                return DA_NANG.equals(destinationId) ? active : List.of();
+            }
+
+            @Override
+            public List<Place> placesIncludingRetiredOf(UUID destinationId) {
+                return DA_NANG.equals(destinationId) ? all : List.of();
+            }
+        };
+        DestinationService destinations = mock(DestinationService.class);
+        when(destinations.all()).thenReturn(List.of(new Destination(DA_NANG, "da_nang", "Đà Nẵng", "Asia/Ho_Chi_Minh")));
+        PlaceService s = new PlaceService(source, destinations);
+
+        assertThat(s.placesOf(DA_NANG)).doesNotContain(retired);
+        assertThat(s.search(DA_NANG.toString(), null, null, "50", null).items()).doesNotContain(retired);
+        assertThat(s.activePlacesById(List.of(DA_NANG))).doesNotContainKey(retired.id());
+        assertThat(s.placesById(List.of(DA_NANG))).containsEntry(retired.id(), retired);
+    }
+
     @Test
     void search_defaults_allTypes_sortedByRatingNullLast() {
         PlaceService.Page page = service.search(HOI_AN.toString(), null, null, null, null);

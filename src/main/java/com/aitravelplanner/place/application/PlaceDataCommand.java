@@ -110,7 +110,7 @@ public class PlaceDataCommand {
             PlaceLoadService.LoadResult r = service.load(parsed);
             r.coverage().lines().forEach(out::println);
             out.println("load " + r.destination() + ": thêm " + r.inserted() + ", cập nhật " + r.updated() + ", xoá "
-                    + r.deleted());
+                    + r.deleted() + ", ẩn " + r.retired());
             return OK;
         } catch (PlaceLoadService.LoadRejectedException e) {
             e.issues().forEach(i -> out.println("LỖI · " + i));

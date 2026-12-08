@@ -129,6 +129,20 @@ class DbPlaceSourceIT {
         assertThat(p.openingHours().closedDates()).isEmpty();
     }
 
+    /** TASK-029 TC-07 — địa điểm đã ẩn: không có trong {@code placesOf}, đủ dữ liệu trong {@code placesIncludingRetiredOf}. */
+    @Test
+    void tc07_retiredPlace_hiddenFromPlacesOf_keptWhenIncludingRetired() {
+        UUID taHien = bySourceRef.get("manual:bia-hoi-ta-hien").id();
+        jdbc.update("UPDATE place SET retired_at = now() WHERE id = ?", taHien);
+        DbPlaceSource source = new DbPlaceSource(store);
+
+        assertThat(source.placesOf(HA_NOI)).hasSize(3).extracting(Place::id).doesNotContain(taHien);
+        List<Place> all = source.placesIncludingRetiredOf(HA_NOI);
+        assertThat(all).hasSize(4);
+        Place retired = all.stream().filter(p -> p.id().equals(taHien)).findFirst().orElseThrow();
+        assertThat(retired).isEqualTo(bySourceRef.get("manual:bia-hoi-ta-hien"));
+    }
+
     @Test
     void destinationNotLoaded_empty() {
         assertThat(new DbPlaceSource(store).placesOf(DA_NANG)).isEmpty();

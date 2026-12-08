@@ -11,6 +11,6 @@ import java.util.UUID;
  */
 public interface PlaceUsagePort {
 
-    /** Trong {@code placeIds}, các id đang được dùng — một truy vấn. */
+    /** Trong {@code placeIds}, các id đang được dùng — số truy vấn không phụ thuộc số id. */
     Set<UUID> inUse(Collection<UUID> placeIds);
 }

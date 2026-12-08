@@ -60,8 +60,19 @@ public class PlaceService {
         return source.placesOf(destinationId);
     }
 
-    /** Địa điểm của các điểm đến, theo id — một lần đọc cho cả lịch trình (TASK-016). */
+    /**
+     * Địa điểm của các điểm đến, theo id, kể cả đã ẩn — để đọc lịch trình đã lưu (TASK-016, TASK-029 FR-T029-6).
+     */
     public Map<UUID, Place> placesById(java.util.Collection<UUID> destinationIds) {
+        Map<UUID, Place> out = new java.util.HashMap<>();
+        for (UUID destinationId : new java.util.LinkedHashSet<>(destinationIds)) {
+            source.placesIncludingRetiredOf(destinationId).forEach(p -> out.put(p.id(), p));
+        }
+        return out;
+    }
+
+    /** Địa điểm chưa ẩn của các điểm đến, theo id — tập được chọn cho hoạt động mới (TASK-029 FR-T029-5). */
+    public Map<UUID, Place> activePlacesById(java.util.Collection<UUID> destinationIds) {
         Map<UUID, Place> out = new java.util.HashMap<>();
         for (UUID destinationId : new java.util.LinkedHashSet<>(destinationIds)) {
             source.placesOf(destinationId).forEach(p -> out.put(p.id(), p));

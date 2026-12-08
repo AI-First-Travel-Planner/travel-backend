@@ -1,6 +1,7 @@
 package com.aitravelplanner.itinerary.application;
 
 import com.aitravelplanner.itinerary.persistence.ItineraryActivityRepository;
+import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
 import com.aitravelplanner.place.application.PlaceUsagePort;
 import org.springframework.stereotype.Component;
 
@@ -9,14 +10,19 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-/** Địa điểm nằm trong hoạt động của lịch trình đã lưu ({@code itinerary_activity.place_id}, TASK-020). */
+/**
+ * Địa điểm lịch trình đã lưu tham chiếu: hoạt động ({@code itinerary_activity.place_id}, TASK-020), gợi ý chưa xếp,
+ * lựa chọn lưu trú, ăn uống (TASK-029 FR-T029-4).
+ */
 @Component
 public class ItineraryPlaceUsage implements PlaceUsagePort {
 
     private final ItineraryActivityRepository activities;
+    private final ItineraryRepository itineraries;
 
-    public ItineraryPlaceUsage(ItineraryActivityRepository activities) {
+    public ItineraryPlaceUsage(ItineraryActivityRepository activities, ItineraryRepository itineraries) {
         this.activities = activities;
+        this.itineraries = itineraries;
     }
 
     @Override
@@ -24,6 +30,9 @@ public class ItineraryPlaceUsage implements PlaceUsagePort {
         if (placeIds.isEmpty()) {
             return Set.of();
         }
-        return new HashSet<>(activities.findPlaceIdsIn(placeIds));
+        Set<UUID> out = new HashSet<>(activities.findPlaceIdsIn(placeIds));
+        String[] ids = placeIds.stream().map(UUID::toString).toArray(String[]::new);
+        itineraries.findJsonPlaceIdsIn(ids).forEach(s -> out.add(UUID.fromString(s)));
+        return out;
     }
 }
