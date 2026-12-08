@@ -18,13 +18,12 @@ import java.util.Objects;
 
 /**
  * Tuyến giữa hai địa điểm qua lưu đệm {@code route_cache} rồi {@link RouteProvider} (TASK-030 FR-T030-4, FR-T030-5;
- * ADR-E05 sửa 08/12/2026 S3, S4). Lưu đệm giữ giây thô; hệ số hiệu chỉnh áp khi đổi sang phút.
+ * ADR-E05 sửa 08/12/2026 S3, S4). Lưu đệm giữ giây thô; hệ số hiệu chỉnh áp khi đổi sang phút. Kết quả ước lượng
+ * không lưu (TASK-031 FR-T031-4).
  */
 @Service
 public class RouteService {
 
-    /** {@code Leg.source.name} (NFR-ATP-05; ODbL §4.3 — dữ liệu từ OpenStreetMap). */
-    public static final String SOURCE_NAME = "OpenStreetMap (Valhalla)";
     private static final BigDecimal SIXTY = BigDecimal.valueOf(60);
 
     private final RouteProvider provider;
@@ -52,12 +51,15 @@ public class RouteService {
     public RouteResult route(Place from, Place to, RouteProfile profile) {
         Place.Coordinates a = Objects.requireNonNull(from.coordinates(), "from.coordinates");
         Place.Coordinates b = Objects.requireNonNull(to.coordinates(), "to.coordinates");
-        String version = provider.dataVersion();
+        String version = provider.dataVersion(profile);
         var cached = cache.find(from.id(), to.id(), profile, version);
         if (cached.isPresent() && sameCoordinates(cached.get(), a, b)) {
             return cached.get().result();
         }
         RouteResult result = provider.route(a.lat(), a.lng(), b.lat(), b.lng(), profile);
+        if (result.status() == RouteResult.Status.ESTIMATED) {
+            return result;
+        }
         cache.save(from.id(), to.id(), profile, version, new RouteCacheStore.Entry(a.lat().doubleValue(),
                 a.lng().doubleValue(), b.lat().doubleValue(), b.lng().doubleValue(), result), clock.instant());
         return result;
@@ -72,8 +74,18 @@ public class RouteService {
         return s.divide(SIXTY, 0, RoundingMode.CEILING).intValueExact();
     }
 
-    public Instant sourceUpdatedAt() {
-        return provider.sourceUpdatedAt();
+    /** Phiên bản dữ liệu của nguồn phục vụ {@code profile}; khác nhau ⇒ nguồn khác nhau (TASK-031 §6). */
+    public String dataVersion(RouteProfile profile) {
+        return provider.dataVersion(profile);
+    }
+
+    /** {@code Leg.source.name} theo nguồn của profile (TASK-031 FR-T031-6). */
+    public String sourceName(RouteProfile profile) {
+        return provider.sourceName(profile);
+    }
+
+    public Instant sourceUpdatedAt(RouteProfile profile) {
+        return provider.sourceUpdatedAt(profile);
     }
 
     /** Bộ tính chặng cho một job tạo phương án, theo phương tiện hiệu lực của chuyến đi (FR-T030-6). */

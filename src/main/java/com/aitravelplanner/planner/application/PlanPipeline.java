@@ -10,6 +10,7 @@ import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.OptionChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerRequest;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
+import com.aitravelplanner.integrations.routes.RouteProfile;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.DataStatus;
@@ -212,8 +213,9 @@ public class PlanPipeline {
                 ScheduledPlan.Activity a = acts.get(k - 1);
                 ScheduledPlan.Activity b = acts.get(k);
                 JobRoutes.Leg leg = jobRoutes.leg(candidates.get(a.place().id()), candidates.get(b.place().id()));
+                RouteProfile profile = JobRoutes.profileOf(leg.mode());
                 legs.add(new IntracityLeg(a.id(), b.id(), leg.mode(), leg.minutes(), leg.meters(), leg.available(),
-                        RouteService.SOURCE_NAME, routes.sourceUpdatedAt()));
+                        routes.sourceName(profile), routes.sourceUpdatedAt(profile)));
             }
             out.add(legs);
         }

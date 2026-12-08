@@ -9,15 +9,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 /**
  * Chặng nội thành trong một job tạo phương án (TASK-030 FR-T030-6, FR-T030-9). Nhớ kết quả theo cặp địa điểm để xếp
- * giờ và chặng hiển thị dùng cùng một kết quả; dịch vụ lỗi lần đầu ⇒ phần còn lại của job không gọi nữa. Không dùng
- * chung giữa các luồng.
+ * giờ và chặng hiển thị dùng cùng một kết quả; nguồn lỗi lần đầu ⇒ phần còn lại của job không gọi nguồn đó nữa (nhận
+ * diện theo phiên bản dữ liệu, TASK-031 §6). Không dùng chung giữa các luồng.
  */
 public final class JobRoutes {
 
@@ -30,7 +32,7 @@ public final class JobRoutes {
 
     /**
      * Một chặng nội thành. {@code minutes}, {@code meters} {@code null} ⇒ chưa xác định; {@code available} = có
-     * đường vẽ ({@code routeStatus}).
+     * đường vẽ ({@code routeStatus}). Ước lượng: có phút, mét, {@code available = false}.
      */
     public record Leg(TransportMode mode, Integer minutes, Integer meters, boolean available) {
 
@@ -42,7 +44,7 @@ public final class JobRoutes {
     private final RouteService routes;
     private final TransportMode fixedMode;
     private final Map<List<UUID>, Leg> memo = new HashMap<>();
-    private boolean providerDown;
+    private final Set<String> downSources = new HashSet<>();
     private int calls;
 
     JobRoutes(RouteService routes, TransportMode effectiveMode) {
@@ -78,36 +80,38 @@ public final class JobRoutes {
             return toLeg(fixedMode, call(from, to, profile), profile);
         }
         RouteResult walk = call(from, to, RouteProfile.PEDESTRIAN);
-        if (walk != null && walk.isAvailable() && walk.meters() < WALKING_MAX_METERS) {
+        if (walk != null && walk.hasDuration() && walk.meters() < WALKING_MAX_METERS) {
             return toLeg(TransportMode.WALKING, walk, RouteProfile.PEDESTRIAN);
         }
         return toLeg(TransportMode.TAXI_RIDE_HAILING, call(from, to, RouteProfile.AUTO), RouteProfile.AUTO);
     }
 
     private Leg toLeg(TransportMode mode, RouteResult r, RouteProfile profile) {
-        if (r == null || !r.isAvailable()) {
+        if (r == null || !r.hasDuration()) {
             return new Leg(mode, null, null, false);
         }
-        return new Leg(mode, routes.minutes(r.seconds(), profile), r.meters(), true);
+        return new Leg(mode, routes.minutes(r.seconds(), profile), r.meters(), r.isAvailable());
     }
 
     /** {@code null} khi dịch vụ lỗi (lần này hoặc trước đó trong job). */
     private RouteResult call(Place from, Place to, RouteProfile profile) {
-        if (providerDown) {
+        String source = routes.dataVersion(profile);
+        if (downSources.contains(source)) {
             return null;
         }
         calls++;
         try {
             return routes.route(from, to, profile);
         } catch (RouteUnavailableException e) {
-            providerDown = true;
+            downSources.add(source);
             log.warn("route provider unavailable fromPlace={} toPlace={} profile={}: {}", from.id(), to.id(),
                     profile.value(), e.getMessage());
             return null;
         }
     }
 
-    static RouteProfile profileOf(TransportMode mode) {
+    /** Profile tuyến của một phương tiện nội thành. */
+    public static RouteProfile profileOf(TransportMode mode) {
         return switch (mode) {
             case WALKING -> RouteProfile.PEDESTRIAN;
             case MOTORBIKE -> RouteProfile.MOTOR_SCOOTER;

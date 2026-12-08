@@ -171,9 +171,13 @@ class PlanPipelineRoutingTest {
 
     @Test
     void task031_tc08_walkingLegs_estimated_unavailableWithTimes() {
-        assertThat(legsWith(TransportMode.WALKING)).isNotEmpty().allSatisfy(l -> {
+        List<IntracityLeg> legs = legsWith(TransportMode.WALKING);
+        assertThat(legs).isNotEmpty().allSatisfy(l -> {
             assertThat(l.sourceName()).isEqualTo("Ước lượng theo đường chim bay");
             assertThat(l.routeAvailable()).isFalse();
+        });
+        // địa điểm thiếu toạ độ ⇒ chặng chưa xác định (FR-T030-9); còn lại có thời gian, khoảng cách ước lượng
+        assertThat(legs).anySatisfy(l -> {
             assertThat(l.durationMinutes()).isNotNull();
             assertThat(l.distanceMeters()).isNotNull();
         });
