@@ -2,6 +2,7 @@ package com.aitravelplanner.planner.application;
 
 import com.aitravelplanner.costing.domain.CostCalculator;
 import com.aitravelplanner.costing.application.PlanCostInputs;
+import com.aitravelplanner.costing.domain.CostCalculator.Price;
 import com.aitravelplanner.costing.domain.CostEstimate;
 import com.aitravelplanner.integrations.ai.PlannerModel;
 import com.aitravelplanner.integrations.ai.PlannerModel.Candidate;
@@ -24,6 +25,7 @@ import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.planner.domain.ScheduledPlan;
 import com.aitravelplanner.planner.domain.SchedulablePlace;
+import com.aitravelplanner.planner.domain.StayChoices;
 import com.aitravelplanner.planner.domain.TripFrame;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -121,6 +123,9 @@ public class PlanPipeline {
                 beforeModelCall);
 
         stages.accept(PlanStage.VALIDATING_AND_COSTING);
+        // Lưu trú/ăn uống do code chọn, không phụ thuộc phương án AI (TASK-028 FR-T028-6)
+        StayChoices.Result stayChoices = StayChoices.of(input.destinationIds(), dayDestinations, candidates.values(),
+                input.interests());
         List<RejectedPlace> rejected = new ArrayList<>();
         List<Evaluated> valid = new ArrayList<>();
         Set<List<DayChoice>> seen = new HashSet<>();
@@ -138,7 +143,7 @@ public class PlanPipeline {
             }
             PlanValidator.ValidationResult result = validator.validate(frame, plan, input.retained());
             if (result.isValid()) {
-                valid.add(new Evaluated(plan, cost(input, plan, candidates), result.warnings()));
+                valid.add(new Evaluated(plan, cost(input, plan, candidates, stayChoices), result.warnings()));
             }
         }
         if (valid.isEmpty()) {
@@ -154,7 +159,8 @@ public class PlanPipeline {
         List<GeneratedOption> options = PlanRanker.rank(rankInput).stream()
                 .map(r -> {
                     Evaluated e = valid.get(r.candidate().generationOrder());
-                    return new GeneratedOption(r.rank(), GeneratedOption.Kind.VALID, e.plan(), e.cost(), e.warnings());
+                    return new GeneratedOption(r.rank(), GeneratedOption.Kind.VALID, e.plan(), e.cost(), e.warnings(),
+                            stayChoices);
                 })
                 .toList();
         log.info("plan pipeline tripId={} candidates={} rejected={} options={}", input.tripId(), candidates.size(),
@@ -367,8 +373,12 @@ public class PlanPipeline {
         return out;
     }
 
-    /** Chi phí theo TASK-010, đầu vào dựng chung với lịch trình đã lưu ({@link PlanCostInputs}, TASK-016). */
-    private static CostEstimate cost(PlanningInput input, ScheduledPlan plan, Map<UUID, Place> candidates) {
+    /**
+     * Chi phí theo TASK-010, đầu vào dựng chung với lịch trình đã lưu ({@link PlanCostInputs}, TASK-016); lưu trú, ăn
+     * uống theo lựa chọn hạng 1 (TASK-028 FR-T028-4).
+     */
+    private static CostEstimate cost(PlanningInput input, ScheduledPlan plan, Map<UUID, Place> candidates,
+                                     StayChoices.Result stayChoices) {
         List<PlanCostInputs.DayCost> days = new ArrayList<>();
         for (ScheduledPlan.Day day : plan.days()) {
             days.add(new PlanCostInputs.DayCost(day.destinationId(), day.activities().stream()
@@ -377,7 +387,12 @@ public class PlanPipeline {
         Set<com.aitravelplanner.common.domain.TransportMode> modes = input.transportMode() == null ? Set.of()
                 : Set.of(input.transportMode());
         Integer travelers = input.isTravelerCountAssumed() ? null : input.travelerCountUsed();
-        return CostCalculator.calculate(PlanCostInputs.of(days, travelers, input.budgetVnd(), modes),
+        Map<UUID, Price> lodging = new HashMap<>();
+        stayChoices.lodging().forEach(l -> lodging.put(l.destinationId(),
+                PlanCostInputs.lodgingPrice(l.choices().isEmpty() ? null : l.choices().get(0))));
+        List<Price> dining = stayChoices.diningByDay().stream()
+                .map(d -> PlanCostInputs.diningPrice(d.isEmpty() ? null : d.get(0))).toList();
+        return CostCalculator.calculate(PlanCostInputs.of(days, lodging, dining, travelers, input.budgetVnd(), modes),
                 input.createdAt());
     }
 

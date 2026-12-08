@@ -7,6 +7,7 @@ import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.PlanValidator;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.ScheduledPlan;
+import com.aitravelplanner.planner.domain.StayChoices;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
@@ -21,7 +22,7 @@ import java.util.UUID;
 /**
  * Dựng bản chụp {@code plan_option.snapshot} theo {@code PlanOption} ({@code itinerary-api.md} §3.2 → §3.5, §3.8),
  * trừ {@code id}, {@code jobId}, {@code rank}, {@code kind}, {@code createdAt} (đã là cột) — TASK-015 §5b.
- * Chưa có lựa chọn lưu trú/ăn uống (FR-BE-27, 28) ⇒ mảng rỗng; chỉ có chặng liên tỉnh (TASK-012), chưa có chặng nội thành.
+ * Lựa chọn lưu trú/ăn uống theo TASK-028 (§3.7); chỉ có chặng liên tỉnh (TASK-012), chưa có chặng nội thành.
  */
 @Component
 public class PlanOptionSnapshotFactory {
@@ -47,6 +48,7 @@ public class PlanOptionSnapshotFactory {
         option.warnings().forEach(w -> warnings.computeIfAbsent(w.activityId(), k -> new ArrayList<>()).add(w));
 
         List<Object> days = new ArrayList<>();
+        List<List<Place>> diningByDay = option.stayChoices().diningByDay();
         for (ScheduledPlan.Day day : option.plan().days()) {
             List<Object> activities = new ArrayList<>();
             for (ScheduledPlan.Activity a : day.activities()) {
@@ -75,7 +77,8 @@ public class PlanOptionSnapshotFactory {
             d.put("isIntercityTravelDay", day.isIntercityTravelDay());
             d.put("activities", activities);
             d.put("legs", legs(day));
-            d.put("diningOptions", List.of());
+            int i = day.dayIndex() - 1;
+            d.put("diningOptions", i < diningByDay.size() ? dining(diningByDay.get(i)) : List.of());
             days.add(d);
         }
 
@@ -94,8 +97,42 @@ public class PlanOptionSnapshotFactory {
         out.put("timezone", input.timezone());
         out.put("days", days);
         out.put("unscheduledSuggestions", unscheduled);
-        out.put("lodgingOptions", List.of());
+        out.put("lodgingOptions", lodging(option.stayChoices().lodging()));
         out.put("costEstimate", cost(option.costEstimate()));
+        return out;
+    }
+
+    /** {@code LodgingOptions} §3.7: {@code isUsedForCost} chỉ ở hạng 1; mốc đo khoảng cách chưa chốt (CQ-IT-05). */
+    private static List<Object> lodging(List<StayChoices.LodgingOptions> options) {
+        List<Object> out = new ArrayList<>();
+        for (StayChoices.LodgingOptions o : options) {
+            List<Object> choices = new ArrayList<>();
+            for (int k = 0; k < o.choices().size(); k++) {
+                Map<String, Object> c = new LinkedHashMap<>();
+                c.put("rank", k + 1);
+                c.put("place", PlaceResponse.from(o.choices().get(k)));
+                c.put("distance", unknown("meters"));
+                c.put("isUsedForCost", k == 0);
+                choices.add(c);
+            }
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("destinationId", o.destinationId());
+            m.put("choices", choices);
+            out.add(m);
+        }
+        return out;
+    }
+
+    /** {@code DiningOption} §3.7: hạng theo thứ tự, {@code isUsedForCost} chỉ ở hạng 1. */
+    private static List<Object> dining(List<Place> places) {
+        List<Object> out = new ArrayList<>();
+        for (int k = 0; k < places.size(); k++) {
+            Map<String, Object> c = new LinkedHashMap<>();
+            c.put("rank", k + 1);
+            c.put("place", PlaceResponse.from(places.get(k)));
+            c.put("isUsedForCost", k == 0);
+            out.add(c);
+        }
         return out;
     }
 
