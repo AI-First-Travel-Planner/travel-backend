@@ -17,6 +17,8 @@ import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.planner.application.PlanGenerationException.Failure;
 import com.aitravelplanner.planner.domain.DaySelection;
 import com.aitravelplanner.planner.domain.GeneratedOption;
+import com.aitravelplanner.planner.domain.IntracityLeg;
+import com.aitravelplanner.planner.domain.LegTimes;
 import com.aitravelplanner.planner.domain.PlanRanker;
 import com.aitravelplanner.planner.domain.PlanScheduler;
 import com.aitravelplanner.planner.domain.PlanStage;
@@ -27,6 +29,8 @@ import com.aitravelplanner.planner.domain.ScheduledPlan;
 import com.aitravelplanner.planner.domain.SchedulablePlace;
 import com.aitravelplanner.planner.domain.StayChoices;
 import com.aitravelplanner.planner.domain.TripFrame;
+import com.aitravelplanner.routing.application.JobRoutes;
+import com.aitravelplanner.routing.application.RouteService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,7 +55,8 @@ import java.util.function.Supplier;
 /**
  * Pipeline sinh phương án (FR-BE-22, TASK-011): nạp ứng viên → AI chọn ID → lọc ID lạ → xếp giờ → kiểm → chi phí →
  * xếp hạng. AI chỉ đề xuất; hợp lệ, giờ, chi phí, thứ hạng do code tất định quyết (rule 07). Không I/O ngoài
- * {@link PlaceService} và {@link PlannerModel}; không log yêu cầu/đầu ra AI (AC-AI-04.5).
+ * {@link PlaceService}, {@link PlannerModel} và {@link RouteService} (chặng nội thành, TASK-030); không log yêu cầu/đầu
+ * ra AI (AC-AI-04.5).
  */
 @Service
 public class PlanPipeline {
@@ -62,6 +67,8 @@ public class PlanPipeline {
 
     private final PlaceService places;
     private final PlannerModel model;
+    /** {@code null} ⇒ không tính chặng nội thành (test của các task trước TASK-030). */
+    private final RouteService routes;
     private final int unknownLegBufferMinutes;
     private final long retryDelayMillis;
     private final Sleeper sleeper;
@@ -70,20 +77,31 @@ public class PlanPipeline {
 
     /** Không chờ giữa hai lần gọi AI — cho test. */
     public PlanPipeline(PlaceService places, PlannerModel model, int unknownLegBufferMinutes) {
-        this(places, model, unknownLegBufferMinutes, 0L, Thread::sleep);
+        this(places, model, null, unknownLegBufferMinutes, 0L, Thread::sleep);
+    }
+
+    /** Có chặng nội thành, không chờ giữa hai lần gọi AI — cho test (TASK-030). */
+    public PlanPipeline(PlaceService places, PlannerModel model, RouteService routes, int unknownLegBufferMinutes) {
+        this(places, model, routes, unknownLegBufferMinutes, 0L, Thread::sleep);
     }
 
     @Autowired
-    public PlanPipeline(PlaceService places, PlannerModel model,
+    public PlanPipeline(PlaceService places, PlannerModel model, RouteService routes,
                         @Value("${app.planner.unknown-leg-buffer-minutes:15}") int unknownLegBufferMinutes,
                         @Value("${app.planner.ai-retry-delay-ms:2000}") long retryDelayMillis) {
-        this(places, model, unknownLegBufferMinutes, retryDelayMillis, Thread::sleep);
+        this(places, model, routes, unknownLegBufferMinutes, retryDelayMillis, Thread::sleep);
     }
 
     PlanPipeline(PlaceService places, PlannerModel model, int unknownLegBufferMinutes, long retryDelayMillis,
                  Sleeper sleeper) {
+        this(places, model, null, unknownLegBufferMinutes, retryDelayMillis, sleeper);
+    }
+
+    PlanPipeline(PlaceService places, PlannerModel model, RouteService routes, int unknownLegBufferMinutes,
+                 long retryDelayMillis, Sleeper sleeper) {
         this.places = places;
         this.model = model;
+        this.routes = routes;
         this.unknownLegBufferMinutes = unknownLegBufferMinutes;
         this.retryDelayMillis = retryDelayMillis;
         this.sleeper = sleeper;
@@ -126,6 +144,12 @@ public class PlanPipeline {
         // Lưu trú/ăn uống do code chọn, không phụ thuộc phương án AI (TASK-028 FR-T028-6)
         StayChoices.Result stayChoices = StayChoices.of(input.destinationIds(), dayDestinations, candidates.values(),
                 input.interests());
+        JobRoutes jobRoutes = routes == null ? null : routes.forJob(input.transportMode());
+        LegTimes legTimes = jobRoutes == null ? LegTimes.UNKNOWN : (a, b) -> {
+            Place from = candidates.get(a.id());
+            Place to = candidates.get(b.id());
+            return from == null || to == null ? null : jobRoutes.leg(from, to).minutes();
+        };
         List<RejectedPlace> rejected = new ArrayList<>();
         List<Evaluated> valid = new ArrayList<>();
         Set<List<DayChoice>> seen = new HashSet<>();
@@ -137,7 +161,7 @@ public class PlanPipeline {
             }
             List<DaySelection> selections = selections(days, dayDestinations, candidates, retainedPlaceIds, rejected);
             ScheduledPlan plan = scheduler.schedule(frame, selections, unknownLegBufferMinutes, activityIds,
-                    retainedActivities(input, candidates, activityIds));
+                    retainedActivities(input, candidates, activityIds), legTimes);
             if (!seenPlans.add(scheduleKey(plan))) {
                 continue; // khác nhau ở đầu ra AI nhưng giống hệt sau khi lọc và xếp giờ ⇒ giữ một (BRULE-ATP-10)
             }
@@ -160,12 +184,40 @@ public class PlanPipeline {
                 .map(r -> {
                     Evaluated e = valid.get(r.candidate().generationOrder());
                     return new GeneratedOption(r.rank(), GeneratedOption.Kind.VALID, e.plan(), e.cost(), e.warnings(),
-                            stayChoices);
+                            stayChoices, intracityLegs(e.plan(), candidates, jobRoutes));
                 })
                 .toList();
-        log.info("plan pipeline tripId={} candidates={} rejected={} options={}", input.tripId(), candidates.size(),
-                rejected.size(), options.size());
+        log.info("plan pipeline tripId={} candidates={} rejected={} options={} routeCalls={}", input.tripId(),
+                candidates.size(), rejected.size(), options.size(), jobRoutes == null ? 0 : jobRoutes.calls());
         return new PipelineResult(options, rejected);
+    }
+
+    /**
+     * Chặng nội thành cho mỗi cặp hoạt động liền nhau trong ngày, theo giờ bắt đầu (TASK-030 FR-T030-8, FR-T030-9);
+     * cùng kết quả tuyến bộ xếp giờ đã dùng.
+     */
+    private List<List<IntracityLeg>> intracityLegs(ScheduledPlan plan, Map<UUID, Place> candidates,
+                                                   JobRoutes jobRoutes) {
+        if (jobRoutes == null) {
+            return List.of();
+        }
+        List<List<IntracityLeg>> out = new ArrayList<>();
+        for (ScheduledPlan.Day day : plan.days()) {
+            List<ScheduledPlan.Activity> acts = day.activities().stream()
+                    .sorted(Comparator.comparing(ScheduledPlan.Activity::startTime)
+                            .thenComparing(ScheduledPlan.Activity::endTime))
+                    .toList();
+            List<IntracityLeg> legs = new ArrayList<>();
+            for (int k = 1; k < acts.size(); k++) {
+                ScheduledPlan.Activity a = acts.get(k - 1);
+                ScheduledPlan.Activity b = acts.get(k);
+                JobRoutes.Leg leg = jobRoutes.leg(candidates.get(a.place().id()), candidates.get(b.place().id()));
+                legs.add(new IntracityLeg(a.id(), b.id(), leg.mode(), leg.minutes(), leg.meters(), leg.available(),
+                        RouteService.SOURCE_NAME, routes.sourceUpdatedAt()));
+            }
+            out.add(legs);
+        }
+        return out;
     }
 
     private Map<UUID, Place> loadCandidates(PlanningInput input) {

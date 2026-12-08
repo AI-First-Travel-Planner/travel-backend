@@ -11,6 +11,7 @@ import com.aitravelplanner.itinerary.persistence.ItineraryActivityRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryDayEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryDayRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryEntity;
+import com.aitravelplanner.itinerary.persistence.ItineraryLegRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.trip.application.TripService;
@@ -53,20 +54,22 @@ public class ItineraryEditService {
     private final ItineraryRepository itineraries;
     private final ItineraryDayRepository days;
     private final ItineraryActivityRepository activities;
+    private final ItineraryLegRepository legs;
     private final TransactionTemplate tx;
     private final ObjectMapper json;
     private final Clock clock;
 
     public ItineraryEditService(TripService trips, PlaceService places, ItineraryService itineraryViews,
                                 ItineraryRepository itineraries, ItineraryDayRepository days,
-                                ItineraryActivityRepository activities, TransactionTemplate tx, ObjectMapper json,
-                                Clock clock) {
+                                ItineraryActivityRepository activities, ItineraryLegRepository legs,
+                                TransactionTemplate tx, ObjectMapper json, Clock clock) {
         this.trips = trips;
         this.places = places;
         this.itineraryViews = itineraryViews;
         this.itineraries = itineraries;
         this.days = days;
         this.activities = activities;
+        this.legs = legs;
         this.tx = tx;
         this.json = json;
         this.clock = clock;
@@ -120,6 +123,22 @@ public class ItineraryEditService {
             ActivityEdits.Plan plan = (ActivityEdits.Plan) result;
             Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
 
+            // Ngày có hoạt động thêm, xoá, đổi giờ hoặc đổi địa điểm ⇒ bỏ chặng nội thành (TASK-030 FR-T030-10).
+            Set<UUID> touchedDays = new HashSet<>();
+            plan.deletes().forEach(id -> touchedDays.add(rows.get(id).getDayId()));
+            plan.creates().forEach(c -> touchedDays.add(dayOfDate.get(c.date())));
+            for (ActivityEdits.Update u : plan.updates()) {
+                ItineraryActivityEntity row = rows.get(u.id());
+                UUID newDay = dayOfDate.get(u.date());
+                if (!row.getDayId().equals(newDay) || !row.getPlaceId().equals(u.placeId())
+                        || !row.getStartTime().equals(u.start()) || !row.getEndTime().equals(u.end())) {
+                    touchedDays.add(row.getDayId());
+                    touchedDays.add(newDay);
+                }
+            }
+            if (!touchedDays.isEmpty()) {
+                legs.deleteIntracityByDayIdIn(touchedDays);
+            }
             if (!plan.deletes().isEmpty()) {
                 activities.deleteAllByIdInBatch(plan.deletes());
             }

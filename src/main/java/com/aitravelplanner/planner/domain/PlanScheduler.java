@@ -44,7 +44,19 @@ public final class PlanScheduler {
      */
     public ScheduledPlan schedule(TripFrame frame, List<DaySelection> days, int unknownLegBufferMins,
                                   Supplier<UUID> activityIds, Map<LocalDate, List<Activity>> retained) {
+        return schedule(frame, days, unknownLegBufferMins, activityIds, retained, LegTimes.UNKNOWN);
+    }
+
+    /**
+     * Như trên, có thời gian chặng nội thành (TASK-030 FR-T030-7): hai hoạt động liền nhau (kể cả hoạt động giữ lại)
+     * cách nhau ít nhất thời gian chặng nếu biết, khoảng đệm nếu chưa biết. Chặng chưa biết theo {@code legs} ⇒ dùng
+     * {@link DaySelection#legMinutesBefore()} như TASK-009.
+     */
+    public ScheduledPlan schedule(TripFrame frame, List<DaySelection> days, int unknownLegBufferMins,
+                                  Supplier<UUID> activityIds, Map<LocalDate, List<Activity>> retained,
+                                  LegTimes legs) {
         Objects.requireNonNull(frame, "frame");
+        Objects.requireNonNull(legs, "legs");
         Objects.requireNonNull(retained, "retained");
         Objects.requireNonNull(days, "days");
         Objects.requireNonNull(activityIds, "activityIds");
@@ -86,11 +98,15 @@ public final class PlanScheduler {
                 }
                 LocalTime earliest = cursor;
                 if (earliest != null && !activities.isEmpty()) {
-                    Integer leg = selection.legMinutesBefore().get(place.id());
+                    Integer leg = legs.minutes(activities.get(activities.size() - 1).place(), place);
+                    if (leg == null) {
+                        leg = selection.legMinutesBefore().get(place.id());
+                    }
                     earliest = plusMinutes(earliest, leg != null ? leg : unknownLegBufferMins);
                 }
                 LocalTime start = earliest == null ? null
-                        : findStartAround(place, date, earliest, window.get().end(), kept, unknownLegBufferMins);
+                        : findStartAround(place, date, earliest, window.get().end(), kept, unknownLegBufferMins,
+                        legs);
                 if (start == null) {
                     dropped.add(new DroppedPlace(place, date, DropReason.NO_FITTING_SLOT));
                     continue;
@@ -217,11 +233,11 @@ public final class PlanScheduler {
     }
 
     /**
-     * Như {@link #findStart}, thêm điều kiện không chạm hoạt động giữ lại: kết thúc + đệm ≤ giờ bắt đầu của nó, hoặc bắt
-     * đầu ≥ giờ kết thúc của nó + đệm (TASK-023 FR-T023-3).
+     * Như {@link #findStart}, thêm điều kiện không chạm hoạt động giữ lại: kết thúc + chặng tới nó ≤ giờ bắt đầu của
+     * nó, hoặc bắt đầu ≥ giờ kết thúc của nó + chặng từ nó (TASK-023 FR-T023-3; chặng chưa biết ⇒ đệm, TASK-030).
      */
     private static LocalTime findStartAround(SchedulablePlace place, LocalDate date, LocalTime earliest,
-                                             LocalTime dayEnd, List<Activity> kept, int bufferMins) {
+                                             LocalTime dayEnd, List<Activity> kept, int bufferMins, LegTimes legs) {
         LocalTime from = earliest;
         while (from != null) {
             LocalTime start = findStart(place, date, from, dayEnd);
@@ -230,22 +246,30 @@ public final class PlanScheduler {
             }
             long s = start.toSecondOfDay();
             long e = s + place.visitMinutes() * 60L;
-            long buffer = bufferMins * 60L;
             Activity blocking = null;
+            int after = 0;
             for (Activity k : kept) {
                 long ks = k.startTime().toSecondOfDay();
                 long ke = k.endTime().toSecondOfDay();
-                if (e + buffer > ks && s < ke + buffer) {
+                int toKept = legOrBuffer(legs, place, k.place(), bufferMins);
+                int fromKept = legOrBuffer(legs, k.place(), place, bufferMins);
+                if (e + toKept * 60L > ks && s < ke + fromKept * 60L) {
                     blocking = k;
+                    after = fromKept;
                     break;
                 }
             }
             if (blocking == null) {
                 return start;
             }
-            from = plusMinutes(blocking.endTime(), bufferMins);
+            from = plusMinutes(blocking.endTime(), after);
         }
         return null;
+    }
+
+    private static int legOrBuffer(LegTimes legs, SchedulablePlace from, SchedulablePlace to, int bufferMins) {
+        Integer m = legs.minutes(from, to);
+        return m != null ? m : bufferMins;
     }
 
     /** Giờ bắt đầu sớm nhất ≥ {@code earliest} để cả hoạt động nằm trong một ca mở cửa và trước {@code dayEnd}. */
