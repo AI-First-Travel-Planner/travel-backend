@@ -9,7 +9,7 @@
 | Người | Phạm vi được chốt tại chỗ |
 |---|---|
 | **Sang — chủ dự án** | Mọi mục §A–§C dưới đây, mọi hệ |
-| **Bình — Backend TL** | §B, §C trong `afp-backend` |
+| **Bình — Backend TL** | §A, §B, §C trong `afp-backend` (§A từ 08/12/2026, theo lời Bình; Sang xác nhận khi duyệt PR). Đổi ADR-E hoặc contract vẫn ghi `DECISIONS.md` / `CASC-E` (§D) |
 
 Chốt tại chỗ = **quyết định đã duyệt**. Agent không dừng chờ duyệt vòng hai, không mở ESCALATION cho chính việc vừa được quyết.
 Đổi lại **ledger-first mạnh hơn**: mỗi lần nới là một quyết định không có PR nào ghi hộ. Không ghi vết ⇒ phiên sau thấy code "trái rule" và sửa ngược lại.
