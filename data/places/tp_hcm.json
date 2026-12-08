@@ -1,0 +1,4639 @@
+{
+  "destination": "tp_hcm",
+  "bounds": {
+    "minLat": 10.69,
+    "minLng": 106.62,
+    "maxLat": 10.85,
+    "maxLng": 106.79
+  },
+  "places": [
+    {
+      "sourceRef": "osm:way/39598493",
+      "type": "attraction",
+      "name": "Dinh Độc Lập",
+      "coordinates": {
+        "lat": 10.7771887,
+        "lng": 106.695548
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dinhdoclap.gov.vn/gio-tham-quan-va-gia-ve-moi-nhat-ap-dung-tu-01-8-2025-2/"
+        }
+      },
+      "providerUrl": "https://dinhdoclap.gov.vn",
+      "price": {
+        "amountVnd": 80000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dinhdoclap.gov.vn/gio-tham-quan-va-gia-ve-moi-nhat-ap-dung-tu-01-8-2025-2/"
+        }
+      },
+      "visitDuration": {
+        "minutes": 75,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/dinh-doc-lap"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/186249226",
+      "type": "attraction",
+      "name": "Bảo tàng Chứng tích Chiến tranh",
+      "coordinates": {
+        "lat": 10.7797972,
+        "lng": 106.6923168
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ticket.baotangchungtichchientranh.vn/terms-and-conditions.html"
+        }
+      },
+      "providerUrl": "https://www.baotangchungtichchientranh.vn/contact.html",
+      "price": {
+        "amountVnd": 60000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ticket.baotangchungtichchientranh.vn/terms-and-conditions.html"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-chung-tich-chien-tranh"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/341504305",
+      "type": "attraction",
+      "name": "Trụ sở Ủy ban nhân dân Thành phố Hồ Chí Minh",
+      "coordinates": {
+        "lat": 10.7773374,
+        "lng": 106.7014859
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": true,
+            "periods": []
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://vpub.hochiminhcity.gov.vn/"
+    },
+    {
+      "sourceRef": "osm:node/4110078089",
+      "type": "attraction",
+      "name": "Bảo Tàng FITO",
+      "coordinates": {
+        "lat": 10.7762825,
+        "lng": 106.6719677
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://fitomuseum.com.vn/bao-tang-y-hoc-co-truyen-viet-nam/"
+        }
+      },
+      "providerUrl": "https://fitomuseum.com.vn/",
+      "visitDuration": {
+        "minutes": 75,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-y-hoc-co-truyen-viet-nam"
+        }
+      },
+      "price": {
+        "amountVnd": 180000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://fitomuseum.com.vn/bao-tang-y-hoc-co-truyen-viet-nam/"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/5137981655",
+      "type": "attraction",
+      "name": "Disco Travel - Du lịch Quốc Tế Khám Phá",
+      "coordinates": {
+        "lat": 10.8151663,
+        "lng": 106.6734822
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": true,
+            "periods": []
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://discotravel.vn/"
+    },
+    {
+      "sourceRef": "osm:way/39514795",
+      "type": "attraction",
+      "name": "Chợ Bến Thành",
+      "coordinates": {
+        "lat": 10.7728018,
+        "lng": 106.6973514
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://benthanhmarket.vn/",
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/cho-ben-thanh"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/39514793",
+      "type": "attraction",
+      "name": "Bưu điện Trung tâm Sài Gòn",
+      "coordinates": {
+        "lat": 10.7797227,
+        "lng": 106.700211
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/buu-dien-thanh-pho"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/13336584701",
+      "type": "attraction",
+      "name": "Quang San Art Museum",
+      "coordinates": {
+        "lat": 10.8180655,
+        "lng": 106.7300732
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "16:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://quangsanartmuseum.com.vn/"
+    },
+    {
+      "sourceRef": "osm:way/808022726",
+      "type": "attraction",
+      "name": "Bảo tàng Hồ Chí Minh",
+      "coordinates": {
+        "lat": 10.7681179,
+        "lng": 106.7065517
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "14:00",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "14:00",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "14:00",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "14:00",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "14:00",
+                "close": "16:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/801710792",
+      "type": "attraction",
+      "name": "Nhà hát Thành phố",
+      "coordinates": {
+        "lat": 10.7766684,
+        "lng": 106.7029788
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://saigonconcert.com/"
+    },
+    {
+      "sourceRef": "osm:way/377308558",
+      "type": "attraction",
+      "name": "Công viên Nước Đầm Sen",
+      "coordinates": {
+        "lat": 10.7682697,
+        "lng": 106.6362799
+      },
+      "interestTags": [
+        "entertainment"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.damsenwaterpark.com.vn/"
+    },
+    {
+      "sourceRef": "osm:node/14014006893",
+      "type": "attraction",
+      "name": "The Commons Thu Thiem",
+      "coordinates": {
+        "lat": 10.7822851,
+        "lng": 106.7133158
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://creativecommons.vn"
+    },
+    {
+      "sourceRef": "osm:node/11040495502",
+      "type": "attraction",
+      "name": "Annam Gallery",
+      "coordinates": {
+        "lat": 10.7900269,
+        "lng": 106.6888392
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/879519246",
+      "type": "attraction",
+      "name": "Phố đi bộ đêm Kỳ đài Quang Trung",
+      "coordinates": {
+        "lat": 10.7644485,
+        "lng": 106.6629489
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "18:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "18:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "18:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "18:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "18:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "18:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "18:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/669863010",
+      "type": "attraction",
+      "name": "Hội quán Phước An",
+      "coordinates": {
+        "lat": 10.7551265,
+        "lng": 106.6587251
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/802157425",
+      "type": "attraction",
+      "name": "Bảo tàng Mỹ thuật Thành phố Hồ Chí Minh",
+      "coordinates": {
+        "lat": 10.7689971,
+        "lng": 106.6993716
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-my-thuat-tp-hcm"
+        }
+      },
+      "price": {
+        "amountVnd": 60000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.congbao.hochiminhcity.gov.vn/cong-bao/van-ban/nghi-quyet/so/29-2026-nq-hdnd/ngay/27-08-2026/noi-dung/50039/50059"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/802105071",
+      "type": "attraction",
+      "name": "Bảo tàng Thành phố Hồ Chí Minh",
+      "coordinates": {
+        "lat": 10.776242,
+        "lng": 106.699776
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://www.hcmc-museum.edu.vn/",
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-thanh-pho-ho-chi-minh"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hcmc-museum.edu.vn/"
+        }
+      },
+      "price": {
+        "amountVnd": 60000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hcmc-museum.edu.vn/luu-tru/5482"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/165518961",
+      "type": "attraction",
+      "name": "Trưng bày Từ Dinh Norodom đến Dinh Độc Lập",
+      "coordinates": {
+        "lat": 10.7766931,
+        "lng": 106.6973032
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/801950766",
+      "type": "attraction",
+      "name": "Nhà thờ Đức Bà Sài Gòn",
+      "coordinates": {
+        "lat": 10.779583,
+        "lng": 106.6994016
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/nha-tho-duc-ba"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/nha-tho-duc-ba"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/807577737",
+      "type": "attraction",
+      "name": "Điện thờ Phật mẫu Thái Hoà",
+      "coordinates": {
+        "lat": 10.7644905,
+        "lng": 106.6947047
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/165887838",
+      "type": "attraction",
+      "name": "Bảo tàng Chiến dịch Hồ Chí Minh",
+      "coordinates": {
+        "lat": 10.7871929,
+        "lng": 106.7043441
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/612178010",
+      "type": "attraction",
+      "name": "Nhà thờ Cầu Kho",
+      "coordinates": {
+        "lat": 10.7596679,
+        "lng": 106.6908851
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/12901443422",
+      "type": "attraction",
+      "name": "Vân Đường Phủ (Nhà cụ Vương Hồng Sển)",
+      "coordinates": {
+        "lat": 10.8052246,
+        "lng": 106.6992364
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/11343699081",
+      "type": "attraction",
+      "name": "CBES Mini Museum",
+      "coordinates": {
+        "lat": 10.7925945,
+        "lng": 106.7718011
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/13253059391",
+      "type": "attraction",
+      "name": "level 48 view is free and sufficient, level 75 bar forces to buy one item per person - roughly 300.000 Dong per item - watery cocktails",
+      "coordinates": {
+        "lat": 10.7950361,
+        "lng": 106.7217426
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/12470978272",
+      "type": "dining",
+      "name": "O Plant Based",
+      "coordinates": {
+        "lat": 10.7713047,
+        "lng": 106.7029679
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://oplantbased.vn"
+    },
+    {
+      "sourceRef": "osm:node/13124776413",
+      "type": "dining",
+      "name": "Sova Café Ho Chi Minh",
+      "coordinates": {
+        "lat": 10.7722561,
+        "lng": 106.7027258
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://sova.social/"
+    },
+    {
+      "sourceRef": "osm:node/11104600819",
+      "type": "dining",
+      "name": "Starbucks",
+      "coordinates": {
+        "lat": 10.7746116,
+        "lng": 106.706044
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.starbucks.vn/"
+    },
+    {
+      "sourceRef": "osm:node/1770305118",
+      "type": "dining",
+      "name": "Cà Phê Ciao",
+      "coordinates": {
+        "lat": 10.7751001,
+        "lng": 106.7029693
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://ciaocafe.vn/"
+    },
+    {
+      "sourceRef": "osm:node/12221756501",
+      "type": "dining",
+      "name": "Mang's Mania Vegan Restaurant",
+      "coordinates": {
+        "lat": 10.7751819,
+        "lng": 106.7027648
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": true,
+            "periods": []
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://mangsmania.vn/"
+    },
+    {
+      "sourceRef": "osm:node/4245717091",
+      "type": "dining",
+      "name": "Nhà Hàng L'usine",
+      "coordinates": {
+        "lat": 10.7731015,
+        "lng": 106.6994604
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://lusinespace.com/"
+    },
+    {
+      "sourceRef": "osm:node/11915761969",
+      "type": "dining",
+      "name": "Bánh Mì Xanh – Trần Hưng Đạo",
+      "coordinates": {
+        "lat": 10.7696661,
+        "lng": 106.6966121
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://bangmixanh.com"
+    },
+    {
+      "sourceRef": "osm:node/12759088201",
+      "type": "dining",
+      "name": "Quán Bụi",
+      "coordinates": {
+        "lat": 10.7725831,
+        "lng": 106.6965385
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://quan-bui.com/"
+    },
+    {
+      "sourceRef": "osm:node/6909743962",
+      "type": "dining",
+      "name": "Cà Phê Mùa Hè",
+      "coordinates": {
+        "lat": 10.7789735,
+        "lng": 106.7023243
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://facebook.com/tiemcafemuahe/"
+    },
+    {
+      "sourceRef": "osm:node/6235215186",
+      "type": "dining",
+      "name": "Quán Bụi",
+      "coordinates": {
+        "lat": 10.7791849,
+        "lng": 106.7022879
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://quan-bui.com"
+    },
+    {
+      "sourceRef": "osm:node/13255356828",
+      "type": "dining",
+      "name": "iVegan Supershop",
+      "coordinates": {
+        "lat": 10.7716659,
+        "lng": 106.6951726
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://ivegansupershop.com/"
+    },
+    {
+      "sourceRef": "osm:node/4151538489",
+      "type": "dining",
+      "name": "Baskin-Robbins",
+      "coordinates": {
+        "lat": 10.7677951,
+        "lng": 106.6946541
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://baskinrobbins.vn/"
+    },
+    {
+      "sourceRef": "osm:node/11909342969",
+      "type": "dining",
+      "name": "Ba Xa Chi nhánh Pasteur",
+      "coordinates": {
+        "lat": 10.7785214,
+        "lng": 106.6986733
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://chaybaxa.com/"
+    },
+    {
+      "sourceRef": "osm:node/4635264574",
+      "type": "dining",
+      "name": "Nhà Hàng Non La Guys",
+      "coordinates": {
+        "lat": 10.7682032,
+        "lng": 106.694152
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://facebook.com/Nonlaguys"
+    },
+    {
+      "sourceRef": "osm:node/14197423637",
+      "type": "dining",
+      "name": "Every Half Coffee Roasters - Ngô Văn Năm",
+      "coordinates": {
+        "lat": 10.7813651,
+        "lng": 106.7058646
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.everyhalf.vn"
+    },
+    {
+      "sourceRef": "osm:way/801950748",
+      "type": "dining",
+      "name": "Highlands Bưu Điện Thành Phố",
+      "coordinates": {
+        "lat": 10.7802324,
+        "lng": 106.6994531
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.highlandscoffee.com.vn/"
+    },
+    {
+      "sourceRef": "osm:node/13319722322",
+      "type": "dining",
+      "name": "SOBO Coffee & Matcha",
+      "coordinates": {
+        "lat": 10.7727902,
+        "lng": 106.6934539
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "19:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://sobosaigon.my.canva.site/"
+    },
+    {
+      "sourceRef": "osm:node/5983038307",
+      "type": "dining",
+      "name": "Cà Phê Nhà Hàng Journeys Sandwich",
+      "coordinates": {
+        "lat": 10.7701374,
+        "lng": 106.6923417
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.journeyssandwichcafe.com/"
+    },
+    {
+      "sourceRef": "osm:node/10288742609",
+      "type": "dining",
+      "name": "Bánh Mì Huynh Hoa",
+      "coordinates": {
+        "lat": 10.7714689,
+        "lng": 106.692371
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://banhmihuynhhoa.vn/"
+    },
+    {
+      "sourceRef": "osm:node/6315683496",
+      "type": "dining",
+      "name": "Nhà hàng Công Đoàn",
+      "coordinates": {
+        "lat": 10.772436,
+        "lng": 106.6911662
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://nhakhachcongdoan.com.vn"
+    },
+    {
+      "sourceRef": "osm:node/4143264008",
+      "type": "lodging",
+      "name": "KnK Inn (Homestay) Sports Pub Rooftop Garden",
+      "coordinates": {
+        "lat": 10.7643179,
+        "lng": 106.6953625
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.knkinn.com"
+    },
+    {
+      "sourceRef": "osm:node/6122963355",
+      "type": "lodging",
+      "name": "YÊN Living Binh Thanh",
+      "coordinates": {
+        "lat": 10.7973141,
+        "lng": 106.7082817
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "providerUrl": "https://www.rustycompass.com/vietnam-travel-guide-233/ho-chi-minh-city-4/hotels-15/lief-hotel-saigon-1094"
+    },
+    {
+      "sourceRef": "osm:node/13005226801",
+      "type": "lodging",
+      "name": "G9 Homestay",
+      "coordinates": {
+        "lat": 10.7663427,
+        "lng": 106.6857452
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/13475939981",
+      "type": "lodging",
+      "name": "Signy House",
+      "coordinates": {
+        "lat": 10.7939193,
+        "lng": 106.6884701
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/6361692985",
+      "type": "lodging",
+      "name": "Nhà Khách QMQ",
+      "coordinates": {
+        "lat": 10.7669309,
+        "lng": 106.7009128
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://m.facebook.com/419554571863425/posts/553665381785676?sfns=mo"
+    },
+    {
+      "sourceRef": "osm:way/741084351",
+      "type": "lodging",
+      "name": "Hilton Saigon",
+      "coordinates": {
+        "lat": 10.7752733,
+        "lng": 106.7056474
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://www.hilton.com/en/hotels/sgnhihi-hilton-saigon/"
+    },
+    {
+      "sourceRef": "osm:way/39598474",
+      "type": "lodging",
+      "name": "Khách sạn Rex Sài Gòn",
+      "coordinates": {
+        "lat": 10.7751128,
+        "lng": 106.7013941
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://www.rexhotelsaigon.com"
+    },
+    {
+      "sourceRef": "osm:way/802105003",
+      "type": "lodging",
+      "name": "Cochin Sang Hotel",
+      "coordinates": {
+        "lat": 10.7718491,
+        "lng": 106.6968438
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://cochinsaigonhotels.com/"
+    },
+    {
+      "sourceRef": "osm:node/4530261654",
+      "type": "lodging",
+      "name": "Khách Sạn Anpha Boutique",
+      "coordinates": {
+        "lat": 10.7728676,
+        "lng": 106.697015
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "providerUrl": "https://www.anphaboutiquehotel.com/"
+    },
+    {
+      "sourceRef": "osm:way/1221686026",
+      "type": "attraction",
+      "name": "Chùa Giác Lâm",
+      "coordinates": {
+        "lat": 10.7792202,
+        "lng": 106.6489799
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/chua-giac-lam"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/chua-giac-lam"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/1272651080",
+      "type": "attraction",
+      "name": "Chùa Ngọc Hoàng",
+      "coordinates": {
+        "lat": 10.7914662,
+        "lng": 106.6975721
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/chua-ngoc-hoang"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/chua-ngoc-hoang"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/chua-ngoc-hoang"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/500888743",
+      "type": "attraction",
+      "name": "Công viên Tao Đàn",
+      "coordinates": {
+        "lat": 10.7732255,
+        "lng": 106.6908753
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/cong-vien-tao-dan"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/cong-vien-tao-dan"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/cong-vien-tao-dan"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/32735038",
+      "type": "attraction",
+      "name": "Thảo Cầm Viên Sài Gòn",
+      "coordinates": {
+        "lat": 10.7905601,
+        "lng": 106.7054736
+      },
+      "interestTags": [
+        "entertainment"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 150,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/thao-cam-vien-sai-gon"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ticket.saigonzoo.net/"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/11775511388",
+      "type": "attraction",
+      "name": "Phố đi bộ Nguyễn Huệ",
+      "coordinates": {
+        "lat": 10.7754135,
+        "lng": 106.7001378
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/pho-di-bo-nguyen-hue"
+        }
+      }
+    }
+  ]
+}

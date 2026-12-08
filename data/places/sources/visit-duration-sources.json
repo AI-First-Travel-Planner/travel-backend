@@ -1,0 +1,640 @@
+{
+  "checkedOn": "2026-12-09",
+  "interpretation": "Thời lượng gợi ý cho phạm vi tham quan ghi ở từng điểm. Toạ độ của điểm bổ sung lấy từ bản trích xuất OpenStreetMap ngày 2026-12-01.",
+  "destinations": {
+    "da_nang": [
+      {
+        "sourceRef": "osm:way/1368599361",
+        "name": "Bảo tàng Đà Nẵng",
+        "minutes": 90,
+        "sourceUrl": "https://www.traveloka.com/vi-vn/activities/vietnam/product/skip-the-line-da-nang-museum-ticket-6283963567897",
+        "scope": "Đề xuất tham quan bảo tàng tại 42 Bạch Đằng.",
+        "rangeMinutes": [
+          60,
+          90
+        ]
+      },
+      {
+        "sourceRef": "osm:way/1574932306",
+        "name": "Bảo tàng Mỹ thuật Đà Nẵng",
+        "minutes": 90,
+        "sourceUrl": "https://queenbus.com.vn/bao-tang-my-thuat-da-nang",
+        "scope": "Tham quan ba tầng và chụp ảnh.",
+        "rangeMinutes": [
+          60,
+          90
+        ]
+      },
+      {
+        "sourceRef": "osm:way/204790989",
+        "name": "Chợ Cồn",
+        "minutes": 90,
+        "sourceUrl": "https://tiawellnessresort.com/vi/top-15-diem-du-lich-da-nang-khong-the-bo-lo/",
+        "scope": "Mốc giữa khoảng thời lượng gợi ý cho chợ.",
+        "rangeMinutes": [
+          60,
+          120
+        ]
+      },
+      {
+        "sourceRef": "osm:way/694831926",
+        "name": "Cầu Rồng",
+        "minutes": 30,
+        "sourceUrl": "https://thongtindiadiem.com/top-10-dia-diem-du-lich-da-nang-dep-quen-loi-ve-nhat-dinh-phai-den/",
+        "scope": "Dừng tham quan cầu. Suất phun lửa và nước có lịch riêng."
+      },
+      {
+        "sourceRef": "osm:way/404714309",
+        "name": "Nhà thờ Chính tòa Đà Nẵng",
+        "minutes": 40,
+        "sourceUrl": "https://chungtatravel.com/vi/blogs/attractions/da-nang-cathedral",
+        "scope": "Tham quan mặt ngoài và khuôn viên theo điều kiện đón khách.",
+        "rangeMinutes": [
+          20,
+          40
+        ],
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 16.066796,
+          "lng": 108.2228426
+        }
+      },
+      {
+        "sourceRef": "osm:way/486703049",
+        "name": "Chùa Linh Ứng Sơn Trà",
+        "minutes": 60,
+        "sourceUrl": "https://mytour.danang.vn/kham-pha-son-tra-theo-tung-khung-thoi-gian-phu-hop-de-tan-huong-tron-ven-ve-dep-ban-dao",
+        "scope": "Tham quan chùa trên bán đảo Sơn Trà.",
+        "rangeMinutes": [
+          45,
+          60
+        ],
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 16.0997665,
+          "lng": 108.2763573
+        }
+      },
+      {
+        "sourceRef": "osm:node/1538334281",
+        "name": "Đỉnh Bàn Cờ",
+        "minutes": 45,
+        "sourceUrl": "https://mytour.danang.vn/kham-pha-son-tra-theo-tung-khung-thoi-gian-phu-hop-de-tan-huong-tron-ven-ve-dep-ban-dao",
+        "scope": "Dừng ở đỉnh để ngắm cảnh, chụp ảnh.",
+        "rangeMinutes": [
+          30,
+          45
+        ],
+        "interestTag": "nature",
+        "coordinates": {
+          "lat": 16.1189286,
+          "lng": 108.2720036
+        }
+      },
+      {
+        "sourceRef": "osm:way/204885903",
+        "name": "Chợ Hàn",
+        "minutes": 60,
+        "sourceUrl": "https://sgotrip.com/vi/post/diem-du-lich/cho-han-da-nang-68",
+        "scope": "Phương án ghé chợ nhanh.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 16.0681882,
+          "lng": 108.2245026
+        }
+      },
+      {
+        "sourceRef": "osm:way/1098017450",
+        "name": "Công viên nước Mikazuki 365",
+        "minutes": 180,
+        "sourceUrl": "https://labantour.com/mikazuki-water-park-365/",
+        "scope": "Mốc thấp của thời lượng gợi ý để khám phá công viên nước.",
+        "rangeMinutes": [
+          180,
+          240
+        ],
+        "interestTag": "entertainment",
+        "coordinates": {
+          "lat": 16.0934618,
+          "lng": 108.1432973
+        }
+      },
+      {
+        "sourceRef": "osm:way/1474583779",
+        "name": "Nhà Trưng bày Hoàng Sa",
+        "minutes": 60,
+        "sourceUrl": "https://visitdanang.org/best-museums-in-da-nang/",
+        "alternativeSource": "https://dulichdanang.biz.vn/nha-trung-bay-hoang-sa/",
+        "rangeMinutes": [
+          45,
+          60
+        ],
+        "scope": "Tham quan gian trưng bày, đọc tư liệu và xem hiện vật."
+      },
+      {
+        "sourceRef": "osm:node/5817580453",
+        "name": "Art in Paradise Đà Nẵng",
+        "minutes": 120,
+        "sourceUrl": "https://danangfantasticity.com/art-paradise-danang-nghe-thuat-danh-lua-thi-giac",
+        "rangeMinutes": [
+          120,
+          180
+        ],
+        "scope": "Mốc đầu khoảng gợi ý của cổng du lịch cho chuyến tham quan bảo tàng tranh 3D."
+      },
+      {
+        "sourceRef": "osm:way/118691767",
+        "name": "Bảo tàng Quân khu 5",
+        "minutes": 75,
+        "sourceUrl": "https://danangwander.com/diem-den/kham-pha-bao-tang-ho-chi-minh-o-da-nang-di-san-lich-su-day-an-tuong/",
+        "scope": "Khu trưng bày hiện vật và tư liệu Quân khu 5. Nguồn liệt kê riêng thời lượng của khu này."
+      },
+      {
+        "sourceRef": "osm:way/303341669",
+        "name": "Bảo tàng Hồ Chí Minh",
+        "minutes": 60,
+        "sourceUrl": "https://danangwander.com/diem-den/kham-pha-bao-tang-ho-chi-minh-o-da-nang-di-san-lich-su-day-an-tuong/",
+        "scope": "Khu trưng bày về Chủ tịch Hồ Chí Minh. Nguồn liệt kê riêng thời lượng của khu này."
+      },
+      {
+        "sourceRef": "osm:node/14335313750",
+        "name": "Go Kart Đa Phước",
+        "minutes": 10,
+        "sourceUrl": "https://phanvantravel.com/gia-ve-go-kart-da-nang",
+        "rangeMinutes": [
+          7,
+          10
+        ],
+        "scope": "Một lượt chạy. Thời gian chờ, mua vé và chuẩn bị có thể phát sinh."
+      }
+    ],
+    "hoi_an": [
+      {
+        "sourceRef": "osm:node/11259291337",
+        "name": "Hội quán Phước Kiến",
+        "minutes": 45,
+        "sourceUrl": "https://mytour.danang.vn/hoi-an-di-san-song-tu-kien-truc-tin-nguong-tam-linh-den-lang-que-va-am-thuc-rieng",
+        "scope": "Tham quan kiến trúc và tìm hiểu tín ngưỡng.",
+        "rangeMinutes": [
+          30,
+          45
+        ],
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/565300448",
+        "name": "Hội quán Quảng Triệu",
+        "minutes": 40,
+        "sourceUrl": "https://mytour.danang.vn/hoi-an-di-san-song-tu-kien-truc-tin-nguong-tam-linh-den-lang-que-va-am-thuc-rieng",
+        "scope": "Tham quan hội quán Quảng Triệu, còn gọi Hội quán Quảng Đông.",
+        "rangeMinutes": [
+          25,
+          40
+        ],
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:node/2092582385",
+        "name": "Hội quán Hải Nam",
+        "minutes": 30,
+        "sourceUrl": "https://hoianfairytour.com/vi/ve-tham-quan-pho-co-hoi-an/",
+        "scope": "Điểm được nêu đích danh trong lịch tham quan các hội quán."
+      },
+      {
+        "sourceRef": "osm:node/4279640089",
+        "name": "Nhà cổ Phùng Hưng",
+        "minutes": 30,
+        "sourceUrl": "https://hoianfairytour.com/vi/ve-tham-quan-pho-co-hoi-an/",
+        "scope": "Điểm được nêu đích danh trong lịch tham quan các nhà cổ."
+      },
+      {
+        "sourceRef": "osm:node/2076855866",
+        "name": "Nhà cổ Đức An",
+        "minutes": 30,
+        "sourceUrl": "https://hoianfairytour.com/vi/ve-tham-quan-pho-co-hoi-an/",
+        "scope": "Điểm được nêu đích danh trong lịch tham quan các nhà cổ."
+      },
+      {
+        "sourceRef": "osm:node/2076855954",
+        "name": "Nhà cổ Quân Thắng",
+        "minutes": 40,
+        "sourceUrl": "https://danangbest.com/kham-pha-nha-co-quan-thang-voi-nien-dai-hon-150-nam.html",
+        "scope": "Tham quan kỹ và nghe giải thích.",
+        "rangeMinutes": [
+          30,
+          40
+        ],
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/565186618",
+        "name": "Đình Cẩm Phô",
+        "minutes": 20,
+        "sourceUrl": "https://hoianfairytour.com/vi/ve-tham-quan-pho-co-hoi-an/",
+        "scope": "Thời lượng của chặng đình làng trong lịch tham khảo.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 15.8782206,
+          "lng": 108.3240444
+        }
+      },
+      {
+        "sourceRef": "osm:way/631074714",
+        "name": "Bảo tàng Văn hóa Dân gian Hội An",
+        "minutes": 30,
+        "sourceUrl": "https://hoianfairytour.com/vi/ve-tham-quan-pho-co-hoi-an/",
+        "scope": "Điểm được nêu đích danh trong chặng bảo tàng.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 15.8765864,
+          "lng": 108.3298101
+        }
+      },
+      {
+        "sourceRef": "osm:node/10709738006",
+        "name": "Làng mộc Kim Bồng",
+        "minutes": 120,
+        "sourceUrl": "https://govietnam.travel/destination/thanh-ha-pottery-village-kim-bong-carpentry-village/",
+        "scope": "Mốc thấp cho một làng, gồm tham quan và trải nghiệm thủ công.",
+        "rangeMinutes": [
+          120,
+          180
+        ],
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:node/5513474821",
+        "name": "Công viên - Bảo tàng Đất nung Thanh Hà",
+        "minutes": 60,
+        "sourceUrl": "https://thanhhaterracotta.com/hoat-dong/",
+        "scope": "Tham quan bảo tàng theo gợi ý của đơn vị vận hành.",
+        "rangeMinutes": [
+          45,
+          60
+        ],
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/565592419",
+        "name": "Bảo tàng Lịch sử – Văn hóa Hội An",
+        "minutes": 60,
+        "sourceUrl": "https://localtrips.org/products/hoi-an-history-culture-museum-da-nang",
+        "scope": "Bảo tàng trên đường Trần Hưng Đạo.",
+        "rangeMinutes": [
+          45,
+          60
+        ],
+        "interestTag": "culture_history"
+      }
+    ],
+    "da_lat": [
+      {
+        "sourceRef": "osm:node/1152345096",
+        "name": "Dinh I Đà Lạt",
+        "minutes": 60,
+        "sourceUrl": "https://dalat.vn/vi/dinh1dalat",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:node/1152350875",
+        "name": "Bảo tàng Lâm Đồng",
+        "minutes": 120,
+        "sourceUrl": "https://dalat.vn/vi/baotangld",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:node/4368051989",
+        "name": "Đường hầm Điêu khắc Đà Lạt",
+        "minutes": 45,
+        "sourceUrl": "https://dalat.vn/vi/duonghamdieukhacdl",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:node/5274759821",
+        "name": "Dinh III Bảo Đại",
+        "minutes": 60,
+        "sourceUrl": "https://dalat.vn/vi/dinhiii",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/473771564",
+        "name": "Thung Lũng Tình Yêu",
+        "minutes": 180,
+        "sourceUrl": "https://dalat.vn/vi/thunglungtinhyeu",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "nature"
+      },
+      {
+        "sourceRef": "osm:way/473547263",
+        "name": "Vườn hoa Thành phố Đà Lạt",
+        "minutes": 90,
+        "sourceUrl": "https://dalat.vn/vi/vuonhoathanhpho",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "nature",
+        "coordinates": {
+          "lat": 11.9540247,
+          "lng": 108.4502883
+        }
+      },
+      {
+        "sourceRef": "osm:way/361692265",
+        "name": "Nhà thờ Domaine de Marie",
+        "minutes": 60,
+        "sourceUrl": "https://dalat.vn/vi/nhathodomainedem",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 11.9497804,
+          "lng": 108.4300139
+        }
+      },
+      {
+        "sourceRef": "osm:way/452519411",
+        "name": "Nhà thờ Con Gà Đà Lạt",
+        "minutes": 60,
+        "sourceUrl": "https://dalat.vn/vi/nhathoconga",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 11.936339,
+          "lng": 108.4376043
+        }
+      },
+      {
+        "sourceRef": "osm:way/1303837487",
+        "name": "Quảng trường Lâm Viên",
+        "minutes": 90,
+        "sourceUrl": "https://dalat.vn/vi/quangtruonglamvien",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 11.9386671,
+          "lng": 108.4422101
+        }
+      },
+      {
+        "sourceRef": "osm:way/1356287796",
+        "name": "Thiền viện Trúc Lâm Đà Lạt",
+        "minutes": 90,
+        "sourceUrl": "https://dalat.vn/vi/thienvientruclam",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 11.9038475,
+          "lng": 108.4364943
+        }
+      },
+      {
+        "sourceRef": "osm:node/6165224585",
+        "name": "Khu du lịch Lá Phong",
+        "minutes": 60,
+        "sourceUrl": "https://dalat.vn/vi/khudulichlaphong",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "nature",
+        "coordinates": {
+          "lat": 11.9289112,
+          "lng": 108.4515958
+        }
+      },
+      {
+        "sourceRef": "osm:node/13072770501",
+        "name": "Làng Cổ Tích Đà Lạt",
+        "minutes": 120,
+        "sourceUrl": "https://dalat.vn/vi/langcotich",
+        "scope": "Thời lượng cổng du lịch công bố.",
+        "interestTag": "entertainment"
+      }
+    ],
+    "tp_hcm": [
+      {
+        "sourceRef": "osm:node/4110078089",
+        "name": "Bảo tàng Y học cổ truyền Việt Nam",
+        "minutes": 75,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-y-hoc-co-truyen-viet-nam",
+        "scope": "Thời lượng tham quan cổng du lịch công bố.",
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/39514795",
+        "name": "Chợ Bến Thành",
+        "minutes": 60,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/cho-ben-thanh",
+        "scope": "Thời lượng tham quan cổng du lịch công bố.",
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/801950766",
+        "name": "Nhà thờ Đức Bà Sài Gòn",
+        "minutes": 30,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/nha-tho-duc-ba",
+        "scope": "Ước lượng cho chặng chủ yếu nhìn từ bên ngoài trong thời gian trùng tu.",
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/802105071",
+        "name": "Bảo tàng Thành phố Hồ Chí Minh",
+        "minutes": 60,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-thanh-pho-ho-chi-minh",
+        "scope": "Thời lượng tham quan cổng du lịch công bố.",
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/802157425",
+        "name": "Bảo tàng Mỹ thuật Thành phố Hồ Chí Minh",
+        "minutes": 90,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-my-thuat-tp-hcm",
+        "scope": "Thời lượng tham quan cổng du lịch công bố.",
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/1221686026",
+        "name": "Chùa Giác Lâm",
+        "minutes": 45,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/chua-giac-lam",
+        "scope": "Thời lượng tham quan cổng du lịch công bố.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 10.7792202,
+          "lng": 106.6489799
+        }
+      },
+      {
+        "sourceRef": "osm:way/1272651080",
+        "name": "Chùa Ngọc Hoàng",
+        "minutes": 45,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/chua-ngoc-hoang",
+        "scope": "Thời lượng tham quan cổng du lịch công bố.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 10.7914662,
+          "lng": 106.6975721
+        }
+      },
+      {
+        "sourceRef": "osm:way/500888743",
+        "name": "Công viên Tao Đàn",
+        "minutes": 45,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/cong-vien-tao-dan",
+        "scope": "Thời lượng tham quan cổng du lịch công bố.",
+        "interestTag": "nature",
+        "coordinates": {
+          "lat": 10.7732255,
+          "lng": 106.6908753
+        }
+      },
+      {
+        "sourceRef": "osm:way/32735038",
+        "name": "Thảo Cầm Viên Sài Gòn",
+        "minutes": 150,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/thao-cam-vien-sai-gon",
+        "scope": "Thời lượng đề xuất trong mục thông tin nhanh. Tham quan toàn bộ có thể lâu hơn.",
+        "interestTag": "entertainment",
+        "coordinates": {
+          "lat": 10.7905601,
+          "lng": 106.7054736
+        }
+      },
+      {
+        "sourceRef": "osm:node/11775511388",
+        "name": "Phố đi bộ Nguyễn Huệ",
+        "minutes": 45,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/pho-di-bo-nguyen-hue",
+        "scope": "Thời lượng tham quan cổng du lịch công bố.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 10.7754135,
+          "lng": 106.7001378
+        }
+      },
+      {
+        "sourceRef": "osm:way/39514793",
+        "name": "Bưu điện Trung tâm Sài Gòn",
+        "minutes": 30,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/buu-dien-thanh-pho",
+        "scope": "Thời lượng tham quan cổng du lịch công bố.",
+        "interestTag": "culture_history"
+      }
+    ],
+    "vung_tau": [
+      {
+        "sourceRef": "osm:way/235008112",
+        "name": "Tượng Chúa Kitô Vua",
+        "minutes": 105,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/tuong-chua-kito-vua",
+        "scope": "Thời lượng tham quan cổng du lịch công bố.",
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/229301316",
+        "name": "Hải đăng Vũng Tàu",
+        "minutes": 60,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/hai-dang-vung-tau",
+        "scope": "Thời lượng tham quan khu vực hải đăng.",
+        "interestTag": "culture_history",
+        "coordinates": {
+          "lat": 10.3341108,
+          "lng": 107.0776913
+        }
+      },
+      {
+        "sourceRef": "osm:way/220617822",
+        "name": "Công viên Bãi Trước",
+        "minutes": 90,
+        "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/bai-truoc-va-cong-vien-bai-truoc",
+        "scope": "Thời lượng gợi ý cho chặng gồm công viên và Bãi Trước.",
+        "interestTag": "beach"
+      },
+      {
+        "sourceRef": "osm:node/5606336362",
+        "name": "Bảo tàng Vũ khí cổ Robert Taylor",
+        "minutes": 60,
+        "sourceUrl": "https://govietnam.travel/destination/bao-tang-vu-khi-co-robert-taylor-vung-tau/",
+        "scope": "Tham quan hai tầng.",
+        "rangeMinutes": [
+          45,
+          60
+        ],
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:way/580493869",
+        "name": "Bảo tàng Bà Rịa - Vũng Tàu",
+        "minutes": 90,
+        "sourceUrl": "https://vungtau.travel/tour/1-ngay",
+        "scope": "Thời lượng dành riêng cho bảo tàng.",
+        "rangeMinutes": [
+          60,
+          90
+        ],
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:node/7403730668",
+        "name": "Hồ Mây Park",
+        "minutes": 180,
+        "sourceUrl": "https://malibuvungtau.com.vn/cam-nang/ho-may-park-vung-tau/",
+        "scope": "Mốc thấp dành cho gia đình chơi các trò trong khu.",
+        "rangeMinutes": [
+          180,
+          240
+        ],
+        "interestTag": "entertainment"
+      },
+      {
+        "sourceRef": "osm:way/259518443",
+        "name": "Niết Bàn Tịnh Xá",
+        "minutes": 60,
+        "sourceUrl": "https://xesaigondivungtau.com/niet-ban-tinh-xa/",
+        "scope": "Khuyến nghị thời lượng cho một chuyến ghé chùa.",
+        "rangeMinutes": [
+          45,
+          60
+        ],
+        "interestTag": "culture_history"
+      },
+      {
+        "sourceRef": "osm:node/2435353682",
+        "name": "Mũi Nghinh Phong",
+        "minutes": 60,
+        "sourceUrl": "https://travel.com.vn/tin-tuc-du-lich/hai-dang-vung-tau-v18675.aspx",
+        "scope": "Thời lượng dành riêng cho điểm ngắm cảnh.",
+        "rangeMinutes": [
+          45,
+          90
+        ],
+        "interestTag": "nature",
+        "coordinates": {
+          "lat": 10.3204661,
+          "lng": 107.083721
+        }
+      },
+      {
+        "sourceRef": "osm:way/222906164",
+        "name": "Bãi Dứa",
+        "minutes": 45,
+        "sourceUrl": "https://travel.com.vn/tin-tuc-du-lich/hai-dang-vung-tau-v18675.aspx",
+        "scope": "Mốc giữa thời lượng gợi ý cho điểm dừng Bãi Dứa.",
+        "rangeMinutes": [
+          30,
+          60
+        ],
+        "interestTag": "beach",
+        "coordinates": {
+          "lat": 10.3269594,
+          "lng": 107.0806191
+        }
+      }
+    ]
+  },
+  "latestDaNangUpdate": {
+    "checkedOn": "2026-12-09",
+    "newDurationCount": 5,
+    "attractionsWithDuration": 15,
+    "attractionCount": 30,
+    "note": "Thời lượng là mức gợi ý theo phạm vi của từng điểm hoặc hoạt động. Giữ trống Bảo tàng Phật giáo vì nguồn tìm được mô tả lịch tham quan hoặc chiêm bái trong cả quần thể chùa."
+  }
+}

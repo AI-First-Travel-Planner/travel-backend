@@ -1,0 +1,172 @@
+{
+  "checkedOn": "2026-12-09",
+  "openingHoursTimeZone": "Asia/Ho_Chi_Minh",
+  "places": [
+    {
+      "destination": "ha_noi", "name": "Nhà 48 phố Hàng Ngang",
+      "source": "https://banqldtdthanoi.vn/lien-he/lien-he-danh-thang/",
+      "hours": {"1-5": [["08:00", "17:00"]]}, "priceVnd": 0,
+      "address": "48 Hàng Ngang, phường Hoàn Kiếm, Hà Nội"
+    },
+    {
+      "destination": "ha_noi", "name": "Đền Ngọc Sơn",
+      "source": "https://banqldtdthanoi.vn/lien-he/lien-he-danh-thang/",
+      "hours": {"1-4": [["07:00", "19:00"]], "5-7": [["07:00", "22:00"]]}, "priceVnd": 50000,
+      "note": "Lịch tuần theo công bố cho cụm Hồ Hoàn Kiếm – Đền Ngọc Sơn. Lịch ngày lễ không được suy ra tự động."
+    },
+    {
+      "destination": "ha_noi", "name": "Bảo tàng Lịch sử Quốc gia Việt Nam",
+      "source": "https://baotanglichsu.vn/en/",
+      "hours": {"2-7": [["08:00", "12:00"], ["13:30", "17:00"]]},
+      "note": "Lịch thông thường. Bảo tàng công bố lịch riêng cho một số ngày lễ."
+    },
+    {
+      "destination": "ha_noi", "name": "Nhà tù Hỏa Lò",
+      "source": "https://hoalo.vn/Home/Ve",
+      "hours": {"1-7": [["08:00", "17:00"]]}, "priceVnd": 50000,
+      "note": "Vé tham quan ban ngày."
+    },
+    {
+      "destination": "ha_noi", "name": "Bảo tàng Dân tộc học Việt Nam",
+      "source": "https://www.vme.org.vn/",
+      "hours": {"2-7": [["08:30", "17:30"]]}, "priceVnd": 40000,
+      "note": "Đóng vào Tết Nguyên đán. Tệp seed chỉ ghi lịch tuần."
+    },
+    {
+      "destination": "ha_noi", "name": "Sushila", "sourceRef": "osm:node/11591740420",
+      "source": "https://sushila.vn/menu",
+      "address": "78 Bùi Thị Xuân, Hà Nội",
+      "dishes": ["Sashimi cá hồi", "Súp miso", "Cơm cá hồi ngâm tương"],
+      "note": "Thực đơn dùng chung. Giờ bắt đầu ca trưa mâu thuẫn giữa trang menu và trang đặt bàn cũ của chuỗi. Giá từng món không dùng làm giá cả bữa."
+    },
+    {
+      "destination": "ha_noi", "name": "Văn Miếu – Quốc Tử Giám",
+      "source": "https://vanmieu.gov.vn/vi/visitor-information",
+      "hours": {"1-7": [["08:00", "17:00"]]}, "priceVnd": 70000,
+      "address": "58 Quốc Tử Giám, Hà Nội",
+      "note": "Tham quan ban ngày. Thuộc danh mục đề xuất bổ sung, ngoài 38 dòng của seed hiện tại."
+    },
+    {
+      "destination": "ha_noi", "name": "Bảo tàng Mỹ thuật Việt Nam", "sourceRef": "osm:way/1582902098",
+      "source": "https://vnfam.vn/vi/tham-quan",
+      "hours": {"2-7": [["08:30", "17:00"]]}, "priceVnd": 40000,
+      "note": "Đề xuất bổ sung ngoài 38 dòng của seed hiện tại."
+    },
+    {
+      "destination": "da_nang", "name": "Bảo tàng Điêu khắc Chăm Đà Nẵng", "sourceRef": "osm:way/302872188",
+      "source": "https://chammuseum.vn/wp-content/uploads/2026/10/125.TB_.BTDKC_.signed.signed.pdf",
+      "hours": {"1-7": [["07:00", "17:00"]]}, "priceVnd": 60000,
+      "durationMinutes": 60, "durationSource": "https://danangfantasticity.com/en/bao-tang-dieu-khac-cham",
+      "note": "Giờ và giá lấy từ thông báo của bảo tàng. Một giờ tham quan là mức tham khảo do cổng du lịch Đà Nẵng công bố."
+    },
+    {
+      "destination": "da_nang", "name": "Bảo tàng Đà Nẵng", "sourceRef": "osm:way/1368599361",
+      "source": "https://danangfantasticity.com/ru/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich",
+      "hoursListed": "08:00–17:00", "priceVnd": 50000,
+      "note": "Bảng năm 2026 ghi giá tham khảo và khoảng giờ, không nêu cấu hình từng ngày."
+    },
+    {
+      "destination": "da_nang", "name": "Bảo tàng Mỹ thuật Đà Nẵng", "sourceRef": "osm:way/1574932306",
+      "source": "https://danangfantasticity.com/ru/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich",
+      "hoursListed": "08:00–17:00", "priceVnd": 20000,
+      "note": "Vé tiêu chuẩn tham khảo năm 2026."
+    },
+    {
+      "destination": "da_nang", "name": "Ngọn Thủy Sơn, Ngũ Hành Sơn",
+      "source": "https://danangfantasticity.com/ru/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich",
+      "hoursListed": "07:00–17:00", "priceVnd": 40000,
+      "note": "Giá tham khảo riêng cho Thủy Sơn, chưa gồm Động Âm Phủ hoặc thang máy."
+    },
+    {
+      "destination": "hoi_an", "name": "Khu phố cổ Hội An",
+      "source": "https://www.hoianworldheritage.org.vn/vi/news/Du-lich-Hoi-An/cap-nhat-ve-tham-quan-khu-pho-co-hoi-an-hanh-trinh-cham-ve-nguyen-ban-giua-long-di-san-3033.hwh",
+      "admissionPackagesVnd": [80000, 120000],
+      "note": "Vé theo gói. Không áp giá vé gói vào một điểm lẻ như Chùa Cầu."
+    },
+    {
+      "destination": "hoi_an", "name": "Chùa Cầu", "sourceRef": "osm:way/39268284",
+      "source": "https://www.hoianworldheritage.org.vn/vi/news/Du-lich-Hoi-An/cap-nhat-ve-tham-quan-khu-pho-co-hoi-an-hanh-trinh-cham-ve-nguyen-ban-giua-long-di-san-3033.hwh",
+      "durationMinutes": 30, "durationSource": "https://mytour.danang.vn/hoi-an-di-san-song-tu-kien-truc-tin-nguong-tam-linh-den-lang-que-va-am-thuc-rieng",
+      "note": "Có trong lựa chọn của vé khu phố cổ. Chọn đầu trên của khoảng 20–30 phút được nhà tổ chức tour gợi ý để xếp lịch."
+    },
+    {
+      "destination": "hoi_an", "name": "Làng mộc Kim Bồng", "sourceRef": "osm:node/10709738006",
+      "source": "https://danangfantasticity.com/ru/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich",
+      "hoursListed": "08:00–17:30", "priceVnd": 35000,
+      "note": "Mức tham khảo do cổng du lịch thành phố công bố."
+    },
+    {
+      "destination": "hoi_an", "name": "Làng rau Trà Quế",
+      "source": "https://danangfantasticity.com/ru/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich",
+      "hoursListed": "08:00–18:00", "priceVnd": 35000,
+      "note": "Mức tham khảo do cổng du lịch thành phố công bố."
+    },
+    {
+      "destination": "hoi_an", "name": "Làng gốm Thanh Hà",
+      "source": "https://danangfantasticity.com/ru/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich",
+      "hoursListed": "08:00–17:30", "priceVnd": 35000,
+      "note": "Mức tham khảo. Chưa gắn vào bản ghi OSM do cần xác nhận điểm vào."
+    },
+    {
+      "destination": "da_lat", "name": "Thác Datanla", "sourceRef": "osm:node/1164597191",
+      "source": "https://dalattourist.com.vn/dat-ve/buoc1",
+      "hoursListed": "07:15–16:30",
+      "durationMinutes": 60, "durationSource": "https://dalat.vn/vi/thacdatanla",
+      "note": "Giờ nhận khách trên trang đặt vé. Thời lượng tham khảo cho điểm tham quan từ cổng du lịch Đà Lạt, không tính các trò chơi."
+    },
+    {
+      "destination": "tp_hcm", "name": "Dinh Độc Lập", "sourceRef": "osm:way/39598493",
+      "source": "https://dinhdoclap.gov.vn/gio-tham-quan-va-gia-ve-moi-nhat-ap-dung-tu-01-8-2025-2/",
+      "hours": {"1-7": [["07:00", "18:00"]]}, "priceVnd": 80000,
+      "durationMinutes": 75, "durationSource": "https://hello.hochiminhcity.gov.vn/vi/discover/dinh-doc-lap",
+      "note": "Vé 18–59 tuổi cho Dinh và Nhà trưng bày, áp dụng từ 01/01/2026. Thời lượng tham khảo lấy từ trường riêng trên cổng thành phố, phần gợi ý tham quan kỹ trên cùng trang đề xuất lâu hơn."
+    },
+    {
+      "destination": "tp_hcm", "name": "Bảo tàng Chứng tích Chiến tranh", "sourceRef": "osm:way/186249226",
+      "source": "https://ticket.baotangchungtichchientranh.vn/terms-and-conditions.html",
+      "hours": {"1-7": [["07:30", "17:30"]]}, "priceVnd": 60000, "lastAdmission": "17:00",
+      "durationMinutes": 90, "durationSource": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-chung-tich-chien-tranh",
+      "note": "Giá phổ thông từ 01/10/2026 theo hệ thống vé, ưu tiên hơn giá cũ trên cổng thành phố. Giờ ngưng nhận khách lưu riêng vì seed chưa có trường riêng."
+    },
+    {
+      "destination": "vung_tau", "name": "Hồ Mây Park", "sourceRef": "osm:node/7403730668",
+      "source": "https://homaypark.com/review-khu-du-lich-ho-may-vung-tau-2/",
+      "hours": {"1-7": [["08:00", "22:00"]]}, "priceVnd": 500000,
+      "note": "Giá gói vui chơi cả ngày cho người lớn có cáp treo, không phải giá mọi dịch vụ hay giờ riêng của khu trò chơi."
+    },
+    {
+      "destination": "vung_tau", "name": "Bạch Dinh", "sourceRef": "osm:way/220753354",
+      "source": "https://hello.hochiminhcity.gov.vn/vi/discover/bach-dinh",
+      "hoursListed": "07:00–11:30; 13:30–17:00", "priceListedVnd": 15000,
+      "durationMinutes": 75, "durationSource": "https://hello.hochiminhcity.gov.vn/vi/discover/bach-dinh",
+      "alternativeSource": "https://baotangbrvt.org.vn/thong-bao-ve-viec-mo-cua-phuc-vu-khach-tham-quan-nha-bao-tang-di-tich-bach-dinh-vao-thu-hai-hang-tuan-trong-dip-he-2025/",
+      "note": "Thời lượng tham khảo từ cổng thành phố. Giá tham khảo cập nhật 11/2026. Giờ khác thông báo cũ của đơn vị quản lý, cần xác nhận trước khi nhập."
+    }
+  ],
+  "routeEvidence": [
+    {
+      "area": "Khu vực 1 thuộc vùng thí điểm Hoàn Kiếm, Hà Nội",
+      "source": "https://sonnmt.hanoi.gov.vn/index.php/tin-t-c/moi-tru-ng/21856-ha-n-i-cong-b-d-an-vung-phat-th-i-th-p-trong-vanh-dai-1-thanh-ph-ha-n-i-thi-di-m-t-ngay-01-7-2027",
+      "validFrom": "2026-07-01", "validThrough": "2026-12-31",
+      "weekdays": [5, 6, 7], "fromLocal": "19:00", "toLocal": "24:00",
+      "appliesTo": ["ô tô", "xe mô tô", "xe gắn máy"],
+      "note": "Dùng để đối chiếu đường vẽ theo giờ. Chưa số hoá ranh giới hoặc diễn giải ngoại lệ theo loại xe."
+    },
+    {
+      "area": "Phố cổ và khu vực phụ cận hồ Hoàn Kiếm",
+      "source": "https://cuanam.hanoi.gov.vn/thong-tin-cong-khai/to-chuc-giao-thong-han-che-xe-o-to-tren-16-cho-tai-khu-vuc-pho-co-va-ho-hoan-kiem-2801251212151803805.htm",
+      "validFrom": "2025-12-08", "localPeriods": [["06:30", "08:30"], ["16:30", "18:30"]],
+      "appliesTo": ["ô tô trên 16 chỗ"],
+      "note": "Có ngoại lệ cho xe buýt và xe đưa đón học sinh. Phạm vi theo danh sách tuyến trong thông báo."
+    }
+  ],
+  "intercityEvidence": [
+    {
+      "fromDestination": "tp_hcm", "toDestination": "vung_tau", "mode": "ferry",
+      "operator": "GreenlinesDP", "advertisedMinutes": 90,
+      "source": "https://greenlines-dp.com/vi/dich-vu/",
+      "scheduleSource": "https://greenlines-dp.com/schedules/",
+      "note": "Thời gian tham khảo của hãng. Lịch tại ngày khởi hành cần xác nhận. Dữ liệu tham khảo, chưa chuyển sang bảng chặng của app."
+    }
+  ]
+}

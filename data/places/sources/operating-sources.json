@@ -1,0 +1,971 @@
+{
+  "checkedOn": "2026-12-09",
+  "scope": "Khung giờ tham quan theo tuần và vé vào cửa phổ thông cho một người. Mức 0 dành cho nơi có xác nhận miễn vé. Giá không gồm dịch vụ ngoài nội dung ghi ở từng mục.",
+  "destinations": {
+    "da_nang": [
+      {
+        "sourceRef": "osm:way/1368599361",
+        "name": "Bảo tàng Đà Nẵng (cơ sở 1)",
+        "hours": {
+          "sourceUrl": "https://dnfam-website.vr360.com.vn/thong-bao-gia-ve-tham-quan",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "08:00",
+                  "17:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Cơ sở 1, 31 Trần Phú, cùng tòa nhà có mặt phía Bạch Đằng."
+        }
+      },
+      {
+        "sourceRef": "osm:way/1574932306",
+        "name": "Bảo tàng Mỹ thuật Đà Nẵng",
+        "hours": {
+          "sourceUrl": "https://dnfam-website.vr360.com.vn/thong-bao-gia-ve-tham-quan",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "08:00",
+                  "17:00"
+                ]
+              ]
+            }
+          ]
+        },
+        "price": {
+          "sourceUrl": "https://cttdt.danangportal.gov.vn/vi/w/muc-thu-phi-tham-quan-cac-cong-trinh-van-hoa-thuoc-bao-tang-da-nang-va-bao-tang-dieu-khac-cham-da-nang",
+          "amountVnd": 40000,
+          "note": "Mức khách phổ thông. Giá 20.000 VND áp dụng cho công dân thường trú tại Đà Nẵng, sinh viên theo điều kiện của nghị quyết."
+        }
+      },
+      {
+        "sourceRef": "osm:way/204790989",
+        "name": "Chợ Cồn",
+        "hours": {
+          "sourceUrl": "https://danangfantasticity.com/cn/am-thuc-dia-phuong/kham-pha-am-thuc-da-nang-tai-6-khu-cho-dia-phuong-noi-tieng",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "06:00",
+                  "19:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ tham khảo của cổng du lịch Đà Nẵng. Từng sạp có thể mở khác."
+        },
+        "price": {
+          "sourceUrl": "https://www.vietnamtourism.com/vi/cho-con-o-da-nang-xem-gi-an-gi-va-can-biet-gi-truoc-khi-di",
+          "amountVnd": 0,
+          "note": "Lối vào chợ miễn phí. Các món ăn và hàng mua tính riêng."
+        }
+      },
+      {
+        "sourceRef": "osm:way/204885903",
+        "name": "Chợ Hàn",
+        "hours": {
+          "sourceUrl": "https://danangfantasticity.com/cn/am-thuc-dia-phuong/kham-pha-am-thuc-da-nang-tai-6-khu-cho-dia-phuong-noi-tieng",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "06:00",
+                  "19:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ tham khảo của cổng du lịch Đà Nẵng. Từng sạp có thể mở khác."
+        },
+        "price": {
+          "sourceUrl": "https://dulichbana.com.vn/2026/09/07/cho-han-da-nang-ban-gi-kinh-nghiem-mua-sam-khong-bi-ho/",
+          "amountVnd": 0,
+          "note": "Vào chợ miễn phí. Mua sắm và ăn uống tính riêng."
+        }
+      },
+      {
+        "sourceRef": "osm:way/486703049",
+        "name": "Chùa Linh Ứng Sơn Trà",
+        "hours": {
+          "sourceUrl": "https://thangnghiem.vn/tin-tuc/chua-linh-ung-bai-but-son-tra-gio-mo-cua-duong-di-luu-y-rinf",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "06:00",
+                  "21:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Khung tham khảo của riêng chùa Linh Ứng Bãi Bụt."
+        },
+        "price": {
+          "sourceUrl": "https://thangnghiem.vn/tin-tuc/chua-linh-ung-bai-but-son-tra-gio-mo-cua-duong-di-luu-y-rinf",
+          "amountVnd": 0,
+          "note": "Vào chùa miễn phí."
+        }
+      },
+      {
+        "sourceRef": "osm:way/1098017450",
+        "name": "Công viên nước Mikazuki 365",
+        "hours": {
+          "sourceUrl": "https://mikazuki.com.vn/vn/du-lich-5-ngay-4-dem-da-nang.html",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "09:00",
+                  "19:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ công viên nước. Vé thay đổi theo loại và ngày."
+        }
+      },
+      {
+        "sourceRef": "osm:node/1538334281",
+        "name": "Đỉnh Bàn Cờ",
+        "price": {
+          "sourceUrl": "https://dulichbana.com.vn/dinh-ban-co-da-nang-duong-di-va-luu-y-an-toan/",
+          "amountVnd": 0,
+          "note": "Miễn phí tham quan. Bãi giữ xe tính riêng nếu có."
+        }
+      },
+      {
+        "sourceRef": "osm:way/694831926",
+        "name": "Cầu Rồng",
+        "price": {
+          "sourceUrl": "https://govietnam.travel/destination/da-nang-city-cluster-dragon-bridge-cham-sculpture-museum-han-market/",
+          "amountVnd": 0,
+          "note": "Đi bộ qua cầu hoặc xem màn trình diễn ở khu vực công cộng miễn phí. Suất diễn có lịch riêng."
+        }
+      }
+    ],
+    "vung_tau": [
+      {
+        "sourceRef": "osm:way/220753354",
+        "name": "Bạch Dinh",
+        "hours": {
+          "sourceUrl": "https://veve.vn/bach-dinh-vung-tau/",
+          "rules": [
+            {
+              "days": [
+                1
+              ],
+              "periods": []
+            },
+            {
+              "days": [
+                2,
+                3,
+                4,
+                5
+              ],
+              "periods": [
+                [
+                  "07:30",
+                  "11:30"
+                ],
+                [
+                  "13:30",
+                  "17:00"
+                ]
+              ]
+            },
+            {
+              "days": [
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:30",
+                  "17:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Khung tuần được công bố riêng cho Bạch Dinh. Ngày thường nghỉ trưa và thứ Hai nghỉ cả ngày. Nguồn cổng du lịch có giờ tổng quát khác."
+        },
+        "price": {
+          "sourceUrl": "https://www.congbao.hochiminhcity.gov.vn/cong-bao/van-ban/nghi-quyet/so/29-2026-nq-hdnd/ngay/27-08-2026/noi-dung/50039/50059",
+          "amountVnd": 30000,
+          "note": "Mức phí tham quan phổ thông từ 01/10/2026 theo Nghị quyết 29/2026/NQ-HĐND."
+        }
+      },
+      {
+        "sourceRef": "osm:way/580493869",
+        "name": "Bảo tàng Bà Rịa - Vũng Tàu",
+        "hours": {
+          "sourceUrl": "https://baotangbrvt.org.vn/gio-mo-cua/",
+          "rules": [
+            {
+              "days": [
+                1
+              ],
+              "periods": []
+            },
+            {
+              "days": [
+                2,
+                3,
+                4,
+                5
+              ],
+              "periods": [
+                [
+                  "07:30",
+                  "11:30"
+                ],
+                [
+                  "13:30",
+                  "17:00"
+                ]
+              ]
+            },
+            {
+              "days": [
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:30",
+                  "17:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Lấy lịch chi tiết từ trang Giờ mở cửa của bảo tàng, thay cho khung tóm tắt ở chân trang."
+        },
+        "price": {
+          "sourceUrl": "https://www.congbao.hochiminhcity.gov.vn/cong-bao/van-ban/nghi-quyet/so/29-2026-nq-hdnd/ngay/27-08-2026/noi-dung/50039/50059",
+          "amountVnd": 60000,
+          "note": "Mức phí tham quan phổ thông từ 01/10/2026 theo Nghị quyết 29/2026/NQ-HĐND."
+        }
+      },
+      {
+        "sourceRef": "osm:node/5606336362",
+        "name": "Bảo tàng Vũ khí cổ Robert Taylor",
+        "hours": {
+          "sourceUrl": "https://govietnam.travel/destination/bao-tang-vu-khi-co-robert-taylor-vung-tau/",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "08:00",
+                  "17:00"
+                ]
+              ]
+            }
+          ]
+        },
+        "price": {
+          "sourceUrl": "https://govietnam.travel/destination/bao-tang-vu-khi-co-robert-taylor-vung-tau/",
+          "amountVnd": 70000,
+          "note": "Giá tham khảo từ 12 tuổi. Trẻ 6–11 tuổi có biểu giá riêng."
+        }
+      },
+      {
+        "sourceRef": "osm:way/235008112",
+        "name": "Tượng Chúa Kitô Vua",
+        "hours": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/tuong-chua-kito-vua",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:00",
+                  "11:30"
+                ],
+                [
+                  "13:00",
+                  "17:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ tham khảo, có nghỉ trưa. Lối lên vai tượng có thể đóng theo thời tiết."
+        },
+        "price": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/tuong-chua-kito-vua",
+          "amountVnd": 0,
+          "note": "Miễn phí tham quan."
+        }
+      },
+      {
+        "sourceRef": "osm:way/229301316",
+        "name": "Hải đăng Vũng Tàu",
+        "hours": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/hai-dang-vung-tau",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:00",
+                  "22:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Khu vực tham quan được phép. Khung tham khảo có thể thay đổi theo vận hành."
+        },
+        "price": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/hai-dang-vung-tau",
+          "amountVnd": 0,
+          "note": "Miễn phí vào khu tham quan."
+        }
+      },
+      {
+        "sourceRef": "osm:way/220617822",
+        "name": "Công viên Bãi Trước",
+        "price": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/bai-truoc-va-cong-vien-bai-truoc",
+          "amountVnd": 0,
+          "note": "Miễn phí ở không gian công cộng."
+        }
+      },
+      {
+        "sourceRef": "osm:way/259518443",
+        "name": "Niết Bàn Tịnh Xá",
+        "hours": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/niet-ban-tinh-xa",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "08:00",
+                  "17:30"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ tham khảo của cổng du lịch, ghi theo dữ liệu 2023."
+        },
+        "price": {
+          "sourceUrl": "https://travel.com.vn/tin-tuc-du-lich/hai-dang-vung-tau-v18675.aspx",
+          "amountVnd": 0,
+          "note": "Miễn phí tham quan. Công đức tùy tâm."
+        }
+      },
+      {
+        "sourceRef": "osm:node/2435353682",
+        "name": "Mũi Nghinh Phong",
+        "price": {
+          "sourceUrl": "https://travel.com.vn/tin-tuc-du-lich/hai-dang-vung-tau-v18675.aspx",
+          "amountVnd": 0,
+          "note": "Miễn phí tham quan. Gửi xe tính riêng."
+        }
+      },
+      {
+        "sourceRef": "osm:way/222906164",
+        "name": "Bãi Dứa",
+        "price": {
+          "sourceUrl": "https://travel.com.vn/tin-tuc-du-lich/hai-dang-vung-tau-v18675.aspx",
+          "amountVnd": 0,
+          "note": "Miễn phí tại phần bãi biển công cộng. Dịch vụ riêng tính phí."
+        }
+      }
+    ],
+    "hoi_an": [
+      {
+        "sourceRef": "osm:node/5513474821",
+        "name": "Công viên - Bảo tàng Đất nung Thanh Hà",
+        "hours": {
+          "sourceUrl": "https://thanhhaterracotta.com/ghe-tham-chung-toi/",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "08:00",
+                  "17:30"
+                ]
+              ]
+            }
+          ],
+          "note": "Lịch đón khách ở trang Ghé thăm. Hoạt động trải nghiệm có lịch riêng."
+        },
+        "price": {
+          "sourceUrl": "https://thanhhaterracotta.com/ghe-tham-chung-toi/",
+          "amountVnd": 50000,
+          "note": "Vé vào cổng người lớn, chưa gồm thuyết minh tính phí riêng."
+        }
+      },
+      {
+        "sourceRef": "osm:node/11259291337",
+        "name": "Hội quán Phước Kiến",
+        "hours": {
+          "sourceUrl": "https://danangfantasticity.com/ja/hoi-quan-phuc-kien",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:00",
+                  "17:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Khung giờ thông thường theo cổng du lịch Đà Nẵng."
+        }
+      },
+      {
+        "sourceRef": "osm:node/4279640089",
+        "name": "Nhà cổ Phùng Hưng",
+        "hours": {
+          "sourceUrl": "https://daivietourist.vn/nha-co-phung-hung/",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "08:30",
+                  "18:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Khung tham quan chung giữa lịch 08:00–18:00 và các nguồn ghi 08:30–18:00. Nhà cổ chưa có lịch riêng chính thức được xác nhận.",
+          "alternativeSource": "https://suntraveldanang.com/vi/cam-nang-xe-da-nang-hoi-an/nha-co-phung-hung-hoi-an/"
+        }
+      },
+      {
+        "sourceRef": "osm:node/2076855954",
+        "name": "Nhà cổ Quân Thắng",
+        "hours": {
+          "sourceUrl": "https://quangnamtourism.com.vn/nha-co-quan-thang-hoi-an/",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "09:30",
+                  "18:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ từ nguồn du lịch địa phương, trùng với bảng của Hoi An Fairy Tour."
+        }
+      }
+    ],
+    "da_lat": [
+      {
+        "sourceRef": "osm:way/452519411",
+        "name": "Nhà thờ Con Gà Đà Lạt",
+        "hours": {
+          "sourceUrl": "https://dalat.vn/vi/nhathoconga",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "05:15",
+                  "18:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ tham khảo cho điểm đến. Việc vào khu thánh lễ tùy lịch nhà thờ."
+        },
+        "price": {
+          "sourceUrl": "https://dalat.vn/vi/nhathoconga",
+          "amountVnd": 0,
+          "note": "Miễn phí tham quan."
+        }
+      },
+      {
+        "sourceRef": "osm:way/361692265",
+        "name": "Nhà thờ Domaine de Marie",
+        "hours": {
+          "sourceUrl": "https://dalat.vn/iv/nhathodomainedem",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:00",
+                  "17:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ tham khảo từ cổng du lịch."
+        }
+      },
+      {
+        "sourceRef": "osm:way/1356287796",
+        "name": "Thiền viện Trúc Lâm Đà Lạt",
+        "hours": {
+          "sourceUrl": "https://thedalat.com/diem-mien-phi-o-da-lat/",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:00",
+                  "11:30"
+                ],
+                [
+                  "13:30",
+                  "17:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Ca trong ngày đối chiếu với thẻ địa điểm OpenStreetMap và giờ bắt đầu/kết thúc của cổng du lịch."
+        },
+        "price": {
+          "sourceUrl": "https://dalat.vn/vi/thienvientruclam",
+          "amountVnd": 0,
+          "note": "Miễn phí tham quan thiền viện. Cáp treo tính riêng."
+        }
+      },
+      {
+        "sourceRef": "osm:node/6165224585",
+        "name": "Khu du lịch Lá Phong",
+        "hours": {
+          "sourceUrl": "https://dalat.vn/vi/khudulichlaphong",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:30",
+                  "17:30"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ tham khảo của khu tham quan trên cổng du lịch."
+        },
+        "price": {
+          "sourceUrl": "https://dalat.vn/vi/khudulichlaphong",
+          "amountVnd": 50000,
+          "note": "Giá tham khảo của khu tham quan, không dùng giá dịch vụ nghỉ dưỡng."
+        }
+      },
+      {
+        "sourceRef": "osm:node/4368051989",
+        "name": "Đường hầm Điêu khắc",
+        "hours": {
+          "sourceUrl": "https://dalat.vn/vi/duonghamdieukhacdl",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "06:00",
+                  "18:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ tham khảo trên cổng du lịch. Nguồn ghi khoảng giá nên chưa chọn một mức."
+        }
+      },
+      {
+        "sourceRef": "osm:node/5274759821",
+        "name": "Dinh III Bảo Đại",
+        "price": {
+          "sourceUrl": "https://lamdongtours.com/tin-cong-ty/lam-dong-tours-khao-sat-dinh-3-bao-dai/",
+          "alternativeSource": "https://hoahoctro.tienphong.vn/gioi-tre-ru-nhau-di-da-lat-lam-vua-chua-post1858935.tpo",
+          "amountVnd": 60000,
+          "note": "Vé người lớn ghi nhận tại quầy ngày 26/11/2026. Ưu tiên khảo sát tại chỗ gần đây hơn hồ sơ giá cũ của cổng du lịch."
+        }
+      },
+      {
+        "sourceRef": "osm:node/13072770501",
+        "name": "Làng Cổ Tích Đà Lạt",
+        "price": {
+          "sourceUrl": "https://tgroup.vn/service/fairytale-land-da-lat",
+          "alternativeSource": "https://www.flydalat.com/post/tong-hop-dia-diem-du-lich-da-lat",
+          "amountVnd": 90000,
+          "note": "Giá vé người lớn tham khảo của đơn vị du lịch. Giá trên kênh bán trước có thể khác."
+        }
+      }
+    ],
+    "tp_hcm": [
+      {
+        "sourceRef": "osm:node/4110078089",
+        "name": "Bảo tàng Y học cổ truyền Việt Nam (FITO)",
+        "hours": {
+          "sourceUrl": "https://fitomuseum.com.vn/bao-tang-y-hoc-co-truyen-viet-nam/",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "08:30",
+                  "17:00"
+                ]
+              ]
+            }
+          ]
+        },
+        "price": {
+          "sourceUrl": "https://fitomuseum.com.vn/bao-tang-y-hoc-co-truyen-viet-nam/",
+          "amountVnd": 180000,
+          "note": "Vé người lớn theo website cơ sở FITO tại TP.HCM."
+        }
+      },
+      {
+        "sourceRef": "osm:way/802105071",
+        "name": "Bảo tàng Thành phố Hồ Chí Minh",
+        "hours": {
+          "sourceUrl": "https://hcmc-museum.edu.vn/",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "08:00",
+                  "17:00"
+                ]
+              ]
+            }
+          ]
+        },
+        "price": {
+          "sourceUrl": "https://hcmc-museum.edu.vn/luu-tru/5482",
+          "amountVnd": 60000,
+          "note": "Mức phí phổ thông từ 01/10/2026."
+        }
+      },
+      {
+        "sourceRef": "osm:way/802157425",
+        "name": "Bảo tàng Mỹ thuật Thành phố Hồ Chí Minh",
+        "price": {
+          "sourceUrl": "https://www.congbao.hochiminhcity.gov.vn/cong-bao/van-ban/nghi-quyet/so/29-2026-nq-hdnd/ngay/27-08-2026/noi-dung/50039/50059",
+          "amountVnd": 60000,
+          "note": "Mức phí phổ thông từ 01/10/2026."
+        }
+      },
+      {
+        "sourceRef": "osm:way/801950766",
+        "name": "Nhà thờ Đức Bà Sài Gòn",
+        "price": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/nha-tho-duc-ba",
+          "amountVnd": 0,
+          "note": "Tham quan miễn phí. Trong thời gian trùng tu, hoạt động xếp lịch chủ yếu là ngắm bên ngoài."
+        }
+      },
+      {
+        "sourceRef": "osm:way/1221686026",
+        "name": "Chùa Giác Lâm",
+        "price": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/chua-giac-lam",
+          "amountVnd": 0,
+          "note": "Miễn phí tham quan. Công đức tùy tâm."
+        }
+      },
+      {
+        "sourceRef": "osm:way/1272651080",
+        "name": "Chùa Ngọc Hoàng",
+        "hours": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/chua-ngoc-hoang",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:00",
+                  "18:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Khung giờ thông thường, ngày rằm và mùng một có thể khác."
+        },
+        "price": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/chua-ngoc-hoang",
+          "amountVnd": 0,
+          "note": "Miễn phí tham quan."
+        }
+      },
+      {
+        "sourceRef": "osm:way/500888743",
+        "name": "Công viên Tao Đàn",
+        "hours": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/cong-vien-tao-dan",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:00",
+                  "22:00"
+                ]
+              ]
+            }
+          ],
+          "note": "Giờ tham khảo cho tham quan thường lệ."
+        },
+        "price": {
+          "sourceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/cong-vien-tao-dan",
+          "amountVnd": 0,
+          "note": "Miễn phí ngày thường. Vé lễ hội hoặc triển lãm có thể tính riêng."
+        }
+      },
+      {
+        "sourceRef": "osm:way/32735038",
+        "name": "Thảo Cầm Viên Sài Gòn",
+        "hours": {
+          "sourceUrl": "https://ticket.saigonzoo.net/",
+          "rules": [
+            {
+              "days": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "periods": [
+                [
+                  "07:00",
+                  "18:00"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "excluded": [
+    {
+      "item": "Vé phố cổ Hội An",
+      "sourceUrl": "https://www.hoianworldheritage.org.vn/vi/news/Du-lich-Hoi-An/cap-nhat-ve-tham-quan-khu-pho-co-hoi-an-hanh-trinh-cham-ve-nguyen-ban-giua-long-di-san-3033.hwh",
+      "note": "Vé theo gói nhiều điểm, 80.000 hoặc 120.000 VND. Gắn tiền vé vào từng di tích sẽ làm cộng trùng."
+    },
+    {
+      "item": "Giờ Đỉnh Bàn Cờ",
+      "sourceUrl": "https://sunworld.vn/banahills/di-chuyen/duong-len-dinh-ban-cohtml",
+      "note": "Khung giờ phụ thuộc mùa. Cấu trúc seed hiện chỉ mô tả tuần và ngày đóng cụ thể."
+    },
+    {
+      "item": "Giá công viên nước Mikazuki",
+      "sourceUrl": "https://mikazuki.com.vn/vn/hoat-dong-trong-nha-o-da-nang.html",
+      "note": "Giá theo gói và ngày đến, chưa có giá duy nhất phù hợp."
+    },
+    {
+      "item": "Giá Vườn hoa thành phố Đà Lạt",
+      "sourceUrl": "https://dalat.vn/vi/vuonhoathanhpho",
+      "alternativeSource": "https://dalatdiary.com/vn/vuon-hoa-thanh-pho-da-lat/",
+      "note": "Nguồn du lịch công bố các mức giá khác nhau."
+    },
+    {
+      "item": "Giờ và vé Thác Datanla",
+      "sourceUrl": "https://dalattourist.com.vn/dat-ve/buoc1",
+      "alternativeSource": "https://dalat.vn/vi/thacdatanla",
+      "note": "Giờ nhận khách trên trang bán vé và phạm vi vé trò chơi khác với thông tin tham quan chung."
+    }
+  ]
+}

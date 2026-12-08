@@ -15,10 +15,87 @@
         "lat": 21.034328,
         "lng": 105.850439
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": true,
+            "periods": []
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://banqldtdthanoi.vn/lien-he/lien-he-danh-thang/"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://banqldtdthanoi.vn/lien-he/lien-he-danh-thang/"
+        }
       }
     },
     {
@@ -29,7 +106,9 @@
         "lat": 21.031696,
         "lng": 105.839388
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -123,7 +202,9 @@
         "lat": 21.028659,
         "lng": 105.848851
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -145,7 +226,9 @@
         "lat": 21.030741,
         "lng": 105.80664
       },
-      "interestTags": [],
+      "interestTags": [
+        "entertainment"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -246,7 +329,9 @@
         "lat": 21.036762,
         "lng": 105.834692
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -328,7 +413,9 @@
         "lat": 21.035618,
         "lng": 105.832625
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -419,7 +506,9 @@
         "lat": 21.039302,
         "lng": 105.834441
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -447,7 +536,9 @@
         "lat": 21.025311,
         "lng": 105.846425
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -527,8 +618,7 @@
         ],
         "source": {
           "name": "nhập tay",
-          "url": "https://hoalo.vn/Home/Ve",
-          "updatedAt": "2026-12-07T00:00:00Z"
+          "url": "https://hoalo.vn/Home/Ve"
         }
       },
       "providerUrl": "https://hoalo.vn/",
@@ -544,8 +634,7 @@
         "amountVnd": 50000,
         "source": {
           "name": "nhập tay",
-          "url": "https://hoalo.vn/Home/Ve",
-          "updatedAt": "2026-12-07T00:00:00Z"
+          "url": "https://hoalo.vn/Home/Ve"
         }
       }
     },
@@ -557,7 +646,9 @@
         "lat": 21.040588,
         "lng": 105.798733
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -632,8 +723,7 @@
         ],
         "source": {
           "name": "nhập tay",
-          "url": "https://www.vietnamtourism.com/en/vietnam-museum-of-ethnology-in-hanoi-tickets-opening-hours-and-what-not-to-miss",
-          "updatedAt": "2026-12-07T00:00:00Z"
+          "url": "https://www.vme.org.vn/"
         }
       },
       "providerUrl": "https://www.vme.org.vn/",
@@ -649,8 +739,7 @@
         "amountVnd": 40000,
         "source": {
           "name": "nhập tay",
-          "url": "https://www.vietnamtourism.com/en/vietnam-museum-of-ethnology-in-hanoi-tickets-opening-hours-and-what-not-to-miss",
-          "updatedAt": "2026-12-07T00:00:00Z"
+          "url": "https://www.vme.org.vn/"
         }
       }
     },
@@ -662,7 +751,9 @@
         "lat": 21.036345,
         "lng": 105.840404
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -765,7 +856,9 @@
         "lat": 21.047876,
         "lng": 105.836714
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -795,7 +888,9 @@
         "lat": 21.023507,
         "lng": 105.851573
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -905,7 +1000,9 @@
         "lat": 21.030728,
         "lng": 105.852375
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -918,7 +1015,7 @@
             "periods": [
               {
                 "open": "07:00",
-                "close": "18:00"
+                "close": "19:00"
               }
             ]
           },
@@ -928,7 +1025,7 @@
             "periods": [
               {
                 "open": "07:00",
-                "close": "18:00"
+                "close": "19:00"
               }
             ]
           },
@@ -938,7 +1035,7 @@
             "periods": [
               {
                 "open": "07:00",
-                "close": "18:00"
+                "close": "19:00"
               }
             ]
           },
@@ -948,7 +1045,7 @@
             "periods": [
               {
                 "open": "07:00",
-                "close": "18:00"
+                "close": "19:00"
               }
             ]
           },
@@ -958,7 +1055,7 @@
             "periods": [
               {
                 "open": "07:00",
-                "close": "18:00"
+                "close": "22:00"
               }
             ]
           },
@@ -968,7 +1065,7 @@
             "periods": [
               {
                 "open": "07:00",
-                "close": "21:00"
+                "close": "22:00"
               }
             ]
           },
@@ -978,15 +1075,14 @@
             "periods": [
               {
                 "open": "07:00",
-                "close": "21:00"
+                "close": "22:00"
               }
             ]
           }
         ],
         "source": {
           "name": "nhập tay",
-          "url": "https://www.vietnamtourism.com/en/places/hanoi/ngoc-son-temple",
-          "updatedAt": "2026-12-07T00:00:00Z"
+          "url": "https://banqldtdthanoi.vn/lien-he/lien-he-danh-thang/"
         }
       },
       "visitDuration": {
@@ -1001,8 +1097,7 @@
         "amountVnd": 50000,
         "source": {
           "name": "nhập tay",
-          "url": "https://www.vietnamtourism.com/en/places/hanoi/ngoc-son-temple",
-          "updatedAt": "2026-12-07T00:00:00Z"
+          "url": "https://banqldtdthanoi.vn/lien-he/lien-he-danh-thang/"
         }
       }
     },
@@ -1014,7 +1109,9 @@
         "lat": 21.02446,
         "lng": 105.845419
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1044,7 +1141,9 @@
         "lat": 21.024538,
         "lng": 105.859742
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1062,6 +1161,10 @@
             "periods": [
               {
                 "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:30",
                 "close": "17:00"
               }
             ]
@@ -1072,6 +1175,10 @@
             "periods": [
               {
                 "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:30",
                 "close": "17:00"
               }
             ]
@@ -1082,6 +1189,10 @@
             "periods": [
               {
                 "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:30",
                 "close": "17:00"
               }
             ]
@@ -1092,6 +1203,10 @@
             "periods": [
               {
                 "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:30",
                 "close": "17:00"
               }
             ]
@@ -1102,6 +1217,10 @@
             "periods": [
               {
                 "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:30",
                 "close": "17:00"
               }
             ]
@@ -1112,6 +1231,10 @@
             "periods": [
               {
                 "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:30",
                 "close": "17:00"
               }
             ]
@@ -1119,8 +1242,7 @@
         ],
         "source": {
           "name": "nhập tay",
-          "url": "https://www.vietnamtourism.com/en/places/hanoi/national-museum-of-vietnamese-history",
-          "updatedAt": "2026-12-07T00:00:00Z"
+          "url": "https://baotanglichsu.vn/en/"
         }
       },
       "providerUrl": "https://baotanglichsu.vn/",
@@ -1149,7 +1271,9 @@
         "lat": 21.060083,
         "lng": 105.830565
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1163,7 +1287,9 @@
         "lat": 21.034792,
         "lng": 105.811193
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1177,7 +1303,9 @@
         "lat": 21.016724,
         "lng": 105.821196
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1269,7 +1397,9 @@
         "lat": 21.028511,
         "lng": 105.806208
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1283,7 +1413,9 @@
         "lat": 21.06152,
         "lng": 105.826722
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1365,7 +1497,9 @@
         "lat": 21.005957,
         "lng": 105.845838
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1379,7 +1513,9 @@
         "lat": 21.073197,
         "lng": 105.816008
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1393,7 +1529,9 @@
         "lat": 21.015332,
         "lng": 105.850503
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1407,7 +1545,9 @@
         "lat": 21.036102,
         "lng": 105.852481
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1421,7 +1561,9 @@
         "lat": 21.015392,
         "lng": 105.849808
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1532,7 +1674,12 @@
           "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
-      "providerUrl": "https://sushila.vn/"
+      "providerUrl": "https://sushila.vn/",
+      "dishes": [
+        "Sashimi cá hồi",
+        "Súp miso",
+        "Cơm cá hồi ngâm tương"
+      ]
     },
     {
       "sourceRef": "osm:way/1331658942",
@@ -1542,7 +1689,9 @@
         "lat": 20.996392,
         "lng": 105.869318
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
@@ -1556,7 +1705,9 @@
         "lat": 21.025509,
         "lng": 105.857987
       },
-      "interestTags": [],
+      "interestTags": [
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
