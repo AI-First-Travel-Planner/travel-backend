@@ -20,12 +20,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Kiểm và nạp tệp địa điểm của một điểm đến (TASK-020 FR-T020-2 → FR-T020-5). {@code load} ghi trong một giao dịch có
+ * Kiểm và nạp tệp địa điểm của một điểm đến (TASK-020 FR-T020-2 → FR-T020-4, TASK-029). {@code load} ghi trong một giao dịch có
  * khoá tư vấn theo điểm đến; lỗi bất kỳ ⇒ không ghi gì.
  */
 @Service
@@ -39,11 +38,11 @@ public class PlaceLoadService {
     }
 
     /** Kết quả {@code load} thành công. */
-    public record LoadResult(String destination, int inserted, int updated, int deleted,
+    public record LoadResult(String destination, int inserted, int updated, int deleted, int retired,
                              PlaceFileValidator.Coverage coverage) {
     }
 
-    /** {@code load} bị từ chối: lỗi tệp, hoặc làm mất địa điểm đang dùng. Không có gì được ghi. */
+    /** {@code load} bị từ chối: lỗi tệp, hoặc {@code sourceRef} thuộc điểm đến khác. Không có gì được ghi. */
     public static final class LoadRejectedException extends RuntimeException {
         private final transient List<Issue> issues;
 
@@ -109,21 +108,15 @@ public class PlaceLoadService {
                 removed.put(id, ref);
             }
         });
+        // OQ-BE-12 (Bình chốt 08/12/2026, TASK-029): còn được tham chiếu ⇒ ẩn, giữ dòng và id; không ⇒ xoá.
+        Set<UUID> used = new HashSet<>();
         if (!removed.isEmpty()) {
-            Set<UUID> used = new HashSet<>();
             for (PlaceUsagePort usage : usages) {
                 used.addAll(usage.inUse(removed.keySet()));
             }
-            if (!used.isEmpty()) {
-                // OQ-BE-12 ⏳: tạm từ chối (Bình chốt 03/12/2026)
-                Set<String> usedRefs = new TreeSet<>();
-                used.forEach(id -> usedRefs.add(removed.get(id)));
-                throw new LoadRejectedException(usedRefs.stream()
-                        .map(ref -> new Issue(ref, "sourceRef",
-                                "đang có trong lịch trình đã lưu hoặc phương án chờ chọn, không được bỏ khỏi tệp"))
-                        .toList());
-            }
         }
+        Set<UUID> toDelete = new HashSet<>(removed.keySet());
+        toDelete.removeAll(used);
 
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         List<PlaceStore.Row> rows = new ArrayList<>();
@@ -156,12 +149,14 @@ public class PlaceLoadService {
             }
         }
 
-        store.deleteByIds(removed.keySet());
-        store.deleteHoursOf(destinationId);
+        store.deleteByIds(toDelete);
+        store.retire(used, now);
+        store.deleteHoursOf(rows.stream().map(PlaceStore.Row::id).toList());
         store.upsert(rows, now);
         store.insertPeriods(periods);
         store.insertClosedDates(closedDates);
-        return new LoadResult(destination.code(), inserted, rows.size() - inserted, removed.size(), coverage);
+        return new LoadResult(destination.code(), inserted, rows.size() - inserted, toDelete.size(), used.size(),
+                coverage);
     }
 
     private static PlaceStore.Row row(UUID id, UUID destinationId, PlaceFile.Entry e) {

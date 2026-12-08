@@ -40,7 +40,15 @@ public class DbPlaceSource implements PlaceSource {
 
     @Override
     public List<Place> placesOf(UUID destinationId) {
-        List<PlaceStore.StoredPlace> rows = store.placesOf(destinationId);
+        return toPlaces(destinationId, store.placesOf(destinationId));
+    }
+
+    @Override
+    public List<Place> placesIncludingRetiredOf(UUID destinationId) {
+        return toPlaces(destinationId, store.placesIncludingRetiredOf(destinationId));
+    }
+
+    private List<Place> toPlaces(UUID destinationId, List<PlaceStore.StoredPlace> rows) {
         if (rows.isEmpty()) {
             return List.of();
         }

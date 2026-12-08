@@ -101,12 +101,13 @@ public class ItineraryEditService {
                 }
             }
             JsonNode suggestions = read(itinerary.getUnscheduledSuggestions());
-            Set<UUID> allowed = new HashSet<>(places.placesById(trip.destinations().stream()
+            // Hoạt động mới hoặc đổi địa điểm chỉ nhận địa điểm chưa ẩn (TASK-029 FR-T029-5).
+            Set<UUID> allowed = new HashSet<>(places.activePlacesById(trip.destinations().stream()
                     .map(Trip.Stop::destinationId).toList()).keySet());
             // Gợi ý chỉ được nhận khi địa điểm còn đọc được qua điểm đến của ngày hoặc của chuyến đi — cùng phạm vi
             // view() dùng để dựng response (review TASK-026).
             Set<UUID> readable = new HashSet<>(allowed);
-            readable.addAll(places.placesById(dayRows.stream().map(ItineraryDayEntity::getDestinationId)
+            readable.addAll(places.activePlacesById(dayRows.stream().map(ItineraryDayEntity::getDestinationId)
                     .toList()).keySet());
             suggestionPlaceIds(suggestions).stream().filter(readable::contains).forEach(allowed::add);
 

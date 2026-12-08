@@ -111,7 +111,8 @@ public class PlaceStore {
                         + "opening_hours_status = EXCLUDED.opening_hours_status, "
                         + "opening_hours_source = EXCLUDED.opening_hours_source, "
                         + "opening_hours_updated_at = EXCLUDED.opening_hours_updated_at, source = EXCLUDED.source, "
-                        + "source_updated_at = EXCLUDED.source_updated_at, updated_at = EXCLUDED.updated_at",
+                        + "source_updated_at = EXCLUDED.source_updated_at, updated_at = EXCLUDED.updated_at, "
+                        + "retired_at = NULL",
                 rows, 500, (ps, r) -> {
                     Connection con = ps.getConnection();
                     int i = 1;
@@ -143,12 +144,32 @@ public class PlaceStore {
                 });
     }
 
-    /** Xoá toàn bộ giờ mở cửa và ngày đóng cửa của điểm đến (trước khi ghi lại). */
-    public void deleteHoursOf(UUID destinationId) {
-        jdbc.update("DELETE FROM place_opening_period WHERE place_id IN (SELECT id FROM place WHERE destination_id = ?)",
-                destinationId);
-        jdbc.update("DELETE FROM place_closed_date WHERE place_id IN (SELECT id FROM place WHERE destination_id = ?)",
-                destinationId);
+    /** Xoá giờ mở cửa và ngày đóng cửa của các địa điểm (trước khi ghi lại); địa điểm đã ẩn giữ của mình (TASK-029). */
+    public void deleteHoursOf(Collection<UUID> placeIds) {
+        if (placeIds.isEmpty()) {
+            return;
+        }
+        for (String table : List.of("place_opening_period", "place_closed_date")) {
+            jdbc.update(con -> {
+                PreparedStatement ps = con.prepareStatement("DELETE FROM " + table + " WHERE place_id = ANY (?)");
+                ps.setArray(1, con.createArrayOf("uuid", placeIds.toArray()));
+                return ps;
+            });
+        }
+    }
+
+    /** Ẩn các địa điểm; địa điểm đã ẩn giữ thời điểm ẩn cũ (TASK-029 FR-T029-1). */
+    public int retire(Collection<UUID> ids, Instant now) {
+        if (ids.isEmpty()) {
+            return 0;
+        }
+        return jdbc.update(con -> {
+            PreparedStatement ps = con.prepareStatement(
+                    "UPDATE place SET retired_at = COALESCE(retired_at, ?) WHERE id = ANY (?)");
+            ps.setTimestamp(1, Timestamp.from(now));
+            ps.setArray(2, con.createArrayOf("uuid", ids.toArray()));
+            return ps;
+        });
     }
 
     public void insertPeriods(List<Period> periods) {
@@ -181,13 +202,23 @@ public class PlaceStore {
                               Instant sourceUpdatedAt) {
     }
 
-    /** Mọi địa điểm của điểm đến — một câu truy vấn. */
+    /** Địa điểm chưa ẩn của điểm đến — một câu truy vấn. */
     public List<StoredPlace> placesOf(UUID destinationId) {
+        return query(destinationId, false);
+    }
+
+    /** Mọi địa điểm của điểm đến, kể cả đã ẩn (TASK-029) — một câu truy vấn. */
+    public List<StoredPlace> placesIncludingRetiredOf(UUID destinationId) {
+        return query(destinationId, true);
+    }
+
+    private List<StoredPlace> query(UUID destinationId, boolean includeRetired) {
         return jdbc.query("SELECT id, destination_id, type, name, ST_Y(location::geometry) AS lat, "
                 + "ST_X(location::geometry) AS lng, interest_tags, dishes, visit_minutes, visit_source, "
                 + "visit_updated_at, price_amount_vnd, price_unit, price_source, price_updated_at, rating, rating_count, "
                 + "provider_url, opening_hours_status, opening_hours_source, opening_hours_updated_at, source, "
-                + "source_updated_at FROM place WHERE destination_id = ? ORDER BY id", (rs, i) -> new StoredPlace(
+                + "source_updated_at FROM place WHERE destination_id = ?"
+                + (includeRetired ? "" : " AND retired_at IS NULL") + " ORDER BY id", (rs, i) -> new StoredPlace(
                 rs.getObject("id", UUID.class), rs.getObject("destination_id", UUID.class), rs.getString("type"),
                 rs.getString("name"), rs.getObject("lat", Double.class), rs.getObject("lng", Double.class),
                 strings(rs.getArray("interest_tags")), nullableStrings(rs.getArray("dishes")),

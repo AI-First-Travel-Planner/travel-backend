@@ -13,4 +13,12 @@ public interface PlaceSource {
 
     /** Mọi địa điểm của một điểm đến; điểm đến không có dữ liệu ⇒ danh sách rỗng. */
     List<Place> placesOf(UUID destinationId);
+
+    /**
+     * Như {@link #placesOf}, thêm địa điểm đã ẩn (bị bỏ khỏi tệp nạp khi còn được tham chiếu, TASK-029) — chỉ dùng để
+     * đọc lịch trình, phương án đã có. Nguồn không có khái niệm ẩn trả như {@link #placesOf}.
+     */
+    default List<Place> placesIncludingRetiredOf(UUID destinationId) {
+        return placesOf(destinationId);
+    }
 }
