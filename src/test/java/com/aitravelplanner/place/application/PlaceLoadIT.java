@@ -31,7 +31,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doThrow;
 
-/** TASK-020 · AC-T020-1, 3, 4, 8 — nạp tệp vào Postgres/PostGIS thật. */
+/** TASK-020 · AC-T020-1, 3, 4, 8 — nạp tệp vào Postgres/PostGIS thật. TASK-029 — giữ địa điểm bị gỡ còn tham chiếu. */
 @WebLayerTest
 class PlaceLoadIT {
 
@@ -136,6 +136,7 @@ class PlaceLoadIT {
         assertThat(r.inserted()).isZero();
         assertThat(r.updated()).isEqualTo(3);
         assertThat(r.deleted()).isEqualTo(1);
+        assertThat(r.retired()).isZero();
         Map<String, UUID> after = ids(HA_NOI);
         assertThat(after).doesNotContainKey("osm:node/1001");
         after.forEach((ref, id) -> assertThat(id).isEqualTo(before.get(ref)));
@@ -168,32 +169,102 @@ class PlaceLoadIT {
         assertThat(count("SELECT count(*) FROM place")).isZero();
     }
 
+    private java.time.Instant retiredAt(UUID placeId) {
+        return jdbc.queryForObject("SELECT retired_at FROM place WHERE id = ?",
+                (rs, i) -> rs.getTimestamp(1) == null ? null : rs.getTimestamp(1).toInstant(), placeId);
+    }
+
+    /** TASK-029 TC-01 — địa điểm trong lịch trình đã lưu: ẩn, giữ id, giữ giờ mở cửa; lượt nạp không bị từ chối. */
     @Test
-    void placeInSavedItinerary_rejected_nothingChanged() throws Exception {
+    void tc01_placeInSavedItinerary_retired_keepsIdAndHours() throws Exception {
+        service.load(haNoi());
+        UUID taHien = ids(HA_NOI).get("manual:bia-hoi-ta-hien");
+        insertItineraryActivity(taHien);
+
+        PlaceLoadService.LoadResult r = service.load(haNoiWithout(2));
+
+        assertThat(r.retired()).isEqualTo(1);
+        assertThat(r.deleted()).isZero();
+        assertThat(ids(HA_NOI)).containsEntry("manual:bia-hoi-ta-hien", taHien);
+        assertThat(retiredAt(taHien)).isNotNull();
+        assertThat(count("SELECT count(*) FROM place_opening_period WHERE place_id = ?", taHien)).isEqualTo(8);
+    }
+
+    /** TASK-029 TC-02 — địa điểm trong gợi ý chưa xếp của phương án chờ chọn. */
+    @Test
+    void tc02_placeInPendingOption_retired() throws Exception {
+        service.load(haNoi());
+        UUID hoGuom = ids(HA_NOI).get("osm:node/1001");
+        insertPendingOption(hoGuom);
+
+        PlaceLoadService.LoadResult r = service.load(haNoiWithout(1));
+
+        assertThat(r.retired()).isEqualTo(1);
+        assertThat(r.deleted()).isZero();
+        assertThat(ids(HA_NOI)).containsEntry("osm:node/1001", hoGuom);
+        assertThat(retiredAt(hoGuom)).isNotNull();
+    }
+
+    /** TASK-029 TC-03 — lựa chọn lưu trú/ăn uống của bản chụp phương án và của lịch trình cũng giữ địa điểm. */
+    @Test
+    void tc03_placeInLodgingOrDiningChoices_retired() throws Exception {
+        service.load(haNoi());
+        Map<String, UUID> before = ids(HA_NOI);
+        UUID lodging = before.get("osm:relation/2002");
+        UUID dining = before.get("manual:bia-hoi-ta-hien");
+        UUID hoGuom = before.get("osm:node/1001");
+        insertSnapshot("""
+                {"days":[{"activities":[],"diningOptions":[]}],"unscheduledSuggestions":[],
+                 "lodgingOptions":[{"destinationId":"%s","choices":[{"rank":1,"place":{"id":"%s"}}]}]}"""
+                .formatted(HA_NOI, lodging));
+        UUID itinerary = insertItinerary("[]", "[]");
+        insertDay(itinerary, "[{\"rank\":1,\"place\":{\"id\":\"%s\"}}]".formatted(dining));
+        jdbc.update("UPDATE itinerary SET unscheduled_suggestions = ?::jsonb WHERE id = ?",
+                "[{\"place\":{\"id\":\"%s\"},\"reason\":\"closed\"}]".formatted(hoGuom), itinerary);
+
+        ObjectNode n = PlaceFileValidatorTest.sample();
+        ArrayNode places = (ArrayNode) n.get("places");
+        places.remove(3);
+        places.remove(2);
+        places.remove(1);
+        PlaceLoadService.LoadResult r = service.load(PlaceFileValidatorTest.parse(n));
+
+        assertThat(r.retired()).isEqualTo(3);
+        assertThat(r.deleted()).isZero();
+        assertThat(retiredAt(lodging)).isNotNull();
+        assertThat(retiredAt(dining)).isNotNull();
+        assertThat(retiredAt(hoGuom)).isNotNull();
+    }
+
+    /** TASK-029 TC-04 — địa điểm đã ẩn quay lại tệp: bỏ ẩn, giữ id. */
+    @Test
+    void tc04_retiredPlaceBackInFile_unretired() throws Exception {
         service.load(haNoi());
         UUID hoGuom = ids(HA_NOI).get("osm:node/1001");
         insertItineraryActivity(hoGuom);
-        String before = snapshot();
+        service.load(haNoiWithout(1));
 
-        assertThatThrownBy(() -> service.load(haNoiWithout(1)))
-                .isInstanceOf(PlaceLoadService.LoadRejectedException.class)
-                .satisfies(e -> assertThat(((PlaceLoadService.LoadRejectedException) e).issues())
-                        .extracting(Issue::sourceRef).containsExactly("osm:node/1001"));
-        assertThat(snapshot()).isEqualTo(before);
+        PlaceLoadService.LoadResult r = service.load(haNoi());
+
+        assertThat(r.retired()).isZero();
+        assertThat(ids(HA_NOI)).containsEntry("osm:node/1001", hoGuom);
+        assertThat(retiredAt(hoGuom)).isNull();
     }
 
+    /** TASK-029 TC-05 — địa điểm đã ẩn hết tham chiếu: xoá ở lượt nạp sau. */
     @Test
-    void placeInPendingOption_rejected_nothingChanged() throws Exception {
+    void tc05_retiredPlaceNoLongerUsed_deleted() throws Exception {
         service.load(haNoi());
-        UUID taHien = ids(HA_NOI).get("manual:bia-hoi-ta-hien");
-        insertPendingOption(taHien);
-        String before = snapshot();
+        UUID hoGuom = ids(HA_NOI).get("osm:node/1001");
+        insertItineraryActivity(hoGuom);
+        service.load(haNoiWithout(1));
+        jdbc.update("DELETE FROM itinerary");
 
-        assertThatThrownBy(() -> service.load(haNoiWithout(2)))
-                .isInstanceOf(PlaceLoadService.LoadRejectedException.class)
-                .satisfies(e -> assertThat(((PlaceLoadService.LoadRejectedException) e).issues())
-                        .extracting(Issue::sourceRef).containsExactly("manual:bia-hoi-ta-hien"));
-        assertThat(snapshot()).isEqualTo(before);
+        PlaceLoadService.LoadResult r = service.load(haNoiWithout(1));
+
+        assertThat(r.retired()).isZero();
+        assertThat(r.deleted()).isEqualTo(1);
+        assertThat(ids(HA_NOI)).doesNotContainKey("osm:node/1001");
     }
 
     @Test
@@ -267,30 +338,43 @@ class PlaceLoadIT {
         return trip;
     }
 
-    private void insertItineraryActivity(UUID placeId) {
+    private UUID insertItinerary(String suggestions, String lodging) {
         UUID trip = insertTrip();
         UUID itinerary = UUID.randomUUID();
-        UUID day = UUID.randomUUID();
         jdbc.update("INSERT INTO itinerary (id, trip_id, version, source_option_kind, source_option_id, timezone, "
                 + "unscheduled_suggestions, lodging_options, selected_at, updated_at) VALUES (?, ?, 1, 'valid', ?, "
-                + "'Asia/Ho_Chi_Minh', '[]', '[]', now(), now())", itinerary, trip, UUID.randomUUID());
+                + "'Asia/Ho_Chi_Minh', ?::jsonb, ?::jsonb, now(), now())", itinerary, trip, UUID.randomUUID(),
+                suggestions, lodging);
+        return itinerary;
+    }
+
+    private UUID insertDay(UUID itinerary, String dining) {
+        UUID day = UUID.randomUUID();
         jdbc.update("INSERT INTO itinerary_day (id, itinerary_id, day_date, day_index, destination_id, "
-                + "is_intercity_travel_day, dining_options) VALUES (?, ?, current_date + 10, 1, ?, false, '[]')",
-                day, itinerary, HA_NOI);
+                + "is_intercity_travel_day, dining_options) VALUES (?, ?, current_date + 10, 1, ?, false, ?::jsonb)",
+                day, itinerary, HA_NOI, dining);
+        return day;
+    }
+
+    private void insertItineraryActivity(UUID placeId) {
+        UUID day = insertDay(insertItinerary("[]", "[]"), "[]");
         jdbc.update("INSERT INTO itinerary_activity (id, day_id, place_id, start_time, end_time, is_pinned, "
                 + "is_manually_edited, created_at, updated_at) VALUES (?, ?, ?, '09:00', '10:00', false, false, now(), "
                 + "now())", UUID.randomUUID(), day, placeId);
     }
 
-    private void insertPendingOption(UUID placeId) {
+    private void insertSnapshot(String snapshot) {
         UUID trip = insertTrip();
         UUID job = UUID.randomUUID();
         jdbc.update("INSERT INTO plan_job (id, trip_id, kind, status, created_at) VALUES (?, ?, 'initial', "
                 + "'succeeded', now())", job, trip);
-        String snapshot = """
-                {"days":[{"activities":[]}],
-                 "unscheduledSuggestions":[{"place":{"id":"%s"},"reason":"closed"}]}""".formatted(placeId);
         jdbc.update("INSERT INTO plan_option (id, job_id, rank, kind, snapshot, created_at) VALUES (?, ?, 1, 'valid', "
                 + "?::jsonb, now())", UUID.randomUUID(), job, snapshot);
+    }
+
+    private void insertPendingOption(UUID placeId) {
+        insertSnapshot("""
+                {"days":[{"activities":[]}],
+                 "unscheduledSuggestions":[{"place":{"id":"%s"},"reason":"closed"}]}""".formatted(placeId));
     }
 }
