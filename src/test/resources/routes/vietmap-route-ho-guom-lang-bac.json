@@ -1,0 +1,22 @@
+{
+  "license": "vietmap",
+  "code": "OK",
+  "messages": null,
+  "paths": [
+    {
+      "distance": 2864.2,
+      "weight": 687.4,
+      "time": 369778,
+      "transfers": 0,
+      "points_encoded": true,
+      "bbox": [
+        105.83424,
+        21.02783,
+        105.85135,
+        21.0372
+      ],
+      "points": "}~i_C}aaeSu^|l@{Y~{@",
+      "instructions": []
+    }
+  ]
+}

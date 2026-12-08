@@ -11,7 +11,10 @@ import java.util.function.Function;
 import static com.aitravelplanner.routing.application.RoutingFakes.place;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** TASK-030 §10 TC-07 — phương tiện chặng (FR-T030-6, OQ-BE-11(b)), thiếu dữ liệu (FR-T030-9). */
+/**
+ * TASK-030 §10 TC-07 — phương tiện chặng (FR-T030-6, OQ-BE-11(b)), thiếu dữ liệu (FR-T030-9). TASK-031 §10 TC-07 —
+ * đi bộ ước lượng, lỗi theo từng nguồn.
+ */
 class JobRoutesTest {
 
     static final Place A = place(1, "21.0287", "105.8524");
@@ -121,5 +124,46 @@ class JobRoutesTest {
         job.leg(A, B);
 
         assertThat(p.calls).hasSize(1);
+    }
+
+    @Test
+    void task031_tc07_estimatedWalkUnder1000m_walkingWithMinutes_noPolyline() {
+        RoutingFakes.CountingProvider p = provider(prof -> prof == RouteProfile.PEDESTRIAN
+                ? RouteResult.estimated(576, 800) : ok(200, 1_100));
+
+        assertThat(job(p, null).leg(A, B)).isEqualTo(new JobRoutes.Leg(TransportMode.WALKING, 10, 800, false));
+        assertThat(p.calls).containsExactly(RouteProfile.PEDESTRIAN);
+    }
+
+    @Test
+    void task031_tc07_estimatedWalk1200m_taxi() {
+        RoutingFakes.CountingProvider p = provider(prof -> prof == RouteProfile.PEDESTRIAN
+                ? RouteResult.estimated(864, 1_200) : ok(200, 1_500));
+
+        assertThat(job(p, null).leg(A, B)).isEqualTo(new JobRoutes.Leg(TransportMode.TAXI_RIDE_HAILING, 5, 1_500, true));
+        assertThat(p.calls).containsExactly(RouteProfile.PEDESTRIAN, RouteProfile.AUTO);
+    }
+
+    @Test
+    void task031_tc07_fixedWalking_estimated() {
+        RoutingFakes.CountingProvider p = provider(prof -> RouteResult.estimated(1_440, 2_000));
+
+        assertThat(job(p, TransportMode.WALKING).leg(A, B))
+                .isEqualTo(new JobRoutes.Leg(TransportMode.WALKING, 24, 2_000, false));
+    }
+
+    @Test
+    void task031_tc07_vehicleSourceDown_walkingStillEstimated_vehicleNotCalledAgain() {
+        Place c = place(4, "21.0400", "105.8400");
+        RoutingFakes.CountingProvider p = provider(prof -> prof == RouteProfile.PEDESTRIAN
+                ? RouteResult.estimated(1_440, 2_000) : null);
+        p.versionOf = prof -> prof == RouteProfile.PEDESTRIAN ? "estimate" : "vietmap-route-v4";
+        JobRoutes job = job(p, null);
+
+        assertThat(job.leg(A, B)).isEqualTo(new JobRoutes.Leg(TransportMode.TAXI_RIDE_HAILING, null, null, false));
+        assertThat(job.leg(B, c).mode()).isEqualTo(TransportMode.TAXI_RIDE_HAILING);
+        assertThat(job.leg(B, c).minutes()).isNull();
+
+        assertThat(p.calls).containsExactly(RouteProfile.PEDESTRIAN, RouteProfile.AUTO, RouteProfile.PEDESTRIAN);
     }
 }

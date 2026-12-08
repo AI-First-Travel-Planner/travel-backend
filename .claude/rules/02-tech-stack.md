@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | AI sinh phương án | **Google Gemini** (dòng Flash, gói trả phí); dự phòng OpenAI — chưa dựng | gọi REST `generateContent` bằng HTTP client của Spring, không thêm thư viện; ghim **`gemini-3.5-flash-lite`** (`application.yaml`) | ✅ | E03 |
 | Dữ liệu địa điểm | **OSM** (bản trích Geofabrik, ODbL) + nhập tay có nguồn | không gọi dịch vụ lúc chạy, không thêm thư viện; nạp tệp `data/places/<code>.json` bằng lệnh `load` (TASK-020), `real` đọc bảng `place*` (`DbPlaceSource`, TASK-021); `scripts/osm-places.py` chỉ dùng thư viện chuẩn Python | ✅ | E04 |
-| Bản đồ / tuyến | Tuyến: **Valhalla tự dựng** trên OSM (ADR-E05 sửa 08/12/2026); bản đồ hiển thị trên App: Mapbox | `POST /route` bằng `RestClient` của Spring, không thêm thư viện; ảnh ghim digest + bản trích OSM ghi mốc (`VALHALLA_DATA_VERSION`); `route_cache` không hạn (TASK-030) | ✅ | E05 |
+| Bản đồ / tuyến | Tuyến xe máy, ô tô: **Vietmap Route v4** (gói Trial, ADR-E05 sửa 09/12/2026); đi bộ: **Valhalla tự dựng** trên OSM hoặc ước lượng; bản đồ hiển thị trên App: Mapbox | `GET /api/route/v4`, `POST /route` bằng `RestClient` của Spring, không thêm thư viện; tự ngừng ở `VIETMAP_DAILY_LIMIT` (450) lượt/ngày (TASK-031); Valhalla ảnh ghim digest + bản trích OSM ghi mốc (`VALHALLA_DATA_VERSION`); `route_cache` không hạn (TASK-030) | ✅ | E05 |
 | Email | `<điền>` (local: Mailpit) | | ✅ | E06 |
 | Đăng nhập Google | **Firebase Authentication** | `com.google.firebase:firebase-admin:9.2.0`; local dùng Firebase Auth Emulator | — | E06 |
 

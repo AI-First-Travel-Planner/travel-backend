@@ -33,6 +33,8 @@ public final class RoutingFakes {
         public final List<RouteProfile> calls = new ArrayList<>();
         public Function<RouteProfile, RouteResult> answer;
         public String version = "v1";
+        /** Khác {@code null} ⇒ phiên bản dữ liệu theo profile (giả lập nhiều nguồn, TASK-031). */
+        public Function<RouteProfile, String> versionOf;
 
         public CountingProvider(Function<RouteProfile, RouteResult> answer) {
             this.answer = answer;
@@ -52,6 +54,11 @@ public final class RoutingFakes {
         @Override
         public String dataVersion() {
             return version;
+        }
+
+        @Override
+        public String dataVersion(RouteProfile profile) {
+            return versionOf == null ? version : versionOf.apply(profile);
         }
 
         @Override

@@ -75,6 +75,11 @@ app:
         url: ${VALHALLA_URL:}
         data-version: ${VALHALLA_DATA_VERSION:}
         source-updated-at: ${VALHALLA_SOURCE_UPDATED_AT:}
+      vietmap:
+        url: ${VIETMAP_URL:https://maps.vietmap.vn}
+        api-key: ${VIETMAP_API_KEY:}
+        data-version: ${VIETMAP_DATA_VERSION:vietmap-route-v4}
+        daily-limit: ${VIETMAP_DAILY_LIMIT:450}
     firebase:
       config-path: ${FIREBASE_CONFIG_PATH:}
       project-id: ${FIREBASE_PROJECT_ID:demo-travel}

@@ -4,13 +4,15 @@ import java.util.Objects;
 
 /**
  * Kết quả một lần tính tuyến (TASK-030 FR-T030-1): có tuyến kèm giây, mét, đường vẽ {@code polyline5}; hoặc không có
- * tuyến. Lỗi dịch vụ không phải kết quả — ném {@link RouteUnavailableException}.
+ * tuyến; hoặc ước lượng (TASK-031 FR-T031-3) có giây, mét, không đường vẽ, không lưu đệm. Lỗi dịch vụ không phải kết
+ * quả — ném {@link RouteUnavailableException}.
  */
 public record RouteResult(Status status, Integer seconds, Integer meters, String polyline5) {
 
     public enum Status {
         AVAILABLE("available"),
-        NO_ROUTE("no_route");
+        NO_ROUTE("no_route"),
+        ESTIMATED("estimated");
 
         private final String value;
 
@@ -41,6 +43,15 @@ public record RouteResult(Status status, Integer seconds, Integer meters, String
             if (seconds < 0 || meters < 0) {
                 throw new IllegalArgumentException("seconds and meters must be >= 0");
             }
+        } else if (status == Status.ESTIMATED) {
+            Objects.requireNonNull(seconds, "seconds");
+            Objects.requireNonNull(meters, "meters");
+            if (polyline5 != null) {
+                throw new IllegalArgumentException("estimated has no polyline");
+            }
+            if (seconds < 0 || meters < 0) {
+                throw new IllegalArgumentException("seconds and meters must be >= 0");
+            }
         } else if (seconds != null || meters != null || polyline5 != null) {
             throw new IllegalArgumentException("no_route has no values");
         }
@@ -54,7 +65,17 @@ public record RouteResult(Status status, Integer seconds, Integer meters, String
         return new RouteResult(Status.NO_ROUTE, null, null, null);
     }
 
+    public static RouteResult estimated(int seconds, int meters) {
+        return new RouteResult(Status.ESTIMATED, seconds, meters, null);
+    }
+
+    /** Có đường vẽ ({@code routeStatus = available}). */
     public boolean isAvailable() {
         return status == Status.AVAILABLE;
+    }
+
+    /** Có thời gian và khoảng cách (có tuyến hoặc ước lượng). */
+    public boolean hasDuration() {
+        return status != Status.NO_ROUTE;
     }
 }

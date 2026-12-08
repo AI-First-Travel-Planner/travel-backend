@@ -12,7 +12,7 @@ import static com.aitravelplanner.routing.application.RoutingFakes.place;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** TASK-030 §10 TC-06 — hệ số hiệu chỉnh (FR-T030-5); TC-05 phần không cần CSDL. */
+/** TASK-030 §10 TC-06 — hệ số hiệu chỉnh (FR-T030-5); TC-05 phần không cần CSDL. TASK-031 §10 TC-06. */
 class RouteServiceTest {
 
     final RoutingFakes.CountingProvider provider =
@@ -51,5 +51,33 @@ class RouteServiceTest {
         service.route(b, a, RouteProfile.MOTOR_SCOOTER);
         service.route(a, b, RouteProfile.PEDESTRIAN);
         assertThat(provider.calls).hasSize(3);
+    }
+
+    @Test
+    void task031_tc06_estimated_notCached_callsEachTime() {
+        RoutingFakes.MemoryCache cache = new RoutingFakes.MemoryCache();
+        provider.answer = p -> RouteResult.estimated(720, 1_000);
+        RouteService s = new RouteService(provider, cache, CLOCK, new BigDecimal("1.5"));
+        Place a = place(1, "21.0287", "105.8524");
+        Place b = place(2, "21.0368", "105.8346");
+
+        assertThat(s.route(a, b, RouteProfile.PEDESTRIAN)).isEqualTo(RouteResult.estimated(720, 1_000));
+        assertThat(s.route(a, b, RouteProfile.PEDESTRIAN)).isEqualTo(RouteResult.estimated(720, 1_000));
+
+        assertThat(provider.calls).hasSize(2);
+        assertThat(cache.rows).isEmpty();
+    }
+
+    @Test
+    void task031_cacheKeyUsesVersionOfProfile() {
+        RoutingFakes.MemoryCache cache = new RoutingFakes.MemoryCache();
+        provider.versionOf = p -> p == RouteProfile.PEDESTRIAN ? "walk-v" : "car-v";
+        RouteService s = new RouteService(provider, cache, CLOCK, new BigDecimal("1.5"));
+
+        s.route(place(1, "21.0287", "105.8524"), place(2, "21.0368", "105.8346"), RouteProfile.AUTO);
+
+        assertThat(cache.rows.keySet()).singleElement().satisfies(k -> assertThat(k).contains("car-v"));
+        assertThat(s.dataVersion(RouteProfile.PEDESTRIAN)).isEqualTo("walk-v");
+        assertThat(s.sourceName(RouteProfile.AUTO)).isEqualTo("OpenStreetMap (Valhalla)");
     }
 }
