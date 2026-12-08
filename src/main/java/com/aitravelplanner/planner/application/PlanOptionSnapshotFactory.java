@@ -4,6 +4,7 @@ import com.aitravelplanner.costing.domain.CostEstimate;
 import com.aitravelplanner.place.api.dto.PlaceResponse;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.domain.GeneratedOption;
+import com.aitravelplanner.planner.domain.IntracityLeg;
 import com.aitravelplanner.planner.domain.PlanValidator;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.ScheduledPlan;
@@ -22,7 +23,7 @@ import java.util.UUID;
 /**
  * Dựng bản chụp {@code plan_option.snapshot} theo {@code PlanOption} ({@code itinerary-api.md} §3.2 → §3.5, §3.8),
  * trừ {@code id}, {@code jobId}, {@code rank}, {@code kind}, {@code createdAt} (đã là cột) — TASK-015 §5b.
- * Lựa chọn lưu trú/ăn uống theo TASK-028 (§3.7); chỉ có chặng liên tỉnh (TASK-012), chưa có chặng nội thành.
+ * Lựa chọn lưu trú/ăn uống theo TASK-028 (§3.7); chặng liên tỉnh (TASK-012) rồi chặng nội thành (TASK-030).
  */
 @Component
 public class PlanOptionSnapshotFactory {
@@ -76,8 +77,8 @@ public class PlanOptionSnapshotFactory {
             d.put("destinationId", day.destinationId());
             d.put("isIntercityTravelDay", day.isIntercityTravelDay());
             d.put("activities", activities);
-            d.put("legs", legs(day));
             int i = day.dayIndex() - 1;
+            d.put("legs", legs(day, option.intracityLegsOfDay(option.plan().days().indexOf(day))));
             d.put("diningOptions", i < diningByDay.size() ? dining(diningByDay.get(i)) : List.of());
             days.add(d);
         }
@@ -137,14 +138,49 @@ public class PlanOptionSnapshotFactory {
     }
 
     /**
-     * Ngày liên tỉnh: đúng một chặng {@code intercity}, phương tiện {@code null} (chưa đề xuất được — FR-BE-29),
-     * thời lượng/khoảng cách/chi phí {@code unknown} ({@code itinerary-api.md} v0.3 §3.6, TASK-012). Chặng nội thành
-     * chưa có (FR-BE-29).
+     * Ngày liên tỉnh: một chặng {@code intercity} đứng đầu, phương tiện {@code null} (chưa đề xuất được — FR-BE-29),
+     * thời lượng/khoảng cách/chi phí {@code unknown} ({@code itinerary-api.md} v0.3 §3.6, TASK-012). Sau đó chặng nội
+     * thành theo thứ tự hoạt động (TASK-030 FR-T030-8); chi phí chặng nội thành chưa tính.
      */
-    private static List<Object> legs(ScheduledPlan.Day day) {
-        if (!day.isIntercityTravelDay()) {
-            return List.of();
+    private static List<Object> legs(ScheduledPlan.Day day, List<IntracityLeg> intracity) {
+        List<Object> out = new ArrayList<>();
+        if (day.isIntercityTravelDay()) {
+            out.add(intercityLeg(day));
         }
+        for (IntracityLeg l : intracity) {
+            Map<String, Object> leg = new LinkedHashMap<>();
+            leg.put("id", com.aitravelplanner.common.id.UuidV7.next());
+            leg.put("scope", "intracity");
+            leg.put("fromActivityId", l.fromActivityId());
+            leg.put("toActivityId", l.toActivityId());
+            leg.put("fromDestinationId", day.destinationId());
+            leg.put("toDestinationId", day.destinationId());
+            leg.put("transportMode", l.transportMode().value());
+            leg.put("duration", measure("minutes", l.durationMinutes()));
+            leg.put("distance", measure("meters", l.distanceMeters()));
+            leg.put("cost", unknown("amountVnd"));
+            Map<String, Object> source = new LinkedHashMap<>();
+            source.put("name", l.sourceName());
+            source.put("isEstimate", true);
+            source.put("updatedAt", l.sourceUpdatedAt() == null ? null : l.sourceUpdatedAt().toString());
+            leg.put("source", source);
+            leg.put("routeStatus", l.routeAvailable() ? "available" : "unavailable");
+            out.add(leg);
+        }
+        return out;
+    }
+
+    private static Map<String, Object> measure(String valueField, Integer value) {
+        if (value == null) {
+            return unknown(valueField);
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put(valueField, value);
+        m.put("status", "known");
+        return m;
+    }
+
+    private static Map<String, Object> intercityLeg(ScheduledPlan.Day day) {
         Map<String, Object> leg = new LinkedHashMap<>();
         leg.put("id", com.aitravelplanner.common.id.UuidV7.next());
         leg.put("scope", "intercity");
@@ -162,7 +198,7 @@ public class PlanOptionSnapshotFactory {
         source.put("updatedAt", null);
         leg.put("source", source);
         leg.put("routeStatus", "unavailable");
-        return List.of(leg);
+        return leg;
     }
 
     private static Map<String, Object> unknown(String valueField) {

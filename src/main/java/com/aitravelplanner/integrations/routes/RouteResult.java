@@ -1,0 +1,60 @@
+package com.aitravelplanner.integrations.routes;
+
+import java.util.Objects;
+
+/**
+ * Kết quả một lần tính tuyến (TASK-030 FR-T030-1): có tuyến kèm giây, mét, đường vẽ {@code polyline5}; hoặc không có
+ * tuyến. Lỗi dịch vụ không phải kết quả — ném {@link RouteUnavailableException}.
+ */
+public record RouteResult(Status status, Integer seconds, Integer meters, String polyline5) {
+
+    public enum Status {
+        AVAILABLE("available"),
+        NO_ROUTE("no_route");
+
+        private final String value;
+
+        Status(String value) {
+            this.value = value;
+        }
+
+        public String value() {
+            return value;
+        }
+
+        public static Status fromValue(String value) {
+            for (Status s : values()) {
+                if (s.value.equals(value)) {
+                    return s;
+                }
+            }
+            throw new IllegalArgumentException("unknown route status " + value);
+        }
+    }
+
+    public RouteResult {
+        Objects.requireNonNull(status, "status");
+        if (status == Status.AVAILABLE) {
+            Objects.requireNonNull(seconds, "seconds");
+            Objects.requireNonNull(meters, "meters");
+            Objects.requireNonNull(polyline5, "polyline5");
+            if (seconds < 0 || meters < 0) {
+                throw new IllegalArgumentException("seconds and meters must be >= 0");
+            }
+        } else if (seconds != null || meters != null || polyline5 != null) {
+            throw new IllegalArgumentException("no_route has no values");
+        }
+    }
+
+    public static RouteResult available(int seconds, int meters, String polyline5) {
+        return new RouteResult(Status.AVAILABLE, seconds, meters, polyline5);
+    }
+
+    public static RouteResult noRoute() {
+        return new RouteResult(Status.NO_ROUTE, null, null, null);
+    }
+
+    public boolean isAvailable() {
+        return status == Status.AVAILABLE;
+    }
+}

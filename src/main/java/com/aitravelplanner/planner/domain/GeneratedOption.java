@@ -10,10 +10,12 @@ import java.util.Objects;
  * ({@code itinerary-api.md} §3.2).
  *
  * @param rank        1–3 theo {@code PlanRanker}
- * @param stayChoices lựa chọn lưu trú/ăn uống (TASK-028), giống nhau giữa các phương án của một job
+ * @param stayChoices    lựa chọn lưu trú/ăn uống (TASK-028), giống nhau giữa các phương án của một job
+ * @param intracityLegs  chặng nội thành theo thứ tự ngày của {@code plan} (TASK-030); rỗng khi không tính tuyến
  */
 public record GeneratedOption(int rank, Kind kind, ScheduledPlan plan, CostEstimate costEstimate,
-                              List<PlanValidator.Warning> warnings, StayChoices.Result stayChoices) {
+                              List<PlanValidator.Warning> warnings, StayChoices.Result stayChoices,
+                              List<List<IntracityLeg>> intracityLegs) {
 
     public GeneratedOption {
         Objects.requireNonNull(kind, "kind");
@@ -21,6 +23,12 @@ public record GeneratedOption(int rank, Kind kind, ScheduledPlan plan, CostEstim
         Objects.requireNonNull(costEstimate, "costEstimate");
         Objects.requireNonNull(stayChoices, "stayChoices");
         warnings = List.copyOf(warnings);
+        intracityLegs = intracityLegs == null ? List.of() : intracityLegs.stream().map(List::copyOf).toList();
+    }
+
+    /** Chặng nội thành của ngày thứ {@code i} (0-based); rỗng khi không có. */
+    public List<IntracityLeg> intracityLegsOfDay(int i) {
+        return i < intracityLegs.size() ? intracityLegs.get(i) : List.of();
     }
 
     /** {@code PlanOption.kind}. Chỉ có {@code VALID} tới khi có phương án thay thế (FR-BE-25). */

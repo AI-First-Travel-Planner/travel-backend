@@ -67,6 +67,14 @@ app:
       gemini:
         api-key: ${GEMINI_API_KEY:}
         model: gemini-3.5-flash-lite
+    # Tuyến: real = Valhalla tự dựng (ADR-E05 sửa 08/12/2026, TASK-030). data-version = phiên bản Valhalla + mốc bản
+    # trích OSM; đổi ⇒ route_cache cũ không còn đọc. source-updated-at = mốc bản trích (ISO-8601) cho Leg.source
+    routes:
+      mode: ${INTEGRATION_ROUTES:mock}
+      valhalla:
+        url: ${VALHALLA_URL:}
+        data-version: ${VALHALLA_DATA_VERSION:}
+        source-updated-at: ${VALHALLA_SOURCE_UPDATED_AT:}
     firebase:
       config-path: ${FIREBASE_CONFIG_PATH:}
       project-id: ${FIREBASE_PROJECT_ID:demo-travel}
@@ -82,6 +90,9 @@ app:
       core-size: 8
       max-size: 8
       queue-capacity: 50
+  routing:
+    # Hệ số thời gian chặng ô tô, xe máy nội thành (⏳ tạm 1,5 — ADR-E05 sửa 08/12/2026 S3); đi bộ không nhân
+    urban-time-factor: 1.5
   # Điều khoản hiện hành (account-api.md §2.1). Prod: bắt buộc đặt qua biến môi trường, URL https (OQ-BE-01)
   legal:
     terms-version: ${APP_LEGAL_TERMS_VERSION:mock-1}
