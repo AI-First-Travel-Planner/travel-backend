@@ -7,7 +7,7 @@ Bộ đánh giá AI của afp-backend (rule 07).
 | EVAL-02 | Tất định — mọi phương án `valid` qua bộ kiểm không vi phạm | `./gradlew test --tests 'com.aitravelplanner.planner.application.PlanPipelineEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../PlanPipelineEvalTest.java` |
 | EVAL-03 | Tất định — ID ngoài danh sách ứng viên bị loại, có lý do | như trên | như trên |
 | EVAL-04 | Tất định — chuyến Hà Nội 2 ngày trên `data/places/ha_noi.json`: 3 nơi ở, mỗi ngày 3 nơi ăn của Hà Nội, hai ngày không trùng quán (TASK-028) | `./gradlew test --tests 'com.aitravelplanner.planner.domain.StayChoicesEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../StayChoicesEvalTest.java` |
-| EVAL-01 | Người chấm — bộ 20 chuyến mẫu FL-33 | chưa có (cần bản AI thật, ADR-E03) | — |
+| EVAL-01 | Người chấm — bộ 20 chuyến mẫu FL-33 (FR-BE-45): script tạo chuyến và phương án qua API như App, tự kiểm AC-BE-45.4, xuất nội dung từng phương án cho người chấm | `EVAL_TOKEN=<ID token> node evals/eval-01/run.mjs --runs 3` (máy chủ mặc định staging; `EVAL_BASE_URL` để đổi; `--trips EV01-01,EV01-15` chạy thử) | `eval-01/trips.json` (bộ mẫu, chờ Sang chốt — AC-BE-45.7), `eval-01/runs/<mã lần chạy>/` (report.md, EV01-NN.md, phieu-cham.tsv, raw/) |
 
 ## fixtures/
 
