@@ -46,7 +46,8 @@ public final class PlanningInputFactory {
 
         return new PlanningInput(trip.id(), destinations, trip.startDate(), trip.endDate(), trip.timezone(),
                 trip.budgetVnd(), trip.departureTime(), trip.returnTime(), now, local,
-                assumed ? 1 : trip.travelerCount(), assumed, interests, interests.isEmpty(), transport, retained);
+                assumed ? 1 : trip.travelerCount(), assumed, interests, interests.isEmpty(), transport, retained,
+                trip.intercityTransport());
     }
 
     private static boolean isEmpty(List<?> list) {
