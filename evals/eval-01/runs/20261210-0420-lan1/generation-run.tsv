@@ -1,0 +1,21 @@
+Chuyen	Job	Lan goi	Trang thai	Prompt	Mo hinh	Commit	Loi	AI (ms)	Toan bo (ms)	ID bi loai	PA vi pham
+EV01-01	01a25cad-b5cf-7451-a15a-d576b30feb25	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		1512	1580	0	0
+EV01-02	01a25cad-c051-7743-ad65-8968d78e3c03	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		2106	2378	1	0
+EV01-03	01a25cad-d3a4-74de-885b-d0fbb2d0681c	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		2693	2792	0	2
+EV01-04	01a25cad-e6e9-700e-bc8f-90dc30312c95	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		3836	4862	0	0
+EV01-05	01a25cae-025b-7755-a545-452f52ef90cc	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		3334	3904	4	0
+EV01-06	01a25cae-1599-769d-9e64-d7f8bded8585	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		2968	3043	0	0
+EV01-07	01a25cae-291d-7318-bfb0-ee8e1fa5de4b	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		3683	5060	0	0
+EV01-08	01a25cae-4910-7728-98fc-150699d7e4c1	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		2014	2389	0	0
+EV01-09	01a25cae-5c8d-74fe-9161-ebbd94ccbd65	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		3681	4792	0	0
+EV01-10	01a25cae-7a43-7071-b571-46e285134400	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		3409	3984	0	0
+EV01-11	01a25cae-8d99-7017-90d9-20f1b618dbf4	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		2056	2389	0	0
+EV01-12	01a25cae-a0e1-76c8-861f-e1c2a885d7e9	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		2685	3453	3	0
+EV01-13	01a25cae-b40d-7404-b27d-fef10713dfcc	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		3216	3978	0	0
+EV01-14	01a25cae-c6ed-7319-9d5e-ba435c54b2c5	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		2509	2795	3	0
+EV01-15	01a25cae-da3d-76fa-acdd-70d94d8ec9ee	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		5236	5377	0	0
+EV01-16	01a25cae-f726-75b7-a262-c9402316b3f0	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		4656	5520	0	0
+EV01-17	01a25caf-1d3f-71e9-b998-5442c3743604	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		6763	7920	0	0
+EV01-18	01a25caf-4244-72f6-9a00-9a2317f1dd57	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		5078	6017	0	0
+EV01-19	01a25caf-5e16-707f-a96c-e2f779223106	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		9308	11103	1	0
+EV01-20	01a25caf-8d7b-743c-b5ad-295e2c477b0a	1	succeeded	v5	gemini-3.5-flash-lite	bfc9b4d3b3db43b8dc937965bfd2af4678ef1f47		4726	5603	1	0

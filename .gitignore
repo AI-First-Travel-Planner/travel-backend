@@ -42,3 +42,6 @@ src/main/resources/firebase-service-account.json
 secrets/
 *firebase-adminsdk*.json
 *service-account*.json
+
+# EVAL-01: JSON đầy đủ của lần chạy (có đường vẽ bản đồ) không commit; lần chạy thử không commit
+evals/eval-01/runs/*/raw/
