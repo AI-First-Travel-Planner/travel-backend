@@ -17,3 +17,4 @@
 
 - `GenerationRunIT` TC-05: đổi toán tử `latency_ms ? 'total'` thành `jsonb_exists(latency_ms, 'total')` vì JDBC hiểu `?` là tham số. Chỉ đổi cách truy vấn, không đổi giá trị kỳ vọng.
 - Toàn bộ: 808 test xanh, `./gradlew build` sạch.
+- CI đỏ `PlanPipelineEvalTest.sameInputSameAiOutput_identicalOptions` (local xanh do độ trễ đo được bằng nhau): `PipelineResult` mang thêm bản ghi chạy AI có độ trễ theo đồng hồ. Sửa: `PipelineResult.equals` chỉ so phương án và địa điểm bị loại. Không đổi test.

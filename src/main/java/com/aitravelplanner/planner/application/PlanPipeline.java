@@ -563,6 +563,21 @@ public class PlanPipeline {
         public PipelineResult(List<GeneratedOption> options, List<RejectedPlace> rejected) {
             this(options, rejected, GenerationRunLog.EMPTY);
         }
+
+        /**
+         * Kết quả so theo phương án và địa điểm bị loại; bản ghi chạy AI có độ trễ đo theo đồng hồ nên không tham gia,
+         * để cùng đầu vào, cùng đầu ra AI vẫn cho kết quả bằng nhau (tính tất định của pipeline).
+         */
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof PipelineResult other && options.equals(other.options)
+                    && rejected.equals(other.rejected);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(options, rejected);
+        }
     }
 
     public record RejectedPlace(UUID placeId, int dayIndex, RejectReason reason) {
