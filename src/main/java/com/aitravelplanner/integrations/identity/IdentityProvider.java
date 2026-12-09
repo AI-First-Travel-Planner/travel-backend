@@ -20,4 +20,11 @@ public interface IdentityProvider {
      * @throws IdentityUnavailableException khi IdP không xoá được
      */
     void deleteUser(String subject);
+
+    /**
+     * Trạng thái xác minh email hiện tại ở IdP (TASK-034 FR-T034-3) — người dùng có thể vừa xác minh trên trình duyệt.
+     *
+     * @throws IdentityUnavailableException khi IdP không trả lời
+     */
+    boolean isEmailVerified(String subject);
 }

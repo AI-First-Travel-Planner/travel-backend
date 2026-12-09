@@ -83,6 +83,8 @@ app:
     firebase:
       config-path: ${FIREBASE_CONFIG_PATH:}
       project-id: ${FIREBASE_PROJECT_ID:demo-travel}
+      # Khoá web API (Project settings → General) để gửi thư xác minh, đặt lại mật khẩu; bắt buộc khi real không emulator (TASK-034)
+      web-api-key: ${FIREBASE_WEB_API_KEY:}
   planner:
     # Khoảng đệm giữa hai hoạt động khi chưa biết thời gian chặng (⏳ OQ-BE-03, TASK-011)
     unknown-leg-buffer-minutes: 15

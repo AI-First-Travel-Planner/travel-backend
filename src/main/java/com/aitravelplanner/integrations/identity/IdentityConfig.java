@@ -63,6 +63,34 @@ public class IdentityConfig {
         return new FirebaseIdentityProvider(FirebaseAuth.getInstance(app));
     }
 
+    /**
+     * Gửi thư xác minh, đặt lại mật khẩu (TASK-034 FR-T034-1): mock theo {@code INTEGRATION_IDENTITY=mock}; thật cần
+     * {@code FIREBASE_WEB_API_KEY}, trừ khi dùng emulator.
+     */
+    @Bean
+    public AccountEmailSender accountEmailSender(IdentityProperties properties, Environment environment) {
+        if (properties.identity().mode() == IdentityProperties.Mode.MOCK) {
+            log.warn("Account email sender: MOCK (no email is sent)");
+            return new MockAccountEmailSender();
+        }
+        String emulator = System.getenv(EMULATOR_ENV);
+        if (emulator == null || emulator.isBlank()) {
+            emulator = environment.getProperty(EMULATOR_ENV);
+        }
+        boolean useEmulator = emulator != null && !emulator.isBlank();
+        String key = properties.firebase().webApiKey();
+        if (key == null || key.isBlank()) {
+            if (!useEmulator) {
+                throw new IllegalStateException("INTEGRATION_IDENTITY=real needs FIREBASE_WEB_API_KEY "
+                        + "(Firebase web API key, used to send verification and password reset emails)");
+            }
+            key = "emulator";
+        }
+        String baseUrl = FirebaseAccountEmailSender.baseUrl(useEmulator ? emulator : null);
+        log.info("Account email sender: Firebase{}", useEmulator ? " Auth Emulator" : "");
+        return new FirebaseAccountEmailSender(FirebaseAccountEmailSender.httpClient(baseUrl), key);
+    }
+
     private static FirebaseApp firebaseApp(IdentityProperties.Firebase firebase, ResourceLoader resourceLoader)
             throws IOException {
         for (FirebaseApp existing : FirebaseApp.getApps()) {

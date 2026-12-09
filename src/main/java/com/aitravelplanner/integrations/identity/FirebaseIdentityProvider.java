@@ -55,6 +55,20 @@ public class FirebaseIdentityProvider implements IdentityProvider {
         }
     }
 
+    @Override
+    public boolean isEmailVerified(String subject) {
+        try {
+            return firebaseAuth.getUser(subject).isEmailVerified();
+        } catch (FirebaseAuthException e) {
+            if (e.getAuthErrorCode() == AuthErrorCode.USER_NOT_FOUND) {
+                return false;
+            }
+            throw new IdentityUnavailableException("IdP getUser failed: " + e.getAuthErrorCode(), e);
+        } catch (RuntimeException e) {
+            throw new IdentityUnavailableException("IdP getUser failed", e);
+        }
+    }
+
     /** Danh tính không còn ở IdP ⇒ bước xoá coi như xong (TASK-017 FR-T017-6). */
     static boolean isAlreadyDeleted(AuthErrorCode code) {
         return code == AuthErrorCode.USER_NOT_FOUND;
