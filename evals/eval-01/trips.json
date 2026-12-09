@@ -1,0 +1,393 @@
+{
+  "_comment": "EVAL-01 (FR-BE-45): bộ 20 chuyến mẫu. Ngày đi/về = D + offset, D là ngày chạy theo giờ Asia/Ho_Chi_Minh, tính cả hai đầu. null = để trống. Không có chuyến không sở thích: dữ liệu địa điểm chưa có điểm đánh giá nên không chấm được BRULE-ATP-29 (Bình chốt 10/12/2026; AC-BE-45.1 cho tối đa 4). Hồ sơ du lịch của tài khoản chạy để trống toàn bộ. Nguồn: EVAL-01-bo-20-chuyen-va-phieu-cham.xlsx bản 09/12/2026. Đổi bộ sau khi Sang chốt: ghi vết ở evals/README.md (AC-BE-45.7).",
+  "version": "2026-12-10",
+  "status": "draft — chờ Sang chốt",
+  "trips": [
+    {
+      "id": "EV01-01",
+      "destinations": [
+        "ha_noi"
+      ],
+      "startOffsetDays": 1,
+      "endOffsetDays": 1,
+      "travelerCount": 1,
+      "budgetVnd": 550000,
+      "departureTime": "08:30",
+      "returnTime": "17:30",
+      "interests": [
+        "culture_history",
+        "food"
+      ],
+      "preferredTransport": "walking",
+      "intercityTransport": null,
+      "scenario": "Một ngày, ngân sách thấp"
+    },
+    {
+      "id": "EV01-02",
+      "destinations": [
+        "ha_noi"
+      ],
+      "startOffsetDays": 2,
+      "endOffsetDays": 4,
+      "travelerCount": 2,
+      "budgetVnd": 5400000,
+      "departureTime": "11:30",
+      "returnTime": "17:00",
+      "interests": [
+        "food",
+        "culture_history"
+      ],
+      "preferredTransport": "taxi_ride_hailing",
+      "intercityTransport": null,
+      "scenario": "Hai người, ngày đầu bắt đầu muộn"
+    },
+    {
+      "id": "EV01-03",
+      "destinations": [
+        "ha_noi"
+      ],
+      "startOffsetDays": 3,
+      "endOffsetDays": 4,
+      "travelerCount": 2,
+      "budgetVnd": 2400000,
+      "departureTime": null,
+      "returnTime": null,
+      "interests": [
+        "culture_history"
+      ],
+      "preferredTransport": null,
+      "intercityTransport": null,
+      "scenario": "Một sở thích duy nhất, hai ngày"
+    },
+    {
+      "id": "EV01-04",
+      "destinations": [
+        "da_nang"
+      ],
+      "startOffsetDays": 1,
+      "endOffsetDays": 3,
+      "travelerCount": 2,
+      "budgetVnd": 5000000,
+      "departureTime": "10:00",
+      "returnTime": null,
+      "interests": [
+        "nature",
+        "food"
+      ],
+      "preferredTransport": "motorbike",
+      "intercityTransport": null,
+      "scenario": "Đi xe máy, giờ về mặc định"
+    },
+    {
+      "id": "EV01-05",
+      "destinations": [
+        "da_nang"
+      ],
+      "startOffsetDays": 4,
+      "endOffsetDays": 7,
+      "travelerCount": 4,
+      "budgetVnd": 14500000,
+      "departureTime": "09:00",
+      "returnTime": "19:00",
+      "interests": [
+        "entertainment",
+        "food"
+      ],
+      "preferredTransport": "taxi_ride_hailing",
+      "intercityTransport": null,
+      "scenario": "Nhóm 4, kỳ nghỉ 4 ngày"
+    },
+    {
+      "id": "EV01-06",
+      "destinations": [
+        "hoi_an"
+      ],
+      "startOffsetDays": 2,
+      "endOffsetDays": 2,
+      "travelerCount": 2,
+      "budgetVnd": 1300000,
+      "departureTime": "09:45",
+      "returnTime": "20:15",
+      "interests": [
+        "culture_history",
+        "photography"
+      ],
+      "preferredTransport": "walking",
+      "intercityTransport": null,
+      "scenario": "Phố cổ trong một ngày"
+    },
+    {
+      "id": "EV01-07",
+      "destinations": [
+        "hoi_an"
+      ],
+      "startOffsetDays": 5,
+      "endOffsetDays": 7,
+      "travelerCount": 3,
+      "budgetVnd": 7200000,
+      "departureTime": null,
+      "returnTime": "16:00",
+      "interests": [
+        "beach",
+        "relaxation"
+      ],
+      "preferredTransport": "taxi_ride_hailing",
+      "intercityTransport": null,
+      "scenario": "Có sở thích biển, nhóm lẻ 3 người"
+    },
+    {
+      "id": "EV01-08",
+      "destinations": [
+        "da_lat"
+      ],
+      "startOffsetDays": 1,
+      "endOffsetDays": 2,
+      "travelerCount": 2,
+      "budgetVnd": 2000000,
+      "departureTime": null,
+      "returnTime": null,
+      "interests": [
+        "nature",
+        "photography"
+      ],
+      "preferredTransport": "motorbike",
+      "intercityTransport": null,
+      "scenario": "Hai ngày, để trống hai giờ"
+    },
+    {
+      "id": "EV01-09",
+      "destinations": [
+        "da_lat"
+      ],
+      "startOffsetDays": 4,
+      "endOffsetDays": 7,
+      "travelerCount": 4,
+      "budgetVnd": 11800000,
+      "departureTime": "08:00",
+      "returnTime": "09:30",
+      "interests": [
+        "nature",
+        "food"
+      ],
+      "preferredTransport": "private_car",
+      "intercityTransport": null,
+      "scenario": "Ngày cuối còn dưới 2 giờ"
+    },
+    {
+      "id": "EV01-10",
+      "destinations": [
+        "da_lat"
+      ],
+      "startOffsetDays": 6,
+      "endOffsetDays": 8,
+      "travelerCount": null,
+      "budgetVnd": 2300000,
+      "departureTime": "10:30",
+      "returnTime": "15:00",
+      "interests": [
+        "food",
+        "nature"
+      ],
+      "preferredTransport": null,
+      "intercityTransport": null,
+      "scenario": "Số người để trống, tạm tính 1"
+    },
+    {
+      "id": "EV01-11",
+      "destinations": [
+        "tp_hcm"
+      ],
+      "startOffsetDays": 1,
+      "endOffsetDays": 1,
+      "travelerCount": 1,
+      "budgetVnd": 650000,
+      "departureTime": "08:30",
+      "returnTime": "18:30",
+      "interests": [
+        "culture_history",
+        "food"
+      ],
+      "preferredTransport": null,
+      "intercityTransport": null,
+      "scenario": "Một ngày, phương tiện mặc định"
+    },
+    {
+      "id": "EV01-12",
+      "destinations": [
+        "tp_hcm"
+      ],
+      "startOffsetDays": 2,
+      "endOffsetDays": 5,
+      "travelerCount": 5,
+      "budgetVnd": 17000000,
+      "departureTime": "19:30",
+      "returnTime": "18:00",
+      "interests": [
+        "shopping",
+        "entertainment"
+      ],
+      "preferredTransport": "taxi_ride_hailing",
+      "intercityTransport": null,
+      "scenario": "Ngày đầu còn dưới 2 giờ"
+    },
+    {
+      "id": "EV01-13",
+      "destinations": [
+        "vung_tau"
+      ],
+      "startOffsetDays": 3,
+      "endOffsetDays": 4,
+      "travelerCount": 3,
+      "budgetVnd": 3300000,
+      "departureTime": "08:00",
+      "returnTime": "16:30",
+      "interests": [
+        "beach",
+        "food"
+      ],
+      "preferredTransport": "motorbike",
+      "intercityTransport": null,
+      "scenario": "Hai ngày biển, ngân sách hạn chế"
+    },
+    {
+      "id": "EV01-14",
+      "destinations": [
+        "vung_tau"
+      ],
+      "startOffsetDays": 5,
+      "endOffsetDays": 7,
+      "travelerCount": 4,
+      "budgetVnd": 9500000,
+      "departureTime": null,
+      "returnTime": "17:30",
+      "interests": [
+        "nature",
+        "culture_history"
+      ],
+      "preferredTransport": "private_car",
+      "intercityTransport": null,
+      "scenario": "Nhóm 4, ô tô cá nhân, thiên nhiên và di tích"
+    },
+    {
+      "id": "EV01-15",
+      "destinations": [
+        "da_nang",
+        "hoi_an"
+      ],
+      "startOffsetDays": 1,
+      "endOffsetDays": 4,
+      "travelerCount": 2,
+      "budgetVnd": 6500000,
+      "departureTime": "09:00",
+      "returnTime": "17:30",
+      "interests": [
+        "culture_history",
+        "food"
+      ],
+      "preferredTransport": "walking",
+      "intercityTransport": "coach",
+      "scenario": "Hai điểm đến, có dữ liệu thời lượng chặng"
+    },
+    {
+      "id": "EV01-16",
+      "destinations": [
+        "tp_hcm",
+        "vung_tau"
+      ],
+      "startOffsetDays": 2,
+      "endOffsetDays": 5,
+      "travelerCount": 4,
+      "budgetVnd": 11000000,
+      "departureTime": "09:00",
+      "returnTime": "17:00",
+      "interests": [
+        "beach",
+        "food"
+      ],
+      "preferredTransport": "taxi_ride_hailing",
+      "intercityTransport": "coach",
+      "scenario": "Nhóm 4, đổi điểm đến từ thành phố ra biển"
+    },
+    {
+      "id": "EV01-17",
+      "destinations": [
+        "ha_noi",
+        "da_nang"
+      ],
+      "startOffsetDays": 3,
+      "endOffsetDays": 8,
+      "travelerCount": 2,
+      "budgetVnd": 12900000,
+      "departureTime": null,
+      "returnTime": "18:00",
+      "interests": [
+        "culture_history",
+        "food"
+      ],
+      "preferredTransport": "taxi_ride_hailing",
+      "intercityTransport": "train",
+      "scenario": "Tàu hoả, ngày di chuyển dài"
+    },
+    {
+      "id": "EV01-18",
+      "destinations": [
+        "tp_hcm",
+        "da_lat"
+      ],
+      "startOffsetDays": 4,
+      "endOffsetDays": 8,
+      "travelerCount": 3,
+      "budgetVnd": 16000000,
+      "departureTime": "10:00",
+      "returnTime": "16:00",
+      "interests": [
+        "nature",
+        "entertainment"
+      ],
+      "preferredTransport": "taxi_ride_hailing",
+      "intercityTransport": "plane",
+      "scenario": "Máy bay, chi phí liên tỉnh chưa xác định"
+    },
+    {
+      "id": "EV01-19",
+      "destinations": [
+        "da_nang",
+        "hoi_an",
+        "da_lat"
+      ],
+      "startOffsetDays": 1,
+      "endOffsetDays": 7,
+      "travelerCount": 4,
+      "budgetVnd": 17500000,
+      "departureTime": "09:30",
+      "returnTime": "18:00",
+      "interests": [
+        "nature",
+        "culture_history"
+      ],
+      "preferredTransport": "taxi_ride_hailing",
+      "intercityTransport": "coach",
+      "scenario": "Ba điểm đến, có hai ngày đổi điểm đến"
+    },
+    {
+      "id": "EV01-20",
+      "destinations": [
+        "vung_tau",
+        "tp_hcm"
+      ],
+      "startOffsetDays": 5,
+      "endOffsetDays": 8,
+      "travelerCount": 4,
+      "budgetVnd": 12500000,
+      "departureTime": "08:30",
+      "returnTime": "17:30",
+      "interests": [
+        "food",
+        "beach"
+      ],
+      "preferredTransport": "private_car",
+      "intercityTransport": "train",
+      "scenario": "Tàu hoả, tuyến không có dòng thời lượng (chặng vẫn ghi phương tiện, nguồn \"Chưa có dữ liệu chặng liên tỉnh\")"
+    }
+  ]
+}
