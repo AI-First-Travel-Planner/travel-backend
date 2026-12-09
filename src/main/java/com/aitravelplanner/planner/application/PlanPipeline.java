@@ -51,6 +51,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -136,20 +137,33 @@ public class PlanPipeline {
     public PipelineResult run(PlanningInput input, Consumer<PlanStage> stages, Supplier<UUID> activityIds,
                               Runnable beforeModelCall) {
         Objects.requireNonNull(input, "input");
+        long startedNanos = System.nanoTime();
         stages.accept(PlanStage.ANALYZING_REQUEST);
         TripFrame frame = input.toFrame();
 
         stages.accept(PlanStage.LOADING_PLACE_DATA);
+        long loadingStarted = System.nanoTime();
         Map<UUID, Place> candidates = loadCandidates(input);
         List<UUID> dayDestinations = splitDays(input, candidates);
         Set<UUID> retainedPlaceIds = new HashSet<>();
         input.retained().forEach(r -> retainedPlaceIds.add(r.placeId()));
 
+        long loadingMillis = millisSince(loadingStarted);
+
         stages.accept(PlanStage.GENERATING_CANDIDATES);
-        PlannerResponse response = callModel(request(input, frame, dayDestinations, candidates), input.calendarDays(),
-                beforeModelCall);
+        List<GenerationRunLog.Attempt> attempts = new ArrayList<>();
+        PlannerResponse response;
+        try {
+            response = callModel(request(input, frame, dayDestinations, candidates), input.calendarDays(),
+                    beforeModelCall, attempts);
+        } catch (PlanGenerationException e) {
+            throw e.withRunLog(new GenerationRunLog(attempts));
+        }
 
         stages.accept(PlanStage.VALIDATING_AND_COSTING);
+        long validatingStarted = System.nanoTime();
+        List<GenerationRunLog.OptionViolations> violations = new ArrayList<>();
+        int optionIndex = 0;
         // Lưu trú/ăn uống do code chọn, không phụ thuộc phương án AI (TASK-028 FR-T028-6)
         StayChoices.Result stayChoices = StayChoices.of(input.destinationIds(), dayDestinations, candidates.values(),
                 input.interests());
@@ -165,6 +179,7 @@ public class PlanPipeline {
         Set<List<DayChoice>> seen = new HashSet<>();
         Set<List<List<Object>>> seenPlans = new HashSet<>();
         for (OptionChoice option : response.options()) {
+            optionIndex++;
             List<DayChoice> days = option.days().stream().sorted(Comparator.comparingInt(DayChoice::dayIndex)).toList();
             if (!seen.add(days)) {
                 continue; // phương án AI trùng hệt ⇒ giữ một (BRULE-ATP-10)
@@ -179,12 +194,19 @@ public class PlanPipeline {
             PlanValidator.ValidationResult result = validator.validate(frame, plan, input.retained());
             if (result.isValid()) {
                 valid.add(new Evaluated(plan, cost(input, plan, candidates, stayChoices), result.warnings()));
+            } else {
+                violations.add(new GenerationRunLog.OptionViolations(optionIndex, result.violations().stream()
+                        .map(v -> v.type().value()).distinct().toList()));
             }
         }
+        GenerationRunLog runLog = finalLog(attempts, rejected, violations, Map.of(
+                "loadingPlaceData", loadingMillis,
+                "validatingAndCosting", millisSince(validatingStarted),
+                "total", millisSince(startedNanos)));
         if (valid.isEmpty()) {
             log.info("plan pipeline tripId={} candidates={} rejected={} options=0", input.tripId(), candidates.size(),
                     rejected.size());
-            throw new PlanGenerationException(Failure.NO_OPTION, "no option passed the validator");
+            throw new PlanGenerationException(Failure.NO_OPTION, "no option passed the validator").withRunLog(runLog);
         }
 
         List<PlanRanker.RankCandidate> rankInput = new ArrayList<>();
@@ -200,7 +222,26 @@ public class PlanPipeline {
                 .toList();
         log.info("plan pipeline tripId={} candidates={} rejected={} options={} routeCalls={}", input.tripId(),
                 candidates.size(), rejected.size(), options.size(), jobRoutes == null ? 0 : jobRoutes.calls());
-        return new PipelineResult(options, rejected);
+        return new PipelineResult(options, rejected, runLog);
+    }
+
+    private static long millisSince(long startedNanos) {
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos);
+    }
+
+    /** Gắn ID bị loại, vi phạm, độ trễ các bước vào lần gọi thành công cuối (FR-T037-3). */
+    private static GenerationRunLog finalLog(List<GenerationRunLog.Attempt> attempts, List<RejectedPlace> rejected,
+                                             List<GenerationRunLog.OptionViolations> violations,
+                                             Map<String, Long> stepMillis) {
+        List<GenerationRunLog.Attempt> out = new ArrayList<>(attempts);
+        int last = out.size() - 1;
+        GenerationRunLog.Attempt a = out.get(last);
+        Map<String, Long> latency = new LinkedHashMap<>(a.latencyMs());
+        latency.putAll(stepMillis);
+        out.set(last, a.withOutcome(rejected.stream()
+                .map(r -> new GenerationRunLog.Rejected(r.placeId(), r.dayIndex(), r.reason().value()))
+                .toList(), violations, latency));
+        return new GenerationRunLog(out);
     }
 
     /**
@@ -246,19 +287,25 @@ public class PlanPipeline {
         return out;
     }
 
-    private PlannerResponse callModel(PlannerRequest request, int calendarDays, Runnable beforeModelCall) {
+    private PlannerResponse callModel(PlannerRequest request, int calendarDays, Runnable beforeModelCall,
+                                      List<GenerationRunLog.Attempt> attempts) {
         RuntimeException last = null;
+        List<UUID> candidateIds = request.candidates().stream().map(PlannerModel.Candidate::id).toList();
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             beforeModelCall.run();
+            long called = System.nanoTime();
+            PlannerResponse response = null;
             try {
-                PlannerResponse response = model.plan(request);
+                response = model.plan(request);
                 if (isWellFormed(response, calendarDays)) {
+                    attempts.add(attempt(attempt, candidateIds, response, null, called));
                     return response;
                 }
                 last = new IllegalStateException("AI output does not match schema");
             } catch (RuntimeException e) {
                 last = e;
             }
+            attempts.add(attempt(attempt, candidateIds, null, errorOf(last, response), called));
             log.warn("planner model attempt {} failed: {}", attempt, last.getClass().getSimpleName());
             if (last instanceof PlannerModel.PlannerModelException pme) {
                 if (!pme.isRetryable()) {
@@ -270,6 +317,29 @@ public class PlanPipeline {
             }
         }
         throw new PlanGenerationException(Failure.AI_UNAVAILABLE, last.getClass().getSimpleName());
+    }
+
+    private GenerationRunLog.Attempt attempt(int n, List<UUID> candidateIds, PlannerResponse output, String error,
+                                             long calledNanos) {
+        return new GenerationRunLog.Attempt(n, model.promptVersion(), model.modelId(), candidateIds, output, error,
+                error == null ? GenerationRunLog.Status.SUCCEEDED : GenerationRunLog.Status.FAILED,
+                Map.of("model", millisSince(calledNanos)), List.of(), List.of());
+    }
+
+    /**
+     * Thông điệp lỗi để lưu: lỗi của adapter đã chuẩn hoá mã, không chứa chữ của phản hồi (GeminiPlannerModel);
+     * lỗi khác chỉ lưu tên lớp. Tối đa 128 ký tự (cột {@code error}).
+     */
+    private static String errorOf(RuntimeException e, PlannerResponse response) {
+        String message;
+        if (e instanceof PlannerModel.PlannerModelException pme && pme.getMessage() != null) {
+            message = pme.getMessage();
+        } else if (response != null) {
+            message = "output does not match schema";
+        } else {
+            message = e.getClass().getSimpleName();
+        }
+        return message.length() <= 128 ? message : message.substring(0, 128);
     }
 
     /** Chờ {@code retryDelayMillis}; job bị huỷ (ngắt luồng) ⇒ giữ cờ ngắt, báo AI không dùng được. */
@@ -482,11 +552,31 @@ public class PlanPipeline {
     }
 
     /** Kết quả pipeline: 1–3 phương án đã xếp hạng + ID AI chọn bị loại (dấu vết cho bản ghi chạy AI). */
-    public record PipelineResult(List<GeneratedOption> options, List<RejectedPlace> rejected) {
+    public record PipelineResult(List<GeneratedOption> options, List<RejectedPlace> rejected, GenerationRunLog runLog) {
 
         public PipelineResult {
             options = List.copyOf(options);
             rejected = List.copyOf(rejected);
+            runLog = runLog == null ? GenerationRunLog.EMPTY : runLog;
+        }
+
+        public PipelineResult(List<GeneratedOption> options, List<RejectedPlace> rejected) {
+            this(options, rejected, GenerationRunLog.EMPTY);
+        }
+
+        /**
+         * Kết quả so theo phương án và địa điểm bị loại; bản ghi chạy AI có độ trễ đo theo đồng hồ nên không tham gia,
+         * để cùng đầu vào, cùng đầu ra AI vẫn cho kết quả bằng nhau (tính tất định của pipeline).
+         */
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof PipelineResult other && options.equals(other.options)
+                    && rejected.equals(other.rejected);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(options, rejected);
         }
     }
 

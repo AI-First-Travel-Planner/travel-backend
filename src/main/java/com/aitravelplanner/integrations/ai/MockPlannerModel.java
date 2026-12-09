@@ -28,6 +28,16 @@ public class MockPlannerModel implements PlannerModel {
     private static final int PER_DAY_AFTERNOON = 1;
 
     @Override
+    public String modelId() {
+        return "mock";
+    }
+
+    @Override
+    public String promptVersion() {
+        return "mock";
+    }
+
+    @Override
     public PlannerResponse plan(PlannerRequest request) {
         if (request.budgetVnd() == AI_UNAVAILABLE) {
             throw new PlannerModelException("mock: AI service unavailable");
