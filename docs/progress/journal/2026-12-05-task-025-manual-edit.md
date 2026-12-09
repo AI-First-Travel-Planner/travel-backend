@@ -2,7 +2,7 @@
 
 - Spec: FRS TASK-025 (travel-spec `7a6b99a`, PR travel-spec #41), ghim ở commit `chore(specs)` đầu nhánh. Contract `itinerary-api.md` v0.4 §2.8, §4.1 — không đổi.
 - Nhánh: `backend/feat/task-025-manual-edit`, cắt từ `main` `2afc676`.
-- Ghi nhận: Bình duyệt tách chain CH-025 và phiếu ngày 05/12/2026 ("ok"); tên file journal giữ đúng §12 của phiếu (ngày viết phiếu), làm ngày 06/12/2026.
+- Ghi nhận: Bình duyệt tách chain CH-025 và phiếu ngày 05/12/2026; tên file journal giữ đúng §12 của phiếu (ngày viết phiếu), làm ngày 06/12/2026.
 - Việc đã làm:
   - `PUT /api/app/v1/itinerary/trips/{tripId}/itinerary/activities`: `ItineraryController` → `ItineraryEditService` (một giao dịch: `lockForPlanning` → `ITINERARY_NOT_FOUND` → so `version`, lệch ⇒ `409` + `details.currentVersion` → kiểm nội dung → ghi → `version` + 1).
   - `itinerary/domain/ActivityEdits` (hàm thuần): kiểm tập ngày, `HH:mm`, giờ bắt đầu/kết thúc, `id` lạ, `id` lặp, địa điểm được phép (chỉ hoạt động mới hoặc đổi địa điểm, theo điểm đến hiện tại của chuyến đi); gom đủ `fieldErrors`; ra danh sách sửa, thêm, xoá. `isManuallyEdited` bật khi đổi ngày, giờ hoặc địa điểm; `isPinned` vắng ⇒ giữ, có ⇒ đặt, không tính là sửa tay.

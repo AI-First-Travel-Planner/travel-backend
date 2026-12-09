@@ -1,6 +1,6 @@
 # 08/12/2026 — TASK-030: chặng nội thành bằng Valhalla, `route_cache`, thời gian chặng khi xếp giờ
 
-Ghi nhận: Bình chốt 08/12/2026 ("ok" cho hai đề xuất) — phạm vi đường (a): adapter + cache + chặng khi tạo phương án, tính lại chặng khi sửa tay để phiếu sau; OQ-BE-11(b) quy tắc tất định: không có phương tiện hiệu lực nội thành ⇒ tuyến đi bộ < 1.000 m là `walking`, còn lại `taxi_ride_hailing`. Căn cứ kiến trúc: ADR-E05 sửa 08/12/2026 (travel-spec PR #48). Phiếu `TASK-030`.
+Ghi nhận: Bình chốt 08/12/2026 hai đề xuất — phạm vi đường (a): adapter + cache + chặng khi tạo phương án, tính lại chặng khi sửa tay để phiếu sau; OQ-BE-11(b) quy tắc tất định: không có phương tiện hiệu lực nội thành ⇒ tuyến đi bộ < 1.000 m là `walking`, còn lại `taxi_ride_hailing`. Căn cứ kiến trúc: ADR-E05 sửa 08/12/2026 (travel-spec PR #48). Phiếu `TASK-030`.
 
 ## Đã làm
 - `integrations/routes`: `RouteProvider`, `ValhallaRouteProvider` (`POST /route`, `directions_type=none`, polyline6 → `polyline5`; lỗi 400 mã 442/171/154 ⇒ không có tuyến; 5xx, quá giờ, JSON hỏng ⇒ `RouteUnavailableException`), `MockRouteProvider` (chim bay × 1,3), `RouteIntegrationConfig` (`INTEGRATION_ROUTES`, prod cấm mock, `real` bắt buộc `VALHALLA_URL`, `VALHALLA_DATA_VERSION`).

@@ -1,7 +1,7 @@
 # 2026-12-09 — TASK-032 bản đồ lịch trình
 
 ## Quyết định
-- Ghi nhận: Bình chốt đường (b) — "Mình chốt (b) cho TASK-032. Endpoint bản đồ đọc `encoded_polyline` từ chặng đã lưu trong `itinerary_leg`" → đường vẽ lưu cùng chặng (V14), endpoint bản đồ không đọc `route_cache`. Không treo luật nào.
+- Ghi nhận: Bình chốt 09/12/2026 đường (b) → đường vẽ lưu cùng chặng (V14), endpoint bản đồ không đọc `route_cache`. Không treo luật nào.
 - Lý do không đọc `route_cache`: dòng cache cùng khoá bị ghi đè khi toạ độ địa điểm đổi, bản đồ sẽ vẽ đường mới trong khi chặng giữ phút, mét cũ (AC-BE-29.5).
 
 ## Đã làm

@@ -2,7 +2,7 @@
 
 - Spec: FRS TASK-024 (travel-spec `1f040b0`, PR travel-spec #39), ghim ở commit `chore(specs)` đầu nhánh. Không đổi contract: `itinerary-api.md` v0.4 §3.11 cột Gửi đã có "hoạt động cố định/sửa tay khi tạo lại".
 - Nhánh: `backend/feat/task-024-regenerate-ai`, cắt từ `main` `ab7fd66` (sau khi TASK-023, PR #40, merge).
-- Ghi nhận: Bình duyệt phiếu 05/12/2026 ("ok"). Prompt v5 dựa trên v3 theo quyết định 02/12/2026 (v1, v2, v4 chỉ là vết thử). Không treo luật nào.
+- Ghi nhận: Bình duyệt phiếu 05/12/2026. Prompt v5 dựa trên v3 theo quyết định 02/12/2026 (v1, v2, v4 chỉ là vết thử). Không treo luật nào.
 - Việc đã làm:
   - `PlannerModel.PlannerRequest` thêm field cuối `retained` (`Retained(dayIndex, date, placeId, startTime, endTime)`, giờ gửi dạng `HH:mm`); hàm dựng 11 tham số giữ cho chỗ gọi cũ, `retained = []`.
   - `PlanPipeline.request()` điền `retained` từ `PlanningInput.retained()` sau bước chia ngày: `dayIndex` theo ngày lịch trên chuyến đi hiện tại, sắp theo ngày rồi giờ bắt đầu. Không gửi cờ, id hoạt động, id lịch trình.
