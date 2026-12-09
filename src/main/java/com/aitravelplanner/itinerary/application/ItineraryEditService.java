@@ -58,11 +58,18 @@ public class ItineraryEditService {
     private final TransactionTemplate tx;
     private final ObjectMapper json;
     private final Clock clock;
+    private final ItineraryLegRecalculator legRecalculator;
+
+    /** Kết quả giao dịch lưu: lịch trình sau khi lưu và các ngày phải tính lại chặng. */
+    private record Saved(ItineraryView view, Set<UUID> touchedDays) {
+    }
 
     public ItineraryEditService(TripService trips, PlaceService places, ItineraryService itineraryViews,
                                 ItineraryRepository itineraries, ItineraryDayRepository days,
                                 ItineraryActivityRepository activities, ItineraryLegRepository legs,
-                                TransactionTemplate tx, ObjectMapper json, Clock clock) {
+                                TransactionTemplate tx, ObjectMapper json, Clock clock,
+                                ItineraryLegRecalculator legRecalculator) {
+        this.legRecalculator = legRecalculator;
         this.trips = trips;
         this.places = places;
         this.itineraryViews = itineraryViews;
@@ -75,8 +82,27 @@ public class ItineraryEditService {
         this.clock = clock;
     }
 
+    /**
+     * Lưu trong một giao dịch, rồi tính lại chặng nội thành của ngày bị sửa ngoài giao dịch (TASK-033). Tính chặng lỗi
+     * ⇒ lần sửa vẫn thành công, ngày đó không có chặng.
+     */
     public ItineraryView saveActivities(AccountRef account, String tripId, int version,
                                         List<ActivityEdits.InDay> request) {
+        Saved saved = save(account, tripId, version, request);
+        if (saved.touchedDays().isEmpty()) {
+            return saved.view();
+        }
+        try {
+            legRecalculator.recalculate(account, tripId, saved.view().version(), saved.touchedDays());
+        } catch (RuntimeException e) {
+            log.warn("itinerary legs not recalculated tripId={} version={}: {}", saved.view().tripId(),
+                    saved.view().version(), e.toString());
+            return saved.view();
+        }
+        return itineraryViews.get(account, tripId);
+    }
+
+    private Saved save(AccountRef account, String tripId, int version, List<ActivityEdits.InDay> request) {
         return tx.execute(s -> {
             Trip trip = trips.lockForPlanning(account, tripId);
             ItineraryEntity itinerary = itineraries.findByTripId(trip.id())
@@ -123,7 +149,8 @@ public class ItineraryEditService {
             ActivityEdits.Plan plan = (ActivityEdits.Plan) result;
             Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
 
-            // Ngày có hoạt động thêm, xoá, đổi giờ hoặc đổi địa điểm ⇒ bỏ chặng nội thành (TASK-030 FR-T030-10).
+            // Ngày có hoạt động thêm, xoá, đổi giờ hoặc đổi địa điểm ⇒ bỏ chặng nội thành (TASK-030 FR-T030-10), tính
+            // lại sau khi commit (TASK-033).
             Set<UUID> touchedDays = new HashSet<>();
             plan.deletes().forEach(id -> touchedDays.add(rows.get(id).getDayId()));
             plan.creates().forEach(c -> touchedDays.add(dayOfDate.get(c.date())));
@@ -161,7 +188,7 @@ public class ItineraryEditService {
             itineraries.saveAndFlush(itinerary);
             log.info("itinerary edited tripId={} version={} updated={} created={} deleted={}", trip.id(),
                     itinerary.getVersion(), plan.updates().size(), plan.creates().size(), plan.deletes().size());
-            return itineraryViews.view(trip, itinerary, account);
+            return new Saved(itineraryViews.view(trip, itinerary, account), touchedDays);
         });
     }
 
