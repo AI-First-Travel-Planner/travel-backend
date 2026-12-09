@@ -31,6 +31,8 @@ public class PlanOptionSnapshotFactory {
 
     /** Khoá đường vẽ của chặng nội thành trong bản chụp — chỉ dùng nội bộ (TASK-032 FR-T032-2). */
     public static final String ENCODED_POLYLINE = "encodedPolyline";
+    /** {@code Leg.scope} của chặng liên tỉnh (§3.6). */
+    static final String INTERCITY_SCOPE = "intercity";
     /** Nguồn chặng liên tỉnh khi chuyến đi đã chọn phương tiện mà bảng không có dòng (TASK-036 §5). */
     static final String NO_INTERCITY_DATA = "Chưa có dữ liệu chặng liên tỉnh";
 
@@ -192,7 +194,7 @@ public class PlanOptionSnapshotFactory {
     private static Map<String, Object> intercityLeg(ScheduledPlan.Day day) {
         Map<String, Object> leg = new LinkedHashMap<>();
         leg.put("id", com.aitravelplanner.common.id.UuidV7.next());
-        leg.put("scope", "intercity");
+        leg.put("scope", INTERCITY_SCOPE);
         leg.put("fromActivityId", null);
         leg.put("toActivityId", null);
         leg.put("fromDestinationId", day.intercityLeg().fromDestinationId());

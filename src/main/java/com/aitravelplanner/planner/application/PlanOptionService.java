@@ -108,12 +108,58 @@ public class PlanOptionService {
         out.put("rank", e.getRank());
         out.put("kind", e.getKind());
         try {
-            out.putAll(withoutLegPolylines(json.readValue(e.getSnapshot(), MAP)));
+            out.putAll(withIntercityCostFlag(withoutLegPolylines(json.readValue(e.getSnapshot(), MAP))));
         } catch (JsonProcessingException ex) {
             throw new IllegalStateException("corrupt plan option snapshot " + e.getId(), ex);
         }
         out.put("createdAt", e.getCreatedAt());
         return out;
+    }
+
+    /**
+     * Thêm {@code costEstimate.excludesIntercityTransport} khi đọc, ngay sau {@code isIncomplete}: có chặng
+     * {@code intercity} với {@code cost.amountVnd = null} ⇒ cờ {@code true} và {@code isIncomplete = true}. Bản chụp đã
+     * lưu không mang cờ, nên phương án cũ cũng được tính (TASK-038 FR-T038-2, AC-BE-31.6).
+     */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> withIntercityCostFlag(Map<String, Object> snapshot) {
+        if (!(snapshot.get("costEstimate") instanceof Map<?, ?> cost)) {
+            return snapshot;
+        }
+        boolean excludes = hasUnpricedIntercityLeg(snapshot);
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> en : cost.entrySet()) {
+            String key = (String) en.getKey();
+            if (EXCLUDES_INTERCITY.equals(key)) {
+                continue;
+            }
+            out.put(key, "isIncomplete".equals(key) && excludes ? Boolean.TRUE : en.getValue());
+            if ("isIncomplete".equals(key)) {
+                out.put(EXCLUDES_INTERCITY, excludes);
+            }
+        }
+        out.putIfAbsent(EXCLUDES_INTERCITY, excludes);
+        snapshot.put("costEstimate", out);
+        return snapshot;
+    }
+
+    private static final String EXCLUDES_INTERCITY = "excludesIntercityTransport";
+
+    private static boolean hasUnpricedIntercityLeg(Map<String, Object> snapshot) {
+        if (!(snapshot.get("days") instanceof List<?> days)) {
+            return false;
+        }
+        for (Object day : days) {
+            if (day instanceof Map<?, ?> d && d.get("legs") instanceof List<?> legs) {
+                for (Object leg : legs) {
+                    if (leg instanceof Map<?, ?> l && PlanOptionSnapshotFactory.INTERCITY_SCOPE.equals(l.get("scope"))
+                            && !(l.get("cost") instanceof Map<?, ?> c && c.get("amountVnd") != null)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /** Bỏ đường vẽ khỏi chặng: contract {@code Leg} không có field này (TASK-032 FR-T032-2). */

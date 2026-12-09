@@ -229,6 +229,9 @@ public class ItineraryService {
         CostEstimate cost = CostCalculator.calculate(PlanCostInputs.of(costDays, lodgingPrices, diningPrices,
                 trip.travelerCount(), trip.budgetVnd(), mode == null ? Set.of() : Set.of(mode)),
                 clock.instant().truncatedTo(ChronoUnit.MILLIS));
+        if (hasUnpricedIntercityLeg(outDays)) {
+            cost = cost.excludingIntercityTransport(); // AC-BE-31.6, TASK-038
+        }
 
         return new ItineraryView(trip.id(), itinerary.getVersion(), itinerary.getSourceOptionKind(),
                 itinerary.getTimezone(), trip.itineraryMismatch(), trip.itineraryMismatchReasons(), outDays,
@@ -253,6 +256,13 @@ public class ItineraryService {
             return place;
         }
         return null;
+    }
+
+    /** Có chặng {@code intercity} chưa có tiền ⇒ tổng chưa gồm chi phí liên tỉnh (TASK-038 FR-T038-3). */
+    private static boolean hasUnpricedIntercityLeg(List<ItineraryView.Day> days) {
+        return days.stream().flatMap(d -> d.legs().stream())
+                .anyMatch(l -> l.costVnd() == null && com.aitravelplanner.itinerary.domain.LegScope.parse(l.scope())
+                        .filter(sc -> sc == com.aitravelplanner.itinerary.domain.LegScope.INTERCITY).isPresent());
     }
 
     /** Chặng {@code intercity} trước, rồi theo giờ bắt đầu của hoạt động đầu chặng, rồi id (TASK-016 §6). */
