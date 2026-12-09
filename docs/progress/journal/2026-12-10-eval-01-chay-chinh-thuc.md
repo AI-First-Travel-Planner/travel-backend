@@ -10,4 +10,4 @@
 | 3 | `evals/eval-01/runs/20261210-0424-lan1` | 8,9 | 62/336 (EV01-19, EV01-20; chạm `VIETMAP_DAILY_LIMIT`) |
 
 - Chấm lần 1 (OQ-BE-09, Bình chốt 09/12/2026): người chấm Sang, BichLa, Bình; hạn phiếu 10/12. Kết quả chấm ghi sau.
-- Không commit `runs/*/raw/` (JSON đầy đủ, ~12 MB/lần); mục "Bản ghi máy chủ" trong 3 `report.md` dựng lại từ `generation-run.tsv` do script đọc CSDL ghi sai bảng mã lần đầu (chỉ đổi hiển thị, số liệu giữ nguyên).
+- Không commit `runs/*/raw/` và `summary.json` (JSON đầy đủ, ~12 MB/lần; giữ trong bản nén ngoài repo); mục "Bản ghi máy chủ" trong 3 `report.md` dựng lại từ `generation-run.tsv` do script đọc CSDL ghi sai bảng mã lần đầu (chỉ đổi hiển thị, số liệu giữ nguyên).

@@ -45,3 +45,4 @@ secrets/
 
 # EVAL-01: JSON đầy đủ của lần chạy (có đường vẽ bản đồ) không commit; lần chạy thử không commit
 evals/eval-01/runs/*/raw/
+evals/eval-01/runs/*/summary.json
