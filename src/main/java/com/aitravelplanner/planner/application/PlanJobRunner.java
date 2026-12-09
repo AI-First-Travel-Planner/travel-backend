@@ -9,6 +9,7 @@ import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.domain.PlanJob;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.RetainedActivity;
+import com.aitravelplanner.planner.persistence.GenerationRunStore;
 import com.aitravelplanner.planner.persistence.PlanJobRepository;
 import com.aitravelplanner.planner.persistence.PlanOptionEntity;
 import com.aitravelplanner.planner.persistence.PlanOptionRepository;
@@ -57,6 +58,8 @@ public class PlanJobRunner {
     private final ThreadPoolTaskExecutor executor;
     private final TransactionTemplate tx;
     private final Clock clock;
+    /** Bản ghi chạy AI (TASK-037); không có bean (test lát cắt) ⇒ không lưu. */
+    private GenerationRunStore generationRuns;
     /** Ngưỡng toàn job (⏳ OQ-22), tính từ lúc giao job, gồm thời gian chờ. Không final để IT đặt ngắn lại. */
     private Duration timeout;
 
@@ -142,12 +145,36 @@ public class PlanJobRunner {
         PlanningInput input = PlanningInputFactory.from(trip, profiles.get(account), clock.instant(), retained);
         Map<UUID, Place> byId = new LinkedHashMap<>();
         input.destinationIds().forEach(d -> places.placesOf(d).forEach(p -> byId.put(p.id(), p)));
-        PlanPipeline.PipelineResult result = pipeline.run(input,
-                stage -> tx.execute(s -> jobs.updateStage(jobId, stage.value())), UuidV7::next,
-                () -> requireRunning(jobId, ended));
+        PlanPipeline.PipelineResult result;
+        try {
+            result = pipeline.run(input,
+                    stage -> tx.execute(s -> jobs.updateStage(jobId, stage.value())), UuidV7::next,
+                    () -> requireRunning(jobId, ended));
+        } catch (PlanGenerationException e) {
+            saveRuns(jobId, e.runLog());
+            throw e;
+        }
+        saveRuns(jobId, result.runLog());
         return result.options().stream()
                 .map(o -> new NewOption(o.rank(), o.kind().value(), snapshots.toJson(o, input, byId)))
                 .toList();
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setGenerationRuns(GenerationRunStore generationRuns) {
+        this.generationRuns = generationRuns;
+    }
+
+    /** Lưu bản ghi chạy AI (FR-T037-4): lỗi ⇒ cảnh báo, job giữ kết quả. Không log nội dung bản ghi. */
+    private void saveRuns(UUID jobId, GenerationRunLog runLog) {
+        if (generationRuns == null || runLog == null || runLog.attempts().isEmpty()) {
+            return;
+        }
+        try {
+            tx.executeWithoutResult(s -> generationRuns.save(jobId, runLog));
+        } catch (RuntimeException e) {
+            log.warn("generation run not saved jobId={} error={}", jobId, e.getClass().getSimpleName());
+        }
     }
 
     /** Job đã quá giờ, bị huỷ hoặc bị xoá ⇒ không gọi AI nữa, trả thread cho job khác (BUG-007). */

@@ -51,6 +51,9 @@ management:
 
 # Application Config & Integrations
 app:
+  build:
+    # Commit của bản đang chạy, ghi vào generation_run (TASK-037); Railway tự đặt biến này khi deploy từ GitHub
+    commit: ${RAILWAY_GIT_COMMIT_SHA:unknown}
   base-url: ${APP_BASE_URL}
   integration:
     # mock | real (ADR-E07). Prod khởi động thất bại nếu là mock (R-BE-09)
@@ -92,6 +95,9 @@ app:
     job-timeout-seconds: 55
     # Chờ trước lần thử lại khi AI lỗi 5xx/mạng/quá giờ (BUG-008); 25 + 2 + 25 giây < 55 giây của job
     ai-retry-delay-ms: 2000
+    # Bản ghi chạy AI generation_run giữ tối đa 30 ngày, dọn mỗi giờ (TASK-037, AC-AI-04.2)
+    generation-run-retention-days: 30
+    generation-run-cleanup-cron: "0 37 * * * *"
     # Thread pool chạy job nền (ADR-E02 Decision 3; ⏳ 8 thread, Bình chốt 02/12/2026, BUG-007); hàng đợi đầy ⇒ job failed ngay
     executor:
       core-size: 8

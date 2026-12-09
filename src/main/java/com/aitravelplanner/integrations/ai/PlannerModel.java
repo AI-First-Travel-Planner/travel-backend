@@ -23,6 +23,16 @@ public interface PlannerModel {
      */
     PlannerResponse plan(PlannerRequest request);
 
+    /** Mã mô hình đã ghim, lưu vào bản ghi chạy AI (AC-AI-01.3, TASK-037). */
+    default String modelId() {
+        return "unknown";
+    }
+
+    /** Version prompt đang dùng (AC-AI-04.1, TASK-037). */
+    default String promptVersion() {
+        return "unknown";
+    }
+
     /**
      * Yêu cầu gửi AI — chỉ cột "Gửi" của {@code itinerary-api.md} §3.11. Không có email, mã tài khoản, mã danh tính,
      * tuổi, phong cách, id chuyến đi.

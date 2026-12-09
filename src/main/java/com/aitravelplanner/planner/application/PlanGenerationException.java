@@ -7,6 +7,8 @@ package com.aitravelplanner.planner.application;
 public class PlanGenerationException extends RuntimeException {
 
     private final Failure failure;
+    /** Các lần gọi AI trước khi thất bại (TASK-037); {@code null} khi chưa gọi AI. */
+    private GenerationRunLog runLog;
 
     public PlanGenerationException(Failure failure, String detail) {
         super(failure.code() + ": " + detail);
@@ -15,6 +17,15 @@ public class PlanGenerationException extends RuntimeException {
 
     public Failure failure() {
         return failure;
+    }
+
+    public GenerationRunLog runLog() {
+        return runLog;
+    }
+
+    PlanGenerationException withRunLog(GenerationRunLog runLog) {
+        this.runLog = runLog;
+        return this;
     }
 
     public enum Failure {

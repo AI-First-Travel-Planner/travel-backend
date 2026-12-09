@@ -89,7 +89,7 @@ class GenerationRunIT {
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT attempt, prompt_version, model_id, app_commit, status, error,
                        cardinality(candidate_place_ids) AS candidates, raw_output IS NOT NULL AS has_output,
-                       latency_ms ? 'total' AS has_total
+                       jsonb_exists(latency_ms, 'total') AS has_total
                 FROM generation_run WHERE job_id = ?""", UUID.fromString(jobId));
         assertThat(rows).hasSize(1);
         Map<String, Object> row = rows.get(0);

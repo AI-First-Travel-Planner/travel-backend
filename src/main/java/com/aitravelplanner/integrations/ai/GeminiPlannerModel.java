@@ -84,6 +84,16 @@ class GeminiPlannerModel implements PlannerModel {
     }
 
     @Override
+    public String modelId() {
+        return model;
+    }
+
+    @Override
+    public String promptVersion() {
+        return prompt.version();
+    }
+
+    @Override
     public PlannerResponse plan(PlannerRequest request) {
         long started = System.nanoTime();
         JsonNode reply = null;
