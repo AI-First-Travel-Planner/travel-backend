@@ -166,4 +166,28 @@ class JobRoutesTest {
 
         assertThat(p.calls).containsExactly(RouteProfile.PEDESTRIAN, RouteProfile.AUTO, RouteProfile.PEDESTRIAN);
     }
+
+    @Test
+    void task032_tc01_availableLeg_keepsPolylineOfSameResult() {
+        RoutingFakes.CountingProvider p = provider(prof -> prof == RouteProfile.PEDESTRIAN
+                ? RouteResult.available(720, 999, "walkPoly") : RouteResult.available(200, 1_100, "carPoly"));
+        JobRoutes job = job(p, null);
+
+        assertThat(job.leg(A, B)).isEqualTo(new JobRoutes.Leg(TransportMode.WALKING, 12, 999, true));
+        assertThat(job.polyline(A, B)).isEqualTo("walkPoly");
+        assertThat(job(p, TransportMode.MOTORBIKE).polyline(A, B)).isEqualTo("carPoly");
+    }
+
+    @Test
+    void task032_tc01_estimatedOrDownOrNoCoordinates_noPolyline() {
+        RoutingFakes.CountingProvider estimated = provider(prof -> RouteResult.estimated(1_440, 800));
+        assertThat(job(estimated, TransportMode.WALKING).polyline(A, B)).isNull();
+
+        RoutingFakes.CountingProvider down = provider(prof -> null);
+        assertThat(job(down, TransportMode.MOTORBIKE).polyline(A, B)).isNull();
+
+        RoutingFakes.CountingProvider ok = provider(prof -> ok(600, 2_000));
+        assertThat(job(ok, TransportMode.MOTORBIKE).polyline(A, NO_COORD)).isNull();
+        assertThat(job(ok, TransportMode.MOTORBIKE).polyline(A, A)).isNull();
+    }
 }

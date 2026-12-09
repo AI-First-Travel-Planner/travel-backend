@@ -95,6 +95,24 @@ class ListPlanOptionsIT {
         assertThat(options(jobId, TOKEN_USER_A, "").getStatus()).isEqualTo(200);
     }
 
+    /** TASK-032 TC-03: đường vẽ lưu trong bản chụp không lộ ra danh sách phương án ({@code Leg} không có field này). */
+    @Test
+    void task032_tc03_snapshotPolylineNotExposed() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L));
+        jdbc.update("""
+                UPDATE plan_option SET snapshot = jsonb_set(snapshot, '{days,0,legs}', '[{"id":"01900000-0000-7000-8000-0000000a2001",
+                  "scope":"intracity","routeStatus":"available","encodedPolyline":"_p~iF~ps|U"}]'::jsonb)
+                WHERE job_id = ?""", UUID.fromString(jobId));
+
+        MockHttpServletResponse r = options(jobId, TOKEN_USER_A, "");
+
+        assertThat(r.getStatus()).isEqualTo(200);
+        String json = r.getContentAsString();
+        assertThat((List<String>) JsonPath.read(json, "$.data[*].days[0].legs[0].routeStatus")).isNotEmpty()
+                .containsOnly("available");
+        assertThat(json).doesNotContain("encodedPolyline").doesNotContain("_p~iF~ps|U");
+    }
+
     /** TASK-028 TC-09: mọi phương án có lựa chọn lưu trú/ăn uống từ dữ liệu, giống nhau giữa các phương án. */
     @Test
     void tc09_everyOptionHasSameStayChoices() throws Exception {
