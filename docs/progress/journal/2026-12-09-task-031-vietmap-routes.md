@@ -1,6 +1,6 @@
 # 09/12/2026 — TASK-031: tuyến xe bằng Vietmap Route v4, đi bộ ước lượng, ngưỡng lượt gọi theo ngày
 
-Ghi nhận: Bình chốt 09/12/2026 ("chốt vietmap", rồi "làm") — tuyến xe máy, taxi, ô tô gọi Vietmap Route v4 (gói Trial, không gắn thanh toán); đi bộ dùng Valhalla khi có `VALHALLA_URL`, không có thì ước lượng chim bay × 1,3, 5 km/h; tự ngừng ở 450 lượt/ngày; `route_cache` giữ kết quả Vietmap không hạn (đồ án, không phục vụ người dùng thật). Căn cứ kiến trúc: ADR-E05 "Sửa 09/12/2026" S9–S14 (travel-spec, chờ Sang duyệt ở PR). Phiếu `TASK-031`.
+Ghi nhận: Bình chốt 09/12/2026 — tuyến xe máy, taxi, ô tô gọi Vietmap Route v4 (gói Trial, không gắn thanh toán); đi bộ dùng Valhalla khi có `VALHALLA_URL`, không có thì ước lượng chim bay × 1,3, 5 km/h; tự ngừng ở 450 lượt/ngày; `route_cache` giữ kết quả Vietmap không hạn (đồ án, không phục vụ người dùng thật). Căn cứ kiến trúc: ADR-E05 "Sửa 09/12/2026" S9–S14 (travel-spec, chờ Sang duyệt ở PR). Phiếu `TASK-031`.
 
 ## Đã làm
 - `integrations/routes`:
