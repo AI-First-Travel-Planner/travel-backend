@@ -15,6 +15,7 @@ public record IdentityProperties(@DefaultValue Identity identity, @DefaultValue 
     public record Identity(@DefaultValue("mock") Mode mode) {
     }
 
-    public record Firebase(String configPath, @DefaultValue("demo-travel") String projectId) {
+    /** {@code webApiKey}: khoá web API cho {@code accounts:sendOobCode} ({@code FIREBASE_WEB_API_KEY}, TASK-034). */
+    public record Firebase(String configPath, @DefaultValue("demo-travel") String projectId, String webApiKey) {
     }
 }

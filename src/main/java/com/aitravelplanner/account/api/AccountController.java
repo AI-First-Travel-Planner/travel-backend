@@ -2,11 +2,17 @@ package com.aitravelplanner.account.api;
 
 import com.aitravelplanner.account.api.dto.AccountResponse;
 import com.aitravelplanner.account.api.dto.CreateAccountRequest;
+import com.aitravelplanner.account.api.dto.EmailVerificationSentResponse;
+import com.aitravelplanner.account.api.dto.PasswordResetAcceptedResponse;
+import com.aitravelplanner.account.api.dto.PasswordResetRequest;
+import com.aitravelplanner.account.application.AccountEmailService;
 import com.aitravelplanner.account.application.AccountService;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.api.ApiResponse;
 import com.aitravelplanner.common.idempotency.Idempotent;
 import com.aitravelplanner.common.security.AuthenticatedIdentity;
+import com.aitravelplanner.common.security.BearerTokenAuthenticationFilter;
+import org.springframework.http.HttpHeaders;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,20 +20,24 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
-/** {@code account-api.md} v0.2 §2.2, §2.3. Controller chỉ map request ↔ DTO (rule 03 luật 5). */
+/** {@code account-api.md} v0.3 §2.2 → §2.6, §2.9. Controller chỉ map request ↔ DTO (rule 03 luật 5). */
 @RestController
 public class AccountController {
 
     private final AccountService accountService;
     private final com.aitravelplanner.account.application.SignOutService signOut;
     private final com.aitravelplanner.account.application.AccountDeletionService deletion;
+    private final AccountEmailService emails;
 
     public AccountController(AccountService accountService,
                              com.aitravelplanner.account.application.SignOutService signOut,
-                             com.aitravelplanner.account.application.AccountDeletionService deletion) {
+                             com.aitravelplanner.account.application.AccountDeletionService deletion,
+                             AccountEmailService emails) {
         this.accountService = accountService;
+        this.emails = emails;
         this.signOut = signOut;
         this.deletion = deletion;
     }
@@ -37,9 +47,13 @@ public class AccountController {
     @Idempotent
     @AllowUnregistered
     public ResponseEntity<ApiResponse<AccountResponse>> create(@AuthenticationPrincipal AuthenticatedIdentity identity,
+                                                               @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization,
                                                                @Valid @RequestBody CreateAccountRequest request) {
         AccountService.CreateResult result = accountService.create(identity, request.consent().accepted(),
                 request.consent().termsVersion());
+        if (result.created()) {
+            emails.sendAfterSignUp(result.account(), BearerTokenAuthenticationFilter.bearerToken(authorization));
+        }
         HttpStatus status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).body(ApiResponse.ok(AccountResponse.from(result.account())));
     }
@@ -47,6 +61,28 @@ public class AccountController {
     @GetMapping(ApiPaths.ACCOUNT_ME)
     public ApiResponse<AccountResponse> me(@AuthenticationPrincipal AuthenticatedIdentity identity) {
         return ApiResponse.ok(AccountResponse.from(accountService.getAndSync(identity)));
+    }
+
+    /** {@code account-api.md} v0.3 §2.4 (TASK-034). */
+    @PostMapping(ApiPaths.ACCOUNT_EMAIL_VERIFICATION)
+    @Idempotent
+    public ResponseEntity<ApiResponse<EmailVerificationSentResponse>> resendVerification(
+            @AuthenticationPrincipal AuthenticatedIdentity identity,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
+        java.time.Instant sentAt = emails.resendVerification(identity.subject(),
+                BearerTokenAuthenticationFilter.bearerToken(authorization));
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(ApiResponse.ok(new EmailVerificationSentResponse(sentAt)));
+    }
+
+    /** {@code account-api.md} v0.3 §2.5 (TASK-034) — công khai. */
+    @PostMapping(ApiPaths.ACCOUNT_PASSWORD_RESET_REQUESTS)
+    @Idempotent
+    public ResponseEntity<ApiResponse<PasswordResetAcceptedResponse>> requestPasswordReset(
+            @RequestBody PasswordResetRequest request) {
+        emails.requestPasswordReset(request.email());
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(ApiResponse.ok(new PasswordResetAcceptedResponse(true)));
     }
 
     /** {@code account-api.md} §2.6 (TASK-017): thu hồi đúng token đang trình. Không cần {@code Idempotency-Key}. */

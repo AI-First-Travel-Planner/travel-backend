@@ -18,6 +18,8 @@ public class MockIdentityProvider implements IdentityProvider {
     public static final String TOKEN_GOOGLE_NEW = PREFIX + "google-new";
     public static final String TOKEN_EXPIRED = PREFIX + "expired";
     public static final String TOKEN_MAIL_DOWN = PREFIX + "mail-down";
+    /** Danh tính email chưa xác minh, không seed tài khoản ({@code account-api.md} v0.3 §5, TASK-034). */
+    public static final String TOKEN_EMAIL_NEW = PREFIX + "email-new";
 
     private static final Map<String, VerifiedIdentity> IDENTITIES = Map.of(
             TOKEN_USER_A, new VerifiedIdentity("mock-user-a", "user-a@example.com", true, SignInMethod.EMAIL_PASSWORD),
@@ -26,11 +28,29 @@ public class MockIdentityProvider implements IdentityProvider {
                     SignInMethod.EMAIL_PASSWORD),
             TOKEN_GOOGLE_NEW, new VerifiedIdentity("mock-google-new", "google-new@example.com", true, SignInMethod.GOOGLE),
             TOKEN_MAIL_DOWN, new VerifiedIdentity("mock-mail-down", "mail-down@example.com", false,
+                    SignInMethod.EMAIL_PASSWORD),
+            TOKEN_EMAIL_NEW, new VerifiedIdentity("mock-email-new", "email-new@example.com", false,
                     SignInMethod.EMAIL_PASSWORD)
     );
 
     private final java.util.concurrent.atomic.AtomicInteger failNextDeletes = new java.util.concurrent.atomic.AtomicInteger();
     private final java.util.List<String> deletedSubjects = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.Set<String> verifiedAtIdp = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Theo danh tính mock, hoặc đã đánh dấu bằng {@link #markVerifiedAtIdp} (TASK-034). */
+    @Override
+    public boolean isEmailVerified(String subject) {
+        if (verifiedAtIdp.contains(subject)) {
+            return true;
+        }
+        return IDENTITIES.values().stream()
+                .anyMatch(i -> i.subject().equals(subject) && i.emailVerified());
+    }
+
+    /** Giả lập người dùng vừa xác minh trên trình duyệt. */
+    public void markVerifiedAtIdp(String subject) {
+        verifiedAtIdp.add(subject);
+    }
 
     /** Ghi lại {@code subject} đã xoá; {@link #failNextDeletes} cho test lỗi IdP (TASK-017). */
     @Override

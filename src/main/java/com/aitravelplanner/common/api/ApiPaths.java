@@ -15,6 +15,8 @@ public final class ApiPaths {
     public static final String ACCOUNT_LEGAL = ACCOUNT + "/legal";
     public static final String ACCOUNT_ME = ACCOUNT + "/me";
     public static final String ACCOUNT_SIGN_OUT = ACCOUNT + "/sign-out";
+    public static final String ACCOUNT_EMAIL_VERIFICATION = ACCOUNT_ME + "/email-verification";
+    public static final String ACCOUNT_PASSWORD_RESET_REQUESTS = ACCOUNT + "/password-reset-requests";
     public static final String ACCOUNT_TRAVEL_PROFILE = ACCOUNT_ME + "/travel-profile";
 
     public static final String TRIP = APP_V1 + "/trip";
