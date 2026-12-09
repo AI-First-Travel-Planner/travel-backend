@@ -1,7 +1,7 @@
 # 2026-12-09 — TASK-033 tính lại chặng khi sửa tay
 
 ## Quyết định
-- Ghi nhận: Bình chốt làm tính lại chặng khi sửa tay ("làm đi") → `PUT …/activities` tính lại chặng nội thành của ngày bị sửa, thay hành vi FR-T030-10 (chỉ bỏ). Không treo luật nào.
+- Ghi nhận: Bình chốt làm tính lại chặng khi sửa tay → `PUT …/activities` tính lại chặng nội thành của ngày bị sửa, thay hành vi FR-T030-10 (chỉ bỏ). Không treo luật nào.
 - Test `ItineraryEditLegsIT` của TASK-030 TC-12 (`tc12_putChangesDay1_…`) kỳ vọng ngày 1 chỉ còn chặng `intercity`. Hành vi này bị thay bởi phiếu TASK-033 đã ký (FR-T033-1 → 3), nên test được viết lại thành `task033_tc01_tc02_…`: ngày 1 có chặng `intracity` mới, ngày 2 giữ nguyên id chặng. Người duyệt PR xác nhận.
 - Gọi tuyến ngoài giao dịch: giao dịch lưu commit trước, tính chặng không giữ khoá, giao dịch thứ hai ghi khi `version` chưa đổi. Ghi chặng không tăng `version`.
 
