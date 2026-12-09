@@ -62,17 +62,21 @@ public class ItineraryLegEntity implements Persistable<UUID> {
     @Column(name = "route_status", nullable = false)
     private String routeStatus;
 
+    /** Đường vẽ {@code polyline5} cùng kết quả tuyến với phút, mét (V14, TASK-032); {@code null} khi không có. */
+    @Column(name = "encoded_polyline")
+    private String encodedPolyline;
+
     @Transient
     private boolean isNew;
 
     protected ItineraryLegEntity() {
     }
 
-    /** Giá trị một chặng theo field {@code Leg} §3.6. */
+    /** Giá trị một chặng theo field {@code Leg} §3.6, kèm đường vẽ cho bản đồ ({@code route-api.md} §2.1). */
     public record Values(UUID id, String scope, UUID fromActivityId, UUID toActivityId, UUID fromDestinationId,
                          UUID toDestinationId, String transportMode, Integer durationMinutes, Integer distanceMeters,
                          Long costVnd, String source, boolean estimate, Instant sourceUpdatedAt,
-                         String routeStatus) {
+                         String routeStatus, String encodedPolyline) {
     }
 
     public static ItineraryLegEntity of(UUID dayId, Values v) {
@@ -92,6 +96,7 @@ public class ItineraryLegEntity implements Persistable<UUID> {
         e.estimate = v.estimate();
         e.sourceUpdatedAt = v.sourceUpdatedAt();
         e.routeStatus = v.routeStatus();
+        e.encodedPolyline = v.encodedPolyline();
         e.isNew = true;
         return e;
     }
@@ -102,7 +107,8 @@ public class ItineraryLegEntity implements Persistable<UUID> {
 
     public Values values() {
         return new Values(id, scope, fromActivityId, toActivityId, fromDestinationId, toDestinationId, transportMode,
-                durationMinutes, distanceMeters, costVnd, source, estimate, sourceUpdatedAt, routeStatus);
+                durationMinutes, distanceMeters, costVnd, source, estimate, sourceUpdatedAt, routeStatus,
+                encodedPolyline);
     }
 
     @PostLoad

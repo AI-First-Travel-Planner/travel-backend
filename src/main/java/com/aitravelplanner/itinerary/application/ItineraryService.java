@@ -150,7 +150,7 @@ public class ItineraryService {
                         l.transportMode(), intOf(l.duration() == null ? null : l.duration().minutes()),
                         intOf(l.distance() == null ? null : l.distance().meters()),
                         l.cost() == null ? null : l.cost().amountVnd(), l.source().name(), l.source().isEstimate(),
-                        l.source().updatedAt(), l.routeStatus())));
+                        l.source().updatedAt(), l.routeStatus(), l.encodedPolyline())));
             }
         }
         days.saveAllAndFlush(dayRows);

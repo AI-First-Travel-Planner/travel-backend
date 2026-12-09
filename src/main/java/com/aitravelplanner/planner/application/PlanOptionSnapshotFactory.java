@@ -28,6 +28,9 @@ import java.util.UUID;
 @Component
 public class PlanOptionSnapshotFactory {
 
+    /** Khoá đường vẽ của chặng nội thành trong bản chụp — chỉ dùng nội bộ (TASK-032 FR-T032-2). */
+    public static final String ENCODED_POLYLINE = "encodedPolyline";
+
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
     private final ObjectMapper json;
@@ -165,6 +168,8 @@ public class PlanOptionSnapshotFactory {
             source.put("updatedAt", l.sourceUpdatedAt() == null ? null : l.sourceUpdatedAt().toString());
             leg.put("source", source);
             leg.put("routeStatus", l.routeAvailable() ? "available" : "unavailable");
+            // Khoá nội bộ: đi tới itinerary_leg khi chọn phương án, bỏ khỏi danh sách phương án (TASK-032 FR-T032-2).
+            leg.put(ENCODED_POLYLINE, l.routeAvailable() ? l.encodedPolyline() : null);
             out.add(leg);
         }
         return out;

@@ -208,7 +208,11 @@ public enum ErrorCode {
             "Not enough place data for this destination yet."),
     PLANNER_INTERNAL_ERROR(HttpStatus.OK,
             "Có lỗi khi tạo lịch trình, vui lòng thử lại.",
-            "Something went wrong, please retry.");
+            "Something went wrong, please retry."),
+    // TASK-032 (route-api.md v0.1 §4)
+    ROUTING_DATE_NOT_IN_ITINERARY(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Ngày này không có trong lịch trình.",
+            "This date is not in the itinerary.");
 
     private final HttpStatus status;
     private final String messageVi;
