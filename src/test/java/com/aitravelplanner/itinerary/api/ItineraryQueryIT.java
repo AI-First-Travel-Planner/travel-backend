@@ -100,8 +100,8 @@ class ItineraryQueryIT {
                 .isEqualTo(ItineraryTestSupport.start().plusDays(1).toString());
         Map<String, Object> cost = JsonPath.read(json, "$.data.costEstimate");
         assertThat(cost.keySet()).containsExactlyInAnyOrder("isEstimate", "totalVnd", "budgetVnd", "isOverBudget",
-                "overBudgetVnd", "isIncomplete", "notIncluded", "travelerCountUsed", "isTravelerCountAssumed",
-                "categories", "calculatedAt");
+                "overBudgetVnd", "isIncomplete", "excludesIntercityTransport", "notIncluded", "travelerCountUsed",
+                "isTravelerCountAssumed", "categories", "calculatedAt");
         assertThat(category(json, "attraction_tickets").get("amountVnd")).isEqualTo(340000);
         assertThat((Integer) JsonPath.read(json, "$.data.costEstimate.budgetVnd")).isEqualTo(9000000);
     }
@@ -195,5 +195,43 @@ class ItineraryQueryIT {
         assertThat(count(jdbc, "SELECT count(*) FROM itinerary WHERE trip_id = ?", UUID.fromString(s.tripId())))
                 .isZero();
         assertThat(count(jdbc, "SELECT count(*) FROM itinerary_day")).isZero();
+    }
+
+    /** TASK-038 TC-07: lịch trình một điểm đến, không có chặng liên tỉnh ⇒ cờ {@code false}. */
+    @Test
+    void task038_tc07_noIntercityLeg_flagFalse() throws Exception {
+        Saved s = saved();
+
+        String json = send(getItinerary(s.tripId(), TOKEN_USER_A)).getContentAsString();
+
+        assertThat((Boolean) JsonPath.read(json, "$.data.costEstimate.excludesIntercityTransport")).isFalse();
+    }
+
+    /**
+     * TASK-038 TC-06: lịch trình có chặng liên tỉnh chưa có tiền ⇒ cờ {@code true}, {@code isIncomplete = true}; tổng,
+     * vượt ngân sách, "chưa gồm" như trước khi có chặng.
+     */
+    @Test
+    void task038_tc06_unpricedIntercityLeg_flagTrue_totalsUnchanged() throws Exception {
+        Saved s = saved();
+        String before = send(getItinerary(s.tripId(), TOKEN_USER_A)).getContentAsString();
+        UUID dayId = jdbc.queryForObject("SELECT id FROM itinerary_day WHERE day_index = 2", UUID.class);
+        UUID destination = jdbc.queryForObject("SELECT destination_id FROM itinerary_day WHERE id = ?", UUID.class,
+                dayId);
+        jdbc.update("""
+                INSERT INTO itinerary_leg (id, day_id, scope, from_destination_id, to_destination_id, transport_mode,
+                    duration_minutes, distance_meters, cost_vnd, source, is_estimate, route_status)
+                VALUES (?, ?, 'intercity', ?, ?, 'plane', 80, 630000, NULL, 'Vietnam Airlines', true, 'unavailable')""",
+                UUID.randomUUID(), dayId, destination, destination);
+
+        String json = send(getItinerary(s.tripId(), TOKEN_USER_A)).getContentAsString();
+
+        assertThat((Boolean) JsonPath.read(json, "$.data.costEstimate.excludesIntercityTransport")).isTrue();
+        assertThat((Boolean) JsonPath.read(json, "$.data.costEstimate.isIncomplete")).isTrue();
+        for (String field : List.of("totalVnd", "overBudgetVnd", "isOverBudget", "notIncluded", "categories")) {
+            Object was = JsonPath.read(before, "$.data.costEstimate." + field);
+            Object now = JsonPath.read(json, "$.data.costEstimate." + field);
+            assertThat(now).as(field).isEqualTo(was);
+        }
     }
 }
