@@ -19,7 +19,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false
 
   # Schema do Flyway quản lý, chỉ đi tiến (ADR-E02 Decision 2); Hibernate chỉ validate
   flyway:
