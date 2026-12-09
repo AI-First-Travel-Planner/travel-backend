@@ -108,11 +108,27 @@ public class PlanOptionService {
         out.put("rank", e.getRank());
         out.put("kind", e.getKind());
         try {
-            out.putAll(json.readValue(e.getSnapshot(), MAP));
+            out.putAll(withoutLegPolylines(json.readValue(e.getSnapshot(), MAP)));
         } catch (JsonProcessingException ex) {
             throw new IllegalStateException("corrupt plan option snapshot " + e.getId(), ex);
         }
         out.put("createdAt", e.getCreatedAt());
         return out;
+    }
+
+    /** Bỏ đường vẽ khỏi chặng: contract {@code Leg} không có field này (TASK-032 FR-T032-2). */
+    private static Map<String, Object> withoutLegPolylines(Map<String, Object> snapshot) {
+        if (snapshot.get("days") instanceof List<?> days) {
+            for (Object day : days) {
+                if (day instanceof Map<?, ?> d && d.get("legs") instanceof List<?> legs) {
+                    for (Object leg : legs) {
+                        if (leg instanceof Map<?, ?> l) {
+                            l.remove(PlanOptionSnapshotFactory.ENCODED_POLYLINE);
+                        }
+                    }
+                }
+            }
+        }
+        return snapshot;
     }
 }

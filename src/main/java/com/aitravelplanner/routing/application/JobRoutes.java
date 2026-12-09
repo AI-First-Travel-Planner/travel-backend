@@ -43,7 +43,11 @@ public final class JobRoutes {
 
     private final RouteService routes;
     private final TransportMode fixedMode;
-    private final Map<List<UUID>, Leg> memo = new HashMap<>();
+    /** Chặng kèm đường vẽ của chính kết quả tuyến đã cho phút, mét (TASK-032 FR-T032-1). */
+    private record Resolved(Leg leg, String polyline5) {
+    }
+
+    private final Map<List<UUID>, Resolved> memo = new HashMap<>();
     private final Set<String> downSources = new HashSet<>();
     private int calls;
 
@@ -53,13 +57,19 @@ public final class JobRoutes {
     }
 
     public Leg leg(Place from, Place to) {
-        List<UUID> key = List.of(from.id(), to.id());
-        Leg known = memo.get(key);
-        if (known == null) {
-            known = resolve(from, to);
-            memo.put(key, known);
-        }
-        return known;
+        return resolved(from, to).leg();
+    }
+
+    /**
+     * Đường vẽ {@code polyline5} của chặng {@link #leg}: cùng kết quả tuyến với phút, mét; {@code null} khi chặng
+     * không có tuyến (ước lượng, lỗi, thiếu toạ độ, cùng địa điểm) — TASK-032 FR-T032-1.
+     */
+    public String polyline(Place from, Place to) {
+        return resolved(from, to).polyline5();
+    }
+
+    private Resolved resolved(Place from, Place to) {
+        return memo.computeIfAbsent(List.of(from.id(), to.id()), k -> resolve(from, to));
     }
 
     /** Số lần gọi {@link RouteService#route} (để log). */
@@ -67,13 +77,13 @@ public final class JobRoutes {
         return calls;
     }
 
-    private Leg resolve(Place from, Place to) {
+    private Resolved resolve(Place from, Place to) {
         TransportMode fallback = fixedMode != null ? fixedMode : TransportMode.TAXI_RIDE_HAILING;
         if (from.id().equals(to.id())) {
-            return new Leg(fixedMode != null ? fixedMode : TransportMode.WALKING, 0, 0, true);
+            return new Resolved(new Leg(fixedMode != null ? fixedMode : TransportMode.WALKING, 0, 0, true), null);
         }
         if (from.coordinates() == null || to.coordinates() == null) {
-            return new Leg(fallback, null, null, false);
+            return new Resolved(new Leg(fallback, null, null, false), null);
         }
         if (fixedMode != null) {
             RouteProfile profile = profileOf(fixedMode);
@@ -86,11 +96,12 @@ public final class JobRoutes {
         return toLeg(TransportMode.TAXI_RIDE_HAILING, call(from, to, RouteProfile.AUTO), RouteProfile.AUTO);
     }
 
-    private Leg toLeg(TransportMode mode, RouteResult r, RouteProfile profile) {
+    private Resolved toLeg(TransportMode mode, RouteResult r, RouteProfile profile) {
         if (r == null || !r.hasDuration()) {
-            return new Leg(mode, null, null, false);
+            return new Resolved(new Leg(mode, null, null, false), null);
         }
-        return new Leg(mode, routes.minutes(r.seconds(), profile), r.meters(), r.isAvailable());
+        return new Resolved(new Leg(mode, routes.minutes(r.seconds(), profile), r.meters(), r.isAvailable()),
+                r.isAvailable() ? r.polyline5() : null);
     }
 
     /** {@code null} khi dịch vụ lỗi (lần này hoặc trước đó trong job). */

@@ -36,7 +36,7 @@ record SelectedOption(String timezone, List<Day> days, JsonNode unscheduledSugge
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Leg(UUID id, String scope, UUID fromActivityId, UUID toActivityId, UUID fromDestinationId,
                UUID toDestinationId, String transportMode, Measure duration, Measure distance, Measure cost,
-               Source source, String routeStatus) {
+               Source source, String routeStatus, String encodedPolyline) {
     }
 
     /** {@code { minutes | meters | amountVnd, status }} — giá trị {@code null} khi {@code unknown}. */

@@ -112,6 +112,42 @@ class PlanPipelineRoutingTest {
         }
     }
 
+    /** TASK-032 TC-02: chặng có tuyến mang đường vẽ của chính kết quả tuyến vào bản chụp; chặng không có ⇒ {@code null}. */
+    @Test
+    void task032_tc02_snapshotLegsCarryPolylineOfSameResult() throws Exception {
+        RouteService routes = RoutingFakes.service(new MockRouteProvider());
+        PlanningInput in = motorbike(input(9_000_000L, 2, DA_NANG));
+        GeneratedOption option = new PlanPipeline(placeService(), new MockPlannerModel(), routes, 15)
+                .run(in, s -> { }, ids()).options().get(0);
+        Map<UUID, com.aitravelplanner.place.domain.Place> places = placeService().placesOf(DA_NANG).stream()
+                .collect(Collectors.toMap(com.aitravelplanner.place.domain.Place::id, p -> p));
+
+        JsonNode root = JSON.readTree(new PlanOptionSnapshotFactory(JSON).toJson(option, in, places));
+
+        List<JsonNode> legs = new java.util.ArrayList<>();
+        root.get("days").forEach(d -> d.get("legs").forEach(legs::add));
+        assertThat(legs).isNotEmpty().allSatisfy(l -> assertThat(l.has("encodedPolyline")).isTrue());
+        assertThat(legs).anySatisfy(l -> {
+            assertThat(l.get("routeStatus").asText()).isEqualTo("available");
+            assertThat(l.get("encodedPolyline").asText()).isNotBlank();
+        });
+        assertThat(legs).filteredOn(l -> l.get("routeStatus").asText().equals("unavailable"))
+                .allSatisfy(l -> assertThat(l.get("encodedPolyline").isNull()).isTrue());
+        List<IntracityLeg> domain = option.intracityLegs().stream().flatMap(List::stream).toList();
+        assertThat(domain).filteredOn(l -> l.distanceMeters() != null && l.distanceMeters() > 0 && l.routeAvailable())
+                .isNotEmpty().allSatisfy(l -> assertThat(l.encodedPolyline()).isNotBlank());
+    }
+
+    @Test
+    void task032_tc02_providerDown_noPolyline() {
+        RoutingFakes.CountingProvider down = new RoutingFakes.CountingProvider(p -> (RouteResult) null);
+        PipelineResult r = new PlanPipeline(placeService(), new MockPlannerModel(), RoutingFakes.service(down), 15)
+                .run(motorbike(input(9_000_000L, 2, DA_NANG)), s -> { }, ids());
+
+        assertThat(r.options().stream().flatMap(o -> o.intracityLegs().stream()).flatMap(List::stream).toList())
+                .isNotEmpty().allSatisfy(l -> assertThat(l.encodedPolyline()).isNull());
+    }
+
     @Test
     void tc11_providerDown_allLegsUnavailable_oneCall_optionsStillCreated() {
         RoutingFakes.CountingProvider down = new RoutingFakes.CountingProvider(p -> (RouteResult) null);

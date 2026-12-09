@@ -215,7 +215,8 @@ public class PlanPipeline {
                 JobRoutes.Leg leg = jobRoutes.leg(candidates.get(a.place().id()), candidates.get(b.place().id()));
                 RouteProfile profile = JobRoutes.profileOf(leg.mode());
                 legs.add(new IntracityLeg(a.id(), b.id(), leg.mode(), leg.minutes(), leg.meters(), leg.available(),
-                        routes.sourceName(profile), routes.sourceUpdatedAt(profile)));
+                        routes.sourceName(profile), routes.sourceUpdatedAt(profile),
+                        jobRoutes.polyline(candidates.get(a.place().id()), candidates.get(b.place().id()))));
             }
             out.add(legs);
         }
