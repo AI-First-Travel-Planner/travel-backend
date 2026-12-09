@@ -30,6 +30,7 @@ import com.aitravelplanner.planner.domain.ScheduledPlan;
 import com.aitravelplanner.planner.domain.SchedulablePlace;
 import com.aitravelplanner.planner.domain.StayChoices;
 import com.aitravelplanner.planner.domain.TripFrame;
+import com.aitravelplanner.routing.application.IntercityLegLookup;
 import com.aitravelplanner.routing.application.JobRoutes;
 import com.aitravelplanner.routing.application.RouteService;
 import org.slf4j.Logger;
@@ -70,6 +71,7 @@ public class PlanPipeline {
     private final PlannerModel model;
     /** {@code null} ⇒ không tính chặng nội thành (test của các task trước TASK-030). */
     private final RouteService routes;
+    private IntercityLegLookup intercityLegs;
     private final int unknownLegBufferMinutes;
     private final long retryDelayMillis;
     private final Sleeper sleeper;
@@ -91,6 +93,12 @@ public class PlanPipeline {
                         @Value("${app.planner.unknown-leg-buffer-minutes:15}") int unknownLegBufferMinutes,
                         @Value("${app.planner.ai-retry-delay-ms:2000}") long retryDelayMillis) {
         this(places, model, routes, unknownLegBufferMinutes, retryDelayMillis, Thread::sleep);
+    }
+
+    /** Bảng chặng liên tỉnh (TASK-036); không có ⇒ chặng liên tỉnh chưa xác định như TASK-012. */
+    @Autowired(required = false)
+    public void setIntercityLegs(IntercityLegLookup intercityLegs) {
+        this.intercityLegs = intercityLegs;
     }
 
     PlanPipeline(PlaceService places, PlannerModel model, int unknownLegBufferMinutes, long retryDelayMillis,
@@ -151,6 +159,7 @@ public class PlanPipeline {
             Place to = candidates.get(b.id());
             return from == null || to == null ? null : jobRoutes.leg(from, to).minutes();
         };
+        Map<IntercityLegLookup.Pair, IntercityLegLookup.Leg> intercity = intercityLegs(input, dayDestinations);
         List<RejectedPlace> rejected = new ArrayList<>();
         List<Evaluated> valid = new ArrayList<>();
         Set<List<DayChoice>> seen = new HashSet<>();
@@ -160,7 +169,8 @@ public class PlanPipeline {
             if (!seen.add(days)) {
                 continue; // phương án AI trùng hệt ⇒ giữ một (BRULE-ATP-10)
             }
-            List<DaySelection> selections = selections(days, dayDestinations, candidates, retainedPlaceIds, rejected);
+            List<DaySelection> selections = selections(days, dayDestinations, candidates, retainedPlaceIds, rejected,
+                    input.intercityTransport(), intercity);
             ScheduledPlan plan = scheduler.schedule(frame, selections, unknownLegBufferMinutes, activityIds,
                     retainedActivities(input, candidates, activityIds), legTimes);
             if (!seenPlans.add(scheduleKey(plan))) {
@@ -395,9 +405,20 @@ public class PlanPipeline {
      * Lọc ID lạ theo điểm đến của từng ngày (AC-BE-22.2), địa điểm trùng hoạt động giữ lại (TASK-023 FR-T023-3) và dựng
      * đầu vào bộ xếp giờ.
      */
+    /** Dòng bảng chặng liên tỉnh cho phương tiện của chuyến đi; một truy vấn mỗi job (TASK-036 §6). */
+    private Map<IntercityLegLookup.Pair, IntercityLegLookup.Leg> intercityLegs(PlanningInput input,
+                                                                             List<UUID> dayDestinations) {
+        if (intercityLegs == null || input.intercityTransport() == null) {
+            return Map.of();
+        }
+        return intercityLegs.find(input.intercityTransport(), new java.util.LinkedHashSet<>(dayDestinations));
+    }
+
     private static List<DaySelection> selections(List<DayChoice> days, List<UUID> dayDestinations,
                                                  Map<UUID, Place> candidates, Set<UUID> retainedPlaceIds,
-                                                 List<RejectedPlace> rejected) {
+                                                 List<RejectedPlace> rejected,
+                                                 com.aitravelplanner.common.domain.TransportMode intercityTransport,
+                                                 Map<IntercityLegLookup.Pair, IntercityLegLookup.Leg> intercity) {
         List<DaySelection> out = new ArrayList<>();
         for (DayChoice day : days) {
             UUID destination = dayDestinations.get(day.dayIndex() - 1);
@@ -421,7 +442,13 @@ public class PlanPipeline {
             DaySelection.IntercityLeg leg = null;
             int i = day.dayIndex() - 1;
             if (i > 0 && !dayDestinations.get(i - 1).equals(destination)) {
-                leg = new DaySelection.IntercityLeg(dayDestinations.get(i - 1), destination, null);
+                UUID from = dayDestinations.get(i - 1);
+                IntercityLegLookup.Leg row = intercity.get(new IntercityLegLookup.Pair(from, destination));
+                // Thiếu dòng ⇒ giữ phương tiện đã chọn, thời lượng chưa xác định; không thay phương tiện (S17).
+                leg = row == null
+                        ? new DaySelection.IntercityLeg(from, destination, intercityTransport, null, null, null, null)
+                        : new DaySelection.IntercityLeg(from, destination, intercityTransport, row.durationMinutes(),
+                        row.distanceMeters(), row.sourceName(), row.updatedAt());
             }
             out.add(new DaySelection(destination, kept, Map.of(), leg));
         }

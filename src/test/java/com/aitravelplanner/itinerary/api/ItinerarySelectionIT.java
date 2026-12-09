@@ -181,6 +181,64 @@ class ItinerarySelectionIT {
                 .isEqualTo(JsonPath.read(options, "$.data[0].days[*].isIntercityTravelDay"));
     }
 
+    /** TASK-036 TC-07: chuyến đi chọn máy bay, bảng có ĐN → Hội An ⇒ chặng liên tỉnh của lịch trình mang số liệu bảng. */
+    @Test
+    void realJob_intercityTransport_legReadsIntercityTable() throws Exception {
+        jdbc.update("DELETE FROM intercity_leg");
+        try {
+            jdbc.update("""
+                    INSERT INTO intercity_leg (from_destination_id, to_destination_id, transport_mode, duration_minutes,
+                                               distance_meters, source_name, updated_at)
+                    VALUES (?, '01900000-0000-7000-8000-000000000003', 'plane', 45, 30000, 'Danang Hoian Trips',
+                            '2026-12-08T17:00:00Z')""", UUID.fromString(ItineraryTestSupport.DA_NANG));
+            String start = ItineraryTestSupport.start().toString();
+            String end = ItineraryTestSupport.start().plusDays(2).toString();
+            String tripJson = "{\"destinationIds\":[\"" + ItineraryTestSupport.DA_NANG
+                    + "\",\"01900000-0000-7000-8000-000000000003\"],\"startDate\":\"" + start
+                    + "\",\"endDate\":\"" + end
+                    + "\",\"budgetVnd\":9000000,\"travelerCount\":2,\"intercityTransport\":\"plane\"}";
+            String trip = mvc.perform(authed(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                                    .post(ApiPaths.TRIP_TRIPS), TOKEN_USER_A)
+                            .header(IdempotencyInterceptor.HEADER, UUID.randomUUID().toString())
+                            .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content(tripJson))
+                    .andReturn().getResponse().getContentAsString();
+            String tripId = JsonPath.read(trip, "$.data.id");
+            String job = mvc.perform(authed(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                                    .post(ApiPaths.PLANNER_TRIP_PLAN_JOBS, tripId), TOKEN_USER_A)
+                            .header(IdempotencyInterceptor.HEADER, UUID.randomUUID().toString())
+                            .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content("{}"))
+                    .andReturn().getResponse().getContentAsString();
+            String jobId = JsonPath.read(job, "$.data.id");
+            long deadline = System.currentTimeMillis() + 20_000;
+            String status;
+            do {
+                Thread.sleep(100);
+                status = JsonPath.read(send(authed(get(ApiPaths.PLANNER_PLAN_JOB_BY_ID, jobId), TOKEN_USER_A))
+                        .getContentAsString(), "$.data.status");
+            } while ((status.equals("queued") || status.equals("running")) && System.currentTimeMillis() < deadline);
+            assertThat(status).isEqualTo("succeeded");
+            String options = send(authed(get(ApiPaths.PLANNER_PLAN_JOB_OPTIONS, jobId), TOKEN_USER_A))
+                    .getContentAsString();
+            String optionId = JsonPath.read(options, "$.data[0].id");
+
+            MockHttpServletResponse r = send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), jobId,
+                    optionId));
+
+            assertThat(r.getStatus()).isEqualTo(201);
+            String json = r.getContentAsString();
+            assertThat((List<String>) JsonPath.read(json, "$.data.days[*].legs[?(@.scope == 'intercity')].transportMode"))
+                    .containsExactly("plane");
+            assertThat((List<Integer>) JsonPath.read(json,
+                    "$.data.days[*].legs[?(@.scope == 'intercity')].duration.minutes")).containsExactly(45);
+            assertThat((List<Integer>) JsonPath.read(json,
+                    "$.data.days[*].legs[?(@.scope == 'intercity')].distance.meters")).containsExactly(30000);
+            assertThat((List<String>) JsonPath.read(json,
+                    "$.data.days[*].legs[?(@.scope == 'intercity')].source.name")).containsExactly("Danang Hoian Trips");
+        } finally {
+            jdbc.update("DELETE FROM intercity_leg");
+        }
+    }
+
     @Test
     void tripWithoutItinerary_hasItineraryFalse() throws Exception {
         Fixture f = fixture(TOKEN_USER_A);

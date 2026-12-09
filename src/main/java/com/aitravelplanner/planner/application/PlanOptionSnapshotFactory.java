@@ -3,6 +3,7 @@ package com.aitravelplanner.planner.application;
 import com.aitravelplanner.costing.domain.CostEstimate;
 import com.aitravelplanner.place.api.dto.PlaceResponse;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.planner.domain.DaySelection;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.IntracityLeg;
 import com.aitravelplanner.planner.domain.PlanValidator;
@@ -30,6 +31,8 @@ public class PlanOptionSnapshotFactory {
 
     /** Khoá đường vẽ của chặng nội thành trong bản chụp — chỉ dùng nội bộ (TASK-032 FR-T032-2). */
     public static final String ENCODED_POLYLINE = "encodedPolyline";
+    /** Nguồn chặng liên tỉnh khi chuyến đi đã chọn phương tiện mà bảng không có dòng (TASK-036 §5). */
+    static final String NO_INTERCITY_DATA = "Chưa có dữ liệu chặng liên tỉnh";
 
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -141,8 +144,9 @@ public class PlanOptionSnapshotFactory {
     }
 
     /**
-     * Ngày liên tỉnh: một chặng {@code intercity} đứng đầu, phương tiện {@code null} (chưa đề xuất được — FR-BE-29),
-     * thời lượng/khoảng cách/chi phí {@code unknown} ({@code itinerary-api.md} v0.3 §3.6, TASK-012). Sau đó chặng nội
+     * Ngày liên tỉnh: một chặng {@code intercity} đứng đầu, phương tiện theo chuyến đi, thời lượng/khoảng cách/nguồn từ
+     * bảng chặng liên tỉnh, thiếu ⇒ {@code unknown}; chi phí {@code unknown} ({@code itinerary-api.md} v0.6 §3.6,
+     * TASK-012, TASK-036). Sau đó chặng nội
      * thành theo thứ tự hoạt động (TASK-030 FR-T030-8); chi phí chặng nội thành chưa tính.
      */
     private static List<Object> legs(ScheduledPlan.Day day, List<IntracityLeg> intracity) {
@@ -193,14 +197,16 @@ public class PlanOptionSnapshotFactory {
         leg.put("toActivityId", null);
         leg.put("fromDestinationId", day.intercityLeg().fromDestinationId());
         leg.put("toDestinationId", day.intercityLeg().toDestinationId());
-        leg.put("transportMode", null);
-        leg.put("duration", unknown("minutes"));
-        leg.put("distance", unknown("meters"));
-        leg.put("cost", unknown("amountVnd"));
+        DaySelection.IntercityLeg l = day.intercityLeg();
+        leg.put("transportMode", l.transportMode() == null ? null : l.transportMode().value());
+        leg.put("duration", l.hasData() ? measure("minutes", l.durationMinutes()) : unknown("minutes"));
+        leg.put("distance", l.hasData() ? measure("meters", l.distanceMeters()) : unknown("meters"));
+        leg.put("cost", unknown("amountVnd")); // CQ-IT-04
         Map<String, Object> source = new LinkedHashMap<>();
-        source.put("name", "Chưa có dữ liệu tuyến");
+        source.put("name", l.hasData() ? l.sourceName()
+                : l.transportMode() != null ? NO_INTERCITY_DATA : "Chưa có dữ liệu tuyến");
         source.put("isEstimate", true);
-        source.put("updatedAt", null);
+        source.put("updatedAt", l.hasData() && l.sourceUpdatedAt() != null ? l.sourceUpdatedAt().toString() : null);
         leg.put("source", source);
         leg.put("routeStatus", "unavailable");
         return leg;
