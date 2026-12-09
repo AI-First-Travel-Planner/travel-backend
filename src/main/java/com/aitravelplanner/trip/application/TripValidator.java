@@ -33,6 +33,9 @@ public final class TripValidator {
     static final int MAX_CALENDAR_DAYS = 14;
     static final int MIN_TRAVELERS = 1;
     static final int MAX_TRAVELERS = 20;
+    /** Phương tiện liên tỉnh (BRULE-ATP-32, trip-api.md v0.2 §3.2). */
+    static final Set<TransportMode> INTERCITY_TRANSPORT =
+            Set.of(TransportMode.PLANE, TransportMode.TRAIN, TransportMode.COACH, TransportMode.PRIVATE_CAR);
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("uuuu-MM-dd")
             .withResolverStyle(ResolverStyle.STRICT);
@@ -42,7 +45,15 @@ public final class TripValidator {
     /** Request ở dạng thô (chuỗi) để báo lỗi định dạng/enum tại đúng trường thay vì {@code 400}. */
     public record Input(List<String> destinationIds, String startDate, String endDate, Long budgetVnd,
                         String departureTime, String returnTime, Integer travelerCount, List<String> interests,
-                        String preferredTransport) {
+                        String preferredTransport, String intercityTransport) {
+
+        /** Chưa có phương tiện liên tỉnh (trước TASK-035). */
+        public Input(List<String> destinationIds, String startDate, String endDate, Long budgetVnd,
+                     String departureTime, String returnTime, Integer travelerCount, List<String> interests,
+                     String preferredTransport) {
+            this(destinationIds, startDate, endDate, budgetVnd, departureTime, returnTime, travelerCount, interests,
+                    preferredTransport, null);
+        }
 
         @Override
         public String toString() {
@@ -137,11 +148,22 @@ public final class TripValidator {
             }
         }
 
+        TransportMode intercity = null;
+        if (in.intercityTransport() != null) {
+            Optional<TransportMode> parsed = TransportMode.parse(in.intercityTransport())
+                    .filter(INTERCITY_TRANSPORT::contains);
+            if (parsed.isEmpty()) {
+                errors.add(error("intercityTransport", ErrorCode.TRIP_ENUM_INVALID));
+            } else {
+                intercity = parsed.get();
+            }
+        }
+
         if (!errors.isEmpty()) {
             return new Invalid(List.copyOf(errors));
         }
         return new Valid(new Trip.Draft(destinations, start, end, budget, departure, ret, travelers, interests,
-                transport));
+                transport, intercity));
     }
 
     /**

@@ -81,6 +81,9 @@ public class TripEntity implements Persistable<UUID> {
     @Column(name = "preferred_transport", length = 32)
     private String preferredTransport;
 
+    @Column(name = "intercity_transport", length = 32)
+    private String intercityTransport;
+
     @Column(nullable = false, length = 64)
     private String timezone;
 
@@ -123,6 +126,7 @@ public class TripEntity implements Persistable<UUID> {
         e.interests = draft.interests() == null ? null
                 : draft.interests().stream().map(Interest::value).toArray(String[]::new);
         e.preferredTransport = draft.preferredTransport() == null ? null : draft.preferredTransport().value();
+        e.intercityTransport = draft.intercityTransport() == null ? null : draft.intercityTransport().value();
         e.timezone = timezone;
         e.itineraryMismatch = false;
         e.itineraryMismatchReasons = new String[0];
@@ -151,6 +155,7 @@ public class TripEntity implements Persistable<UUID> {
         interests = draft.interests() == null ? null
                 : draft.interests().stream().map(Interest::value).toArray(String[]::new);
         preferredTransport = draft.preferredTransport() == null ? null : draft.preferredTransport().value();
+        intercityTransport = draft.intercityTransport() == null ? null : draft.intercityTransport().value();
         itineraryMismatch = mismatch.mismatch();
         itineraryMismatchReasons = mismatch.reasons().toArray(String[]::new);
         updatedAt = now;
@@ -177,6 +182,7 @@ public class TripEntity implements Persistable<UUID> {
                 departureTime, returnTime, travelerCount,
                 interests == null ? null : parseAll(interests, v -> Interest.parse(v).orElseThrow()),
                 preferredTransport == null ? null : TransportMode.parse(preferredTransport).orElseThrow(),
+                intercityTransport == null ? null : TransportMode.parse(intercityTransport).orElseThrow(),
                 itineraryMismatch, List.of(itineraryMismatchReasons), createdAt, updatedAt);
     }
 

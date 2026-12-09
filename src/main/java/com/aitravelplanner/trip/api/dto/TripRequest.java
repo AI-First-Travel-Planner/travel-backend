@@ -23,11 +23,12 @@ public record TripRequest(@JsonDeserialize(contentUsing = StrictString.class) Li
                           @JsonDeserialize(using = StrictString.class) String returnTime,
                           @JsonDeserialize(using = StrictInteger.class) Integer travelerCount,
                           @JsonDeserialize(contentUsing = StrictString.class) List<String> interests,
-                          @JsonDeserialize(using = StrictString.class) String preferredTransport) {
+                          @JsonDeserialize(using = StrictString.class) String preferredTransport,
+                          @JsonDeserialize(using = StrictString.class) String intercityTransport) {
 
     public TripValidator.Input toInput() {
         return new TripValidator.Input(destinationIds, startDate, endDate, budgetVnd, departureTime, returnTime,
-                travelerCount, interests, preferredTransport);
+                travelerCount, interests, preferredTransport, intercityTransport);
     }
 
     @Override

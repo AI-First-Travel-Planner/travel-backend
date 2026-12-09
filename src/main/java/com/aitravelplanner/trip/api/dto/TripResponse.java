@@ -20,7 +20,7 @@ import java.util.UUID;
 public record TripResponse(UUID id, int version, List<Stop> destinations, LocalDate startDate, LocalDate endDate,
                            int calendarDays, String timezone, long budgetVnd, String departureTime,
                            String returnTime, Integer travelerCount, List<Interest> interests,
-                           TransportMode preferredTransport, boolean hasItinerary, boolean itineraryMismatch,
+                           TransportMode preferredTransport, TransportMode intercityTransport, boolean hasItinerary, boolean itineraryMismatch,
                            List<String> itineraryMismatchReasons, PlanningSummary planning, Instant createdAt,
                            Instant updatedAt) {
 
@@ -47,7 +47,7 @@ public record TripResponse(UUID id, int version, List<Stop> destinations, LocalD
                 t.destinations().stream().map(s -> new Stop(s.destinationId(), s.name(), s.order())).toList(),
                 t.startDate(), t.endDate(), t.calendarDays(), t.timezone(), t.budgetVnd(),
                 time(t.departureTime()), time(t.returnTime()), t.travelerCount(), t.interests(),
-                t.preferredTransport(), hasItinerary, t.itineraryMismatch(), t.itineraryMismatchReasons(),
+                t.preferredTransport(), t.intercityTransport(), hasItinerary, t.itineraryMismatch(), t.itineraryMismatchReasons(),
                 PlanningSummary.of(planning),
                 t.createdAt(), t.updatedAt());
     }

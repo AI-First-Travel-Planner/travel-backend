@@ -14,6 +14,7 @@
 | Migration tạo / áp / trạng thái | tạo: thêm `src/main/resources/db/migration/V{n}__{mô_tả}.sql` (forward-only) · áp: tự chạy khi `bootRun` và khi test (`spring.flyway.enabled: true`) · trạng thái: `<điền>` (chưa cấu hình plugin Flyway cho Gradle) |
 | Chạy eval AI | `<điền>` (rule 07; thư mục `evals/` chưa có) |
 | Dữ liệu địa điểm: kiểm · nạp | `./gradlew bootRun --args="--app.places.command=validate --app.places.file=data/places/<code>.json --server.port=0"` · thay `validate` bằng `load` để ghi (TASK-020; chỉ chạy `load` lúc máy chủ không có người dùng) |
+| Bảng chặng liên tỉnh: kiểm · nạp | `./gradlew bootRun --args="--app.intercity.command=validate --app.intercity.file=data/intercity/intercity-legs.json --server.port=0"` · thay `validate` bằng `load` để ghi; dòng ô tô chỉ tính khi `INTEGRATION_ROUTES` khác `mock` (TASK-035) |
 | Build image · chạy thử container | `docker build -t travel-backend .` · `docker run --rm -p 8080:8080 --env-file .env -e POSTGRES_HOST=host.docker.internal travel-backend` (khoá Firebase qua `FIREBASE_SERVICE_ACCOUNT_B64`) |
 | Deploy staging | merge vào `main` ⇒ Railway tự build, deploy khi `/healthz` 200 · về bản cũ: Redeploy trong Railway (`docs/deploy/staging-railway.md`) |
 | Kiểm staging | `npx newman run postman/travel-backend.postman_collection.json -e postman/staging.postman_environment.json --env-var token=<ID token>` |

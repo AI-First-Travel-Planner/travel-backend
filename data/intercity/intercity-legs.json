@@ -1,0 +1,628 @@
+{
+  "checkedOn": "2026-12-09",
+  "representativePoints": [
+    {
+      "destination": "ha_noi",
+      "name": "Nhà hát Lớn",
+      "lat": 21.024192,
+      "lng": 105.857825
+    },
+    {
+      "destination": "da_nang",
+      "name": "Bảo tàng Đà Nẵng",
+      "lat": 16.0752977,
+      "lng": 108.2235705
+    },
+    {
+      "destination": "hoi_an",
+      "name": "Bảo tàng Hội An",
+      "lat": 15.8801527,
+      "lng": 108.3295114
+    },
+    {
+      "destination": "da_lat",
+      "name": "Quảng trường Lâm Viên",
+      "lat": 11.9386671,
+      "lng": 108.4422101
+    },
+    {
+      "destination": "tp_hcm",
+      "name": "Chợ Bến Thành",
+      "lat": 10.7728018,
+      "lng": 106.6973514
+    },
+    {
+      "destination": "vung_tau",
+      "name": "Công viên Bãi Trước",
+      "lat": 10.3416835,
+      "lng": 107.0740903
+    }
+  ],
+  "legs": [
+    {
+      "from": "ha_noi",
+      "to": "da_nang",
+      "mode": "coach",
+      "durationMinutes": 852,
+      "sourceName": "Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-tu-ha-noi-di-da-nang-124t1151.html",
+      "note": "Mốc 14,2 giờ trên danh sách tuyến."
+    },
+    {
+      "from": "ha_noi",
+      "to": "hoi_an",
+      "mode": "coach",
+      "durationMinutes": 924,
+      "sourceName": "Tân Kim Chi · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-tu-ha-noi-di-hoi-an-quang-nam-124t25221.html",
+      "note": "Mốc 15,4 giờ của tuyến nhà xe."
+    },
+    {
+      "from": "ha_noi",
+      "to": "da_lat",
+      "mode": "coach",
+      "durationMinutes": 1920,
+      "sourceName": "Lâm Đồng Tours · Ngọc Hùng Văn Nhân",
+      "sourceUrl": "https://lamdongtours.com/ve/loai-ve/xe-di-da-lat/nha-xe-ha-noi-di-da-lat/",
+      "note": "Mốc 32 giờ của nhà xe. Cần xác nhận giờ theo ngày khởi hành."
+    },
+    {
+      "from": "ha_noi",
+      "to": "tp_hcm",
+      "mode": "coach",
+      "durationMinutes": 2280,
+      "sourceName": "Vexere",
+      "sourceUrl": "https://vexere.com/vn/di-chuyen/ha-noi-di-ho-chi-minh.24.29.vi",
+      "note": "Thời lượng xe khách tham khảo 38 giờ."
+    },
+    {
+      "from": "ha_noi",
+      "to": "vung_tau",
+      "mode": "coach",
+      "durationMinutes": 2115,
+      "sourceName": "Ngọc Phát · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-ngoc-phat-tu-ha-noi-di-vung-tau-ba-ria-vung-tau-124t2131-12681.html",
+      "note": "Mẫu Bến Nước Ngầm 17:00 → Bến xe Vũng Tàu 04:15 sau hai ngày."
+    },
+    {
+      "from": "da_nang",
+      "to": "ha_noi",
+      "mode": "coach",
+      "durationMinutes": 821,
+      "sourceName": "Vexere",
+      "sourceUrl": "https://vexere.com/vn/di-chuyen/da-nang-di-ha-noi.15.24.vi",
+      "note": "Thời lượng xe khách tham khảo 13 giờ 41 phút."
+    },
+    {
+      "from": "da_nang",
+      "to": "hoi_an",
+      "mode": "coach",
+      "durationMinutes": 68,
+      "sourceName": "Vexere",
+      "sourceUrl": "https://vexere.com/vn/di-chuyen/da-nang-di-hoi-an-quang-nam.15.580.vi",
+      "note": "Thời lượng xe khách tham khảo 1 giờ 8 phút."
+    },
+    {
+      "from": "da_nang",
+      "to": "da_lat",
+      "mode": "coach",
+      "durationMinutes": 720,
+      "sourceName": "Việt Lào · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-viet-lao-da-nang-tu-da-nang-di-da-lat-lam-dong-115t23991-52056.html",
+      "note": "Mốc 12 giờ trên trang tuyến của nhà xe."
+    },
+    {
+      "from": "da_nang",
+      "to": "tp_hcm",
+      "mode": "coach",
+      "durationMinutes": 1063,
+      "sourceName": "Vexere",
+      "sourceUrl": "https://vexere.com/vn/di-chuyen/da-nang-di-ho-chi-minh.15.29.vi",
+      "note": "Thời lượng xe khách tham khảo 17 giờ 43 phút."
+    },
+    {
+      "from": "da_nang",
+      "to": "vung_tau",
+      "mode": "coach",
+      "durationMinutes": 1170,
+      "sourceName": "Phi Hiệp · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-phi-hiep-tu-da-nang-di-ba-ria-vung-tau-115t121-11112.html",
+      "note": "Mẫu Bến xe trung tâm Đà Nẵng 13:25 → Bến xe Vũng Tàu 08:55 hôm sau."
+    },
+    {
+      "from": "hoi_an",
+      "to": "ha_noi",
+      "mode": "coach",
+      "durationMinutes": 874,
+      "sourceName": "Vexere",
+      "sourceUrl": "https://vexere.com/vn/di-chuyen/hoi-an-quang-nam-di-ha-noi.580.24.vi",
+      "note": "Thời lượng xe khách tham khảo 14 giờ 34 phút."
+    },
+    {
+      "from": "hoi_an",
+      "to": "da_nang",
+      "mode": "coach",
+      "durationMinutes": 90,
+      "sourceName": "Hội An Express · Vexere",
+      "sourceUrl": "https://blog.vexere.com/xe-hoi-an-express-di-da-nang-tu-hoi-an-quang-nam-review-tu-a-den-z-vexere-com/",
+      "note": "Xe đưa đón tuyến cố định, khoảng 90 phút tùy điểm trả."
+    },
+    {
+      "from": "hoi_an",
+      "to": "da_lat",
+      "mode": "coach",
+      "durationMinutes": 750,
+      "sourceName": "An Phú · Baolau",
+      "sourceUrl": "https://www.baolau.com/vi/s/hoi-an/da-lat",
+      "note": "Mẫu 13/12/2026, 19:30 → 08:00 ngày kế tiếp."
+    },
+    {
+      "from": "hoi_an",
+      "to": "tp_hcm",
+      "mode": "coach",
+      "durationMinutes": 994,
+      "sourceName": "Vexere",
+      "sourceUrl": "https://vexere.com/vn/di-chuyen/hoi-an-quang-nam-di-ho-chi-minh.580.29.vi",
+      "note": "Thời lượng xe khách tham khảo 16 giờ 34 phút."
+    },
+    {
+      "from": "hoi_an",
+      "to": "vung_tau",
+      "mode": "coach",
+      "durationMinutes": 905,
+      "sourceName": "hiBus",
+      "sourceUrl": "https://hibus.com.vn/ve-xe-khach/tuyen-duong/hoi-an-di-vung-tau",
+      "note": "Thời lượng đăng cho tuyến là khoảng 15 giờ 5 phút."
+    },
+    {
+      "from": "da_lat",
+      "to": "da_nang",
+      "mode": "coach",
+      "durationMinutes": 832,
+      "sourceName": "Phương Trang · Baolau",
+      "sourceUrl": "https://www.baolau.com/vi/s/da-lat/da-nang",
+      "note": "Mẫu 14/12/2026, 14:00 → 03:52 ngày kế tiếp."
+    },
+    {
+      "from": "da_lat",
+      "to": "hoi_an",
+      "mode": "coach",
+      "durationMinutes": 690,
+      "sourceName": "An Phú · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-an-phu-travel-da-lat-tu-da-lat-lam-dong-di-hoi-an-quang-nam-2399t25221-16240.html",
+      "note": "Mẫu 18:30 → 06:00 ngày kế tiếp."
+    },
+    {
+      "from": "da_lat",
+      "to": "tp_hcm",
+      "mode": "coach",
+      "durationMinutes": 450,
+      "sourceName": "Phương Trang · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-tu-da-lat-lam-dong-di-thu-duc-sai-gon-2399t23321.html",
+      "note": "Mẫu chiều đến Thủ Đức, khoảng 7,5 giờ."
+    },
+    {
+      "from": "da_lat",
+      "to": "vung_tau",
+      "mode": "coach",
+      "durationMinutes": 468,
+      "sourceName": "Minh Hiếu · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-e-e-limousine-tu-lam-dong-di-ba-ria-vung-tau-1457t1761.html",
+      "note": "Mẫu 07:00 → 14:48 trong mục nhà xe Đà Lạt → Vũng Tàu."
+    },
+    {
+      "from": "tp_hcm",
+      "to": "ha_noi",
+      "mode": "coach",
+      "durationMinutes": 2130,
+      "sourceName": "Hoàng Long 36 · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-noi-129t1241.html",
+      "note": "Chuyến nhà xe niêm yết khoảng 35,5 giờ."
+    },
+    {
+      "from": "tp_hcm",
+      "to": "da_nang",
+      "mode": "coach",
+      "durationMinutes": 1104,
+      "sourceName": "Mai Quyên · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-tu-ho-chi-minh-di-da-nang-129t1151.html",
+      "note": "Mốc 18,4 giờ của tuyến nhà xe."
+    },
+    {
+      "from": "tp_hcm",
+      "to": "hoi_an",
+      "mode": "coach",
+      "durationMinutes": 1015,
+      "sourceName": "Vexere",
+      "sourceUrl": "https://vexere.com/vn/di-chuyen/ho-chi-minh-di-hoi-an-quang-nam.29.580.vi",
+      "note": "Thời lượng xe khách tham khảo 16 giờ 55 phút."
+    },
+    {
+      "from": "tp_hcm",
+      "to": "da_lat",
+      "mode": "coach",
+      "durationMinutes": 480,
+      "sourceName": "Phương Trang · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-phuong-trang-tu-sai-gon-di-da-lat-lam-dong-129t23991-4.html",
+      "note": "Mẫu Bến xe Miền Tây 00:00 → Bến xe Đà Lạt 08:00."
+    },
+    {
+      "from": "tp_hcm",
+      "to": "vung_tau",
+      "mode": "coach",
+      "durationMinutes": 159,
+      "sourceName": "Vexere",
+      "sourceUrl": "https://vexere.com/vn/di-chuyen/ho-chi-minh-di-vung-tau-ba-ria-vung-tau.29.76.vi",
+      "note": "Thời lượng xe khách tham khảo 2 giờ 39 phút."
+    },
+    {
+      "from": "vung_tau",
+      "to": "ha_noi",
+      "mode": "coach",
+      "durationMinutes": 2328,
+      "sourceName": "Ngọc Phát · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-limousine-tu-vung-tau-ba-ria-vung-tau-di-ha-noi-213t1241.html",
+      "note": "Mẫu 17:00 → 07:48 sau hai ngày."
+    },
+    {
+      "from": "vung_tau",
+      "to": "da_nang",
+      "mode": "coach",
+      "durationMinutes": 1188,
+      "sourceName": "Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-limousine-tu-vung-tau-ba-ria-vung-tau-di-da-nang-213t1151.html",
+      "note": "Mốc trung bình 19,8 giờ ở trang tuyến xe."
+    },
+    {
+      "from": "vung_tau",
+      "to": "hoi_an",
+      "mode": "coach",
+      "durationMinutes": 1038,
+      "sourceName": "Tân Kim Chi · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-tan-kim-chi-tu-vung-tau-ba-ria-vung-tau-di-hoi-an-quang-nam-213t25221-11123.html",
+      "note": "Mốc 17,3 giờ trên trang tuyến của nhà xe."
+    },
+    {
+      "from": "vung_tau",
+      "to": "da_lat",
+      "mode": "coach",
+      "durationMinutes": 468,
+      "sourceName": "Minh Hiếu · Vexere",
+      "sourceUrl": "https://vexere.com/vi-VN/ve-xe-khach-tu-vung-tau-ba-ria-vung-tau-di-da-lat-lam-dong-213t23991.html",
+      "note": "Mốc 7,8 giờ trong danh sách xe chiều Vũng Tàu → Đà Lạt."
+    },
+    {
+      "from": "vung_tau",
+      "to": "tp_hcm",
+      "mode": "coach",
+      "durationMinutes": 199,
+      "sourceName": "Phương Trang · Baolau",
+      "sourceUrl": "https://www.baolau.com/vi/s/vung-tau/ho-chi-minh/",
+      "note": "Mẫu 13/12/2026, Bến xe Vũng Tàu 05:00 → Bến xe Miền Tây 08:19."
+    },
+    {
+      "from": "ha_noi",
+      "to": "da_nang",
+      "mode": "plane",
+      "durationMinutes": 85,
+      "sourceName": "Vietnam Airlines",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-h%C3%A0-n%E1%BB%99i-%C4%91%E1%BA%BFn-%C4%91%C3%A0-n%E1%BA%B5ng",
+      "note": "HAN → DAD"
+    },
+    {
+      "from": "ha_noi",
+      "to": "hoi_an",
+      "mode": "plane",
+      "durationMinutes": 130,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-h%C3%A0-n%E1%BB%99i-%C4%91%E1%BA%BFn-%C4%91%C3%A0-n%E1%BA%B5ng",
+      "note": "Bay Hà Nội → Đà Nẵng 85 phút + Xe DAD → Hội An 45 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "ha_noi",
+      "to": "da_lat",
+      "mode": "plane",
+      "durationMinutes": 125,
+      "sourceName": "Vietnam Airlines",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-%C4%91%E1%BA%BFn-%C4%91%C3%A0-l%E1%BA%A1t",
+      "note": "HAN → DLI"
+    },
+    {
+      "from": "ha_noi",
+      "to": "tp_hcm",
+      "mode": "plane",
+      "durationMinutes": 130,
+      "sourceName": "Vietnam Airlines",
+      "sourceUrl": "https://www.vietnamairlines.com/en-vn/flights-from-hanoi-to-ho-chi-minh-city",
+      "note": "HAN → SGN"
+    },
+    {
+      "from": "ha_noi",
+      "to": "vung_tau",
+      "mode": "plane",
+      "durationMinutes": 280,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/en-vn/flights-from-hanoi-to-ho-chi-minh-city",
+      "note": "Bay Hà Nội → TP.HCM 130 phút + Xe SGN → Vũng Tàu 150 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "da_nang",
+      "to": "ha_noi",
+      "mode": "plane",
+      "durationMinutes": 85,
+      "sourceName": "Vietnam Airlines",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-%C4%91%C3%A0-n%E1%BA%B5ng-%C4%91%E1%BA%BFn-h%C3%A0-n%E1%BB%99i",
+      "note": "DAD → HAN"
+    },
+    {
+      "from": "da_nang",
+      "to": "da_lat",
+      "mode": "plane",
+      "durationMinutes": 65,
+      "sourceName": "VietJet Air · Baolau",
+      "sourceUrl": "https://www.baolau.com/vi/s/da-nang/da-lat",
+      "note": "VJ729 18:20 → 19:25 ngày 14/12/2026"
+    },
+    {
+      "from": "da_nang",
+      "to": "tp_hcm",
+      "mode": "plane",
+      "durationMinutes": 90,
+      "sourceName": "Vietnam Airlines",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-%C4%91%C3%A0-n%E1%BA%B5ng-%C4%91%E1%BA%BFn-tp-h%E1%BB%93-ch%C3%AD-minh",
+      "note": "DAD → SGN"
+    },
+    {
+      "from": "da_nang",
+      "to": "vung_tau",
+      "mode": "plane",
+      "durationMinutes": 240,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-%C4%91%C3%A0-n%E1%BA%B5ng-%C4%91%E1%BA%BFn-tp-h%E1%BB%93-ch%C3%AD-minh",
+      "note": "Bay Đà Nẵng → TP.HCM 90 phút + Xe SGN → Vũng Tàu 150 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "hoi_an",
+      "to": "ha_noi",
+      "mode": "plane",
+      "durationMinutes": 130,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-%C4%91%C3%A0-n%E1%BA%B5ng-%C4%91%E1%BA%BFn-h%C3%A0-n%E1%BB%99i",
+      "note": "Xe Hội An → DAD 45 phút + Bay Đà Nẵng → Hà Nội 85 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "hoi_an",
+      "to": "da_lat",
+      "mode": "plane",
+      "durationMinutes": 110,
+      "sourceName": "VietJet Air · Baolau + xe nối sân bay",
+      "sourceUrl": "https://www.baolau.com/vi/s/da-nang/da-lat",
+      "note": "Xe Hội An → DAD 45 phút + Bay Đà Nẵng → Đà Lạt 65 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "hoi_an",
+      "to": "tp_hcm",
+      "mode": "plane",
+      "durationMinutes": 135,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-%C4%91%C3%A0-n%E1%BA%B5ng-%C4%91%E1%BA%BFn-tp-h%E1%BB%93-ch%C3%AD-minh",
+      "note": "Xe Hội An → DAD 45 phút + Bay Đà Nẵng → TP.HCM 90 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "hoi_an",
+      "to": "vung_tau",
+      "mode": "plane",
+      "durationMinutes": 285,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-%C4%91%C3%A0-n%E1%BA%B5ng-%C4%91%E1%BA%BFn-tp-h%E1%BB%93-ch%C3%AD-minh",
+      "note": "Xe Hội An → DAD 45 phút + Bay Đà Nẵng → TP.HCM 90 phút + Xe SGN → Vũng Tàu 150 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "da_lat",
+      "to": "ha_noi",
+      "mode": "plane",
+      "durationMinutes": 115,
+      "sourceName": "Vietnam Airlines · Baolau",
+      "sourceUrl": "https://www.baolau.com/vi/s/da-lat/hanoi",
+      "note": "VN1572 09:25 → 11:20 ngày 14/12/2026"
+    },
+    {
+      "from": "da_lat",
+      "to": "da_nang",
+      "mode": "plane",
+      "durationMinutes": 65,
+      "sourceName": "VietJet Air · Baolau",
+      "sourceUrl": "https://www.baolau.com/vi/s/da-lat/da-nang",
+      "note": "VJ728 19:55 → 21:00 ngày 14/12/2026"
+    },
+    {
+      "from": "da_lat",
+      "to": "hoi_an",
+      "mode": "plane",
+      "durationMinutes": 110,
+      "sourceName": "VietJet Air · Baolau + xe nối sân bay",
+      "sourceUrl": "https://www.baolau.com/vi/s/da-lat/da-nang",
+      "note": "Bay Đà Lạt → Đà Nẵng 65 phút + Xe DAD → Hội An 45 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "da_lat",
+      "to": "tp_hcm",
+      "mode": "plane",
+      "durationMinutes": 60,
+      "sourceName": "Vietnam Airlines",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-%C4%91%C3%A0-l%E1%BA%A1t",
+      "note": "DLI → SGN"
+    },
+    {
+      "from": "da_lat",
+      "to": "vung_tau",
+      "mode": "plane",
+      "durationMinutes": 210,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-%C4%91%C3%A0-l%E1%BA%A1t",
+      "note": "Bay Đà Lạt → TP.HCM 60 phút + Xe SGN → Vũng Tàu 150 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "tp_hcm",
+      "to": "ha_noi",
+      "mode": "plane",
+      "durationMinutes": 140,
+      "sourceName": "Vietnam Airlines",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-tp-h%E1%BB%93-ch%C3%AD-minh",
+      "note": "SGN → HAN"
+    },
+    {
+      "from": "tp_hcm",
+      "to": "da_nang",
+      "mode": "plane",
+      "durationMinutes": 90,
+      "sourceName": "Vietnam Airlines",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-tp-h%E1%BB%93-ch%C3%AD-minh",
+      "note": "SGN → DAD"
+    },
+    {
+      "from": "tp_hcm",
+      "to": "hoi_an",
+      "mode": "plane",
+      "durationMinutes": 135,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-tp-h%E1%BB%93-ch%C3%AD-minh",
+      "note": "Bay TP.HCM → Đà Nẵng 90 phút + Xe DAD → Hội An 45 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "tp_hcm",
+      "to": "da_lat",
+      "mode": "plane",
+      "durationMinutes": 55,
+      "sourceName": "Vietnam Airlines",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-%C4%91%E1%BA%BFn-%C4%91%C3%A0-l%E1%BA%A1t",
+      "note": "SGN → DLI"
+    },
+    {
+      "from": "vung_tau",
+      "to": "ha_noi",
+      "mode": "plane",
+      "durationMinutes": 290,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-tp-h%E1%BB%93-ch%C3%AD-minh",
+      "note": "Xe Vũng Tàu → SGN 150 phút + Bay TP.HCM → Hà Nội 140 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "vung_tau",
+      "to": "da_nang",
+      "mode": "plane",
+      "durationMinutes": 240,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-tp-h%E1%BB%93-ch%C3%AD-minh",
+      "note": "Xe Vũng Tàu → SGN 150 phút + Bay TP.HCM → Đà Nẵng 90 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "vung_tau",
+      "to": "hoi_an",
+      "mode": "plane",
+      "durationMinutes": 285,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-t%E1%BB%AB-tp-h%E1%BB%93-ch%C3%AD-minh",
+      "note": "Xe Vũng Tàu → SGN 150 phút + Bay TP.HCM → Đà Nẵng 90 phút + Xe DAD → Hội An 45 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "vung_tau",
+      "to": "da_lat",
+      "mode": "plane",
+      "durationMinutes": 205,
+      "sourceName": "Vietnam Airlines + xe nối sân bay",
+      "sourceUrl": "https://www.vietnamairlines.com/vi-vn/v%C3%A9-m%C3%A1y-bay-%C4%91%E1%BA%BFn-%C4%91%C3%A0-l%E1%BA%A1t",
+      "note": "Xe Vũng Tàu → SGN 150 phút + Bay TP.HCM → Đà Lạt 55 phút. Chưa cộng thời gian chờ."
+    },
+    {
+      "from": "ha_noi",
+      "to": "da_nang",
+      "mode": "train",
+      "durationMinutes": 923,
+      "sourceName": "Tổng công ty Đường sắt Việt Nam",
+      "sourceUrl": "https://giotaugiave.dsvn.vn/",
+      "note": "SE3 · 19:20 → 10:43 +1 theo giờ công bố tại ga."
+    },
+    {
+      "from": "ha_noi",
+      "to": "tp_hcm",
+      "mode": "train",
+      "durationMinutes": 2050,
+      "sourceName": "Tổng công ty Đường sắt Việt Nam",
+      "sourceUrl": "https://giotaugiave.dsvn.vn/",
+      "note": "SE3 · 19:20 → 05:30 +2 theo giờ công bố tại ga."
+    },
+    {
+      "from": "da_nang",
+      "to": "ha_noi",
+      "mode": "train",
+      "durationMinutes": 968,
+      "sourceName": "Tổng công ty Đường sắt Việt Nam",
+      "sourceUrl": "https://giotaugiave.dsvn.vn/",
+      "note": "SE4 · 12:28 → 04:36 +1 theo giờ công bố tại ga."
+    },
+    {
+      "from": "da_nang",
+      "to": "tp_hcm",
+      "mode": "train",
+      "durationMinutes": 1127,
+      "sourceName": "Tổng công ty Đường sắt Việt Nam",
+      "sourceUrl": "https://giotaugiave.dsvn.vn/",
+      "note": "SE3 · 10:43 → 05:30 +1 theo giờ công bố tại ga."
+    },
+    {
+      "from": "tp_hcm",
+      "to": "ha_noi",
+      "mode": "train",
+      "durationMinutes": 1996,
+      "sourceName": "Tổng công ty Đường sắt Việt Nam",
+      "sourceUrl": "https://giotaugiave.dsvn.vn/",
+      "note": "SE4 · 19:20 → 04:36 +2 theo giờ công bố tại ga."
+    },
+    {
+      "from": "tp_hcm",
+      "to": "da_nang",
+      "mode": "train",
+      "durationMinutes": 1028,
+      "sourceName": "Tổng công ty Đường sắt Việt Nam",
+      "sourceUrl": "https://giotaugiave.dsvn.vn/",
+      "note": "SE4 · 19:20 → 12:28 +1 theo giờ công bố tại ga."
+    },
+    {
+      "from": "da_nang",
+      "to": "hoi_an",
+      "mode": "plane",
+      "durationMinutes": 45,
+      "sourceName": "Danang Hoian Trips",
+      "sourceUrl": "https://www.dananghoiantrips.com/vi/",
+      "note": "Không bay, đi đường bộ (hai điểm đến dùng chung sân bay)."
+    },
+    {
+      "from": "hoi_an",
+      "to": "da_nang",
+      "mode": "plane",
+      "durationMinutes": 45,
+      "sourceName": "Danang Hoian Trips",
+      "sourceUrl": "https://www.dananghoiantrips.com/vi/",
+      "note": "Không bay, đi đường bộ (hai điểm đến dùng chung sân bay)."
+    },
+    {
+      "from": "tp_hcm",
+      "to": "vung_tau",
+      "mode": "plane",
+      "durationMinutes": 150,
+      "sourceName": "Tuấn Phương Car",
+      "sourceUrl": "https://tuanphuongcar.com/xe-san-bay-tan-son-nhat-di-vung-tau",
+      "note": "Không bay, đi đường bộ (hai điểm đến dùng chung sân bay)."
+    },
+    {
+      "from": "vung_tau",
+      "to": "tp_hcm",
+      "mode": "plane",
+      "durationMinutes": 150,
+      "sourceName": "Tuấn Phương Car",
+      "sourceUrl": "https://tuanphuongcar.com/xe-san-bay-tan-son-nhat-di-vung-tau",
+      "note": "Không bay, đi đường bộ (hai điểm đến dùng chung sân bay)."
+    }
+  ]
+}

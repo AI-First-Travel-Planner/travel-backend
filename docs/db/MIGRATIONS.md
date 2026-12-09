@@ -26,5 +26,6 @@
 | V9 | `V9__account_deletion_sign_out.sql` | TASK-017 | account | Bình | PR TASK-017 |
 | V10 | `V10__place.sql` | TASK-020 | place | Bình | trên `main` (PR #35) |
 | V11 | `V11__plan_option_report.sql` | TASK-019 | planner | Bình | PR TASK-019 |
+| V15 | `V15__intercity_leg.sql` | TASK-035 | routing, trip | Bình | PR TASK-035 |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.

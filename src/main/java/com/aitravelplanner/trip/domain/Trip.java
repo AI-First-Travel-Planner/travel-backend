@@ -17,8 +17,19 @@ import java.util.UUID;
 public record Trip(UUID id, UUID accountId, int version, List<Stop> destinations, LocalDate startDate,
                    LocalDate endDate, String timezone, long budgetVnd, LocalTime departureTime,
                    LocalTime returnTime, Integer travelerCount, List<Interest> interests,
-                   TransportMode preferredTransport, boolean itineraryMismatch,
+                   TransportMode preferredTransport, TransportMode intercityTransport, boolean itineraryMismatch,
                    List<String> itineraryMismatchReasons, Instant createdAt, Instant updatedAt) {
+
+    /** Chưa có phương tiện liên tỉnh (trước TASK-035). */
+    public Trip(UUID id, UUID accountId, int version, List<Stop> destinations, LocalDate startDate,
+                LocalDate endDate, String timezone, long budgetVnd, LocalTime departureTime, LocalTime returnTime,
+                Integer travelerCount, List<Interest> interests, TransportMode preferredTransport,
+                boolean itineraryMismatch, List<String> itineraryMismatchReasons, Instant createdAt,
+                Instant updatedAt) {
+        this(id, accountId, version, destinations, startDate, endDate, timezone, budgetVnd, departureTime,
+                returnTime, travelerCount, interests, preferredTransport, null, itineraryMismatch,
+                itineraryMismatchReasons, createdAt, updatedAt);
+    }
 
     public int calendarDays() {
         return calendarDays(startDate, endDate);
@@ -36,7 +47,16 @@ public record Trip(UUID id, UUID accountId, int version, List<Stop> destinations
     /** Thông tin chuyến đi đã qua bộ kiểm, chưa lưu ({@code TripInput} §3.2 ở dạng có kiểu). */
     public record Draft(List<UUID> destinationIds, LocalDate startDate, LocalDate endDate, long budgetVnd,
                         LocalTime departureTime, LocalTime returnTime, Integer travelerCount,
-                        List<Interest> interests, TransportMode preferredTransport) {
+                        List<Interest> interests, TransportMode preferredTransport,
+                        TransportMode intercityTransport) {
+
+        /** Chưa có phương tiện liên tỉnh (trước TASK-035). */
+        public Draft(List<UUID> destinationIds, LocalDate startDate, LocalDate endDate, long budgetVnd,
+                     LocalTime departureTime, LocalTime returnTime, Integer travelerCount,
+                     List<Interest> interests, TransportMode preferredTransport) {
+            this(destinationIds, startDate, endDate, budgetVnd, departureTime, returnTime, travelerCount, interests,
+                    preferredTransport, null);
+        }
 
         public int calendarDays() {
             return Trip.calendarDays(startDate, endDate);
