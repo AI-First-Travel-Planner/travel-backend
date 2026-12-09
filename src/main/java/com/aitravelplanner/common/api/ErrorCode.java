@@ -228,7 +228,14 @@ public enum ErrorCode {
     // TASK-032 (route-api.md v0.1 §4)
     ROUTING_DATE_NOT_IN_ITINERARY(HttpStatus.UNPROCESSABLE_ENTITY,
             "Ngày này không có trong lịch trình.",
-            "This date is not in the itinerary.");
+            "This date is not in the itinerary."),
+    // TASK-035 (route-api.md v0.2 §4)
+    ROUTING_ORDER_NOT_APPLICABLE(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Cần ít nhất 2 điểm đến để đề xuất thứ tự.",
+            "At least 2 destinations are required."),
+    ROUTING_QUERY_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Danh sách điểm đến chưa hợp lệ.",
+            "Invalid destination list.");
 
     private final HttpStatus status;
     private final String messageVi;

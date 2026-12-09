@@ -15,7 +15,7 @@ import java.util.List;
 public record TripPatch(int version, Field<List<String>> destinationIds, Field<String> startDate,
                         Field<String> endDate, Field<Long> budgetVnd, Field<String> departureTime,
                         Field<String> returnTime, Field<Integer> travelerCount, Field<List<String>> interests,
-                        Field<String> preferredTransport) {
+                        Field<String> preferredTransport, Field<String> intercityTransport) {
 
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -61,7 +61,9 @@ public record TripPatch(int version, Field<List<String>> destinationIds, Field<S
                 interests.or(current.interests() == null ? null
                         : current.interests().stream().map(Interest::value).toList()),
                 preferredTransport.or(current.preferredTransport() == null ? null
-                        : current.preferredTransport().value()));
+                        : current.preferredTransport().value()),
+                intercityTransport.or(current.intercityTransport() == null ? null
+                        : current.intercityTransport().value()));
     }
 
     private static String time(LocalTime t) {

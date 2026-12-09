@@ -46,7 +46,8 @@ public final class TripPatchRequest {
                 field(body, "returnTime", TripPatchRequest::string),
                 field(body, "travelerCount", TripPatchRequest::intValue),
                 field(body, "interests", TripPatchRequest::strings),
-                field(body, "preferredTransport", TripPatchRequest::string));
+                field(body, "preferredTransport", TripPatchRequest::string),
+                field(body, "intercityTransport", TripPatchRequest::string));
     }
 
     private static <T> Field<T> field(JsonNode body, String name, Function<JsonNode, T> read) {
