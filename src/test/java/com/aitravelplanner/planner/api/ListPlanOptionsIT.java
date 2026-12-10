@@ -196,4 +196,47 @@ class ListPlanOptionsIT {
         assertThat(c.getStatus()).isEqualTo(410);
         assertThat(code(c)).isEqualTo("PLANNER_OPTIONS_DISCARDED");
     }
+
+    /** TASK-038 TC-04: phương án một điểm đến, không có chặng liên tỉnh ⇒ cờ {@code false}. */
+    @Test
+    void task038_tc04_noIntercityLeg_flagFalse() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L));
+
+        String json = options(jobId, TOKEN_USER_A, "").getContentAsString();
+
+        assertThat((List<Boolean>) JsonPath.read(json, "$.data[*].costEstimate.excludesIntercityTransport"))
+                .isNotEmpty().containsOnly(false);
+    }
+
+    /**
+     * TASK-038 TC-03, TC-05: bản chụp đã lưu (không có field cờ) có chặng liên tỉnh chưa có tiền ⇒ cờ {@code true},
+     * {@code isIncomplete = true}, tổng giữ nguyên; bản chụp không bị ghi lại.
+     */
+    @Test
+    void task038_tc03_tc05_storedSnapshotWithUnpricedIntercityLeg_flagTrue() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L));
+        String before = options(jobId, TOKEN_USER_A, "").getContentAsString();
+        jdbc.update("""
+                UPDATE plan_option SET snapshot = jsonb_set(snapshot, '{days,0,legs}',
+                  (snapshot #> '{days,0,legs}') || '[{"id":"01900000-0000-7000-8000-0000000a3801","scope":"intercity",
+                  "transportMode":"plane","cost":{"amountVnd":null,"status":"unknown"},"routeStatus":"unavailable"}]'::jsonb)
+                WHERE job_id = ?""", UUID.fromString(jobId));
+
+        String json = options(jobId, TOKEN_USER_A, "").getContentAsString();
+
+        assertThat((List<Boolean>) JsonPath.read(json, "$.data[*].costEstimate.excludesIntercityTransport"))
+                .isNotEmpty().containsOnly(true);
+        assertThat((List<Boolean>) JsonPath.read(json, "$.data[*].costEstimate.isIncomplete")).containsOnly(true);
+        assertThat((List<Object>) JsonPath.read(json, "$.data[*].costEstimate.totalVnd"))
+                .isEqualTo(JsonPath.read(before, "$.data[*].costEstimate.totalVnd"));
+        assertThat((List<Object>) JsonPath.read(json, "$.data[*].costEstimate.notIncluded"))
+                .isEqualTo(JsonPath.read(before, "$.data[*].costEstimate.notIncluded"));
+        assertThat(count(jdbc, "SELECT count(*) FROM plan_option WHERE job_id = ? AND snapshot::text LIKE ?",
+                UUID.fromString(jobId), "%excludesIntercityTransport%")).isZero();
+    }
+
+    static int count(JdbcTemplate jdbc, String sql, Object... args) {
+        Integer n = jdbc.queryForObject(sql, Integer.class, args);
+        return n == null ? 0 : n;
+    }
 }

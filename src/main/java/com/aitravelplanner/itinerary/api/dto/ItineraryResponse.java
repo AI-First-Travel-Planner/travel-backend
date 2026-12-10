@@ -68,7 +68,8 @@ public record ItineraryResponse(UUID tripId, int version, String sourceOptionKin
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record Cost(@JsonProperty("isEstimate") boolean isEstimate, long totalVnd, long budgetVnd,
                        @JsonProperty("isOverBudget") boolean isOverBudget, long overBudgetVnd,
-                       @JsonProperty("isIncomplete") boolean isIncomplete, List<String> notIncluded,
+                       @JsonProperty("isIncomplete") boolean isIncomplete, boolean excludesIntercityTransport,
+                       List<String> notIncluded,
                        int travelerCountUsed, @JsonProperty("isTravelerCountAssumed") boolean isTravelerCountAssumed,
                        List<Category> categories, Instant calculatedAt) {
     }
@@ -118,7 +119,7 @@ public record ItineraryResponse(UUID tripId, int version, String sourceOptionKin
 
     private static Cost cost(CostEstimate c) {
         return new Cost(c.isEstimate(), c.totalVnd(), c.budgetVnd(), c.isOverBudget(), c.overBudgetVnd(),
-                c.isIncomplete(), c.notIncluded().stream().map(CostEstimate.CostCategory::value).toList(),
+                c.isIncomplete(), c.excludesIntercityTransport(), c.notIncluded().stream().map(CostEstimate.CostCategory::value).toList(),
                 c.travelerCountUsed(), c.isTravelerCountAssumed(),
                 c.categories().stream().map(x -> new Category(x.category().value(), x.amountVnd(), x.status().value(),
                         x.basedOnTopChoice(), x.sources().stream()
