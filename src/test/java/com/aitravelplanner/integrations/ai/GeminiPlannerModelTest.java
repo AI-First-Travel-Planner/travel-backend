@@ -403,7 +403,7 @@ class GeminiPlannerModelTest {
 
         plan();
 
-        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v5").doesNotContain("\"retained\"")
+        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v6").doesNotContain("\"retained\"")
                 .doesNotContain(PLACE_NAME);
     }
 
@@ -423,8 +423,16 @@ class GeminiPlannerModelTest {
     void promptFile_hasVersion() {
         PlannerPrompt prompt = PlannerPrompt.load(GeminiPlannerModel.PROMPT);
 
-        assertThat(prompt.version()).isEqualTo("v5");
+        assertThat(prompt.version()).isEqualTo("v6");
         assertThat(prompt.instruction()).doesNotStartWith("---").contains("candidates").contains("retained");
+    }
+
+    /** TASK-039 FR-T039-5: prompt v6 nêu mốc buổi chiều 12:00, tối 17:00. */
+    @Test
+    void promptFile_statesSlotBounds() {
+        PlannerPrompt prompt = PlannerPrompt.load(GeminiPlannerModel.PROMPT);
+
+        assertThat(prompt.instruction()).contains("12:00").contains("17:00");
     }
 
     @Test
@@ -432,7 +440,7 @@ class GeminiPlannerModelTest {
         try (var in = GeminiPlannerModel.class.getResourceAsStream("/" + GeminiPlannerModel.PROMPT)) {
             assertThat(in).isNotNull();
             String raw = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v5");
+            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v6");
         }
     }
 }
