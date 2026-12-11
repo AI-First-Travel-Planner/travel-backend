@@ -1,0 +1,10 @@
+{
+  "_comment": "EVAL-02 + thứ tự trong buổi (TASK-040). Đầu ra AI cố định cho chuyến 1 ngày Đà Nẵng: 4 điểm buổi sáng theo thứ tự vòng vèo …0206, …0201, …0204, …0202. Toạ độ MockPlaceSource nằm trên một đường chéo theo số thứ tự (01 → 06). Giữ …0206 ở đầu, thứ tự ngắn nhất là …0206, …0204, …0202, …0201.",
+  "options": [
+    {
+      "days": [
+        { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0206", "01900000-0000-7000-8000-0000000e0201", "01900000-0000-7000-8000-0000000e0204", "01900000-0000-7000-8000-0000000e0202"], "afternoon": [], "evening": [] }
+      ]
+    }
+  ]
+}
