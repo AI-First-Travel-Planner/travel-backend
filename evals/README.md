@@ -4,7 +4,7 @@ Bộ đánh giá AI của afp-backend (rule 07).
 
 | Eval | Loại | Chạy | Nơi |
 |---|---|---|---|
-| EVAL-02 | Tất định — mọi phương án `valid` qua bộ kiểm không vi phạm; hoạt động không bắt đầu trước mốc buổi (TASK-039) | `./gradlew test --tests 'com.aitravelplanner.planner.application.PlanPipelineEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../PlanPipelineEvalTest.java` |
+| EVAL-02 | Tất định — mọi phương án `valid` qua bộ kiểm không vi phạm; hoạt động không bắt đầu trước mốc buổi (TASK-039); thứ tự trong buổi theo quãng đường ngắn nhất (TASK-040) | `./gradlew test --tests 'com.aitravelplanner.planner.application.PlanPipelineEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../PlanPipelineEvalTest.java` |
 | EVAL-03 | Tất định — ID ngoài danh sách ứng viên bị loại, có lý do | như trên | như trên |
 | EVAL-04 | Tất định — chuyến Hà Nội 2 ngày trên `data/places/ha_noi.json`: 3 nơi ở, mỗi ngày 3 nơi ăn của Hà Nội, hai ngày không trùng quán (TASK-028) | `./gradlew test --tests 'com.aitravelplanner.planner.domain.StayChoicesEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../StayChoicesEvalTest.java` |
 | EVAL-01 | Người chấm — bộ 20 chuyến mẫu FL-33 (FR-BE-45; chạy lại sau khi đổi prompt, lần gần nhất theo `plan-options.v5.md` ngày 10/12/2026, cần chạy lại cho v6 sau khi deploy): script tạo chuyến và phương án qua API như App, tự kiểm AC-BE-45.4, xuất nội dung từng phương án cho người chấm | `EVAL_TOKEN=<ID token> node evals/eval-01/run.mjs --runs 3` (máy chủ mặc định staging; `EVAL_BASE_URL` để đổi; `--trips EV01-01,EV01-15` chạy thử) | `eval-01/trips.json` (bộ mẫu, chờ Sang chốt — AC-BE-45.7), `eval-01/runs/<mã lần chạy>/` (report.md, EV01-NN.md, phieu-cham.tsv, raw/) |
@@ -16,5 +16,6 @@ Bộ đánh giá AI của afp-backend (rule 07).
 - `planner/eval-foreign-id.json` — chuyến 2 ngày Đà Nẵng (địa điểm mock TASK-008), có ID lạ và cờ hợp lệ AI tự báo.
 - `planner/eval-regenerate.json` — chuyến tạo lại 2 ngày Đà Nẵng, giữ lại `…0e0201` ngày 1 09:00–09:45; đầu ra làm đúng prompt v5 (không chọn lại địa điểm giữ lại, 3 phương án khác nhau). TASK-024.
 - `planner/eval-slots.json` — chuyến 2 ngày Đà Nẵng, có địa điểm ở cả ba buổi; mọi phương án hợp lệ, hoạt động buổi chiều bắt đầu từ 12:00, buổi tối từ 17:00 (mốc buổi là cận dưới, AC-BE-23.8). Case `evalSlots_…` trong `PlanPipelineEvalTest`. TASK-039.
+- `planner/eval-order.json` — chuyến 1 ngày Đà Nẵng, 4 điểm buổi sáng theo thứ tự vòng vèo; phương án hợp lệ, đi theo thứ tự ngắn nhất (giữ điểm đầu AI chọn), tổng quãng đường đường chim bay nhỏ hơn thứ tự AI (AC-BE-23.9). Case `evalOrder_…` trong `PlanPipelineEvalTest`. TASK-040.
 
 Thêm fixture: một file một kịch bản, ghi mục đích ở `_comment`, dùng ID của `MockPlaceSource` (`01900000-0000-7000-8000-0000000e{DD}{SS}`).
