@@ -8,7 +8,8 @@ Prompt gửi nhà cung cấp AI (rule 07, FR-AI-04). Thư mục này là nguồn
 
 | Prompt | Dùng ở | Đầu ra |
 |---|---|---|
-| `plan-options.v5.md` | `integrations/ai/GeminiPlannerModel` (từ TASK-024) | `PlannerResponse` (TASK-011 §5.2) |
+| `plan-options.v6.md` | `integrations/ai/GeminiPlannerModel` (từ TASK-039) | `PlannerResponse` (TASK-011 §5.2) |
+| `plan-options.v5.md` | không dùng từ TASK-039; v6 = v5 + quy tắc 8 nêu mốc buổi (chiều từ 12:00, tối từ 17:00) | như trên |
 | `plan-options.v3.md` | không dùng; v5 = v3 + hoạt động giữ lại khi tạo lại (`retained`) | như trên |
 
 `v1`, `v2`, `v4` là vết thử, không dùng (TASK-018 §11).
