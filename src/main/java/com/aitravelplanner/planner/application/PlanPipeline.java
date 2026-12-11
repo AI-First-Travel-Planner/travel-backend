@@ -17,6 +17,7 @@ import com.aitravelplanner.place.domain.Place.DataStatus;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.planner.application.PlanGenerationException.Failure;
 import com.aitravelplanner.planner.domain.DaySelection;
+import com.aitravelplanner.planner.domain.DaySlot;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.IntracityLeg;
 import com.aitravelplanner.planner.domain.LegTimes;
@@ -42,6 +43,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -492,11 +494,17 @@ public class PlanPipeline {
         List<DaySelection> out = new ArrayList<>();
         for (DayChoice day : days) {
             UUID destination = dayDestinations.get(day.dayIndex() - 1);
+            // Giữ buổi của từng địa điểm theo thứ tự AI trả: sáng → chiều → tối (TASK-039 FR-T039-1).
             List<UUID> ordered = new ArrayList<>(day.morning());
             ordered.addAll(day.afternoon());
             ordered.addAll(day.evening());
+            List<DaySlot> orderedSlots = new ArrayList<>(Collections.nCopies(day.morning().size(), DaySlot.MORNING));
+            orderedSlots.addAll(Collections.nCopies(day.afternoon().size(), DaySlot.AFTERNOON));
+            orderedSlots.addAll(Collections.nCopies(day.evening().size(), DaySlot.EVENING));
             List<SchedulablePlace> kept = new ArrayList<>();
-            for (UUID id : ordered) {
+            List<DaySlot> keptSlots = new ArrayList<>();
+            for (int k = 0; k < ordered.size(); k++) {
+                UUID id = ordered.get(k);
                 Place place = candidates.get(id);
                 RejectReason reason = place == null ? RejectReason.UNKNOWN_PLACE
                         : !place.destinationId().equals(destination) ? RejectReason.WRONG_DESTINATION
@@ -507,6 +515,7 @@ public class PlanPipeline {
                     rejected.add(new RejectedPlace(id, day.dayIndex(), reason));
                 } else {
                     kept.add(PlaceInputMapper.toSchedulable(place));
+                    keptSlots.add(orderedSlots.get(k));
                 }
             }
             DaySelection.IntercityLeg leg = null;
@@ -520,7 +529,7 @@ public class PlanPipeline {
                         : new DaySelection.IntercityLeg(from, destination, intercityTransport, row.durationMinutes(),
                         row.distanceMeters(), row.sourceName(), row.updatedAt());
             }
-            out.add(new DaySelection(destination, kept, Map.of(), leg));
+            out.add(new DaySelection(destination, kept, Map.of(), leg, keptSlots));
         }
         return out;
     }

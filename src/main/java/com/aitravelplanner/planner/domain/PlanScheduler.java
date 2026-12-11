@@ -22,7 +22,8 @@ import java.util.function.Supplier;
 /**
  * Bộ xếp giờ tất định (FR-BE-23, TASK-009): hàm thuần, không I/O, không gọi AI, không đọc đồng hồ.
  * Xếp tuần tự theo thứ tự AI chọn; mỗi địa điểm vào khoảng sớm nhất vừa thời lượng, trong giờ mở cửa đã biết
- * và khung giờ ngày. Không xếp được thì không ép vào lịch.
+ * và khung giờ ngày, không trước mốc buổi của nó ({@link DaySelection#slots()}, TASK-039). Không xếp được thì không ép
+ * vào lịch.
  */
 public final class PlanScheduler {
 
@@ -83,7 +84,9 @@ public final class PlanScheduler {
                 cursor = plusMinutes(cursor, travel != null ? travel : unknownLegBufferMins);
             }
 
-            for (SchedulablePlace place : selection.places()) {
+            for (int p = 0; p < selection.places().size(); p++) {
+                SchedulablePlace place = selection.places().get(p);
+                LocalTime slotStart = selection.slots().get(p).earliestStart();
                 if (place.visitMinutes() == null) {
                     unscheduled.add(new UnscheduledSuggestion(place, UnscheduledReason.VISIT_DURATION_UNKNOWN, null));
                     continue;
@@ -103,6 +106,10 @@ public final class PlanScheduler {
                         leg = selection.legMinutesBefore().get(place.id());
                     }
                     earliest = plusMinutes(earliest, leg != null ? leg : unknownLegBufferMins);
+                }
+                // Mốc buổi là cận dưới (TASK-039 FR-T039-3): không bắt đầu trước mốc, được tràn sang buổi sau.
+                if (earliest != null && slotStart != null && slotStart.isAfter(earliest)) {
+                    earliest = slotStart;
                 }
                 LocalTime start = earliest == null ? null
                         : findStartAround(place, date, earliest, window.get().end(), kept, unknownLegBufferMins,
