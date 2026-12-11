@@ -212,6 +212,48 @@ class PlanPipelineEvalTest {
     }
 
     /**
+     * TASK-040 §10 EVAL (rule 07, EVAL-02): đầu ra AI cố định {@code eval-order.json}, 1 ngày Đà Nẵng, 4 điểm buổi sáng
+     * theo thứ tự vòng vèo ⇒ phương án hợp lệ, đi theo thứ tự ngắn nhất, tổng haversine của ngày nhỏ hơn thứ tự AI.
+     */
+    @Test
+    void evalOrder_zigzagMorning_reorderedShorter_allValid() throws IOException {
+        PlannerResponse zigzag = JSON.readValue(Path.of("evals/fixtures/planner/eval-order.json").toFile(),
+                PlannerResponse.class);
+        PlanningInput in = input(9_000_000L, 1, DA_NANG);
+        java.util.Map<UUID, com.aitravelplanner.place.domain.Place> places = new java.util.HashMap<>();
+        placeService().placesOf(DA_NANG).forEach(p -> places.put(p.id(), p));
+
+        PipelineResult r = new PlanPipeline(placeService(), req -> zigzag, 15).run(in, s -> { }, ids());
+
+        assertThat(r.options()).singleElement().satisfies(o -> {
+            assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
+            assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+            java.util.List<UUID> done = o.plan().days().get(0).activities().stream()
+                    .sorted(java.util.Comparator.comparing(a -> a.startTime())).map(a -> a.place().id()).toList();
+            java.util.List<UUID> ai = zigzag.options().get(0).days().get(0).morning();
+            assertThat(done).containsExactly(PipelineFixtures.place("0206"), PipelineFixtures.place("0204"),
+                    PipelineFixtures.place("0202"), PipelineFixtures.place("0201"));
+            assertThat(haversine(done, places)).isLessThan(haversine(ai, places));
+        });
+    }
+
+    /** Tổng quãng đường đường chim bay (mét) qua các địa điểm theo thứ tự. */
+    static double haversine(java.util.List<UUID> ids, java.util.Map<UUID, com.aitravelplanner.place.domain.Place> places) {
+        double total = 0;
+        for (int i = 1; i < ids.size(); i++) {
+            var a = places.get(ids.get(i - 1)).coordinates();
+            var b = places.get(ids.get(i)).coordinates();
+            double lat1 = Math.toRadians(a.lat().doubleValue());
+            double lat2 = Math.toRadians(b.lat().doubleValue());
+            double dLat = lat2 - lat1;
+            double dLng = Math.toRadians(b.lng().doubleValue() - a.lng().doubleValue());
+            double h = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(lat1) * Math.cos(lat2) * Math.pow(Math.sin(dLng / 2), 2);
+            total += 2 * 6_371_000 * Math.asin(Math.sqrt(h));
+        }
+        return total;
+    }
+
+    /**
      * TASK-024 TC-11 (rule 07): mock biết hoạt động giữ lại ⇒ không chọn lại địa điểm đã giữ, không còn lý do
      * {@code DUPLICATE_RETAINED}; mọi phương án còn nguyên hai hoạt động giữ lại và có địa điểm AI chọn.
      */
