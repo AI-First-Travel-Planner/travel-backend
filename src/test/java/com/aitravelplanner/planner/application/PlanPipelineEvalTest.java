@@ -170,6 +170,48 @@ class PlanPipelineEvalTest {
     }
 
     /**
+     * TASK-039 §10 EVAL (rule 07, EVAL-02): đầu ra AI cố định {@code eval-slots.json}, 2 ngày Đà Nẵng có địa điểm ở cả
+     * ba buổi ⇒ mọi phương án hợp lệ; hoạt động buổi chiều bắt đầu từ 12:00, buổi tối từ 17:00 (AC-BE-23.8).
+     */
+    @Test
+    void evalSlots_afternoonFrom1200_eveningFrom1700_allValid() throws IOException {
+        PlannerResponse slots = JSON.readValue(Path.of("evals/fixtures/planner/eval-slots.json").toFile(),
+                PlannerResponse.class);
+        PlanningInput in = input(9_000_000L, 2, DA_NANG);
+
+        PipelineResult r = new PlanPipeline(placeService(), req -> slots, 15).run(in, s -> { }, ids());
+
+        // Buổi của (ngày, địa điểm) theo fixture; fixture giữ một buổi cho mỗi cặp ở mọi phương án.
+        java.util.Map<java.util.List<Object>, java.time.LocalTime> bound = new java.util.HashMap<>();
+        for (PlannerModel.OptionChoice c : slots.options()) {
+            for (PlannerModel.DayChoice d : c.days()) {
+                d.afternoon().forEach(id -> bound.put(java.util.List.of(d.dayIndex(), id),
+                        java.time.LocalTime.of(12, 0)));
+                d.evening().forEach(id -> bound.put(java.util.List.of(d.dayIndex(), id),
+                        java.time.LocalTime.of(17, 0)));
+            }
+        }
+        assertThat(r.options()).hasSize(2);
+        int[] checked = {0, 0};
+        for (GeneratedOption o : r.options()) {
+            assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
+            assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+            for (var d : o.plan().days()) {
+                for (var a : d.activities()) {
+                    java.time.LocalTime min = bound.get(java.util.List.of(d.dayIndex(), a.place().id()));
+                    if (min != null) {
+                        assertThat(a.startTime()).as("ngày %d %s", d.dayIndex(), a.place().id())
+                                .isAfterOrEqualTo(min);
+                        checked[min.getHour() == 17 ? 1 : 0]++;
+                    }
+                }
+            }
+        }
+        assertThat(checked[0]).as("hoạt động buổi chiều đã kiểm").isPositive();
+        assertThat(checked[1]).as("hoạt động buổi tối đã kiểm").isPositive();
+    }
+
+    /**
      * TASK-024 TC-11 (rule 07): mock biết hoạt động giữ lại ⇒ không chọn lại địa điểm đã giữ, không còn lý do
      * {@code DUPLICATE_RETAINED}; mọi phương án còn nguyên hai hoạt động giữ lại và có địa điểm AI chọn.
      */
