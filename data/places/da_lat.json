@@ -15,7 +15,10 @@
         "lat": 11.9012375,
         "lng": 108.4489764
       },
-      "interestTags": [],
+      "interestTags": [
+        "nature",
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -170,7 +173,7 @@
     {
       "sourceRef": "osm:node/4135863789",
       "type": "attraction",
-      "name": "XQ Da Lat Historical Village",
+      "name": "XQ Sử Quán Đà Lạt",
       "coordinates": {
         "lat": 11.9772623,
         "lng": 108.4474339
@@ -266,7 +269,7 @@
     {
       "sourceRef": "osm:node/1152350875",
       "type": "attraction",
-      "name": "Bảo Tàng Lâm Đồng",
+      "name": "Bảo tàng Lâm Đồng",
       "coordinates": {
         "lat": 11.9405756,
         "lng": 108.4599038
@@ -919,7 +922,7 @@
     {
       "sourceRef": "osm:node/1152345096",
       "type": "attraction",
-      "name": "Dinh Bao Dai 1",
+      "name": "Dinh I Bảo Đại",
       "coordinates": {
         "lat": 11.9444549,
         "lng": 108.4698681
@@ -1258,7 +1261,10 @@
         "lat": 11.9415603,
         "lng": 108.4542354
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1336,12 +1342,15 @@
     {
       "sourceRef": "osm:node/3377406129",
       "type": "attraction",
-      "name": "Trại Mát",
+      "name": "Ga Trại Mát",
       "coordinates": {
         "lat": 11.9460777,
         "lng": 108.502033
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1677,7 +1686,7 @@
     {
       "sourceRef": "osm:node/7054523085",
       "type": "dining",
-      "name": "Nha Hàng DownUnder HANA DaLat",
+      "name": "Nhà hàng DownUnder HANA Đà Lạt",
       "coordinates": {
         "lat": 11.9424181,
         "lng": 108.4342766
@@ -2832,7 +2841,7 @@
     {
       "sourceRef": "osm:node/14302301501",
       "type": "dining",
-      "name": "Banh Canh Ca Loc",
+      "name": "Bánh canh cá lóc",
       "coordinates": {
         "lat": 11.9362406,
         "lng": 108.4350326
@@ -3778,7 +3787,15 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://newcenturyhotel.vn"
+      "providerUrl": "https://newcenturyhotel.vn",
+      "price": {
+        "amountVnd": 1850000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://newcenturyhotel.vn/phong-deluxe.4.html",
+          "updatedAt": "2026-12-10T00:00:00Z"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/11222220477",
@@ -4314,6 +4331,58 @@
         "source": {
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/khudulichlaphong"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:relation/2390139",
+      "type": "attraction",
+      "name": "Hồ Xuân Hương",
+      "coordinates": {
+        "lat": 11.9397505,
+        "lng": 108.4395682
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/relation/2390139",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/hoxuanhuong",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/125165263",
+      "type": "attraction",
+      "name": "Hồ Tuyền Lâm",
+      "coordinates": {
+        "lat": 11.900548,
+        "lng": 108.436118
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/125165263",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visitlamdong.vn/vi/hotuyenlam",
+          "updatedAt": "2026-12-12T00:00:00Z"
         }
       }
     }

@@ -1,0 +1,1154 @@
+{
+  "kiemTraNgay": "2026-12-12",
+  "banNen": "_ghi-chu/dataset-dia-diem-dot-1-2026-12-12/places",
+  "doiChieuOSM": {
+    "mocDuLieu": "2026-12-01T20:58:13Z",
+    "taiXuong": "https://download.geofabrik.de/asia/vietnam.html",
+    "md5": "0be38efbf098f01934dfb6894d54ac80",
+    "ghiChu": "Tọa độ là nút bản đồ trên đường bộ hoặc lối đi bộ. Chuỗi way được kiểm bằng nút chung và bỏ các way gắn access/foot hạn chế. Đây là kiểm tra dữ liệu bản đồ, không kiểm tra tình trạng đường ngoài thực tế."
+  },
+  "payloads": [
+    {
+      "diemDen": "ha_noi",
+      "tep": "places/ha_noi.json",
+      "old": 38,
+      "new": 41,
+      "oldAttractions": 20,
+      "newAttractions": 23,
+      "oldWithDuration": 14,
+      "newWithDuration": 16,
+      "newWithHours": 1,
+      "newWithPrice": 1,
+      "addedNature": 2,
+      "addedBeach": 0,
+      "added": 3
+    },
+    {
+      "diemDen": "da_nang",
+      "tep": "places/da_nang.json",
+      "old": 59,
+      "new": 61,
+      "oldAttractions": 30,
+      "newAttractions": 32,
+      "oldWithDuration": 15,
+      "newWithDuration": 16,
+      "newWithHours": 0,
+      "newWithPrice": 0,
+      "addedNature": 0,
+      "addedBeach": 2,
+      "added": 2
+    },
+    {
+      "diemDen": "hoi_an",
+      "tep": "places/hoi_an.json",
+      "old": 56,
+      "new": 58,
+      "oldAttractions": 27,
+      "newAttractions": 29,
+      "oldWithDuration": 13,
+      "newWithDuration": 13,
+      "newWithHours": 0,
+      "newWithPrice": 0,
+      "addedNature": 0,
+      "addedBeach": 2,
+      "added": 2
+    },
+    {
+      "diemDen": "da_lat",
+      "tep": "places/da_lat.json",
+      "old": 60,
+      "new": 62,
+      "oldAttractions": 31,
+      "newAttractions": 33,
+      "oldWithDuration": 13,
+      "newWithDuration": 14,
+      "newWithHours": 0,
+      "newWithPrice": 0,
+      "addedNature": 2,
+      "addedBeach": 0,
+      "added": 2
+    },
+    {
+      "diemDen": "tp_hcm",
+      "tep": "places/tp_hcm.json",
+      "old": 59,
+      "new": 61,
+      "oldAttractions": 30,
+      "newAttractions": 32,
+      "oldWithDuration": 13,
+      "newWithDuration": 15,
+      "newWithHours": 0,
+      "newWithPrice": 0,
+      "addedNature": 2,
+      "addedBeach": 0,
+      "added": 2
+    },
+    {
+      "diemDen": "vung_tau",
+      "tep": "places/vung_tau.json",
+      "old": 57,
+      "new": 59,
+      "oldAttractions": 28,
+      "newAttractions": 30,
+      "oldWithDuration": 10,
+      "newWithDuration": 10,
+      "newWithHours": 0,
+      "newWithPrice": 1,
+      "addedNature": 0,
+      "addedBeach": 2,
+      "added": 2
+    }
+  ],
+  "totals": {
+    "old": 329,
+    "new": 342,
+    "oldAttractions": 166,
+    "newAttractions": 179,
+    "oldWithDuration": 78,
+    "newWithDuration": 84,
+    "newWithHours": 1,
+    "newWithPrice": 2,
+    "addedNature": 6,
+    "addedBeach": 6
+  },
+  "checksumBanNenSHA256": {
+    "ha_noi.json": "07449f0c48265f4e215304e51d016bf51a81954d06815b1efbd66a7d51e43567",
+    "da_nang.json": "24f916a591050134d9bcd2590c0aed2f0bc1e967861b37a93a7f0f919c876440",
+    "hoi_an.json": "f67dbf84600cc13a8ccdfa102a027713df608b4a519e37128e568ef8802531f8",
+    "da_lat.json": "47f5a31215786f5cafb5f454fc53617f2ef4e533cb669433a6bbcab269fc96e2",
+    "tp_hcm.json": "9aa7a236902d5af6360d6f3e1879af3cc09c1703adbfff2dfbc94f44bd51eab2",
+    "vung_tau.json": "cc714459da961f95f4e8e85ae09e542e5906429a3485bb788449470ec9b3e313"
+  },
+  "checksumRepoTruocSHA256": {
+    "ha_noi.json": "391dd2357cabed9e00564edb3e6aedecaef9722cab3f74f3f8b000925ad73a07",
+    "da_nang.json": "f4536570ae93a1978981a43324b0470fa88bfe085ef7377682f83b85464644b2",
+    "hoi_an.json": "1d80ff5858eee075a43ace311062dfd009011b4d8dc9776d591a57e2170c7862",
+    "da_lat.json": "33a90468c66e673f74800037e992c4e8ce52b804588646e453b5ec7b6a1ede40",
+    "tp_hcm.json": "bc563b6f8981415649c22b408e2300fbc766749ffc403c61e827de459086c83c",
+    "vung_tau.json": "73fe75d34230279736306c0deb843f3817c6a8d4df755031f6a94db680d4f292"
+  },
+  "diemBoSung": [
+    {
+      "file": "places/ha_noi.json",
+      "name": "Văn Miếu – Quốc Tử Giám",
+      "sourceRef": "osm:way/1582902103",
+      "nhan": [
+        "culture_history",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://vanmieu.gov.vn/vi/visitor-information"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:way/1582902103",
+        "url": "https://www.openstreetmap.org/way/1582902103",
+        "tags": {
+          "name": "Văn Miếu - Quốc Tử Giám",
+          "name:vi": "Văn Miếu - Quốc Tử Giám",
+          "name:en": "Temple of Literature",
+          "alt_name": "Temple of Confucius",
+          "landuse": "religious",
+          "wikidata": "Q1202019"
+        },
+        "bounds": {
+          "minLat": 21.0273173,
+          "minLng": 105.8351368,
+          "maxLat": 21.0302821,
+          "maxLng": 105.8368658
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Cổng chính số 58 Quốc Tử Giám, nút entrance=main trên ranh di tích.",
+        "viTri": {
+          "lat": 21.0274253,
+          "lng": 105.835421
+        },
+        "osmNode": "https://www.openstreetmap.org/node/7202796990",
+        "osmWay": "https://www.openstreetmap.org/way/702241271",
+        "tagsNut": {
+          "entrance": "main"
+        },
+        "tagsDuong": {
+          "highway": "footway",
+          "surface": "paving_stones"
+        },
+        "duongNoiTuOSM": "Phố Quốc Tử Giám",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 702241271,
+            "url": "https://www.openstreetmap.org/way/702241271",
+            "name": null,
+            "highway": "footway",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 37933540,
+            "url": "https://www.openstreetmap.org/way/37933540",
+            "name": "Phố Quốc Tử Giám",
+            "highway": "tertiary",
+            "quaNut": 7202796991
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 0,
+        "metDenDinhBoBienOSMGanNhat": null
+      },
+      "thoiLuongThamKhao": {
+        "minutes": 60,
+        "url": "https://www.vietnamtourism.com/en/temple-of-literature-in-hanoi-tickets-dress-code-and-what-to-look-at",
+        "scope": "Tham quan khu chính ban ngày. Bài hướng dẫn nêu 45–60 phút cho các khu chính, không gộp bảo tàng bên kia phố hoặc tour đêm."
+      },
+      "gioMoCua": {
+        "open": "08:00",
+        "close": "17:00",
+        "url": "https://vanmieu.gov.vn/vi/visitor-information",
+        "scope": "Lịch tham quan ban ngày hằng tuần. Tour đêm có lịch riêng."
+      },
+      "gia": {
+        "vnd": 70000,
+        "url": "https://vanmieu.gov.vn/vi/visitor-information",
+        "scope": "Vé tiêu chuẩn người lớn ban ngày, tính theo người."
+      },
+      "truongChuaDien": []
+    },
+    {
+      "file": "places/ha_noi.json",
+      "name": "Hồ Hoàn Kiếm (Hồ Gươm)",
+      "sourceRef": "osm:relation/198437",
+      "nhan": [
+        "nature",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://banqldtdthanoi.vn/di-tich-do-ban-quan-ly-truc-tiep/cum-di-tich-quoc-gia-dac-biet-ho-hoan-kiem-va-den-ngoc-son-di-tich-den-ba-kieu/",
+        "https://visithanoi.hanoi.gov.vn/traveller-essentials/article/hanoi-weekend-pedestrian-zone-walking-map",
+        "https://www.cestee.com/destination/vietnam/hanoi/hoan-kiem-lake"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:relation/198437",
+        "url": "https://www.openstreetmap.org/relation/198437",
+        "tags": {
+          "name": "Hồ Hoàn Kiếm",
+          "name:en": "Hoàn Kiếm Lake",
+          "alt_name": "Hồ Gươm",
+          "natural": "water",
+          "water": "lake",
+          "wikidata": "Q1151254"
+        },
+        "bounds": {
+          "minLat": 21.0259534,
+          "minLng": 105.8511725,
+          "maxLat": 21.0316445,
+          "maxLng": 105.8535692
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Vỉa hè bờ bắc, phía hồ gần quảng trường Đông Kinh Nghĩa Thục.",
+        "viTri": {
+          "lat": 21.0317911,
+          "lng": 105.8516373
+        },
+        "osmNode": "https://www.openstreetmap.org/node/11304264853",
+        "osmWay": "https://www.openstreetmap.org/way/1219991526",
+        "tagsNut": {},
+        "tagsDuong": {
+          "highway": "footway",
+          "footway": "sidewalk",
+          "surface": "paving_stones"
+        },
+        "duongNoiTuOSM": "Phố Đinh Tiên Hoàng",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 1219991526,
+            "url": "https://www.openstreetmap.org/way/1219991526",
+            "name": null,
+            "highway": "footway",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 1559018519,
+            "url": "https://www.openstreetmap.org/way/1559018519",
+            "name": null,
+            "highway": "footway",
+            "quaNut": 5857305467
+          },
+          {
+            "osmWayId": 560465214,
+            "url": "https://www.openstreetmap.org/way/560465214",
+            "name": null,
+            "highway": "footway",
+            "quaNut": 11336019706
+          },
+          {
+            "osmWayId": 1419307558,
+            "url": "https://www.openstreetmap.org/way/1419307558",
+            "name": "Phố Đinh Tiên Hoàng",
+            "highway": "secondary",
+            "quaNut": 6644554183
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 16.3,
+        "metDenDinhBoBienOSMGanNhat": null,
+        "namNgoaiHinhHocMatNuoc": true
+      },
+      "thoiLuongThamKhao": {
+        "minutes": 45,
+        "url": "https://haiphongtours.com/hoan-kiem-lake/",
+        "scope": "Đi vòng bờ hồ, nguồn nêu 30–45 phút. Không gồm Đền Ngọc Sơn, điểm mua vé hoặc chợ đêm."
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "price"
+      ]
+    },
+    {
+      "file": "places/ha_noi.json",
+      "name": "Hồ Tây",
+      "sourceRef": "osm:way/9635863",
+      "nhan": [
+        "nature",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://hanoigo.hanoi.gov.vn/en/place/ho-tay-ctv-cta905",
+        "https://vietnam.travel/things-to-do/3-walking-tours-ha-noi/",
+        "https://viahanoi.com/places/west-lake-tay-ho/"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:way/9635863",
+        "url": "https://www.openstreetmap.org/way/9635863",
+        "tags": {
+          "name": "Hồ Tây",
+          "name:en": "West Lake",
+          "natural": "water",
+          "water": "lake",
+          "wikidata": "Q1187394"
+        },
+        "bounds": {
+          "minLat": 21.0420892,
+          "minLng": 105.8089718,
+          "maxLat": 21.0740146,
+          "maxLng": 105.8386937
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Lối đi bộ phía Hồ Tây trên đường Thanh Niên, tách khỏi ghim Chùa Trấn Quốc.",
+        "viTri": {
+          "lat": 21.0467043,
+          "lng": 105.836427
+        },
+        "osmNode": "https://www.openstreetmap.org/node/11291034129",
+        "osmWay": "https://www.openstreetmap.org/way/1218533931",
+        "tagsNut": {},
+        "tagsDuong": {
+          "highway": "footway",
+          "surface": "paving_stones"
+        },
+        "duongNoiTuOSM": "Đường Thanh Niên",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 1218533931,
+            "url": "https://www.openstreetmap.org/way/1218533931",
+            "name": null,
+            "highway": "footway",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 1218533946,
+            "url": "https://www.openstreetmap.org/way/1218533946",
+            "name": null,
+            "highway": "footway",
+            "quaNut": 11291034147
+          },
+          {
+            "osmWayId": 706522564,
+            "url": "https://www.openstreetmap.org/way/706522564",
+            "name": null,
+            "highway": "footway",
+            "quaNut": 11291034148
+          },
+          {
+            "osmWayId": 196230406,
+            "url": "https://www.openstreetmap.org/way/196230406",
+            "name": "Đường Thanh Niên",
+            "highway": "secondary",
+            "quaNut": 6639113631
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 7.7,
+        "metDenDinhBoBienOSMGanNhat": null,
+        "namNgoaiHinhHocMatNuoc": true
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "visitDuration",
+        "price"
+      ],
+      "gioiHan": "Mốc dạo một đoạn ven hồ. Không dùng thời lượng đi trọn vòng Hồ Tây cho điểm dừng này."
+    },
+    {
+      "file": "places/da_nang.json",
+      "name": "Bãi biển Mỹ Khê",
+      "sourceRef": "osm:relation/19000664",
+      "nhan": [
+        "beach",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://danangfantasticity.com/en/bien-vi/bien-my-khe"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:relation/19000664",
+        "url": "https://www.openstreetmap.org/relation/19000664",
+        "tags": {
+          "name": "Bãi biển Mỹ Khê",
+          "name:vi": "Bãi biển Mỹ Khê",
+          "name:en": "My Khe Beach",
+          "natural": "beach",
+          "wikidata": "Q10796763"
+        },
+        "bounds": {
+          "minLat": 16.0488328,
+          "minLng": 108.2459831,
+          "maxLat": 16.1023869,
+          "maxLng": 108.2634873
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Lối đi bộ ven biển cạnh vạch qua Võ Nguyên Giáp, gần đầu đường Đỗ Bá.",
+        "viTri": {
+          "lat": 16.0522205,
+          "lng": 108.2483727
+        },
+        "osmNode": "https://www.openstreetmap.org/node/10313267795",
+        "osmWay": "https://www.openstreetmap.org/way/1128032881",
+        "tagsNut": {},
+        "tagsDuong": {
+          "highway": "footway",
+          "surface": "paving_stones"
+        },
+        "duongNoiTuOSM": "Đường Võ Nguyên Giáp",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 1128032881,
+            "url": "https://www.openstreetmap.org/way/1128032881",
+            "name": null,
+            "highway": "footway",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 1128032884,
+            "url": "https://www.openstreetmap.org/way/1128032884",
+            "name": null,
+            "highway": "footway",
+            "quaNut": 10313267792
+          },
+          {
+            "osmWayId": 693346961,
+            "url": "https://www.openstreetmap.org/way/693346961",
+            "name": "Đường Võ Nguyên Giáp",
+            "highway": "secondary",
+            "quaNut": 13673745091
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 5.8,
+        "metDenDinhBoBienOSMGanNhat": 90.2
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "visitDuration",
+        "price"
+      ],
+      "gioiHan": "Mốc lối đi bộ, không phải cổng nhà hàng, khu dịch vụ hoặc một vùng tắm cụ thể."
+    },
+    {
+      "file": "places/da_nang.json",
+      "name": "Bãi biển Non Nước",
+      "sourceRef": "osm:way/1204900824",
+      "nhan": [
+        "beach",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://danangfantasticity.com/en/bien-vi/bien-non-nuoc",
+        "https://viadanang.com/non-nuoc-beach/"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:way/1204900824",
+        "url": "https://www.openstreetmap.org/way/1204900824",
+        "tags": {
+          "name": "Bãi tắm Non Nước",
+          "name:en": "Non Nuoc Beach",
+          "natural": "beach"
+        },
+        "bounds": {
+          "minLat": 15.9949603,
+          "minLng": 108.2636833,
+          "maxLat": 16.0160098,
+          "maxLng": 108.2743544
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Nút giao hai đường mòn sát bãi, nối được với đường Trường Sa trên OSM.",
+        "viTri": {
+          "lat": 16.008553,
+          "lng": 108.2670673
+        },
+        "osmNode": "https://www.openstreetmap.org/node/12730193841",
+        "osmWay": "https://www.openstreetmap.org/way/1374909129",
+        "tagsNut": {},
+        "tagsDuong": {
+          "highway": "path"
+        },
+        "duongNoiTuOSM": "Đường Trường Sa",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 1374909129,
+            "url": "https://www.openstreetmap.org/way/1374909129",
+            "name": null,
+            "highway": "path",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 1374909128,
+            "url": "https://www.openstreetmap.org/way/1374909128",
+            "name": null,
+            "highway": "path",
+            "quaNut": 12730193841
+          },
+          {
+            "osmWayId": 657494121,
+            "url": "https://www.openstreetmap.org/way/657494121",
+            "name": null,
+            "highway": "service",
+            "quaNut": 12730193818
+          },
+          {
+            "osmWayId": 657494124,
+            "url": "https://www.openstreetmap.org/way/657494124",
+            "name": null,
+            "highway": "service",
+            "quaNut": 6158064966
+          },
+          {
+            "osmWayId": 693609860,
+            "url": "https://www.openstreetmap.org/way/693609860",
+            "name": "Đường Trường Sa",
+            "highway": "secondary",
+            "quaNut": 6158064967
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 4.8,
+        "metDenDinhBoBienOSMGanNhat": 76.1
+      },
+      "thoiLuongThamKhao": {
+        "minutes": 60,
+        "url": "https://vnguide.vn/entertainment/non-nuoc-beach-2014928",
+        "scope": "Đi dạo và chụp ảnh khoảng một giờ. Không bao gồm tắm biển, làng nghề hoặc Ngũ Hành Sơn."
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "price"
+      ],
+      "gioiHan": "Chưa có xác nhận thực địa quyền đi qua mọi đoạn của đường mòn. Đây là mốc trên bản đồ, không ghi là cổng công cộng chính thức."
+    },
+    {
+      "file": "places/hoi_an.json",
+      "name": "Bãi biển An Bàng",
+      "sourceRef": "manual:hoi-an-bai-bien-an-bang",
+      "nhan": [
+        "beach",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://danangfantasticity.com/bien-an-bang",
+        "https://vietnam.travel/things-to-do/holistic-wellness-hoi-an-beaches-and-resorts/"
+      ],
+      "doiTuongOSM": null,
+      "mocTiepCan": {
+        "ghiChu": "Nút đường Hai Bà Trưng nối lối đi bộ có foot=yes về phía bờ biển.",
+        "viTri": {
+          "lat": 15.9133723,
+          "lng": 108.3405059
+        },
+        "osmNode": "https://www.openstreetmap.org/node/2217387215",
+        "osmWay": "https://www.openstreetmap.org/way/211779326",
+        "tagsNut": {},
+        "tagsDuong": {
+          "highway": "path",
+          "foot": "yes",
+          "surface": "concrete"
+        },
+        "duongNoiTuOSM": "Hai Bà Trưng",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 211779326,
+            "url": "https://www.openstreetmap.org/way/211779326",
+            "name": null,
+            "highway": "path",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 207755633,
+            "url": "https://www.openstreetmap.org/way/207755633",
+            "name": "Hai Bà Trưng",
+            "highway": "residential",
+            "quaNut": 2217387215
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": null,
+        "metDenDinhBoBienOSMGanNhat": 64.6
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "visitDuration",
+        "price"
+      ],
+      "gioiHan": "Dùng mã manual vì chưa xác nhận mã OSM mang tên đại diện cho toàn bãi. Không lấy ghim nhà hàng hoặc khách sạn làm định danh."
+    },
+    {
+      "file": "places/hoi_an.json",
+      "name": "Bãi biển Hà My",
+      "sourceRef": "manual:hoi-an-bai-bien-ha-my",
+      "nhan": [
+        "beach",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://quyhoach.xaydung.gov.vn/vn/quy-hoach/10364/quy-hoach-chi-tiet-xay-dung-%281-500%29-khu-bai-tam-ha-my-tai-xa-dien-duong--huyen-dien-ban-%28nay-la-phuong-dien-duong--thi-xa-dien-ban%29.aspx",
+        "https://vietnam.travel/things-to-do/holistic-wellness-hoi-an-beaches-and-resorts/"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:node/8292902918",
+        "url": "https://www.openstreetmap.org/node/8292902918",
+        "tags": {
+          "name:en": "Ha My Beach (Bien Ha My)",
+          "tourism": "viewpoint"
+        },
+        "ghiChu": "Ghim tham chiếu có tên, không dùng làm định danh bãi."
+      },
+      "mocTiepCan": {
+        "ghiChu": "Đầu đường dân cư gần ghim Ha My Beach, nối mạng đường Võ Nguyên Giáp.",
+        "viTri": {
+          "lat": 15.9265999,
+          "lng": 108.3230469
+        },
+        "osmNode": "https://www.openstreetmap.org/node/8318738671",
+        "osmWay": "https://www.openstreetmap.org/way/894939405",
+        "tagsNut": {},
+        "tagsDuong": {
+          "highway": "residential"
+        },
+        "duongNoiTuOSM": "Đường Võ Nguyên Giáp",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 894939405,
+            "url": "https://www.openstreetmap.org/way/894939405",
+            "name": null,
+            "highway": "residential",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 474405989,
+            "url": "https://www.openstreetmap.org/way/474405989",
+            "name": null,
+            "highway": "residential",
+            "quaNut": 8318738673
+          },
+          {
+            "osmWayId": 207009892,
+            "url": "https://www.openstreetmap.org/way/207009892",
+            "name": null,
+            "highway": "residential",
+            "quaNut": 2171351927
+          },
+          {
+            "osmWayId": 656432470,
+            "url": "https://www.openstreetmap.org/way/656432470",
+            "name": "Đường Võ Nguyên Giáp",
+            "highway": "secondary",
+            "quaNut": 2171351949
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 7.3,
+        "metDenDinhBoBienOSMGanNhat": 45.4,
+        "vungCatKhongTenOSM": "https://www.openstreetmap.org/way/1340661759"
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "visitDuration",
+        "price"
+      ],
+      "gioiHan": "Điểm OSM mang tên Hà My là viewpoint, vùng cát gần đó không có tên. Mốc đường bộ này chưa được xác minh là lối xuống cát đang mở."
+    },
+    {
+      "file": "places/da_lat.json",
+      "name": "Hồ Xuân Hương",
+      "sourceRef": "osm:relation/2390139",
+      "nhan": [
+        "nature",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://dalat.vn/vi/hoxuanhuong"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:relation/2390139",
+        "url": "https://www.openstreetmap.org/relation/2390139",
+        "tags": {
+          "name": "Hồ Xuân Hương",
+          "name:en": "Xuân Hương Lake",
+          "natural": "water",
+          "water": "reservoir",
+          "wikidata": "Q10772055"
+        },
+        "bounds": {
+          "minLat": 11.9391868,
+          "minLng": 108.4379646,
+          "maxLat": 11.950835,
+          "maxLng": 108.4527614
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Vỉa hè bờ tây nam hồ trên đường Trần Quốc Toản, tách khỏi Quảng trường Lâm Viên.",
+        "viTri": {
+          "lat": 11.9397505,
+          "lng": 108.4395682
+        },
+        "osmNode": "https://www.openstreetmap.org/node/12942238114",
+        "osmWay": "https://www.openstreetmap.org/way/1238520787",
+        "tagsNut": {},
+        "tagsDuong": {
+          "highway": "footway",
+          "footway": "sidewalk",
+          "surface": "paving_stones"
+        },
+        "duongNoiTuOSM": "Trần Quốc Toản",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 1238520787,
+            "url": "https://www.openstreetmap.org/way/1238520787",
+            "name": null,
+            "highway": "footway",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 1469504671,
+            "url": "https://www.openstreetmap.org/way/1469504671",
+            "name": null,
+            "highway": "footway",
+            "quaNut": 12942238115
+          },
+          {
+            "osmWayId": 51560026,
+            "url": "https://www.openstreetmap.org/way/51560026",
+            "name": "Trần Quốc Toản",
+            "highway": "secondary",
+            "quaNut": 1984062656
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 11.6,
+        "metDenDinhBoBienOSMGanNhat": null,
+        "namNgoaiHinhHocMatNuoc": true
+      },
+      "thoiLuongThamKhao": {
+        "minutes": 60,
+        "url": "https://dalat.vn/vi/hoxuanhuong",
+        "scope": "Khung dạo bờ hồ theo cổng du lịch Đà Lạt. Không gồm thuê xuồng, xe đạp hoặc ăn uống."
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "price"
+      ]
+    },
+    {
+      "file": "places/da_lat.json",
+      "name": "Hồ Tuyền Lâm",
+      "sourceRef": "osm:way/125165263",
+      "nhan": [
+        "nature",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://dalat.vn/vi/hotuyenlam",
+        "https://dalat.vn/vi/detailnews/?id=news_458&t=khu-du-lich-ho-tuyen-lam-van-chua-khai-thac-het-duoc-tiem-nang-loi-the-ve-canh-quan"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:way/125165263",
+        "url": "https://www.openstreetmap.org/way/125165263",
+        "tags": {
+          "name": "Hồ Tuyền Lâm",
+          "name:en": "Tuyen Lam Lake",
+          "natural": "water",
+          "water": "reservoir",
+          "wikidata": "Q10772031"
+        },
+        "bounds": {
+          "minLat": 11.8711707,
+          "minLng": 108.4089335,
+          "maxLat": 11.9103935,
+          "maxLng": 108.4400859
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Nút giao đường Hoa Cẩm Tú Cầu với lối đi bộ sát hồ, phía gần đập.",
+        "viTri": {
+          "lat": 11.900548,
+          "lng": 108.436118
+        },
+        "osmNode": "https://www.openstreetmap.org/node/669359804",
+        "osmWay": "https://www.openstreetmap.org/way/473762501",
+        "tagsNut": {},
+        "tagsDuong": {
+          "highway": "footway"
+        },
+        "duongNoiTuOSM": "Hoa Cẩm Tú Cầu",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 473762501,
+            "url": "https://www.openstreetmap.org/way/473762501",
+            "name": null,
+            "highway": "footway",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 135983699,
+            "url": "https://www.openstreetmap.org/way/135983699",
+            "name": "Hoa Cẩm Tú Cầu",
+            "highway": "tertiary",
+            "quaNut": 669359804
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 17.5,
+        "metDenDinhBoBienOSMGanNhat": null,
+        "namNgoaiHinhHocMatNuoc": true
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "visitDuration",
+        "price"
+      ],
+      "gioiHan": "Mốc ven hồ, không đại diện cho một bến thuyền hoặc điểm bán tour."
+    },
+    {
+      "file": "places/tp_hcm.json",
+      "name": "Công viên Gia Định",
+      "sourceRef": "osm:relation/17583696",
+      "nhan": [
+        "nature",
+        "entertainment"
+      ],
+      "nguonNhanDien": [
+        "https://www.congbao.hochiminhcity.gov.vn/tin-tuc-tong-hop/dieu-chinh-quy-hoach-chi-tiet-ty-le-1-500-tong-the-cong-vien-gia-dinh"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:relation/17583696",
+        "url": "https://www.openstreetmap.org/relation/17583696",
+        "tags": {
+          "name": "Công viên Gia Định",
+          "name:vi": "Công viên Gia Định",
+          "name:en": "Gia Dinh Park",
+          "leisure": "park"
+        },
+        "bounds": {
+          "minLat": 10.8099738,
+          "minLng": 106.6720139,
+          "maxLat": 10.8151036,
+          "maxLng": 106.6784542
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Nút trên lối đi lát đá trong công viên, liên thông mạng đường phía Hoàng Minh Giám.",
+        "viTri": {
+          "lat": 10.8132453,
+          "lng": 106.6753423
+        },
+        "osmNode": "https://www.openstreetmap.org/node/7618296206",
+        "osmWay": "https://www.openstreetmap.org/way/815718381",
+        "tagsNut": {},
+        "tagsDuong": {
+          "highway": "footway",
+          "surface": "paving_stones"
+        },
+        "duongNoiTuOSM": "Hoàng Minh Giám",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 815718381,
+            "url": "https://www.openstreetmap.org/way/815718381",
+            "name": null,
+            "highway": "footway",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 815718375,
+            "url": "https://www.openstreetmap.org/way/815718375",
+            "name": null,
+            "highway": "footway",
+            "quaNut": 7618296204
+          },
+          {
+            "osmWayId": 1080063084,
+            "url": "https://www.openstreetmap.org/way/1080063084",
+            "name": null,
+            "highway": "footway",
+            "quaNut": 7618296167
+          },
+          {
+            "osmWayId": 1080063096,
+            "url": "https://www.openstreetmap.org/way/1080063096",
+            "name": null,
+            "highway": "footway",
+            "quaNut": 9900038495
+          },
+          {
+            "osmWayId": 1232611232,
+            "url": "https://www.openstreetmap.org/way/1232611232",
+            "name": "Đặng Văn Sâm",
+            "highway": "tertiary",
+            "quaNut": 9900051178
+          },
+          {
+            "osmWayId": 1232611229,
+            "url": "https://www.openstreetmap.org/way/1232611229",
+            "name": "Hoàng Minh Giám",
+            "highway": "primary",
+            "quaNut": 702328766
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 182.6,
+        "metDenDinhBoBienOSMGanNhat": null
+      },
+      "thoiLuongThamKhao": {
+        "minutes": 90,
+        "url": "https://enter.vn/vi/discover/cong-vien-gia-dinh",
+        "scope": "Thời gian tham quan tham khảo cho dạo và nghỉ tại công viên. Nguồn giờ ghi từ sáng sớm tới tối, chưa đủ giờ cụ thể."
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "price"
+      ]
+    },
+    {
+      "file": "places/tp_hcm.json",
+      "name": "Công viên Bến Bạch Đằng",
+      "sourceRef": "osm:way/472074784",
+      "nhan": [
+        "nature",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang",
+        "https://cityguide.vn/vn/ho-chi-minh/dia-diem/ben-bach-dang"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:way/472074784",
+        "url": "https://www.openstreetmap.org/way/472074784",
+        "tags": {
+          "name": "Công viên Bến Bạch Đằng",
+          "name:en": "Bach Dang Wharf Park",
+          "leisure": "park",
+          "wikidata": "Q32226383"
+        },
+        "bounds": {
+          "minLat": 10.769452,
+          "minLng": 106.7059579,
+          "maxLat": 10.7751078,
+          "maxLng": 106.7070205
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Lối dạo ven sông ở phần phía nam công viên, nối đường Tôn Đức Thắng, tách khỏi ga tàu thủy.",
+        "viTri": {
+          "lat": 10.7737852,
+          "lng": 106.7066529
+        },
+        "osmNode": "https://www.openstreetmap.org/node/9708197808",
+        "osmWay": "https://www.openstreetmap.org/way/1056570317",
+        "tagsNut": {},
+        "tagsDuong": {
+          "highway": "footway"
+        },
+        "duongNoiTuOSM": "Tôn Đức Thắng",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 1056570317,
+            "url": "https://www.openstreetmap.org/way/1056570317",
+            "name": null,
+            "highway": "footway",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 1021945204,
+            "url": "https://www.openstreetmap.org/way/1021945204",
+            "name": null,
+            "highway": "service",
+            "quaNut": 9633019681
+          },
+          {
+            "osmWayId": 306072865,
+            "url": "https://www.openstreetmap.org/way/306072865",
+            "name": "Tôn Đức Thắng",
+            "highway": "primary",
+            "quaNut": 9425468597
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 8.5,
+        "metDenDinhBoBienOSMGanNhat": null
+      },
+      "thoiLuongThamKhao": {
+        "minutes": 30,
+        "url": "https://diachimaps.com/cong-vien-ben-bach-dang-khong-gian-ven-song-dep-nhat-trung-tam-tphcm",
+        "scope": "Dạo ngắn tại công viên, chọn đầu khoảng 30 phút–2 giờ của nguồn tham khảo. Không gồm đi tàu hoặc chờ chuyến."
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "price"
+      ]
+    },
+    {
+      "file": "places/vung_tau.json",
+      "name": "Bãi Sau (Bãi Thùy Vân)",
+      "sourceRef": "osm:way/234800751",
+      "nhan": [
+        "beach",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://visitvungtau.travel/vi/hanh-trinh-trai-nghiem-du-lich-bai-sau-vung-tau-moi-la-5605",
+        "https://visitvungtau.travel/vi/truc-duong-ven-bien-thuy-van-diem-dao-bien-moi-cua-vung-tau-20963"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:way/234800751",
+        "url": "https://www.openstreetmap.org/way/234800751",
+        "tags": {
+          "name": "Bãi Sau",
+          "name:vi": "Bãi Sau",
+          "name:en": "Back Beach",
+          "alt_name": "Bãi Thùy Vân",
+          "natural": "beach"
+        },
+        "bounds": {
+          "minLat": 10.327298,
+          "minLng": 107.0880138,
+          "maxLat": 10.3577838,
+          "maxLng": 107.1084386
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Nút trên Quảng trường Bãi Sau thuộc mạng đi bộ ven đường Thùy Vân, tại ranh khu cát.",
+        "viTri": {
+          "lat": 10.3343211,
+          "lng": 107.0907011
+        },
+        "osmNode": "https://www.openstreetmap.org/node/5554525679",
+        "osmWay": "https://www.openstreetmap.org/way/612283152",
+        "tagsNut": {},
+        "tagsDuong": {
+          "name": "Quảng trường Bãi Sau",
+          "highway": "pedestrian"
+        },
+        "duongNoiTuOSM": "Thùy Vân",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 612283152,
+            "url": "https://www.openstreetmap.org/way/612283152",
+            "name": "Quảng trường Bãi Sau",
+            "highway": "pedestrian",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 790270856,
+            "url": "https://www.openstreetmap.org/way/790270856",
+            "name": null,
+            "highway": "footway",
+            "quaNut": 5795983462
+          },
+          {
+            "osmWayId": 975192900,
+            "url": "https://www.openstreetmap.org/way/975192900",
+            "name": "Thùy Vân",
+            "highway": "primary",
+            "quaNut": 14377398827
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 0,
+        "metDenDinhBoBienOSMGanNhat": 24.9
+      },
+      "gia": {
+        "vnd": 0,
+        "url": "https://visitvungtau.travel/vi/truc-duong-ven-bien-thuy-van-diem-dao-bien-moi-cua-vung-tau-20963",
+        "scope": "Dạo tại quảng trường và trục công cộng Thùy Vân. Không bao gồm dịch vụ bãi tắm và khu vui chơi."
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "visitDuration"
+      ]
+    },
+    {
+      "file": "places/vung_tau.json",
+      "name": "Bãi Dâu",
+      "sourceRef": "osm:way/895756059",
+      "nhan": [
+        "beach",
+        "photography"
+      ],
+      "nguonNhanDien": [
+        "https://visitvungtau.travel/vi/kham-pha-ve-dep-binh-yen-bai-dau-vung-tau-5611"
+      ],
+      "doiTuongOSM": {
+        "ref": "osm:way/895756059",
+        "url": "https://www.openstreetmap.org/way/895756059",
+        "tags": {
+          "name": "Bãi Dâu",
+          "alt_name": "Bãi Phương Thảo",
+          "natural": "beach"
+        },
+        "bounds": {
+          "minLat": 10.3676242,
+          "minLng": 107.0605448,
+          "maxLat": 10.3694954,
+          "maxLng": 107.0625108
+        }
+      },
+      "mocTiepCan": {
+        "ghiChu": "Nút đầu hẻm 126 Trần Phú, gần phần Bãi Dâu được vẽ trong OSM.",
+        "viTri": {
+          "lat": 10.3684069,
+          "lng": 107.0623772
+        },
+        "osmNode": "https://www.openstreetmap.org/node/419936971",
+        "osmWay": "https://www.openstreetmap.org/way/895756050",
+        "tagsNut": {},
+        "tagsDuong": {
+          "name": "Hẻm 126 Trần Phú",
+          "highway": "residential"
+        },
+        "duongNoiTuOSM": "Trần Phú",
+        "chuoiWayChungNut": [
+          {
+            "osmWayId": 895756050,
+            "url": "https://www.openstreetmap.org/way/895756050",
+            "name": "Hẻm 126 Trần Phú",
+            "highway": "residential",
+            "quaNut": null
+          },
+          {
+            "osmWayId": 35923643,
+            "url": "https://www.openstreetmap.org/way/35923643",
+            "name": "Trần Phú",
+            "highway": "primary",
+            "quaNut": 419936971
+          }
+        ],
+        "metDenDinhHinhHocGanNhat": 28.6,
+        "metDenDinhBoBienOSMGanNhat": 38.2
+      },
+      "truongChuaDien": [
+        "openingHours",
+        "visitDuration",
+        "price"
+      ],
+      "gioiHan": "Mốc để tới khu vực. Chưa xác nhận lối xuống cát ngay tại nút này. Không dùng ghim khu hành hương Đức Mẹ."
+    }
+  ],
+  "capMoiGanDiemCuDuoi100m": []
+}

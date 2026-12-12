@@ -1,0 +1,2040 @@
+{
+  "ngayDoiChieu": "2026-12-12",
+  "banNen": "_ghi-chu/dataset-json-2026-12-10/places",
+  "payloads": [
+    {
+      "diemDen": "ha_noi",
+      "tep": "places/ha_noi.json",
+      "truoc": {
+        "baoNhieu": 38,
+        "diemThamQuan": 20,
+        "coThoiLuong": 14,
+        "coGioTuan": 14,
+        "coGia": 9,
+        "doiTuongCanNhan": 32,
+        "coNhan": 27,
+        "thieuNhan": 5,
+        "nhanThienNhien": 0,
+        "nhanBien": 0
+      },
+      "sau": {
+        "baoNhieu": 38,
+        "diemThamQuan": 20,
+        "coThoiLuong": 14,
+        "coGioTuan": 14,
+        "coGia": 9,
+        "doiTuongCanNhan": 32,
+        "coNhan": 32,
+        "thieuNhan": 0,
+        "nhanThienNhien": 1,
+        "nhanBien": 0
+      },
+      "banGhiDoi": 10,
+      "doiTen": 5,
+      "doiNhan": 6
+    },
+    {
+      "diemDen": "da_nang",
+      "tep": "places/da_nang.json",
+      "truoc": {
+        "baoNhieu": 59,
+        "diemThamQuan": 30,
+        "coThoiLuong": 15,
+        "coGioTuan": 31,
+        "coGia": 9,
+        "doiTuongCanNhan": 50,
+        "coNhan": 36,
+        "thieuNhan": 14,
+        "nhanThienNhien": 2,
+        "nhanBien": 0
+      },
+      "sau": {
+        "baoNhieu": 59,
+        "diemThamQuan": 30,
+        "coThoiLuong": 15,
+        "coGioTuan": 31,
+        "coGia": 9,
+        "doiTuongCanNhan": 50,
+        "coNhan": 49,
+        "thieuNhan": 1,
+        "nhanThienNhien": 1,
+        "nhanBien": 0
+      },
+      "banGhiDoi": 18,
+      "doiTen": 9,
+      "doiNhan": 15
+    },
+    {
+      "diemDen": "hoi_an",
+      "tep": "places/hoi_an.json",
+      "truoc": {
+        "baoNhieu": 56,
+        "diemThamQuan": 27,
+        "coThoiLuong": 13,
+        "coGioTuan": 33,
+        "coGia": 4,
+        "doiTuongCanNhan": 47,
+        "coNhan": 39,
+        "thieuNhan": 8,
+        "nhanThienNhien": 2,
+        "nhanBien": 1
+      },
+      "sau": {
+        "baoNhieu": 56,
+        "diemThamQuan": 27,
+        "coThoiLuong": 13,
+        "coGioTuan": 33,
+        "coGia": 4,
+        "doiTuongCanNhan": 47,
+        "coNhan": 45,
+        "thieuNhan": 2,
+        "nhanThienNhien": 2,
+        "nhanBien": 1
+      },
+      "banGhiDoi": 14,
+      "doiTen": 8,
+      "doiNhan": 8
+    },
+    {
+      "diemDen": "da_lat",
+      "tep": "places/da_lat.json",
+      "truoc": {
+        "baoNhieu": 60,
+        "diemThamQuan": 31,
+        "coThoiLuong": 13,
+        "coGioTuan": 39,
+        "coGia": 6,
+        "doiTuongCanNhan": 51,
+        "coNhan": 42,
+        "thieuNhan": 9,
+        "nhanThienNhien": 6,
+        "nhanBien": 0
+      },
+      "sau": {
+        "baoNhieu": 60,
+        "diemThamQuan": 31,
+        "coThoiLuong": 13,
+        "coGioTuan": 39,
+        "coGia": 6,
+        "doiTuongCanNhan": 51,
+        "coNhan": 45,
+        "thieuNhan": 6,
+        "nhanThienNhien": 7,
+        "nhanBien": 0
+      },
+      "banGhiDoi": 8,
+      "doiTen": 6,
+      "doiNhan": 3
+    },
+    {
+      "diemDen": "tp_hcm",
+      "tep": "places/tp_hcm.json",
+      "truoc": {
+        "baoNhieu": 59,
+        "diemThamQuan": 30,
+        "coThoiLuong": 13,
+        "coGioTuan": 44,
+        "coGia": 11,
+        "doiTuongCanNhan": 50,
+        "coNhan": 46,
+        "thieuNhan": 4,
+        "nhanThienNhien": 3,
+        "nhanBien": 0
+      },
+      "sau": {
+        "baoNhieu": 59,
+        "diemThamQuan": 30,
+        "coThoiLuong": 13,
+        "coGioTuan": 44,
+        "coGia": 11,
+        "doiTuongCanNhan": 50,
+        "coNhan": 48,
+        "thieuNhan": 2,
+        "nhanThienNhien": 2,
+        "nhanBien": 0
+      },
+      "banGhiDoi": 10,
+      "doiTen": 5,
+      "doiNhan": 6
+    },
+    {
+      "diemDen": "vung_tau",
+      "tep": "places/vung_tau.json",
+      "truoc": {
+        "baoNhieu": 57,
+        "diemThamQuan": 28,
+        "coThoiLuong": 10,
+        "coGioTuan": 28,
+        "coGia": 10,
+        "doiTuongCanNhan": 48,
+        "coNhan": 42,
+        "thieuNhan": 6,
+        "nhanThienNhien": 3,
+        "nhanBien": 1
+      },
+      "sau": {
+        "baoNhieu": 57,
+        "diemThamQuan": 28,
+        "coThoiLuong": 10,
+        "coGioTuan": 28,
+        "coGia": 10,
+        "doiTuongCanNhan": 48,
+        "coNhan": 46,
+        "thieuNhan": 2,
+        "nhanThienNhien": 2,
+        "nhanBien": 2
+      },
+      "banGhiDoi": 10,
+      "doiTen": 4,
+      "doiNhan": 6
+    }
+  ],
+  "thongKe": {
+    "truoc": {
+      "baoNhieu": 329,
+      "diemThamQuan": 166,
+      "coThoiLuong": 78,
+      "coGioTuan": 189,
+      "coGia": 49,
+      "doiTuongCanNhan": 278,
+      "coNhan": 232,
+      "thieuNhan": 46,
+      "nhanThienNhien": 16,
+      "nhanBien": 2
+    },
+    "sau": {
+      "baoNhieu": 329,
+      "diemThamQuan": 166,
+      "coThoiLuong": 78,
+      "coGioTuan": 189,
+      "coGia": 49,
+      "doiTuongCanNhan": 278,
+      "coNhan": 265,
+      "thieuNhan": 13,
+      "nhanThienNhien": 15,
+      "nhanBien": 3
+    },
+    "banGhiDoi": 70,
+    "doiTen": 37,
+    "doiNhan": 44,
+    "doiToaDo": 0,
+    "giuSourceRef": 329,
+    "capDuoi15Met": 3,
+    "capDuoi30Met": 11
+  },
+  "doiChieuOSM": {
+    "tepBangChung": "doi-chieu-osm.json",
+    "nguon": "https://download.geofabrik.de/asia/vietnam.html",
+    "tepGoc": "osm-data/vietnam-latest.osm.pbf",
+    "mocDuLieu": "2026-12-01T20:58:13Z",
+    "md5": "0be38efbf098f01934dfb6894d54ac80",
+    "node": {
+      "soBanGhi": 221,
+      "coHinhHoc": 221,
+      "lechNgoaiKhungLonNhatMet": 0.08
+    },
+    "way": {
+      "soBanGhi": 105,
+      "coHinhHoc": 105,
+      "lechNgoaiKhungLonNhatMet": 0
+    },
+    "relation": {
+      "soBanGhi": 3,
+      "coHinhHoc": 3,
+      "lechNgoaiKhungLonNhatMet": 0
+    },
+    "ghiChu": "Điểm node được so sánh trực tiếp với tọa độ nguồn. Way và relation được so với hộp bao của các điểm thành phần đọc được. Kiểm tra này không xác nhận lối vào thực tế."
+  },
+  "checksumBanNenSha256": {
+    "ha_noi.json": "391dd2357cabed9e00564edb3e6aedecaef9722cab3f74f3f8b000925ad73a07",
+    "da_nang.json": "3797291dd55a0902d4e1da3135c4cd4672bf3d8da40ff67bc9461b371d840871",
+    "hoi_an.json": "d5e213e60fc75cadb2510230cc4ae23a7b0f1034933bae5c705241865b2fea57",
+    "da_lat.json": "2f0c77e215421aa5aeb2ed59d13f0cb474ade69ab1b7fe9da5772747e5440a4f",
+    "tp_hcm.json": "a1f11fa38d3a263bb4c2c54300777381ffed2a98557d8299df40d20e61a64243",
+    "vung_tau.json": "73fe75d34230279736306c0deb843f3817c6a8d4df755031f6a94db680d4f292"
+  },
+  "checksumRepoTruocSha256": {
+    "ha_noi.json": "391dd2357cabed9e00564edb3e6aedecaef9722cab3f74f3f8b000925ad73a07",
+    "da_nang.json": "f4536570ae93a1978981a43324b0470fa88bfe085ef7377682f83b85464644b2",
+    "hoi_an.json": "1d80ff5858eee075a43ace311062dfd009011b4d8dc9776d591a57e2170c7862",
+    "da_lat.json": "33a90468c66e673f74800037e992c4e8ce52b804588646e453b5ec7b6a1ede40",
+    "tp_hcm.json": "bc563b6f8981415649c22b408e2300fbc766749ffc403c61e827de459086c83c",
+    "vung_tau.json": "73fe75d34230279736306c0deb843f3817c6a8d4df755031f6a94db680d4f292"
+  },
+  "thayDoi": [
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:node/6605457432",
+      "ten": "Tượng đài V.I. Lênin",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "В.И. Ленину",
+          "sau": "Tượng đài V.I. Lênin"
+        }
+      ],
+      "lyDo": "Tên tiếng Việt của tượng đài. Nguồn OSM xác định đây là tượng đài tưởng niệm.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/6605457432",
+        "https://sovhtt.hanoi.gov.vn/lanh-dao-thanh-pho-ha-noi-dat-hoa-tuong-niem-tai-tuong-dai-v-i-lenin-2/"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:relation/16640104",
+      "ten": "Đền Bà Kiệu",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history"
+          ]
+        }
+      ],
+      "lyDo": "Di tích thờ tự trong khu vực Hồ Hoàn Kiếm.",
+      "nguon": [
+        "https://www.openstreetmap.org/relation/16640104",
+        "https://banqldtdthanoi.vn/di-tich-do-ban-quan-ly-truc-tiep/cum-di-tich-quoc-gia-dac-biet-ho-hoan-kiem-va-den-ngoc-son-di-tich-den-ba-kieu/"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:relation/19179452",
+      "ten": "Đền Hai Bà Trưng",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history"
+          ]
+        }
+      ],
+      "lyDo": "OSM ghi loại nơi thờ tự và tên đền.",
+      "nguon": [
+        "https://www.openstreetmap.org/relation/19179452"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:relation/21843768",
+      "ten": "Phố đường tàu Hà Nội",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Điểm chụp ảnh dọc tuyến đường sắt. Nhãn không xác nhận khu vực được phép vào hoặc tình trạng tiếp cận.",
+      "nguon": [
+        "https://www.openstreetmap.org/relation/21843768"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:way/9566542",
+      "ten": "Cầu Thê Húc",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history",
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Cầu nối với đền Ngọc Sơn, thuộc cụm di tích Hồ Hoàn Kiếm.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/9566542",
+        "https://banqldtdthanoi.vn/di-tich-do-ban-quan-ly-truc-tiep/cum-di-tich-quoc-gia-dac-biet-ho-hoan-kiem-va-den-ngoc-son-di-tich-den-ba-kieu/"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:way/28945667",
+      "ten": "Công viên Thủ Lệ",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [
+            "entertainment"
+          ],
+          "sau": [
+            "entertainment",
+            "nature"
+          ]
+        }
+      ],
+      "lyDo": "Vườn thú và không gian công viên. Giữ nhãn giải trí.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/28945667",
+        "https://www.hanoizoo.com/thong-tin-vuon-thu/"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:way/37629570",
+      "ten": "Phủ Chủ tịch",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Phủ Chủ Tịch",
+          "sau": "Phủ Chủ tịch"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết hoa tên tiếng Việt, giữ nguyên thực thể.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/37629570"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:way/37933050",
+      "ten": "Nhà hát Lớn Hà Nội",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Nhà hát Lớn",
+          "sau": "Nhà hát Lớn Hà Nội"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history"
+          ]
+        }
+      ],
+      "lyDo": "Dùng tên đầy đủ trong official_name của OSM. Đây là nhãn theo loại di tích, không xác nhận có tour bên trong.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/37933050",
+        "https://visithanoi.hanoi.gov.vn/entertainment/article/hanoi-opera-house"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:node/995391083",
+      "ten": "Cà phê Cosa Nostra",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Cà Phê Cosa Nostra",
+          "sau": "Cà phê Cosa Nostra"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết phần loại hình, giữ tên riêng.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/995391083"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:node/708488386",
+      "ten": "Khách sạn Hanoi Youth",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Khách Sạn Hanoi Youth",
+          "sau": "Khách sạn Hanoi Youth"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết phần loại hình, giữ tên riêng.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/708488386"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/8474743417",
+      "ten": "Bảo tàng Phật giáo",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Bảo tàng Phật giáo",
+          "sau": "Bảo tàng Phật giáo"
+        }
+      ],
+      "lyDo": "Chuẩn hóa Unicode NFC hoặc khoảng trắng trong tên; giữ nguyên cách gọi.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/8474743417"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/11934169470",
+      "ten": "Queen Cobra",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "entertainment"
+          ]
+        }
+      ],
+      "lyDo": "Trò tàu lượn tại khu vui chơi. Nhãn không xác nhận tình trạng vận hành hiện tại.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/11934169470",
+        "https://stg-sw.sungroup.com.vn/en/da-nang-downtown/entertainment-da-nang-downtown/queen-cobra"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:way/846695791",
+      "ten": "Trung tâm Văn hóa - Thể thao quận Thanh Khê",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [
+            "nature"
+          ],
+          "sau": [
+            "entertainment"
+          ]
+        }
+      ],
+      "lyDo": "Tên xác định trung tâm văn hóa và thể thao. Bỏ nhãn thiên nhiên của một bản ghi trung tâm đô thị.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/846695791"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:way/204790989",
+      "ten": "Chợ Cồn",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "shopping",
+            "food"
+          ]
+        }
+      ],
+      "lyDo": "Chợ dân sinh có mua sắm và khu ẩm thực.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/204790989",
+        "https://danangfantasticity.com/en/kham-pha-am-thuc-da-nang-tai-6-khu-cho-dia-phuong-noi-tieng"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/7301996085",
+      "ten": "Chợ đêm Helio",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "food",
+            "entertainment",
+            "shopping"
+          ]
+        }
+      ],
+      "lyDo": "Chợ đêm trong tổ hợp giải trí và ẩm thực.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/7301996085",
+        "https://danangfantasticity.com/cn/helio-center-vn"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/14335313750",
+      "ten": "Go Kart Đa Phước",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Go Kart Da Phuoc",
+          "sau": "Go Kart Đa Phước"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "entertainment"
+          ]
+        }
+      ],
+      "lyDo": "Hoạt động giải trí đua xe kart tại Đa Phước.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/14335313750",
+        "https://danangwander.com/diem-den/gokart-da-phuoc/"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/11176025737",
+      "ten": "Làng bích họa Đà Nẵng",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Lang Bich hoa Da Nang",
+          "sau": "Làng bích họa Đà Nẵng"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "photography",
+            "culture_history"
+          ]
+        }
+      ],
+      "lyDo": "Chuẩn hóa tên tiếng Việt, gắn nhãn chụp ảnh và nghệ thuật đường phố. Tình trạng tranh tại từng đoạn chưa được xác nhận.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/11176025737",
+        "https://suckhoe.vtv.vn/vtv8/lang-bich-hoa-trong-long-da-nang-20180209100300264.htm"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/5273999121",
+      "ten": "Cầu Thuận Phước",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Điểm ngắm cảnh trên tuyến cầu đô thị. Nhãn không chỉ định vị trí dừng xe.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/5273999121"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:way/694831926",
+      "ten": "Cầu Rồng",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Công trình biểu tượng có góc ngắm và chụp ảnh.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/694831926",
+        "https://danangfantasticity.com/en/cay-cau-da-nang/cau-rong"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/11161070774",
+      "ten": "Đuôi Cầu Rồng",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Dragon's Tail",
+          "sau": "Đuôi Cầu Rồng"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Điểm riêng ở đầu phía tây của cầu, giữ nguyên mã OSM và tọa độ.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/11161070774",
+        "https://danangfantasticity.com/en/cay-cau-da-nang/cau-rong"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/7276380289",
+      "ten": "Cầu Sông Hàn",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Điểm quan sát và chụp ảnh cầu quay.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/7276380289"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/11161070775",
+      "ten": "Đầu Cầu Rồng",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Dragon's Head",
+          "sau": "Đầu Cầu Rồng"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Điểm riêng ở đầu phía đông của cầu, giữ nguyên mã OSM và tọa độ.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/11161070775",
+        "https://danangfantasticity.com/en/cay-cau-da-nang/cau-rong"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/12815941401",
+      "ten": "Công viên Kỳ Quan Đà Nẵng",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "7 wonders",
+          "sau": "Công viên Kỳ Quan Đà Nẵng"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "photography",
+            "entertainment"
+          ]
+        }
+      ],
+      "lyDo": "Tên mô tả công viên mô hình kỳ quan trong khu Wyndham Danang Golden Bay.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/12815941401",
+        "https://www.dananggoldenbay.com/en/experiences/wonder-park"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/5276547123",
+      "ten": "Cầu Nguyễn Văn Trỗi",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Cau Nguyen Van Troi Bridge",
+          "sau": "Cầu Nguyễn Văn Trỗi"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "photography",
+            "culture_history"
+          ]
+        }
+      ],
+      "lyDo": "Chuẩn hóa tên tiếng Việt của cầu lịch sử trên tuyến đi bộ.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/5276547123",
+        "https://danangfantasticity.com/en/khoi-cong-hang-muc-tuyen-pho-di-bo-bach-dang-nguyen-van-troi-tran-hung-dao"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/5273998823",
+      "ten": "Cầu Trần Thị Lý",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Cầu có kiến trúc nổi bật, phù hợp ngắm cảnh và chụp ảnh từ vị trí an toàn.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/5273998823",
+        "https://danangfantasticity.com/en/cau-tran-thi-ly"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/12032859170",
+      "ten": "Xóm Mới Garden Đà Nẵng",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "XÓM MỚI GARDEN ĐÀ NẴNG (씀모이가든 다낭)",
+          "sau": "Xóm Mới Garden Đà Nẵng"
+        }
+      ],
+      "lyDo": "Tên tiếng Việt do nhà hàng công bố cho chi nhánh Đà Nẵng.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/12032859170",
+        "https://www.xommoigarden.com/dn"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/5541654969",
+      "ten": "Maison du Café",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Maison du Café",
+          "sau": "Maison du Café"
+        }
+      ],
+      "lyDo": "Chuẩn hóa Unicode NFC hoặc khoảng trắng trong tên; giữ nguyên cách gọi.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/5541654969"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:way/204885903",
+      "ten": "Chợ Hàn",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [
+            "culture_history"
+          ],
+          "sau": [
+            "culture_history",
+            "shopping",
+            "food"
+          ]
+        }
+      ],
+      "lyDo": "Giữ nhãn văn hóa của chợ, bổ sung mua sắm và ẩm thực.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/204885903",
+        "https://danangfantasticity.com/en/kham-pha-am-thuc-da-nang-tai-6-khu-cho-dia-phuong-noi-tieng"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:way/39268284",
+      "ten": "Chùa Cầu",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history",
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Di tích kiến trúc của đô thị cổ Hội An.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/39268284",
+        "https://danangfantasticity.com/en/di-san-unesco-vi/do-thi-co-hoi-an"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/6099308589",
+      "ten": "Chợ đêm Nguyễn Hoàng",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Chợ Đêm",
+          "sau": "Chợ đêm Nguyễn Hoàng"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "shopping",
+            "food",
+            "entertainment"
+          ]
+        }
+      ],
+      "lyDo": "OSM ghi đường Nguyễn Hoàng. Nguồn địa phương gọi tên chợ theo đường này.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/6099308589",
+        "https://hoianheritage.danang.gov.vn/vi/bao-chi/bao-chi-ve-di-san/ky-vong-phuc-hoi-nganh-du-lich-89.html"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:way/35952591",
+      "ten": "Chợ vải Hội An",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "shopping"
+          ]
+        }
+      ],
+      "lyDo": "Chợ chuyên vải, OSM ghi loại marketplace.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/35952591"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/7127464285",
+      "ten": "Bảo tàng Nghề y truyền thống Hội An",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Hoi An Museum of Traditional Medicine",
+          "sau": "Bảo tàng Nghề y truyền thống Hội An"
+        }
+      ],
+      "lyDo": "Tên tiếng Việt do hệ thống Bảo tàng Hội An công bố.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/7127464285",
+        "https://hoianmuseum.com/vi/about/"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:way/448044645",
+      "ten": "Hội quán Triều Châu",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history"
+          ]
+        }
+      ],
+      "lyDo": "Hội quán lịch sử, OSM xác định cơ sở trên Nguyễn Duy Hiệu.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/448044645",
+        "https://danangfantasticity.com/en/di-san-unesco-vi/do-thi-co-hoi-an"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/2092582385",
+      "ten": "Hội quán Hải Nam",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history"
+          ]
+        }
+      ],
+      "lyDo": "Hội quán lịch sử, OSM xác định cơ sở trên Trần Phú.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/2092582385",
+        "https://danangfantasticity.com/en/di-san-unesco-vi/do-thi-co-hoi-an"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/2076856032",
+      "ten": "Bảo tàng Gốm sứ Mậu dịch",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Boa tang gom su mau dich",
+          "sau": "Bảo tàng Gốm sứ Mậu dịch"
+        }
+      ],
+      "lyDo": "Tên tiếng Việt chính thức của bảo tàng.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/2076856032",
+        "https://hoianmuseum.com/vi/about/bao-tang-gom-su-mau-dich.html"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/5674096859",
+      "ten": "Diệp Đồng Nguyên",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Diep Dong Nguyen",
+          "sau": "Diệp Đồng Nguyên"
+        }
+      ],
+      "lyDo": "Khôi phục cách viết tiếng Việt của tên riêng. Địa chỉ cụ thể còn sai khác giữa các nguồn và được giữ để rà tiếp.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/5674096859"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:way/565300448",
+      "ten": "Hội quán Quảng Triệu",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Hội Quán Quảng Triệu",
+          "sau": "Hội quán Quảng Triệu"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết hoa tên loại địa điểm.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/565300448"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/14078442086",
+      "ten": "Hoi An Hideout Fishing Barbecue Tour",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "nature",
+            "food",
+            "entertainment"
+          ]
+        }
+      ],
+      "lyDo": "Trải nghiệm đánh bắt, tham quan sông nước và BBQ được mô tả cùng một tour. Giữ thương hiệu.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/14078442086",
+        "https://hoianlocal.com/business/hoi-an-hideout-fishing-barbeque-tour/"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/4171971589",
+      "ten": "Làng gốm Thanh Hà",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "כפר הקדרים טאן הא",
+          "sau": "Làng gốm Thanh Hà"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history",
+            "shopping"
+          ]
+        }
+      ],
+      "lyDo": "Đồng nhất tên và vị trí với làng nghề gốm. Trường name:vi trong OSM đang là chữ Hebrew và không được dùng làm tên tiếng Việt.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4171971589",
+        "https://hoianheritage.danang.gov.vn/vi/trao-doi-chuyen-nganh/chuyen-de-nghien-cuu-trao-doi/nghe-gom-thanh-ha-tu-truyen-thong-den-thich-ung-trong-doi-song-duong-dai-1381.html"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/11259291337",
+      "ten": "Hội quán Phước Kiến",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Hội Quán Phước Kiến",
+          "sau": "Hội quán Phước Kiến"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết hoa tên loại địa điểm.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/11259291337"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/11425562478",
+      "ten": "Crowd watching",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [
+            "nature"
+          ],
+          "sau": []
+        }
+      ],
+      "lyDo": "Mô tả OSM là gợi ý uống bia và ngắm người qua lại. Bỏ nhãn thiên nhiên và giữ ca này trong danh sách rà soát danh tính.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/11425562478"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/4171964292",
+      "ten": "Bãi biển Cửa Đại",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Cua Dai",
+          "sau": "Bãi biển Cửa Đại"
+        }
+      ],
+      "lyDo": "OSM ghi natural=beach. Nguồn bảo tồn di tích Hội An dùng tên Bãi biển Cửa Đại.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4171964292",
+        "https://hoianheritage.danang.gov.vn/vi/bao-chi/bao-chi-ve-di-san/bai-bien-cua-dai-hoi-an-tiep-tuc-sat-lo-nghiem-trong-55.html"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/1164597191",
+      "ten": "Thác Datanla",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "nature",
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Thác nước và cảnh quan tự nhiên.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/1164597191",
+        "https://dalat.vn/vi/thacdatanla"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/4135863789",
+      "ten": "XQ Sử Quán Đà Lạt",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "XQ Da Lat Historical Village",
+          "sau": "XQ Sử Quán Đà Lạt"
+        }
+      ],
+      "lyDo": "Tên tiếng Việt của địa điểm theo cổng du lịch Đà Lạt.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4135863789",
+        "https://dalat.vn/vi/xqsuquan"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/1152350875",
+      "ten": "Bảo tàng Lâm Đồng",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Bảo Tàng Lâm Đồng",
+          "sau": "Bảo tàng Lâm Đồng"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết hoa tên tiếng Việt.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/1152350875"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/1152345096",
+      "ten": "Dinh I Bảo Đại",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Dinh Bao Dai 1",
+          "sau": "Dinh I Bảo Đại"
+        }
+      ],
+      "lyDo": "Chuẩn hóa theo tên Dinh I, giữ dấu hiệu nhận diện Bảo Đại.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/1152345096",
+        "https://dalat.vn/vi/dinhi"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/5661470624",
+      "ten": "Ga Đà Lạt",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history",
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Nhà ga và tuyến đường sắt tham quan Đà Lạt – Trại Mát.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/5661470624",
+        "https://vr.com.vn/tin-tuc/dien-mao-moi-tren-cung-duong-sat-da-lat-trai-mat"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/3377406129",
+      "ten": "Ga Trại Mát",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Trại Mát",
+          "sau": "Ga Trại Mát"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history",
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "OSM định danh điểm là nhà ga. Nguồn ngành đường sắt xác nhận ga trên tuyến Đà Lạt – Trại Mát.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/3377406129",
+        "https://vr.com.vn/tin-tuc/dien-mao-moi-tren-cung-duong-sat-da-lat-trai-mat"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/7054523085",
+      "ten": "Nhà hàng DownUnder HANA Đà Lạt",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Nha Hàng DownUnder HANA DaLat",
+          "sau": "Nhà hàng DownUnder HANA Đà Lạt"
+        }
+      ],
+      "lyDo": "Chuẩn hóa dấu phần loại hình và địa danh. Giữ tên riêng.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/7054523085"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/14302301501",
+      "ten": "Bánh canh cá lóc",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Banh Canh Ca Loc",
+          "sau": "Bánh canh cá lóc"
+        }
+      ],
+      "lyDo": "Khôi phục dấu tiếng Việt cho tên món đang được dùng làm tên hiển thị của quán.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/14302301501"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:way/341504305",
+      "ten": "Trụ sở Ủy ban nhân dân Thành phố Hồ Chí Minh",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history",
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Công trình kiến trúc lịch sử; nhãn chụp ảnh áp dụng cho bên ngoài, không xác nhận quyền vào tham quan.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/341504305"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:node/4110078089",
+      "ten": "Bảo tàng FITO",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Bảo Tàng FITO",
+          "sau": "Bảo tàng FITO"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết phần loại hình, giữ tên FITO.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4110078089"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:way/39514795",
+      "ten": "Chợ Bến Thành",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [
+            "culture_history"
+          ],
+          "sau": [
+            "culture_history",
+            "shopping",
+            "food"
+          ]
+        }
+      ],
+      "lyDo": "Giữ nhãn văn hóa của chợ và bổ sung chức năng mua sắm, ẩm thực.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/39514795"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:node/13336584701",
+      "ten": "Bảo tàng Nghệ thuật Quang San",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Quang San Art Museum",
+          "sau": "Bảo tàng Nghệ thuật Quang San"
+        }
+      ],
+      "lyDo": "Tên tiếng Việt do bảo tàng sử dụng.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/13336584701",
+        "https://quangsan.museum/tham-quan-bao-tang/"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:way/801710792",
+      "ten": "Nhà hát Thành phố",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history",
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Nhà hát có giá trị kiến trúc và văn hóa. Nhãn không xác nhận lịch mở cửa hay biểu diễn.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/801710792"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:way/879519246",
+      "ten": "Phố đi bộ đêm Kỳ đài Quang Trung",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [
+            "nature"
+          ],
+          "sau": [
+            "food",
+            "shopping",
+            "entertainment"
+          ]
+        }
+      ],
+      "lyDo": "Nguồn mô tả khu phố ẩm thực và giải trí. Thay nhãn thiên nhiên.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/879519246",
+        "https://dantri.com.vn/du-lich/pho-am-thuc-o-tphcm-du-khach-phan-nan-vi-tim-mai-khong-thay-do-an-viet-20230403014100612.htm"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:node/13253059391",
+      "ten": "Điểm ngắm cảnh tại Landmark 81",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "level 48 view is free and sufficient, level 75 bar forces to buy one item per person - roughly 300.000 Dong per item - watery cocktails",
+          "sau": "Điểm ngắm cảnh tại Landmark 81"
+        },
+        {
+          "truong": "interestTags",
+          "truoc": [
+            "nature"
+          ],
+          "sau": [
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Mô tả trung tính theo loại viewpoint của OSM và vị trí nằm gần tâm tòa Landmark 81. Bỏ câu nhận xét khỏi tên, không suy ra tầng hoặc giá vé.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/13253059391",
+        "https://hello.hochiminhcity.gov.vn/vi/discover/landmark-81",
+        "https://en.wikipedia.org/wiki/Landmark_81"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:node/4245717091",
+      "ten": "Nhà hàng L'usine",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Nhà Hàng L'usine",
+          "sau": "Nhà hàng L'usine"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết phần loại hình và giữ thương hiệu.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4245717091"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:node/4530261654",
+      "ten": "Khách sạn Anpha Boutique",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Khách Sạn Anpha Boutique",
+          "sau": "Khách sạn Anpha Boutique"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết phần loại hình và giữ tên riêng.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4530261654"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:way/32735038",
+      "ten": "Thảo Cầm Viên Sài Gòn",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [
+            "entertainment"
+          ],
+          "sau": [
+            "entertainment",
+            "nature"
+          ]
+        }
+      ],
+      "lyDo": "Giữ nhãn giải trí, bổ sung thiên nhiên theo chức năng vườn thú và vườn thực vật.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/32735038"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:way/220753354",
+      "ten": "Bạch Dinh",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history",
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Di tích và công trình kiến trúc có thể tham quan, chụp ảnh.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/220753354",
+        "https://vietnam.travel/vi/things-to-do/vung-tau-sightseeing-wonderland/"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:node/11601268350",
+      "ten": "Vung Tau Hash House Harriers (VTH3)",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [
+            "nature"
+          ],
+          "sau": []
+        }
+      ],
+      "lyDo": "Trang của nhóm xác định đây là câu lạc bộ hoạt động ngoài trời. Chưa xác nhận ghim là một điểm thiên nhiên độc lập.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/11601268350",
+        "https://www.vungtauhash.com/about.html"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:node/6522497649",
+      "ten": "Hầm Thủy Lôi",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "culture_history"
+          ]
+        }
+      ],
+      "lyDo": "Di tích thuộc hệ thống trận địa pháo và hầm trên Núi Lớn.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/6522497649",
+        "https://www.baotangbrvt.org.vn/kham-pha-tran-dia-phao-co-va-ham-thuy-loi-tren-nui-lon-vung-tau/"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:node/4898430958",
+      "ten": "Bãi tắm Thủy Tiên",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "beach"
+          ]
+        }
+      ],
+      "lyDo": "Bản ghi hiện có là bãi tắm; gắn nhãn biển. Chưa xác nhận điều kiện tắm biển hoặc giờ hoạt động.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4898430958"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:node/1276258153",
+      "ten": "Thích Ca Phật Đài",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Thích ca Phật Đài",
+          "sau": "Thích Ca Phật Đài"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết tên riêng của di tích.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/1276258153"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:node/7409782792",
+      "ten": "Đường Sách Vũng Tàu",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "shopping",
+            "culture_history"
+          ]
+        }
+      ],
+      "lyDo": "Không gian sách và hoạt động văn hóa. Chưa xác nhận lịch sự kiện hiện tại.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/7409782792"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:node/7370659921",
+      "ten": "Cáp treo Vũng Tàu",
+      "thayDoi": [
+        {
+          "truong": "interestTags",
+          "truoc": [],
+          "sau": [
+            "entertainment",
+            "photography"
+          ]
+        }
+      ],
+      "lyDo": "Trải nghiệm cáp treo có tầm nhìn cảnh quan. Chưa xác nhận tình trạng vận hành theo ngày.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/7370659921",
+        "https://visitvungtau.travel/vi/kham-pha-khu-du-lich-ho-may-vung-tau-giua-long-bien-xanh-5897"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:way/790787160",
+      "ten": "Nhà thờ Nam Đồng",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Nhà Thờ Nam Đồng",
+          "sau": "Nhà thờ Nam Đồng"
+        }
+      ],
+      "lyDo": "Chuẩn hóa cách viết phần loại hình, giữ tên riêng.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/790787160"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:node/4907557722",
+      "ten": "Phở Hà Nội",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Pho ha noi",
+          "sau": "Phở Hà Nội"
+        }
+      ],
+      "lyDo": "Khôi phục dấu tiếng Việt cho tên đang có; địa điểm vẫn thuộc Vũng Tàu.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4907557722"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:node/4844807706",
+      "ten": "Bánh cuốn Nam Định",
+      "thayDoi": [
+        {
+          "truong": "name",
+          "truoc": "Bánh cuôn Nam dinh",
+          "sau": "Bánh cuốn Nam Định"
+        }
+      ],
+      "lyDo": "Sửa dấu tiếng Việt. Tọa độ giữ nguyên vì chưa xác minh được quan hệ với quán lân cận.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4844807706"
+      ]
+    }
+  ],
+  "capToaDoGan": [
+    {
+      "diemDen": "vung_tau",
+      "khoangCachMet": 5.45,
+      "mot": {
+        "sourceRef": "osm:node/4892992723",
+        "ten": "Bún Bò Huế Hương Giang",
+        "loai": "dining"
+      },
+      "hai": {
+        "sourceRef": "osm:node/4844807706",
+        "ten": "Bánh cuốn Nam Định",
+        "loai": "dining"
+      },
+      "ketLuan": "OSM ghi hai node, hai tên quán cùng đường Lê Văn Lộc. Chỉ quán bún bò có số nhà 09. Chưa xác minh được số nhà và tình trạng của quán bánh cuốn.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4892992723",
+        "https://www.openstreetmap.org/node/4844807706"
+      ],
+      "trangThai": "can_xac_minh"
+    },
+    {
+      "diemDen": "hoi_an",
+      "khoangCachMet": 7.61,
+      "mot": {
+        "sourceRef": "osm:node/7127464285",
+        "ten": "Bảo tàng Nghề y truyền thống Hội An",
+        "loai": "attraction"
+      },
+      "hai": {
+        "sourceRef": "osm:way/631074714",
+        "ten": "Bảo tàng Văn hóa Dân gian Hội An",
+        "loai": "attraction"
+      },
+      "ketLuan": "Hai bảo tàng riêng. Nghề y truyền thống ở 46 Nguyễn Thái Học, Văn hóa Dân gian ở 33 Nguyễn Thái Học. Rà chính xác vị trí lối vào nếu cần dẫn đường.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/7127464285",
+        "https://www.openstreetmap.org/way/631074714",
+        "https://hoianmuseum.com/vi/about/",
+        "https://hoianheritage.danang.gov.vn/vi/news/Tin-tuc-su-kien/to-chuc-le-khai-truong-bao-tang-tho-san-hoi-an-1620.html"
+      ],
+      "trangThai": "hai_dia_diem_rieng"
+    },
+    {
+      "diemDen": "hoi_an",
+      "khoangCachMet": 12.31,
+      "mot": {
+        "sourceRef": "osm:way/1245731730",
+        "ten": "Missteak Hoi An",
+        "loai": "dining"
+      },
+      "hai": {
+        "sourceRef": "osm:node/13164974235",
+        "ten": "Bikini Bottom Express Hoi An Riverside",
+        "loai": "dining"
+      },
+      "ketLuan": "Hai thương hiệu ở số 117 và 115 Trần Quang Khải. Hồ sơ OSM gắn đúng hai số nhà với hai bản ghi.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/1245731730",
+        "https://www.openstreetmap.org/node/13164974235",
+        "https://missteak.co/locations/",
+        "https://foodreview.vn/restaurant/missteak-hoi-an-quan-ryybw9tweaok",
+        "https://bikinibottomexpress.com/locations"
+      ],
+      "trangThai": "hai_dia_diem_rieng"
+    },
+    {
+      "diemDen": "hoi_an",
+      "khoangCachMet": 19.06,
+      "mot": {
+        "sourceRef": "osm:way/39268284",
+        "ten": "Chùa Cầu",
+        "loai": "attraction"
+      },
+      "hai": {
+        "sourceRef": "osm:node/4279640089",
+        "ten": "Nhà cổ Phùng Hưng",
+        "loai": "attraction"
+      },
+      "ketLuan": "Cặp gần nhau dùng để rà tọa độ. Khoảng cách không đủ để kết luận trùng bản ghi.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/39268284",
+        "https://www.openstreetmap.org/node/4279640089"
+      ],
+      "trangThai": "cap_gan_chua_kiem_tra_thuc_dia"
+    },
+    {
+      "diemDen": "vung_tau",
+      "khoangCachMet": 21.25,
+      "mot": {
+        "sourceRef": "osm:way/1535117467",
+        "ten": "Emily's Kitchen",
+        "loai": "dining"
+      },
+      "hai": {
+        "sourceRef": "osm:way/796932653",
+        "ten": "The Wind Boutique Hotel",
+        "loai": "lodging"
+      },
+      "ketLuan": "Cặp gần nhau dùng để rà tọa độ. Khoảng cách không đủ để kết luận trùng bản ghi.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/1535117467",
+        "https://www.openstreetmap.org/way/796932653"
+      ],
+      "trangThai": "cap_gan_chua_kiem_tra_thuc_dia"
+    },
+    {
+      "diemDen": "tp_hcm",
+      "khoangCachMet": 23.84,
+      "mot": {
+        "sourceRef": "osm:node/6909743962",
+        "ten": "Cà Phê Mùa Hè",
+        "loai": "dining"
+      },
+      "hai": {
+        "sourceRef": "osm:node/6235215186",
+        "ten": "Quán Bụi",
+        "loai": "dining"
+      },
+      "ketLuan": "Cặp gần nhau dùng để rà tọa độ. Khoảng cách không đủ để kết luận trùng bản ghi.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/6909743962",
+        "https://www.openstreetmap.org/node/6235215186"
+      ],
+      "trangThai": "cap_gan_chua_kiem_tra_thuc_dia"
+    },
+    {
+      "diemDen": "tp_hcm",
+      "khoangCachMet": 24.12,
+      "mot": {
+        "sourceRef": "osm:node/1770305118",
+        "ten": "Cà Phê Ciao",
+        "loai": "dining"
+      },
+      "hai": {
+        "sourceRef": "osm:node/12221756501",
+        "ten": "Mang's Mania Vegan Restaurant",
+        "loai": "dining"
+      },
+      "ketLuan": "Cặp gần nhau dùng để rà tọa độ. Khoảng cách không đủ để kết luận trùng bản ghi.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/1770305118",
+        "https://www.openstreetmap.org/node/12221756501"
+      ],
+      "trangThai": "cap_gan_chua_kiem_tra_thuc_dia"
+    },
+    {
+      "diemDen": "da_nang",
+      "khoangCachMet": 24.59,
+      "mot": {
+        "sourceRef": "osm:node/5699718559",
+        "ten": "The Pizza Company",
+        "loai": "dining"
+      },
+      "hai": {
+        "sourceRef": "osm:node/5699726168",
+        "ten": "KFC",
+        "loai": "dining"
+      },
+      "ketLuan": "Cặp gần nhau dùng để rà tọa độ. Khoảng cách không đủ để kết luận trùng bản ghi.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/5699718559",
+        "https://www.openstreetmap.org/node/5699726168"
+      ],
+      "trangThai": "cap_gan_chua_kiem_tra_thuc_dia"
+    },
+    {
+      "diemDen": "hoi_an",
+      "khoangCachMet": 24.89,
+      "mot": {
+        "sourceRef": "osm:node/6627739386",
+        "ten": "Casa Tan my",
+        "loai": "attraction"
+      },
+      "hai": {
+        "sourceRef": "osm:node/11425562478",
+        "ten": "Crowd watching",
+        "loai": "attraction"
+      },
+      "ketLuan": "Ghim Crowd watching là một gợi ý trong mô tả OSM. Khoảng cách không đủ để gắn ghim này vào Casa Tan my.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/6627739386",
+        "https://www.openstreetmap.org/node/11425562478"
+      ],
+      "trangThai": "can_xac_minh"
+    },
+    {
+      "diemDen": "da_lat",
+      "khoangCachMet": 27.31,
+      "mot": {
+        "sourceRef": "osm:node/13057481101",
+        "ten": "Reo Có Gì",
+        "loai": "attraction"
+      },
+      "hai": {
+        "sourceRef": "osm:node/13057480901",
+        "ten": "Reo 20° Chill in Dalat",
+        "loai": "attraction"
+      },
+      "ketLuan": "Hai ghim đều có tên liên quan Reo. Trang của khu chỉ xác nhận tên Reo 20°. Chưa xác nhận “Reo Có Gì” là một điểm tham quan độc lập.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/13057481101",
+        "https://www.openstreetmap.org/node/13057480901",
+        "https://reodalat.com/"
+      ],
+      "trangThai": "can_xac_minh"
+    },
+    {
+      "diemDen": "da_nang",
+      "khoangCachMet": 28.54,
+      "mot": {
+        "sourceRef": "osm:node/2987525036",
+        "ten": "Avora Hotel",
+        "loai": "lodging"
+      },
+      "hai": {
+        "sourceRef": "osm:node/2987527833",
+        "ten": "Brilliant Hotel",
+        "loai": "lodging"
+      },
+      "ketLuan": "Cặp gần nhau dùng để rà tọa độ. Khoảng cách không đủ để kết luận trùng bản ghi.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/2987525036",
+        "https://www.openstreetmap.org/node/2987527833"
+      ],
+      "trangThai": "cap_gan_chua_kiem_tra_thuc_dia"
+    }
+  ],
+  "caCanRasoat": [
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:node/10603622205",
+      "ten": "Pont main",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Tên tiếng Pháp chung. Chưa xác định được tên công trình hoặc hoạt động thật tại ghim.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/10603622205"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/6627739386",
+      "ten": "Casa Tan my",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "OSM có địa chỉ, chưa xác nhận được loại hoạt động hoặc nguồn của cơ sở.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/6627739386"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/11425562478",
+      "ten": "Crowd watching",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Mô tả là gợi ý trải nghiệm đường phố, chưa xác nhận một điểm tham quan độc lập.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/11425562478"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/4299365893",
+      "ten": "Coffee weasels plantation",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Tên mô tả chung. Cần xác nhận tên cơ sở, vị trí đón khách và loại trải nghiệm.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/4299365893"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/6322222686",
+      "ten": "Garnet Cellar Farden",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Tên OSM có dạng lỗi chính tả. Chưa tìm được tên thương hiệu từ đơn vị quản lý.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/6322222686"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/13057481101",
+      "ten": "Reo Có Gì",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Gần Reo 20° Chill in Dalat khoảng 27,31 m. Cần xác minh đây có phải một điểm tham quan riêng.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/13057481101"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/9633116697",
+      "ten": "Ar Ti So",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Chưa xác định được loại hoạt động của địa điểm từ nguồn riêng.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/9633116697"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/6259080085",
+      "ten": "Miniature Landmarks",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Tên mô tả chung. Cần xác nhận đối tượng và đơn vị quản lý.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/6259080085"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:node/14411212200",
+      "ten": "Flower Fields",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Tên mô tả chung. Cần xác nhận vườn cụ thể và phạm vi cho khách.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/14411212200"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:node/5137981655",
+      "ten": "Disco Travel - Du lịch Quốc Tế Khám Phá",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "OSM có tag shop=travel_agency. Cần rà loại bản ghi trước khi coi là điểm tham quan.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/5137981655"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:node/14014006893",
+      "ten": "The Commons Thu Thiem",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Chưa có nguồn đủ rõ về chức năng và khả năng tiếp cận của địa điểm.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/14014006893"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:node/11601268350",
+      "ten": "Vung Tau Hash House Harriers (VTH3)",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Trang của nhóm mô tả một câu lạc bộ. Cần xác nhận ghim này là địa điểm họp hay một nơi khách có thể tham quan độc lập.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/11601268350"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:node/1276258233",
+      "ten": "Cổng Khu du lịch Chí Linh",
+      "trangThai": "can_xac_minh_nhan_hoac_danh_tinh",
+      "ghiChu": "Tên xác định đây là cổng. Cần phân biệt lối vào, khu du lịch và bãi tắm để tránh gán nhãn biển cho nhầm đối tượng.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/1276258233"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/5674096859",
+      "ten": "Diệp Đồng Nguyên",
+      "trangThai": "can_doi_chieu",
+      "ghiChu": "Tên tiếng Việt đã sửa. OSM ghi số 58 Nguyễn Thái Học. Nguồn di sản nhắc số 80 Nguyễn Thái Học. Giữ tọa độ hiện có và xác minh địa chỉ/lối vào trước khi đổi ghim.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/5674096859",
+        "https://hoianheritage.danang.gov.vn/vi/bao-chi/bao-chi-ve-di-san/khong-gian-pho-co-hoi-an-bien-dang-41.html",
+        "https://www.hoianworldheritage.org.vn/vi/news/Diem-di-tich/Nha-co-Diep-Dong-Nguyen-10.hwh"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:node/13253059391",
+      "ten": "Điểm ngắm cảnh tại Landmark 81",
+      "trangThai": "can_doi_chieu",
+      "ghiChu": "Tên mô tả theo vị trí và tag viewpoint. Chưa xác nhận tầng, đơn vị vận hành, mức giá hoặc quyền vào của ghim này.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/13253059391",
+        "https://hello.hochiminhcity.gov.vn/vi/discover/landmark-81",
+        "https://en.wikipedia.org/wiki/Landmark_81"
+      ]
+    },
+    {
+      "diemDen": "da_lat",
+      "sourceRef": "osm:way/521598336",
+      "ten": "French Quarter",
+      "trangThai": "can_doi_chieu",
+      "ghiChu": "OSM ghi leisure=park và tên French Quarter. Giữ nhãn gốc đến khi xác định bản ghi đại diện công viên hay khu kiến trúc rộng hơn.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/521598336"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:way/37625751",
+      "ten": "Lăng Chủ tịch Hồ Chí Minh",
+      "trangThai": "can_doi_chieu",
+      "ghiChu": "Giữ giờ gốc của bộ 10/12. Bản nháp không có lịch mùa lạnh, và một lịch tuần duy nhất chưa biểu diễn đủ lịch theo mùa.",
+      "nguon": [
+        "https://www.openstreetmap.org/way/37625751",
+        "https://vtv.vn/lang-bac-mo-cua-tro-lai-100261103190708835.htm"
+      ]
+    },
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:node/445345255",
+      "ten": "Nhà 48 phố Hàng Ngang",
+      "trangThai": "can_doi_chieu",
+      "ghiChu": "Giữ nguồn giờ và giá của bộ 10/12. Thời lượng 45 phút trong demo chưa đưa vào đợt chuẩn hóa.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/445345255",
+        "https://banqldtdthanoi.vn/lien-he/lien-he-danh-thang/",
+        "https://myhanoi.vn/vi/toanha48hangngan"
+      ]
+    },
+    {
+      "diemDen": "hoi_an",
+      "sourceRef": "osm:node/13797708575",
+      "ten": "Hoi An Basket Boat",
+      "trangThai": "can_doi_chieu",
+      "ghiChu": "Giữ dữ liệu đã có ở bộ 10/12. Giá 90.000 đồng là giá tham khảo theo người cho một nhà cung cấp, có điều kiện số khách. Chưa kiểm chứng lại đồng nhất nhà cung cấp và ghim.",
+      "nguon": [
+        "https://www.openstreetmap.org/node/13797708575",
+        "https://hoianbasketboats.com/"
+      ]
+    }
+  ]
+}

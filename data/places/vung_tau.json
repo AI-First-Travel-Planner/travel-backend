@@ -124,7 +124,10 @@
         "lat": 10.3508692,
         "lng": 107.0685578
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -242,9 +245,7 @@
         "lat": 10.3505359,
         "lng": 107.0715014
       },
-      "interestTags": [
-        "nature"
-      ],
+      "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -356,7 +357,9 @@
         "lat": 10.3793526,
         "lng": 107.0591897
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -529,7 +532,9 @@
         "lat": 10.371436,
         "lng": 107.1242939
       },
-      "interestTags": [],
+      "interestTags": [
+        "beach"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -539,7 +544,7 @@
     {
       "sourceRef": "osm:node/1276258153",
       "type": "attraction",
-      "name": "Thích ca Phật Đài",
+      "name": "Thích Ca Phật Đài",
       "coordinates": {
         "lat": 10.3746285,
         "lng": 107.0705354
@@ -670,7 +675,10 @@
         "lat": 10.3476497,
         "lng": 107.0735975
       },
-      "interestTags": [],
+      "interestTags": [
+        "shopping",
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -805,7 +813,10 @@
         "lat": 10.3511062,
         "lng": 107.0663621
       },
-      "interestTags": [],
+      "interestTags": [
+        "entertainment",
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1054,7 +1065,7 @@
     {
       "sourceRef": "osm:way/790787160",
       "type": "attraction",
-      "name": "Nhà Thờ Nam Đồng",
+      "name": "Nhà thờ Nam Đồng",
       "coordinates": {
         "lat": 10.3906518,
         "lng": 107.1089602
@@ -1856,7 +1867,7 @@
     {
       "sourceRef": "osm:node/4907557722",
       "type": "dining",
-      "name": "Pho ha noi",
+      "name": "Phở Hà Nội",
       "coordinates": {
         "lat": 10.3543232,
         "lng": 107.0847911
@@ -2926,7 +2937,7 @@
     {
       "sourceRef": "osm:node/4844807706",
       "type": "dining",
-      "name": "Bánh cuôn Nam dinh",
+      "name": "Bánh cuốn Nam Định",
       "coordinates": {
         "lat": 10.3697202,
         "lng": 107.0839827
@@ -3327,6 +3338,224 @@
         "source": {
           "name": "nhập tay",
           "url": "https://travel.com.vn/tin-tuc-du-lich/hai-dang-vung-tau-v18675.aspx"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/234800751",
+      "type": "attraction",
+      "name": "Bãi Sau (Bãi Thùy Vân)",
+      "coordinates": {
+        "lat": 10.3343211,
+        "lng": 107.0907011
+      },
+      "interestTags": [
+        "beach",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/234800751",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visitvungtau.travel/vi/truc-duong-ven-bien-thuy-van-diem-dao-bien-moi-cua-vung-tau-20963",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 75,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://baonghean.vn/du-lich-vung-tau-1-ngay-cong-thuc-cho-chuyen-di-day-muoi-bien-10301242.html",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bai-sau-va-quang-truong-tam-thang",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/895756059",
+      "type": "attraction",
+      "name": "Bãi Dâu",
+      "coordinates": {
+        "lat": 10.3684069,
+        "lng": 107.0623772
+      },
+      "interestTags": [
+        "beach",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/895756059",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/bai-dau-vung-tau",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-vung-tau.aspx",
+          "updatedAt": "2026-12-12T00:00:00Z"
         }
       }
     }

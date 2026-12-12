@@ -1,0 +1,571 @@
+{
+  "ngayKiem": "2026-12-12",
+  "banNen": "_ghi-chu/dataset-dia-diem-dot-2-bo-sung-thoi-luong-2026-12-12",
+  "checksumBanNenSHA256": {
+    "ha_noi.json": "948a258fb0217c0a8496562635741f3b7e6d151da7479fa7689f88e9ee85967b",
+    "da_nang.json": "b4db693c67ef2e36a75253b240d0d0fdede805c3673dfbd2984b228953910d3f",
+    "hoi_an.json": "18fc80d17e899a520c12fbf4ca1fd50c7de0724b8b0b512df1bab4073d005e42",
+    "da_lat.json": "5341920a37210f56ef23c416464582c4016def840fef65697bc864a2197e1689",
+    "tp_hcm.json": "71b54fd734d6bfa3bea1c59589e25777381db5e1433f9d3183bd7b48b69b13d4",
+    "vung_tau.json": "53ab9dc7286dd15d87084cea71d7b7237669a9ce0e230796a4c89442cd61dfa1"
+  },
+  "checksumRepoSHA256": {
+    "ha_noi.json": "391dd2357cabed9e00564edb3e6aedecaef9722cab3f74f3f8b000925ad73a07",
+    "da_nang.json": "f4536570ae93a1978981a43324b0470fa88bfe085ef7377682f83b85464644b2",
+    "hoi_an.json": "1d80ff5858eee075a43ace311062dfd009011b4d8dc9776d591a57e2170c7862",
+    "da_lat.json": "33a90468c66e673f74800037e992c4e8ce52b804588646e453b5ec7b6a1ede40",
+    "tp_hcm.json": "bc563b6f8981415649c22b408e2300fbc766749ffc403c61e827de459086c83c",
+    "vung_tau.json": "73fe75d34230279736306c0deb843f3817c6a8d4df755031f6a94db680d4f292"
+  },
+  "thongKe": {
+    "soDiem": 342,
+    "doiGio": 5,
+    "coGioTruoc": 190,
+    "coGioSau": 195,
+    "diemMoiCoGioTruoc": 1,
+    "diemMoiCoGioSau": 6,
+    "tongDiemMoi": 13,
+    "diemThamQuan": 179,
+    "coThoiLuongTruoc": 91,
+    "coThoiLuongSau": 91
+  },
+  "files": [
+    {
+      "file": "places/ha_noi.json",
+      "diemDen": "ha_noi",
+      "soDiem": 41,
+      "gioTruoc": 15,
+      "gioSau": 16,
+      "thayDoi": 1
+    },
+    {
+      "file": "places/da_nang.json",
+      "diemDen": "da_nang",
+      "soDiem": 61,
+      "gioTruoc": 31,
+      "gioSau": 32,
+      "thayDoi": 1
+    },
+    {
+      "file": "places/hoi_an.json",
+      "diemDen": "hoi_an",
+      "soDiem": 58,
+      "gioTruoc": 33,
+      "gioSau": 33,
+      "thayDoi": 0
+    },
+    {
+      "file": "places/da_lat.json",
+      "diemDen": "da_lat",
+      "soDiem": 62,
+      "gioTruoc": 39,
+      "gioSau": 39,
+      "thayDoi": 0
+    },
+    {
+      "file": "places/tp_hcm.json",
+      "diemDen": "tp_hcm",
+      "soDiem": 61,
+      "gioTruoc": 44,
+      "gioSau": 45,
+      "thayDoi": 1
+    },
+    {
+      "file": "places/vung_tau.json",
+      "diemDen": "vung_tau",
+      "soDiem": 59,
+      "gioTruoc": 28,
+      "gioSau": 30,
+      "thayDoi": 2
+    }
+  ],
+  "thayDoi": [
+    {
+      "diemDen": "ha_noi",
+      "sourceRef": "osm:relation/198437",
+      "ten": "Hồ Hoàn Kiếm (Hồ Gươm)",
+      "truong": "openingHours",
+      "trangThaiNguon": "mo-ca-ngay",
+      "bieuDienTep": "00:00–23:59; chuẩn HH:mm hiện không nhận 24:00",
+      "giaTri": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/hoan-kiem-lake-in-hanoi-what-to-see-the-walking-street-and-the-best-time-to-go",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "phamVi": "Bờ hồ công cộng. Giờ của phố đi bộ, đền Ngọc Sơn và giờ hạn chế phương tiện là thông tin riêng.",
+      "nguon": [
+        "https://www.vietnamtourism.com/en/hoan-kiem-lake-in-hanoi-what-to-see-the-walking-street-and-the-best-time-to-go"
+      ]
+    },
+    {
+      "diemDen": "da_nang",
+      "sourceRef": "osm:relation/19000664",
+      "ten": "Bãi biển Mỹ Khê",
+      "truong": "openingHours",
+      "trangThaiNguon": "mo-ca-ngay",
+      "bieuDienTep": "00:00–23:59; chuẩn HH:mm hiện không nhận 24:00",
+      "giaTri": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://welcome.vn/destinations/central-vietnam/da-nang/my-khe-beach?lang=en_us",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "phamVi": "Bãi biển mở cả ngày theo hướng dẫn du lịch. Giờ đông khách hoặc giờ dịch vụ không phải giờ mở bãi.",
+      "nguon": [
+        "https://welcome.vn/destinations/central-vietnam/da-nang/my-khe-beach?lang=en_us"
+      ]
+    },
+    {
+      "diemDen": "tp_hcm",
+      "sourceRef": "osm:way/472074784",
+      "ten": "Công viên Bến Bạch Đằng",
+      "truong": "openingHours",
+      "trangThaiNguon": "mo-ca-ngay",
+      "bieuDienTep": "00:00–23:59; chuẩn HH:mm hiện không nhận 24:00",
+      "giaTri": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "phamVi": "Công viên công cộng. Ga tàu thủy và tuyến tàu có lịch riêng.",
+      "nguon": [
+        "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:way/234800751",
+      "ten": "Bãi Sau (Bãi Thùy Vân)",
+      "truong": "openingHours",
+      "trangThaiNguon": "mo-ca-ngay",
+      "bieuDienTep": "00:00–23:59; chuẩn HH:mm hiện không nhận 24:00",
+      "giaTri": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bai-sau-va-quang-truong-tam-thang",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "phamVi": "Bãi và quảng trường công cộng. Không suy ra giờ cứu hộ, giờ được xuống nước, hay giờ khu dịch vụ.",
+      "nguon": [
+        "https://hello.hochiminhcity.gov.vn/vi/discover/bai-sau-va-quang-truong-tam-thang"
+      ]
+    },
+    {
+      "diemDen": "vung_tau",
+      "sourceRef": "osm:way/895756059",
+      "ten": "Bãi Dâu",
+      "truong": "openingHours",
+      "trangThaiNguon": "mo-ca-ngay",
+      "bieuDienTep": "00:00–23:59; chuẩn HH:mm hiện không nhận 24:00",
+      "giaTri": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-vung-tau.aspx",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "phamVi": "Khu ven bãi mở tự do theo Vietravel. Khu hành hương có giờ riêng. Không xác nhận lối xuống cát tại mốc ghim.",
+      "nguon": [
+        "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-vung-tau.aspx",
+        "https://enter.vn/vi/discover/bai-dau-vung-tau"
+      ]
+    }
+  ],
+  "bieuDienMoCaNgay": {
+    "giaTri": "00:00–23:59",
+    "phamVi": "Dữ liệu tuần cho khung tiếp cận khu công cộng, thiếu một phút cuối ngày so với 24 giờ. Không dùng để suy ra quyền tiếp cận cả ngày tại cổng, giờ dịch vụ hoặc giờ xuống nước.",
+    "lyDo": "Schema chỉ chấp nhận HH:mm tới 23:59."
+  },
+  "ghiChuChuaChot": [
+    {
+      "ref": "osm:way/125165263",
+      "ten": "Hồ Tuyền Lâm",
+      "status": "nguon-chua-thong-nhat",
+      "urls": [
+        "https://visitlamdong.vn/vi/hotuyenlam",
+        "https://dalat.geic.vn/dia-diem/tm"
+      ],
+      "scope": "Cổng du lịch Lâm Đồng ghi 07:00–17:00, bản đồ du lịch Đà Lạt ghi 24/7. Chưa rõ phạm vi áp dụng của từng nguồn với mốc ven hồ gần đập."
+    }
+  ],
+  "canQuyetTruocKhiNap": [
+    {
+      "sourceRef": "manual:hoi-an-bai-bien-ha-my",
+      "hienTai": "hoi_an",
+      "ghiChu": "Cần người phụ trách chốt phân nhóm điểm đến. Bản nháp giữ phân nhóm và mốc đường bộ ban đầu."
+    }
+  ],
+  "doiChieuNguonBaiDau": {
+    "sourceRef": "osm:way/895756059",
+    "thoiLuongNguon": "Hello Vietnam (enter.vn)",
+    "url": "https://enter.vn/vi/discover/bai-dau-vung-tau",
+    "minutes": 120,
+    "ghiChu": "Đã mở lại. Tiêu đề trang ghi Bãi Dâu — Hello Vietnam, và trang ghi 120 phút. Đó là giá trị tham khảo của trang biên tập, không phải giờ công bố. Giữ nguyên trường visitDuration."
+  }
+}

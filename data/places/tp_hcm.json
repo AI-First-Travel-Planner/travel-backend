@@ -235,7 +235,10 @@
         "lat": 10.7773374,
         "lng": 106.7014859
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -315,7 +318,7 @@
     {
       "sourceRef": "osm:node/4110078089",
       "type": "attraction",
-      "name": "Bảo Tàng FITO",
+      "name": "Bảo tàng FITO",
       "coordinates": {
         "lat": 10.7762825,
         "lng": 106.6719677
@@ -516,7 +519,9 @@
         "lng": 106.6973514
       },
       "interestTags": [
-        "culture_history"
+        "culture_history",
+        "shopping",
+        "food"
       ],
       "source": {
         "name": "OpenStreetMap",
@@ -717,7 +722,7 @@
     {
       "sourceRef": "osm:node/13336584701",
       "type": "attraction",
-      "name": "Quang San Art Museum",
+      "name": "Bảo tàng Nghệ thuật Quang San",
       "coordinates": {
         "lat": 10.8180655,
         "lng": 106.7300732
@@ -804,7 +809,15 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://quangsanartmuseum.com.vn/"
+      "providerUrl": "https://quangsanartmuseum.com.vn/",
+      "price": {
+        "amountVnd": 200000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://quangsan.museum/tham-quan-bao-tang/",
+          "updatedAt": "2026-12-10T00:00:00Z"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/808022726",
@@ -930,7 +943,10 @@
         "lat": 10.7766684,
         "lng": 106.7029788
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -961,27 +977,22 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "09:00",
                 "close": "18:00"
               }
             ]
           },
           {
             "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "18:00"
-              }
-            ]
+            "isClosed": true,
+            "periods": []
           },
           {
             "dayOfWeek": 3,
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "09:00",
                 "close": "18:00"
               }
             ]
@@ -991,7 +1002,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "09:00",
                 "close": "18:00"
               }
             ]
@@ -1001,7 +1012,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "09:00",
                 "close": "18:00"
               }
             ]
@@ -1011,7 +1022,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "09:00",
                 "close": "18:00"
               }
             ]
@@ -1021,19 +1032,27 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "08:30",
                 "close": "18:00"
               }
             ]
           }
         ],
         "source": {
-          "name": "OpenStreetMap",
-          "url": "https://download.geofabrik.de/asia/vietnam.html",
-          "updatedAt": "2026-12-01T20:58:13.000Z"
+          "name": "nhập tay",
+          "url": "https://damsenwaterpark.com.vn/gio-hoat-dong-dam-sen-nuoc/",
+          "updatedAt": "2026-12-12T00:00:00Z"
         }
       },
-      "providerUrl": "https://www.damsenwaterpark.com.vn/"
+      "providerUrl": "https://www.damsenwaterpark.com.vn/",
+      "price": {
+        "amountVnd": 220000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://damsenwaterpark.com.vn/gia-ve-khach-le-dam-sen-nuoc-2026/",
+          "updatedAt": "2026-12-10T00:00:00Z"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/14014006893",
@@ -1156,7 +1175,9 @@
         "lng": 106.6629489
       },
       "interestTags": [
-        "nature"
+        "food",
+        "shopping",
+        "entertainment"
       ],
       "source": {
         "name": "OpenStreetMap",
@@ -1774,13 +1795,13 @@
     {
       "sourceRef": "osm:node/13253059391",
       "type": "attraction",
-      "name": "level 48 view is free and sufficient, level 75 bar forces to buy one item per person - roughly 300.000 Dong per item - watery cocktails",
+      "name": "Điểm ngắm cảnh tại Landmark 81",
       "coordinates": {
         "lat": 10.7950361,
         "lng": 106.7217426
       },
       "interestTags": [
-        "nature"
+        "photography"
       ],
       "source": {
         "name": "OpenStreetMap",
@@ -2350,7 +2371,7 @@
     {
       "sourceRef": "osm:node/4245717091",
       "type": "dining",
-      "name": "Nhà Hàng L'usine",
+      "name": "Nhà hàng L'usine",
       "coordinates": {
         "lat": 10.7731015,
         "lng": 106.6994604
@@ -4247,7 +4268,7 @@
     {
       "sourceRef": "osm:node/4530261654",
       "type": "lodging",
-      "name": "Khách Sạn Anpha Boutique",
+      "name": "Khách sạn Anpha Boutique",
       "coordinates": {
         "lat": 10.7728676,
         "lng": 106.697015
@@ -4518,7 +4539,8 @@
         "lng": 106.7054736
       },
       "interestTags": [
-        "entertainment"
+        "entertainment",
+        "nature"
       ],
       "source": {
         "name": "OpenStreetMap",
@@ -4632,6 +4654,137 @@
         "source": {
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/pho-di-bo-nguyen-hue"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:relation/17583696",
+      "type": "attraction",
+      "name": "Công viên Gia Định",
+      "coordinates": {
+        "lat": 10.8132453,
+        "lng": 106.6753423
+      },
+      "interestTags": [
+        "nature",
+        "entertainment"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/relation/17583696",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/cong-vien-gia-dinh",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/472074784",
+      "type": "attraction",
+      "name": "Công viên Bến Bạch Đằng",
+      "coordinates": {
+        "lat": 10.7737852,
+        "lng": 106.7066529
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/472074784",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://diachimaps.com/cong-vien-ben-bach-dang-khong-gian-ven-song-dep-nhat-trung-tam-tphcm",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang",
+          "updatedAt": "2026-12-12T00:00:00Z"
         }
       }
     }
