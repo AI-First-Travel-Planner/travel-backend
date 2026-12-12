@@ -205,7 +205,7 @@ class GeminiPlannerModelTest {
         assertThat(days.path("minItems").asInt()).isEqualTo(2);
         assertThat(days.path("maxItems").asInt()).isEqualTo(2);
         assertThat(days.at("/items/properties").fieldNames()).toIterable()
-                .containsExactlyInAnyOrder("dayIndex", "morning", "afternoon", "evening");
+                .containsExactlyInAnyOrder("dayIndex", "morning", "afternoon", "evening", "extra");
         assertThat(body.path("safetySettings")).hasSize(4)
                 .allSatisfy(s -> assertThat(s.path("threshold").asText()).isEqualTo("BLOCK_MEDIUM_AND_ABOVE"));
     }
@@ -448,7 +448,7 @@ class GeminiPlannerModelTest {
 
         plan();
 
-        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v7").doesNotContain("\"retained\"")
+        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v8").doesNotContain("\"retained\"")
                 .doesNotContain(PLACE_NAME);
     }
 
@@ -468,7 +468,7 @@ class GeminiPlannerModelTest {
     void promptFile_hasVersion() {
         PlannerPrompt prompt = PlannerPrompt.load(GeminiPlannerModel.PROMPT);
 
-        assertThat(prompt.version()).isEqualTo("v7");
+        assertThat(prompt.version()).isEqualTo("v8");
         assertThat(prompt.instruction()).doesNotStartWith("---").contains("candidates").contains("retained");
     }
 
@@ -508,7 +508,7 @@ class GeminiPlannerModelTest {
         try (var in = GeminiPlannerModel.class.getResourceAsStream("/" + GeminiPlannerModel.PROMPT)) {
             assertThat(in).isNotNull();
             String raw = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v7");
+            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v8");
         }
     }
 }
