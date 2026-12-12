@@ -237,6 +237,40 @@ class PlanPipelineEvalTest {
         });
     }
 
+    /**
+     * TASK-041 §10 EVAL (rule 07, EVAL-02): {@code eval-diversity.json}, 1 ngày Đà Nẵng, lần gọi đầu ba phương án cùng
+     * bộ địa điểm, lần hai khác nhau ⇒ trả ba phương án hợp lệ, mỗi cặp khác nhau từ 3 địa điểm (AC-BE-22.8).
+     */
+    @Test
+    void evalDiversity_sameSetsFirst_returnsDiverseOptions_allValid() throws IOException {
+        var calls = JSON.readTree(Path.of("evals/fixtures/planner/eval-diversity.json").toFile()).get("calls");
+        PlanningInput in = input(9_000_000L, 1, DA_NANG);
+        int[] n = {0};
+        PlannerModel model = req -> JSON.convertValue(calls.get(Math.min(n[0]++, calls.size() - 1)),
+                PlannerResponse.class);
+
+        PipelineResult r = new PlanPipeline(placeService(), model, 15).run(in, s -> { }, ids());
+
+        assertThat(n[0]).isEqualTo(2);
+        assertThat(r.options()).hasSize(3).allSatisfy(o -> {
+            assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
+            assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+        });
+        java.util.List<java.util.Set<UUID>> sets = r.options().stream()
+                .map(o -> o.plan().days().stream().flatMap(d -> d.activities().stream()).map(a -> a.place().id())
+                        .collect(java.util.stream.Collectors.toSet()))
+                .toList();
+        for (int i = 0; i < sets.size(); i++) {
+            for (int j = i + 1; j < sets.size(); j++) {
+                java.util.Set<UUID> a = sets.get(i);
+                java.util.Set<UUID> b = sets.get(j);
+                long different = a.stream().filter(x -> !b.contains(x)).count()
+                        + b.stream().filter(x -> !a.contains(x)).count();
+                assertThat(different).as("cặp %d-%d", i + 1, j + 1).isGreaterThanOrEqualTo(3);
+            }
+        }
+    }
+
     /** Tổng quãng đường đường chim bay (mét) qua các địa điểm theo thứ tự. */
     static double haversine(java.util.List<UUID> ids, java.util.Map<UUID, com.aitravelplanner.place.domain.Place> places) {
         double total = 0;

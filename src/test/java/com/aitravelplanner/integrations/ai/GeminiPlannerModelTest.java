@@ -427,6 +427,29 @@ class GeminiPlannerModelTest {
         assertThat(prompt.instruction()).doesNotStartWith("---").contains("candidates").contains("retained");
     }
 
+    /** TASK-041 TC-11: lần gọi đầu gửi mảng rỗng, lần gọi thêm gửi địa điểm từng phương án của lần trước. */
+    @Test
+    void request_previousOptions_emptyFirst_thenPlaceIdsOfPreviousCall() throws IOException {
+        reply = envelope(VALID, "STOP");
+
+        plan();
+        JsonNode first = JSON.readTree(JSON.readTree(seenBody).at("/contents/0/parts/0/text").asText());
+        model(Duration.ofSeconds(5)).plan(request().withPreviousOptions(List.of(List.of(PLACE), List.of(PLACE))));
+        JsonNode second = JSON.readTree(JSON.readTree(seenBody).at("/contents/0/parts/0/text").asText());
+
+        assertThat(first.at("/previousOptions").isArray()).isTrue();
+        assertThat(first.at("/previousOptions").size()).isZero();
+        assertThat(second.at("/previousOptions").size()).isEqualTo(2);
+        assertThat(second.at("/previousOptions/0/0").asText()).isEqualTo(PLACE.toString());
+        assertThat(second.at("/candidates")).isEqualTo(first.at("/candidates"));
+    }
+
+    /** TASK-041 FR-T041-6: prompt nói rõ ý nghĩa {@code previousOptions}. */
+    @Test
+    void promptFile_explainsPreviousOptions() {
+        assertThat(PlannerPrompt.load(GeminiPlannerModel.PROMPT).instruction()).contains("previousOptions");
+    }
+
     /** TASK-039 FR-T039-5: prompt v6 nêu mốc buổi chiều 12:00, tối 17:00. */
     @Test
     void promptFile_statesSlotBounds() {
