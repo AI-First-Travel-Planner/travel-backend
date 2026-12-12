@@ -92,3 +92,10 @@ Chặng xe nội thành không có tuyến Vietmap: 0/331
 | EV01-20 | 1 | 01a26936-eeab-701a-b4d5-71384e0d01bf |
 | EV01-20 | 2 | 01a26936-eeab-701b-bb3c-1c723deffe99 |
 | EV01-20 | 3 | 01a26936-eeab-701c-8fbb-fff10206dad7 |
+
+## Bản ghi máy chủ (generation_run, TASK-037)
+
+- Commit đang chạy: `2fb756c267003b431f04dd855d151731926d4f6c`
+- Prompt: `v6` · mô hình: `gemini-3.5-flash-lite`
+- Job có bản ghi: 20/20 · số lần gọi AI: 20 · lần lỗi: 0
+- Chi tiết từng lần gọi: [generation-run.tsv](generation-run.tsv)
