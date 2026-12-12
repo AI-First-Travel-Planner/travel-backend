@@ -280,7 +280,7 @@ public final class PlanScheduler {
     }
 
     /** Giờ bắt đầu sớm nhất ≥ {@code earliest} để cả hoạt động nằm trong một ca mở cửa và trước {@code dayEnd}. */
-    private static LocalTime findStart(SchedulablePlace place, LocalDate date, LocalTime earliest, LocalTime dayEnd) {
+    static LocalTime findStart(SchedulablePlace place, LocalDate date, LocalTime earliest, LocalTime dayEnd) {
         int minutes = place.visitMinutes();
         if (!place.isOpeningHoursKnown()) {
             return fits(earliest, minutes, dayEnd) ? earliest : null;

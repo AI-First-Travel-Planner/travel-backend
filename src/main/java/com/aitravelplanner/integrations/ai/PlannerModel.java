@@ -6,9 +6,16 @@ import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -117,9 +124,46 @@ public interface PlannerModel {
     record OptionChoice(List<DayChoice> days) {
     }
 
-    /** Thứ tự trong ngày = sáng → chiều → tối, giữ thứ tự trong từng buổi. */
+    /**
+     * Thứ tự trong ngày = sáng → chiều → tối, giữ thứ tự trong từng buổi.
+     *
+     * @param extra địa điểm dự phòng để lấp khoảng trống giữa ngày, theo độ ưu tiên (TASK-042 FR-T042-1); thiếu,
+     *              {@code null} hoặc sai kiểu ⇒ rỗng, không phải sai schema
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record DayChoice(int dayIndex, List<UUID> morning, List<UUID> afternoon, List<UUID> evening) {
+    record DayChoice(int dayIndex, List<UUID> morning, List<UUID> afternoon, List<UUID> evening,
+                     @JsonDeserialize(using = ExtraDeserializer.class) List<UUID> extra) {
+
+        public DayChoice {
+            extra = extra == null ? List.of() : extra;
+        }
+
+        /** Không có địa điểm dự phòng. */
+        public DayChoice(int dayIndex, List<UUID> morning, List<UUID> afternoon, List<UUID> evening) {
+            this(dayIndex, morning, afternoon, evening, List.of());
+        }
+    }
+
+    /** Đọc {@code extra} không làm hỏng cả phản hồi: không phải mảng ⇒ rỗng, phần tử không phải chuỗi ⇒ {@code null}. */
+    class ExtraDeserializer extends JsonDeserializer<List<UUID>> {
+
+        @Override
+        public List<UUID> deserialize(JsonParser parser, DeserializationContext context) throws IOException {
+            List<UUID> out = new ArrayList<>();
+            if (!parser.hasToken(JsonToken.START_ARRAY)) {
+                parser.skipChildren();
+                return out;
+            }
+            while (parser.nextToken() != JsonToken.END_ARRAY) {
+                if (parser.hasToken(JsonToken.VALUE_STRING)) {
+                    out.add(context.readValue(parser, UUID.class));
+                } else {
+                    parser.skipChildren();
+                    out.add(null);
+                }
+            }
+            return out;
+        }
     }
 
     class PlannerModelException extends RuntimeException {

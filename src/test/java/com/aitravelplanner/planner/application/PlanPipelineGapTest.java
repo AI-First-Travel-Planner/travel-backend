@@ -149,7 +149,7 @@ class PlanPipelineGapTest {
     @Test
     void tc12_realRouteLongerThanEstimate_nextExtraInserted_legsFollowNewOrder() {
         RoutingFakes.CountingProvider provider = new RoutingFakes.CountingProvider(
-                p -> RouteResult.available(2_400, 2_000, "poly"));
+                p -> RouteResult.available(1_600, 2_000, "poly")); // × 1,5 giờ nội thành = 40 phút
         PlannerModel ai = req -> new PlannerResponse(List.of(option(of("0201"), of("0202"), of("0206", "0204"))));
 
         PipelineResult r = new PlanPipeline(placeService(), ai, RoutingFakes.service(provider), 15)

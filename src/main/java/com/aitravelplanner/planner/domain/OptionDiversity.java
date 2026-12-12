@@ -30,6 +30,15 @@ public final class OptionDiversity {
         return pairs;
     }
 
+    /**
+     * Thêm {@code placeId} vào {@code own} làm hai phương án giống nhau hơn và còn khác nhau dưới
+     * {@value #MIN_DIFFERENT_PLACES} địa điểm (TASK-042 FR-T042-5).
+     */
+    static boolean wouldBeTooSimilar(Set<UUID> own, Set<UUID> other, UUID placeId) {
+        return !own.contains(placeId) && other.contains(placeId)
+                && different(own, other) - 1 < MIN_DIFFERENT_PLACES;
+    }
+
     private static long different(Set<UUID> a, Set<UUID> b) {
         long common = a.stream().filter(b::contains).count();
         return a.size() + b.size() - 2 * common;
