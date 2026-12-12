@@ -117,7 +117,7 @@ class PlanPipelineEvalTest {
                 .doesNotContainIgnoringCase("account").doesNotContain("\"age\"").doesNotContain("travelStyle");
         assertThat(JSON.readTree(json).fieldNames()).toIterable().containsExactlyInAnyOrder(
                 "destinations", "startDate", "endDate", "calendarDays", "days", "budgetVnd", "travelerCount",
-                "interests", "usePopularPlaces", "transportMode", "candidates", "retained");
+                "interests", "usePopularPlaces", "transportMode", "candidates", "retained", "previousOptions");
     }
 
     /**

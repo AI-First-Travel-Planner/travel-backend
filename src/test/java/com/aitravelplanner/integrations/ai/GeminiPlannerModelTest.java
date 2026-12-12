@@ -174,7 +174,7 @@ class GeminiPlannerModelTest {
         JsonNode data = JSON.readTree(body.at("/contents/0/parts/0/text").asText());
         assertThat(data.fieldNames()).toIterable().containsExactlyInAnyOrder("destinations", "startDate", "endDate",
                 "calendarDays", "days", "budgetVnd", "travelerCount", "interests", "usePopularPlaces", "transportMode",
-                "candidates", "retained");
+                "candidates", "retained", "previousOptions");
         assertThat(data.at("/retained").size()).isEqualTo(1);
         assertThat(data.at("/retained/0").fieldNames()).toIterable().containsExactlyInAnyOrder("dayIndex", "date",
                 "placeId", "startTime", "endTime");
@@ -403,7 +403,7 @@ class GeminiPlannerModelTest {
 
         plan();
 
-        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v6").doesNotContain("\"retained\"")
+        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v7").doesNotContain("\"retained\"")
                 .doesNotContain(PLACE_NAME);
     }
 
@@ -423,7 +423,7 @@ class GeminiPlannerModelTest {
     void promptFile_hasVersion() {
         PlannerPrompt prompt = PlannerPrompt.load(GeminiPlannerModel.PROMPT);
 
-        assertThat(prompt.version()).isEqualTo("v6");
+        assertThat(prompt.version()).isEqualTo("v7");
         assertThat(prompt.instruction()).doesNotStartWith("---").contains("candidates").contains("retained");
     }
 
@@ -463,7 +463,7 @@ class GeminiPlannerModelTest {
         try (var in = GeminiPlannerModel.class.getResourceAsStream("/" + GeminiPlannerModel.PROMPT)) {
             assertThat(in).isNotNull();
             String raw = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v6");
+            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v7");
         }
     }
 }
