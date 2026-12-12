@@ -22,6 +22,7 @@ import com.aitravelplanner.planner.domain.DaySlot;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.IntracityLeg;
 import com.aitravelplanner.planner.domain.LegTimes;
+import com.aitravelplanner.planner.domain.OptionDiversity;
 import com.aitravelplanner.planner.domain.PlanRanker;
 import com.aitravelplanner.planner.domain.PlanScheduler;
 import com.aitravelplanner.planner.domain.PlanStage;
@@ -49,6 +50,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -56,6 +58,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -70,6 +73,8 @@ public class PlanPipeline {
     private static final Logger log = LoggerFactory.getLogger(PlanPipeline.class);
     /** Thử lại 1 lần khi AI lỗi hoặc sai schema (OQ-22, Bình chốt 01/12/2026). */
     static final int MAX_ATTEMPTS = 2;
+    /** Lần gọi đầu lâu hơn mức này ⇒ không gọi thêm để làm phương án khác nhau (TASK-041, Bình chốt 12/12/2026). */
+    static final long MAX_FIRST_CALL_NANOS = TimeUnit.SECONDS.toNanos(20);
 
     private final PlaceService places;
     private final PlannerModel model;
@@ -79,6 +84,8 @@ public class PlanPipeline {
     private final int unknownLegBufferMinutes;
     private final long retryDelayMillis;
     private final Sleeper sleeper;
+    /** Đồng hồ đo thời gian gọi AI; thay được trong test. */
+    private final LongSupplier nanoClock;
     private final PlanScheduler scheduler = new PlanScheduler();
     private final PlanValidator validator = new PlanValidator();
 
@@ -112,12 +119,18 @@ public class PlanPipeline {
 
     PlanPipeline(PlaceService places, PlannerModel model, RouteService routes, int unknownLegBufferMinutes,
                  long retryDelayMillis, Sleeper sleeper) {
+        this(places, model, routes, unknownLegBufferMinutes, retryDelayMillis, sleeper, System::nanoTime);
+    }
+
+    PlanPipeline(PlaceService places, PlannerModel model, RouteService routes, int unknownLegBufferMinutes,
+                 long retryDelayMillis, Sleeper sleeper, LongSupplier nanoClock) {
         this.places = places;
         this.model = model;
         this.routes = routes;
         this.unknownLegBufferMinutes = unknownLegBufferMinutes;
         this.retryDelayMillis = retryDelayMillis;
         this.sleeper = sleeper;
+        this.nanoClock = nanoClock;
     }
 
     @FunctionalInterface
@@ -135,7 +148,8 @@ public class PlanPipeline {
     }
 
     /**
-     * @param beforeModelCall gọi trước mỗi lần gọi AI (gồm lần thử lại); ném lỗi để dừng, lỗi giữ nguyên ra ngoài
+     * @param beforeModelCall gọi trước mỗi lần gọi AI (gồm lần thử lại, lần gọi thêm); ném lỗi để dừng,
+     *                        lỗi giữ nguyên ra ngoài
      */
     public PipelineResult run(PlanningInput input, Consumer<PlanStage> stages, Supplier<UUID> activityIds,
                               Runnable beforeModelCall) {
@@ -155,13 +169,17 @@ public class PlanPipeline {
 
         stages.accept(PlanStage.GENERATING_CANDIDATES);
         List<GenerationRunLog.Attempt> attempts = new ArrayList<>();
-        PlannerResponse response;
+        PlannerRequest request = request(input, frame, dayDestinations, candidates);
+        ModelReply first;
         try {
-            response = callModel(request(input, frame, dayDestinations, candidates), input.calendarDays(),
-                    beforeModelCall, attempts);
+            first = callModel(request, input.calendarDays(), beforeModelCall, attempts);
         } catch (PlanGenerationException e) {
             throw e.withRunLog(new GenerationRunLog(attempts));
         }
+        Map<IntercityLegLookup.Pair, IntercityLegLookup.Leg> intercity = intercityLegs(input, dayDestinations);
+        ModelReply chosen = moreDiverse(first, request, beforeModelCall, attempts,
+                new Trial(input, frame, dayDestinations, candidates, retainedPlaceIds, intercity));
+        PlannerResponse response = chosen.response();
 
         stages.accept(PlanStage.VALIDATING_AND_COSTING);
         long validatingStarted = System.nanoTime();
@@ -176,7 +194,6 @@ public class PlanPipeline {
             Place to = candidates.get(b.id());
             return from == null || to == null ? null : jobRoutes.leg(from, to).minutes();
         };
-        Map<IntercityLegLookup.Pair, IntercityLegLookup.Leg> intercity = intercityLegs(input, dayDestinations);
         List<RejectedPlace> rejected = new ArrayList<>();
         List<Evaluated> valid = new ArrayList<>();
         Set<List<DayChoice>> seen = new HashSet<>();
@@ -184,7 +201,7 @@ public class PlanPipeline {
         int[] reorderedDays = {0}; // số ngày nhận thứ tự mới trong buổi (TASK-040 FR-T040-5), chỉ ghi log
         for (OptionChoice option : response.options()) {
             optionIndex++;
-            List<DayChoice> days = option.days().stream().sorted(Comparator.comparingInt(DayChoice::dayIndex)).toList();
+            List<DayChoice> days = sortedDays(option);
             if (!seen.add(days)) {
                 continue; // phương án AI trùng hệt ⇒ giữ một (BRULE-ATP-10)
             }
@@ -204,7 +221,7 @@ public class PlanPipeline {
                         .map(v -> v.type().value()).distinct().toList()));
             }
         }
-        GenerationRunLog runLog = finalLog(attempts, rejected, violations, Map.of(
+        GenerationRunLog runLog = finalLog(attempts, chosen.attempt(), rejected, violations, Map.of(
                 "loadingPlaceData", loadingMillis,
                 "validatingAndCosting", millisSince(validatingStarted),
                 "total", millisSince(startedNanos)));
@@ -235,16 +252,17 @@ public class PlanPipeline {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos);
     }
 
-    /** Gắn ID bị loại, vi phạm, độ trễ các bước vào lần gọi thành công cuối (FR-T037-3). */
-    private static GenerationRunLog finalLog(List<GenerationRunLog.Attempt> attempts, List<RejectedPlace> rejected,
+    /** Gắn ID bị loại, vi phạm, độ trễ các bước vào lần gọi có đầu ra được dùng (FR-T037-3, FR-T041-6). */
+    private static GenerationRunLog finalLog(List<GenerationRunLog.Attempt> attempts, int chosenAttempt,
+                                             List<RejectedPlace> rejected,
                                              List<GenerationRunLog.OptionViolations> violations,
                                              Map<String, Long> stepMillis) {
         List<GenerationRunLog.Attempt> out = new ArrayList<>(attempts);
-        int last = out.size() - 1;
-        GenerationRunLog.Attempt a = out.get(last);
+        int index = chosenAttempt - 1;
+        GenerationRunLog.Attempt a = out.get(index);
         Map<String, Long> latency = new LinkedHashMap<>(a.latencyMs());
         latency.putAll(stepMillis);
-        out.set(last, a.withOutcome(rejected.stream()
+        out.set(index, a.withOutcome(rejected.stream()
                 .map(r -> new GenerationRunLog.Rejected(r.placeId(), r.dayIndex(), r.reason().value()))
                 .toList(), violations, latency));
         return new GenerationRunLog(out);
@@ -293,26 +311,160 @@ public class PlanPipeline {
         return out;
     }
 
-    private PlannerResponse callModel(PlannerRequest request, int calendarDays, Runnable beforeModelCall,
-                                      List<GenerationRunLog.Attempt> attempts) {
-        RuntimeException last = null;
-        List<UUID> candidateIds = request.candidates().stream().map(PlannerModel.Candidate::id).toList();
-        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-            beforeModelCall.run();
-            long called = System.nanoTime();
-            PlannerResponse response = null;
-            try {
-                response = model.plan(request);
-                if (isWellFormed(response, calendarDays)) {
-                    attempts.add(attempt(attempt, candidateIds, response, null, called));
-                    return response;
-                }
-                last = new IllegalStateException("AI output does not match schema");
-            } catch (RuntimeException e) {
-                last = e;
+    /**
+     * Gọi AI thêm đúng một lần khi các phương án quá giống nhau, rồi chọn trọn một trong hai đầu ra (TASK-041). Lần hai
+     * lỗi hoặc không tốt hơn ⇒ giữ lần đầu. So bằng lịch xếp thử, không gọi tuyến.
+     */
+    private ModelReply moreDiverse(ModelReply first, PlannerRequest request, Runnable beforeModelCall,
+                                   List<GenerationRunLog.Attempt> attempts, Trial trial) {
+        List<Set<UUID>> firstSets = trial.placeSets(first.response());
+        int firstPairs = OptionDiversity.similarPairs(firstSets);
+        long distinct = first.response().options().stream().map(PlanPipeline::sortedDays).distinct().count();
+        if (first.attempt() >= MAX_ATTEMPTS || first.nanos() > MAX_FIRST_CALL_NANOS
+                || (firstPairs == 0 && distinct >= PlanRanker.MAX_OPTIONS) || !trial.enoughPlaces()) {
+            return first;
+        }
+        ModelReply second;
+        try {
+            second = callOnce(request.withPreviousOptions(firstSets.stream().map(s -> List.copyOf(s)).toList()),
+                    request.calendarDays(), first.attempt() + 1, beforeModelCall, attempts);
+        } catch (ModelCallFailed e) {
+            return first;
+        }
+        int secondPairs = OptionDiversity.similarPairs(trial.placeSets(second.response()));
+        int firstValid = trial.validOptions(first.response());
+        int secondValid = trial.validOptions(second.response());
+        boolean better = secondValid >= firstValid && (secondPairs < firstPairs
+                || (firstValid < PlanRanker.MAX_OPTIONS && secondValid > firstValid));
+        log.info("plan pipeline diversity tripId={} similarPairs={}->{} validOptions={}->{} chosenAttempt={}",
+                trial.input().tripId(), firstPairs, secondPairs, firstValid, secondValid,
+                better ? second.attempt() : first.attempt());
+        return better ? second : first;
+    }
+
+    private static List<DayChoice> sortedDays(OptionChoice option) {
+        return option.days().stream().sorted(Comparator.comparingInt(DayChoice::dayIndex)).toList();
+    }
+
+    /** Đầu ra AI đúng schema, lần gọi thứ {@code attempt} (từ 1), mất {@code nanos}. */
+    private record ModelReply(PlannerResponse response, int attempt, long nanos) {
+    }
+
+    /** Một lần gọi AI hỏng (lỗi dịch vụ hoặc sai schema), đã ghi vào {@code attempts}; {@code error} là lỗi gốc. */
+    private static final class ModelCallFailed extends Exception {
+        private final RuntimeException error;
+
+        ModelCallFailed(RuntimeException error) {
+            super(error);
+            this.error = error;
+        }
+    }
+
+    /** Xếp thử đầu ra AI để so hai lần gọi: không gọi tuyến, không dùng nguồn id thật, không ghi ID bị loại. */
+    private final class Trial {
+        private final PlanningInput input;
+        private final TripFrame frame;
+        private final List<UUID> dayDestinations;
+        private final Map<UUID, Place> candidates;
+        private final Set<UUID> retainedPlaceIds;
+        private final Map<IntercityLegLookup.Pair, IntercityLegLookup.Leg> intercity;
+
+        Trial(PlanningInput input, TripFrame frame, List<UUID> dayDestinations, Map<UUID, Place> candidates,
+              Set<UUID> retainedPlaceIds, Map<IntercityLegLookup.Pair, IntercityLegLookup.Leg> intercity) {
+            this.input = input;
+            this.frame = frame;
+            this.dayDestinations = dayDestinations;
+            this.candidates = candidates;
+            this.retainedPlaceIds = retainedPlaceIds;
+            this.intercity = intercity;
+        }
+
+        PlanningInput input() {
+            return input;
+        }
+
+        private List<DaySelection> select(List<DayChoice> days) {
+            return selections(days, dayDestinations, candidates, retainedPlaceIds, new ArrayList<>(),
+                    input.intercityTransport(), intercity);
+        }
+
+        /** Bộ địa điểm của từng phương án sau khi lọc ID, theo thứ tự AI trả. */
+        List<Set<UUID>> placeSets(PlannerResponse response) {
+            List<Set<UUID>> out = new ArrayList<>();
+            for (OptionChoice option : response.options()) {
+                Set<UUID> ids = new LinkedHashSet<>();
+                select(sortedDays(option)).forEach(d -> d.places().forEach(p -> ids.add(p.id())));
+                out.add(ids);
             }
-            attempts.add(attempt(attempt, candidateIds, null, errorOf(last, response), called));
-            log.warn("planner model attempt {} failed: {}", attempt, last.getClass().getSimpleName());
+            return out;
+        }
+
+        /** Số phương án khác nhau qua bộ kiểm khi mọi chặng nội thành chưa xác định. */
+        int validOptions(PlannerResponse response) {
+            int[] n = {0};
+            Supplier<UUID> trialIds = () -> new UUID(0L, ++n[0]);
+            Set<List<List<Object>>> seenPlans = new HashSet<>();
+            int valid = 0;
+            for (OptionChoice option : response.options()) {
+                List<DaySelection> selections = withinSlotOrder(frame, input, select(sortedDays(option)), candidates,
+                        new int[1]);
+                ScheduledPlan plan = scheduler.schedule(frame, selections, unknownLegBufferMinutes, trialIds,
+                        retainedActivities(input, candidates, trialIds), LegTimes.UNKNOWN);
+                if (seenPlans.add(scheduleKey(plan)) && validator.validate(frame, plan, input.retained()).isValid()) {
+                    valid++;
+                }
+            }
+            return valid;
+        }
+
+        /** Mọi điểm đến đủ địa điểm có thời lượng, không tính địa điểm đang giữ (FR-T041-2). */
+        boolean enoughPlaces() {
+            Map<UUID, Integer> days = new HashMap<>();
+            for (int i = 1; i <= dayDestinations.size(); i++) {
+                days.merge(dayDestinations.get(i - 1), frame.windowOf(i).isPresent() ? 1 : 0, Integer::sum);
+            }
+            Map<UUID, Integer> usable = new HashMap<>();
+            candidates.values().stream()
+                    .filter(p -> p.type() == PlaceType.ATTRACTION && !retainedPlaceIds.contains(p.id())
+                            && p.visitDuration() != null && p.visitDuration().status() == DataStatus.KNOWN)
+                    .forEach(p -> usable.merge(p.destinationId(), 1, Integer::sum));
+            return OptionDiversity.enoughPlaces(days, usable);
+        }
+    }
+
+    /** Một lần gọi AI, kiểm schema và ghi vào {@code attempts}; lỗi của {@code beforeModelCall} giữ nguyên ra ngoài. */
+    private ModelReply callOnce(PlannerRequest request, int calendarDays, int attempt, Runnable beforeModelCall,
+                                List<GenerationRunLog.Attempt> attempts) throws ModelCallFailed {
+        List<UUID> candidateIds = request.candidates().stream().map(PlannerModel.Candidate::id).toList();
+        beforeModelCall.run();
+        long called = nanoClock.getAsLong();
+        PlannerResponse response = null;
+        RuntimeException error;
+        try {
+            response = model.plan(request);
+            if (isWellFormed(response, calendarDays)) {
+                long nanos = nanoClock.getAsLong() - called;
+                attempts.add(attempt(attempt, candidateIds, response, null, nanos));
+                return new ModelReply(response, attempt, nanos);
+            }
+            error = new IllegalStateException("AI output does not match schema");
+        } catch (RuntimeException e) {
+            error = e;
+        }
+        attempts.add(attempt(attempt, candidateIds, null, errorOf(error, response), nanoClock.getAsLong() - called));
+        log.warn("planner model attempt {} failed: {}", attempt, error.getClass().getSimpleName());
+        throw new ModelCallFailed(error);
+    }
+
+    private ModelReply callModel(PlannerRequest request, int calendarDays, Runnable beforeModelCall,
+                                 List<GenerationRunLog.Attempt> attempts) {
+        RuntimeException last = null;
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            try {
+                return callOnce(request, calendarDays, attempt, beforeModelCall, attempts);
+            } catch (ModelCallFailed e) {
+                last = e.error;
+            }
             if (last instanceof PlannerModel.PlannerModelException pme) {
                 if (!pme.isRetryable()) {
                     break; // AC-AI-03.1: chỉ thử lại lỗi mạng, 5xx, sai schema
@@ -326,10 +478,10 @@ public class PlanPipeline {
     }
 
     private GenerationRunLog.Attempt attempt(int n, List<UUID> candidateIds, PlannerResponse output, String error,
-                                             long calledNanos) {
+                                             long nanos) {
         return new GenerationRunLog.Attempt(n, model.promptVersion(), model.modelId(), candidateIds, output, error,
                 error == null ? GenerationRunLog.Status.SUCCEEDED : GenerationRunLog.Status.FAILED,
-                Map.of("model", millisSince(calledNanos)), List.of(), List.of());
+                Map.of("model", TimeUnit.NANOSECONDS.toMillis(nanos)), List.of(), List.of());
     }
 
     /**

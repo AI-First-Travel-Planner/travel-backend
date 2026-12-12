@@ -36,11 +36,14 @@ public interface PlannerModel {
     /**
      * Yêu cầu gửi AI — chỉ cột "Gửi" của {@code itinerary-api.md} §3.11. Không có email, mã tài khoản, mã danh tính,
      * tuổi, phong cách, id chuyến đi.
+     *
+     * @param previousOptions id địa điểm từng phương án của lần gọi trước trong cùng job, chỉ gồm id có trong
+     *                        {@code candidates}; rỗng ở lần gọi đầu (TASK-041 FR-T041-3)
      */
     record PlannerRequest(List<Destination> destinations, LocalDate startDate, LocalDate endDate, int calendarDays,
                           List<Day> days, long budgetVnd, int travelerCount, List<Interest> interests,
                           boolean usePopularPlaces, TransportMode transportMode, List<Candidate> candidates,
-                          List<Retained> retained) {
+                          List<Retained> retained, List<List<UUID>> previousOptions) {
 
         public PlannerRequest {
             destinations = List.copyOf(destinations);
@@ -48,6 +51,17 @@ public interface PlannerModel {
             interests = List.copyOf(interests);
             candidates = List.copyOf(candidates);
             retained = retained == null ? List.of() : List.copyOf(retained);
+            previousOptions = previousOptions == null ? List.of()
+                    : previousOptions.stream().map(List::copyOf).toList();
+        }
+
+        /** Lần gọi đầu ({@code previousOptions = []}). */
+        public PlannerRequest(List<Destination> destinations, LocalDate startDate, LocalDate endDate,
+                              int calendarDays, List<Day> days, long budgetVnd, int travelerCount,
+                              List<Interest> interests, boolean usePopularPlaces, TransportMode transportMode,
+                              List<Candidate> candidates, List<Retained> retained) {
+            this(destinations, startDate, endDate, calendarDays, days, budgetVnd, travelerCount, interests,
+                    usePopularPlaces, transportMode, candidates, retained, List.of());
         }
 
         /** Không có hoạt động giữ lại ({@code retained = []}). */
@@ -57,6 +71,12 @@ public interface PlannerModel {
                               List<Candidate> candidates) {
             this(destinations, startDate, endDate, calendarDays, days, budgetVnd, travelerCount, interests,
                     usePopularPlaces, transportMode, candidates, List.of());
+        }
+
+        /** Cùng yêu cầu, kèm bộ địa điểm của lần gọi trước. */
+        public PlannerRequest withPreviousOptions(List<List<UUID>> previousOptions) {
+            return new PlannerRequest(destinations, startDate, endDate, calendarDays, days, budgetVnd, travelerCount,
+                    interests, usePopularPlaces, transportMode, candidates, retained, previousOptions);
         }
     }
 

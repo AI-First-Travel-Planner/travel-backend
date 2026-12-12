@@ -21,9 +21,9 @@ public record GenerationRunLog(List<Attempt> attempts) {
     /**
      * @param rawOutput  đầu ra AI đã parse; {@code null} khi lỗi
      * @param error      thông điệp lỗi của adapter; {@code null} khi thành công
-     * @param rejected   chỉ ở lần gọi thành công cuối (FR-T037-3), còn lại rỗng
+     * @param rejected   chỉ ở lần gọi có đầu ra được dùng (FR-T037-3, FR-T041-6), còn lại rỗng
      * @param violations như trên
-     * @param latencyMs  {@code model}; lần thành công cuối thêm độ trễ từng bước và {@code total}
+     * @param latencyMs  {@code model}; lần có đầu ra được dùng thêm độ trễ từng bước và {@code total}
      */
     public record Attempt(int attempt, String promptVersion, String modelId, List<UUID> candidatePlaceIds,
                           PlannerResponse rawOutput, String error, Status status, Map<String, Long> latencyMs,
