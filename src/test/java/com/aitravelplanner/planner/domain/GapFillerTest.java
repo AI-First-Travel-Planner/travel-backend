@@ -1,0 +1,271 @@
+package com.aitravelplanner.planner.domain;
+
+import com.aitravelplanner.planner.domain.DaySelection.IntercityLeg;
+import com.aitravelplanner.planner.domain.ScheduledPlan.Activity;
+import com.aitravelplanner.planner.domain.ScheduledPlan.Day;
+import org.junit.jupiter.api.Test;
+
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import static com.aitravelplanner.planner.domain.PlanSchedulerTest.BUFFER;
+import static com.aitravelplanner.planner.domain.PlanSchedulerTest.CREATED_EARLIER;
+import static com.aitravelplanner.planner.domain.PlanSchedulerTest.DA_NANG;
+import static com.aitravelplanner.planner.domain.PlanSchedulerTest.MONDAY;
+import static com.aitravelplanner.planner.domain.PlanSchedulerTest.frame;
+import static com.aitravelplanner.planner.domain.PlanSchedulerTest.place;
+import static com.aitravelplanner.planner.domain.PlanSchedulerTest.placeId;
+import static com.aitravelplanner.planner.domain.PlanSchedulerTest.placeOpen;
+import static com.aitravelplanner.planner.domain.PlanSchedulerTest.sequentialIds;
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** TASK-042 §10 TC-1 → TC-8c — lấp khoảng trống giữa ngày (FR-T042-2 → FR-T042-5). Mọi chặng 15 phút nếu không nói khác. */
+class GapFillerTest {
+
+    static final DayOfWeek[] EVERY_DAY = DayOfWeek.values();
+    static final LegTimes LEG_15 = (a, b) -> 15;
+
+    static LocalTime t(String hhmm) {
+        return LocalTime.parse(hhmm);
+    }
+
+    static SchedulablePlace open(int n, int minutes) {
+        return placeOpen(n, minutes, t("08:00"), t("17:00"), EVERY_DAY);
+    }
+
+    static Activity at(int n, String start, String end) {
+        return new Activity(new UUID(1L, n), MONDAY, t(start), t(end), place(n, 60));
+    }
+
+    static Activity pinned(int n, String start, String end) {
+        return new Activity(new UUID(1L, n), MONDAY, t(start), t(end), place(n, 60), true, false);
+    }
+
+    static ScheduledPlan plan(IntercityLeg leg, Activity... activities) {
+        return new ScheduledPlan(List.of(new Day(MONDAY, 1, DA_NANG, List.of(activities), leg)), List.of(), List.of());
+    }
+
+    static ScheduledPlan plan(Activity... activities) {
+        return plan(null, activities);
+    }
+
+    static GapFiller.Result fill(TripFrame frame, ScheduledPlan plan, LegTimes estimate, LegTimes legs,
+                                 List<Set<UUID>> others, SchedulablePlace... extras) {
+        Set<UUID> own = new HashSet<>();
+        plan.days().forEach(d -> d.activities().forEach(a -> own.add(a.place().id())));
+        return GapFiller.fill(frame, plan, List.of(List.of(extras)), BUFFER, estimate, legs, own, others,
+                sequentialIds());
+    }
+
+    static GapFiller.Result fill(ScheduledPlan plan, SchedulablePlace... extras) {
+        return fill(frame(1, null, null, CREATED_EARLIER), plan, LEG_15, LEG_15, List.of(), extras);
+    }
+
+    /** Lịch ngày 1 dạng {@code n start-end}. */
+    static List<String> day(GapFiller.Result r) {
+        return r.plan().days().get(0).activities().stream()
+                .map(a -> (a.place().id().getLeastSignificantBits() - placeId(0).getLeastSignificantBits()) + " "
+                        + a.startTime() + "-" + a.endTime()).toList();
+    }
+
+    static Set<UUID> setOf(int... n) {
+        return new HashSet<>(Arrays.stream(n).mapToObj(PlanSchedulerTest::placeId).toList());
+    }
+
+    @Test
+    void tc1_extraFitsGap_insertedEarliest_othersKeepTime() {
+        ScheduledPlan before = plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00"));
+
+        GapFiller.Result r = fill(before, open(3, 60));
+
+        assertThat(day(r)).containsExactly("1 08:00-09:00", "3 09:15-10:15", "2 12:00-13:00");
+        assertThat(r.inserted()).containsExactly(placeId(3));
+        assertThat(r.plan().days().get(0).activities()).containsAll(before.days().get(0).activities());
+        assertThat(r.plan().days().get(0).activities().get(1).isRetained()).isFalse();
+    }
+
+    @Test
+    void tc2_gap119Minutes_unchanged() {
+        ScheduledPlan before = plan(at(1, "08:00", "09:00"), at(2, "11:14", "12:14"));
+
+        GapFiller.Result r = fill(before, open(3, 60));
+
+        assertThat(r.plan()).isEqualTo(before);
+        assertThat(r.inserted()).isEmpty();
+    }
+
+    @Test
+    void tc3_gapExactly120Minutes_inserted() {
+        assertThat(day(fill(plan(at(1, "08:00", "09:00"), at(2, "11:15", "12:15")), open(3, 60))))
+                .containsExactly("1 08:00-09:00", "3 09:15-10:15", "2 11:15-12:15");
+    }
+
+    @Test
+    void tc4_tooLong_unchanged() {
+        ScheduledPlan before = plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00"));
+
+        assertThat(fill(before, open(3, 180)).plan()).isEqualTo(before);
+    }
+
+    @Test
+    void tc5_opensLater_startsAtOpening() {
+        assertThat(day(fill(plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00")),
+                placeOpen(3, 60, t("10:30"), t("17:00"), EVERY_DAY))))
+                .containsExactly("1 08:00-09:00", "3 10:30-11:30", "2 12:00-13:00");
+    }
+
+    @Test
+    void tc6_unknownDurationClosedOrAlreadyUsed_skipped_nextInserted() {
+        GapFiller.Result r = fill(plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00")), place(3, null),
+                placeOpen(4, 60, t("08:00"), t("17:00"), DayOfWeek.SUNDAY), open(1, 60), open(5, 60));
+
+        assertThat(r.inserted()).containsExactly(placeId(5));
+    }
+
+    @Test
+    void closedDate_skipped() {
+        SchedulablePlace closed = new SchedulablePlace(placeId(3), open(3, 60).type(), 60,
+                open(3, 60).openingPeriods(), Set.of(MONDAY));
+
+        assertThat(fill(plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00")), closed).inserted()).isEmpty();
+    }
+
+    /** Chưa biết giờ mở cửa khác đóng cửa: xếp như bộ xếp giờ, bộ kiểm gắn cảnh báo. */
+    @Test
+    void unknownOpeningHours_inserted() {
+        assertThat(fill(plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00")), place(3, 60)).inserted())
+                .containsExactly(placeId(3));
+    }
+
+    @Test
+    void tc7_threeGaps_twoInserted() {
+        GapFiller.Result r = fill(plan(at(1, "08:00", "08:30"), at(2, "11:00", "11:30"), at(3, "14:30", "15:00"),
+                at(4, "18:00", "19:00")), place(5, 60), place(6, 30), place(7, 60));
+
+        assertThat(r.inserted()).hasSize(2);
+        assertThat(r.plan().days().get(0).activities()).hasSize(6);
+        assertThat(day(r)).contains("1 08:00-08:30", "2 11:00-11:30", "3 14:30-15:00", "4 18:00-19:00");
+    }
+
+    @Test
+    void samePlaceNeverInsertedTwice() {
+        GapFiller.Result r = fill(plan(at(1, "08:00", "08:30"), at(2, "11:00", "11:30"), at(3, "15:00", "15:30")),
+                place(5, 60));
+
+        assertThat(r.inserted()).containsExactly(placeId(5));
+    }
+
+    @Test
+    void tc8_pinnedNeighbour_keepsTimeAndFlag() {
+        Activity kept = pinned(2, "12:00", "13:00");
+
+        GapFiller.Result r = fill(plan(at(1, "08:00", "09:00"), kept), open(3, 60));
+
+        assertThat(r.inserted()).containsExactly(placeId(3));
+        assertThat(r.plan().days().get(0).activities()).contains(kept);
+    }
+
+    @Test
+    void retainedOutsideWindow_insertedStaysInsideWindow() {
+        // Giờ đi 11:00: hoạt động giữ lúc 07:00 nằm ngoài khung giờ, địa điểm chèn không được bắt đầu trước 11:00.
+        GapFiller.Result r = fill(frame(1, t("11:00"), null, CREATED_EARLIER),
+                plan(pinned(1, "07:00", "08:00"), at(2, "15:00", "16:00")), LEG_15, LEG_15, List.of(), open(3, 60));
+
+        assertThat(day(r)).containsExactly("1 07:00-08:00", "3 11:00-12:00", "2 15:00-16:00");
+    }
+
+    @Test
+    void intercityDay_insertedAfterArrival() {
+        IntercityLeg leg = new IntercityLeg(UUID.randomUUID(), DA_NANG, 120);
+
+        GapFiller.Result r = fill(plan(leg, pinned(1, "07:00", "08:00"), at(2, "14:00", "15:00")), open(3, 60));
+
+        assertThat(day(r)).contains("3 10:00-11:00");
+    }
+
+    @Test
+    void overlappingRetained_gapCountedFromLatestEnd() {
+        // 1 (08:00–11:30) trùm lên 2 (09:00–09:30): chỗ trống thật chỉ từ 11:30.
+        ScheduledPlan before = plan(pinned(1, "08:00", "11:30"), pinned(2, "09:00", "09:30"),
+                at(3, "13:00", "14:00"));
+
+        assertThat(fill(before, place(4, 30)).plan()).isEqualTo(before);
+    }
+
+    @Test
+    void tc8b_wouldTakeLastLunchHour_skipped_nextInserted() {
+        GapFiller.Result r = fill(plan(at(1, "09:00", "10:00"), at(2, "13:30", "14:30")), open(3, 150), open(4, 60));
+
+        assertThat(day(r)).containsExactly("1 09:00-10:00", "4 10:15-11:15", "2 13:30-14:30");
+    }
+
+    @Test
+    void tc8c_exactly60MinutesLeft_inserted() {
+        assertThat(day(fill(plan(at(1, "09:00", "10:00"), at(2, "13:30", "14:30")), open(3, 120))))
+                .containsExactly("1 09:00-10:00", "3 10:15-12:15", "2 13:30-14:30");
+    }
+
+    @Test
+    void noLunchHourBefore_ruleNotApplied() {
+        // 11:00–14:00 đã kín từ trước ⇒ vẫn lấp khoảng trống buổi chiều.
+        GapFiller.Result r = fill(plan(at(1, "11:00", "14:00"), at(2, "17:00", "18:00")), place(3, 60));
+
+        assertThat(r.inserted()).containsExactly(placeId(3));
+    }
+
+    @Test
+    void ac6_wouldMakePairTooSimilar_skipped() {
+        // {1, 2} và {2, 3, 4} khác nhau 3 địa điểm; chèn 3 ⇒ còn 2.
+        ScheduledPlan before = plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00"));
+        TripFrame frame = frame(1, null, null, CREATED_EARLIER);
+
+        assertThat(fill(frame, before, LEG_15, LEG_15, List.of(setOf(2, 3, 4)), open(3, 60)).plan())
+                .isEqualTo(before);
+        assertThat(fill(frame, before, LEG_15, LEG_15, List.of(setOf(2, 3, 4)), open(3, 60), open(5, 60)).inserted())
+                .containsExactly(placeId(5));
+        // {1, 2} và {3, 4, 5} khác nhau 5 ⇒ chèn 3 còn 4, được chèn.
+        assertThat(fill(frame, before, LEG_15, LEG_15, List.of(setOf(3, 4, 5)), open(3, 60)).inserted())
+                .containsExactly(placeId(3));
+    }
+
+    @Test
+    void tc12_realLegLonger_nextTried_realLegsNotAskedWhenEstimateFails() {
+        List<UUID> asked = new ArrayList<>();
+        LegTimes real = (a, b) -> {
+            asked.add(a.id());
+            asked.add(b.id());
+            return a.id().equals(placeId(4)) || b.id().equals(placeId(4)) ? 70 : 15;
+        };
+
+        GapFiller.Result r = fill(frame(1, null, null, CREATED_EARLIER),
+                plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00")), LEG_15, real, List.of(), open(3, 170),
+                open(4, 60), open(5, 60));
+
+        assertThat(r.inserted()).containsExactly(placeId(5));
+        assertThat(asked).contains(placeId(4)).doesNotContain(placeId(3));
+    }
+
+    @Test
+    void unknownLeg_buffer15Minutes() {
+        assertThat(day(fill(frame(1, null, null, CREATED_EARLIER),
+                plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00")), LegTimes.UNKNOWN, LegTimes.UNKNOWN, List.of(),
+                open(3, 60)))).contains("3 09:15-10:15");
+    }
+
+    @Test
+    void zeroOrOneActivity_orNoExtra_unchanged() {
+        ScheduledPlan one = plan(at(1, "08:00", "09:00"));
+        ScheduledPlan empty = plan();
+        ScheduledPlan two = plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00"));
+
+        assertThat(fill(one, open(3, 60)).plan()).isEqualTo(one);
+        assertThat(fill(empty, open(3, 60)).plan()).isEqualTo(empty);
+        assertThat(fill(two).plan()).isEqualTo(two);
+    }
+}

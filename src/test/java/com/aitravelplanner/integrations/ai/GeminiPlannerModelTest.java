@@ -205,7 +205,7 @@ class GeminiPlannerModelTest {
         assertThat(days.path("minItems").asInt()).isEqualTo(2);
         assertThat(days.path("maxItems").asInt()).isEqualTo(2);
         assertThat(days.at("/items/properties").fieldNames()).toIterable()
-                .containsExactlyInAnyOrder("dayIndex", "morning", "afternoon", "evening");
+                .containsExactlyInAnyOrder("dayIndex", "morning", "afternoon", "evening", "extra");
         assertThat(body.path("safetySettings")).hasSize(4)
                 .allSatisfy(s -> assertThat(s.path("threshold").asText()).isEqualTo("BLOCK_MEDIUM_AND_ABOVE"));
     }
@@ -269,6 +269,51 @@ class GeminiPlannerModelTest {
         reply = envelope(VALID.replace("\"morning\":[\"" + PLACE, "\"morning\":[\"khong-phai-uuid\",\"" + PLACE), "STOP");
 
         assertThat(plan().options().get(0).days().get(0).morning()).containsExactly(null, PLACE);
+    }
+
+    /** Địa điểm dự phòng (TASK-042 FR-T042-1): ID hỏng thành null như địa điểm chính. */
+    @Test
+    void extra_parsed_malformedIdBecomesNull() throws IOException {
+        reply = envelope(withExtra("[\"khong-phai-uuid\",\"" + PLACE + "\"]"), "STOP");
+
+        assertThat(plan().options().get(0).days().get(0).extra()).containsExactly(null, PLACE);
+    }
+
+    /** {@code extra} thiếu hoặc hỏng không làm hỏng phương án (TASK-042 FR-T042-1, §7). */
+    @ParameterizedTest
+    @ValueSource(strings = {"null", "[]", "\"abc\"", "5", "{\"a\":[1]}"})
+    void extraMissingOrBroken_empty_mainPlacesKept(String extra) throws IOException {
+        reply = envelope(withExtra(extra), "STOP");
+
+        var days = plan().options().get(0).days();
+        assertThat(days.get(0).extra()).isEmpty();
+        assertThat(days.get(0).morning()).containsExactly(PLACE);
+        assertThat(days.get(1).extra()).isEmpty();
+    }
+
+    @Test
+    void extraWithNonStringItems_onlyThoseBecomeNull() throws IOException {
+        reply = envelope(withExtra("[5,{\"id\":1},\"" + PLACE + "\"]"), "STOP");
+
+        assertThat(plan().options().get(0).days().get(0).extra()).containsExactly(null, null, PLACE);
+    }
+
+    @Test
+    void responseSchema_extraAtMostThreePerDay() throws IOException {
+        reply = envelope(VALID, "STOP");
+
+        plan();
+
+        JsonNode extra = JSON.readTree(seenBody)
+                .at("/generationConfig/responseSchema/properties/options/items/properties/days/items/properties/extra");
+        assertThat(extra.path("type").asText()).isEqualTo("ARRAY");
+        assertThat(extra.path("maxItems").asInt()).isEqualTo(3);
+    }
+
+    /** {@link #VALID} có thêm {@code extra} ở ngày 1. */
+    private static String withExtra(String extra) {
+        return VALID.replaceFirst("\"evening\":\\[]", java.util.regex.Matcher.quoteReplacement(
+                "\"evening\":[],\"extra\":" + extra));
     }
 
     /** Không ép kiểu, không bỏ qua chữ thừa sau JSON: sai schema thì phải thử lại (AC-AI-03.1). */
@@ -403,7 +448,7 @@ class GeminiPlannerModelTest {
 
         plan();
 
-        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v7").doesNotContain("\"retained\"")
+        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v8").doesNotContain("\"retained\"")
                 .doesNotContain(PLACE_NAME);
     }
 
@@ -423,7 +468,7 @@ class GeminiPlannerModelTest {
     void promptFile_hasVersion() {
         PlannerPrompt prompt = PlannerPrompt.load(GeminiPlannerModel.PROMPT);
 
-        assertThat(prompt.version()).isEqualTo("v7");
+        assertThat(prompt.version()).isEqualTo("v8");
         assertThat(prompt.instruction()).doesNotStartWith("---").contains("candidates").contains("retained");
     }
 
@@ -463,7 +508,7 @@ class GeminiPlannerModelTest {
         try (var in = GeminiPlannerModel.class.getResourceAsStream("/" + GeminiPlannerModel.PROMPT)) {
             assertThat(in).isNotNull();
             String raw = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v7");
+            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v8");
         }
     }
 }

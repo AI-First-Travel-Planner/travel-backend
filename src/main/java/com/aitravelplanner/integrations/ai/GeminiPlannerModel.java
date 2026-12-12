@@ -34,10 +34,12 @@ import java.util.concurrent.TimeUnit;
  */
 class GeminiPlannerModel implements PlannerModel {
 
-    static final String PROMPT = "plan-options.v7.md";
+    static final String PROMPT = "plan-options.v8.md";
     private static final String URI = "/v1beta/models/{model}:generateContent";
     /** Yêu cầu AI trả đúng 3; pipeline vẫn nhận 1–3 và bỏ bản trùng hệt (TASK-011). */
     private static final int REQUESTED_OPTIONS = 3;
+    /** Địa điểm dự phòng tối đa mỗi ngày (TASK-042 FR-T042-1). */
+    private static final int MAX_EXTRAS_PER_DAY = 3;
     /** Tính cả token suy luận; chặn đầu ra chạy vô hạn. */
     private static final int MAX_OUTPUT_TOKENS = 16_384;
     private static final List<String> HARM_CATEGORIES = List.of("HARM_CATEGORY_HARASSMENT",
@@ -56,7 +58,7 @@ class GeminiPlannerModel implements PlannerModel {
             "MALFORMED_FUNCTION_CALL", "IMAGE_SAFETY", "FINISH_REASON_UNSPECIFIED", "BLOCK_REASON_UNSPECIFIED");
 
     /** Thứ tự cố định: đầu ra có cấu trúc đi theo thứ tự schema. */
-    private static final List<String> DAY_FIELDS = List.of("dayIndex", "morning", "afternoon", "evening");
+    private static final List<String> DAY_FIELDS = List.of("dayIndex", "morning", "afternoon", "evening", "extra");
 
     private static final Logger log = LoggerFactory.getLogger(GeminiPlannerModel.class);
     private static final JsonMapper JSON = JsonMapper.builder()
@@ -153,12 +155,14 @@ class GeminiPlannerModel implements PlannerModel {
                         "thinkingConfig", Map.of("thinkingLevel", "low")));
     }
 
-    /** Schema đầu ra TASK-011 §5.2: không có giờ, giá, chi phí, xếp hạng, cờ hợp lệ (AC-AI-02.3). */
+    /** Schema đầu ra TASK-011 §5.2, {@code extra} TASK-042 §5: không có giờ, giá, chi phí, xếp hạng, cờ hợp lệ (AC-AI-02.3). */
     private static Map<String, Object> responseSchema(int calendarDays) {
         Map<String, Object> slot = Map.of("type", "ARRAY", "items", Map.of("type", "STRING"));
         Map<String, Object> day = Map.of("type", "OBJECT",
                 "properties", Map.of("dayIndex", Map.of("type", "INTEGER"),
-                        "morning", slot, "afternoon", slot, "evening", slot),
+                        "morning", slot, "afternoon", slot, "evening", slot,
+                        "extra", Map.of("type", "ARRAY", "items", Map.of("type", "STRING"),
+                                "maxItems", MAX_EXTRAS_PER_DAY)),
                 "required", DAY_FIELDS, "propertyOrdering", DAY_FIELDS);
         Map<String, Object> option = Map.of("type", "OBJECT",
                 "properties", Map.of("days", Map.of("type", "ARRAY", "items", day,

@@ -271,6 +271,32 @@ class PlanPipelineEvalTest {
         }
     }
 
+    /**
+     * TASK-042 §10 EVAL (rule 07, EVAL-02): {@code eval-gaps.json}, 2 ngày Đà Nẵng, mỗi ngày trống 180 phút trước 12:00
+     * và có địa điểm dự phòng vừa ⇒ phương án hợp lệ, không còn khoảng trống từ 120 phút (AC-BE-23.10).
+     */
+    @Test
+    void evalGaps_extraFillsMorningGap_noGapFrom120Minutes_allValid() throws IOException {
+        PlannerResponse gaps = JSON.readValue(Path.of("evals/fixtures/planner/eval-gaps.json").toFile(),
+                PlannerResponse.class);
+        PlanningInput in = input(9_000_000L, 2, DA_NANG);
+
+        PipelineResult r = new PlanPipeline(placeService(), req -> gaps, 15).run(in, s -> { }, ids());
+
+        assertThat(r.options()).singleElement().satisfies(o -> {
+            assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
+            assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+            assertThat(o.plan().days()).hasSize(2).allSatisfy(d -> {
+                assertThat(d.activities()).hasSize(3);
+                for (int i = 1; i < d.activities().size(); i++) {
+                    long gap = java.time.Duration.between(d.activities().get(i - 1).endTime(),
+                            d.activities().get(i).startTime()).toMinutes() - 15;
+                    assertThat(gap).as("ngày %d, khoảng %d", d.dayIndex(), i).isLessThan(120);
+                }
+            });
+        });
+    }
+
     /** Tổng quãng đường đường chim bay (mét) qua các địa điểm theo thứ tự. */
     static double haversine(java.util.List<UUID> ids, java.util.Map<UUID, com.aitravelplanner.place.domain.Place> places) {
         double total = 0;

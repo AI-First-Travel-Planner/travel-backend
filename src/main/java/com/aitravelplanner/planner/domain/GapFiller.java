@@ -1,0 +1,184 @@
+package com.aitravelplanner.planner.domain;
+
+import com.aitravelplanner.planner.domain.ScheduledPlan.Activity;
+import com.aitravelplanner.planner.domain.ScheduledPlan.Day;
+import com.aitravelplanner.planner.domain.TripFrame.DayWindow;
+
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+/**
+ * Lấp khoảng trống dài giữa hai hoạt động bằng địa điểm dự phòng AI đề xuất (TASK-042, AC-BE-23.10). Hàm thuần: AI
+ * chọn địa điểm, ở đây quyết có chèn không và lúc mấy giờ. Không dời, không bỏ hoạt động đã có.
+ */
+public final class GapFiller {
+
+    /** Trống từ mức này (đã trừ chặng) thì lấp (Bình chốt 12/12/2026). */
+    static final int MIN_GAP_MINUTES = 120;
+    static final int MAX_INSERTED_PER_DAY = 2;
+    /** Giờ ăn trưa: giữ ít nhất {@value #LUNCH_MINUTES} phút trống liền nhau trong khoảng này (FR-T042-3b). */
+    static final LocalTime LUNCH_FROM = LocalTime.of(11, 0);
+    static final LocalTime LUNCH_TO = LocalTime.of(14, 0);
+    static final int LUNCH_MINUTES = 60;
+
+    private final TripFrame frame;
+    private final int bufferMins;
+    private final LegTimes estimate;
+    private final LegTimes legs;
+    private final Set<UUID> own;
+    private final List<Set<UUID>> others;
+    private final Supplier<UUID> activityIds;
+    private final List<UUID> inserted = new ArrayList<>();
+
+    /** @param inserted id địa điểm đã chèn, theo thứ tự chèn */
+    public record Result(ScheduledPlan plan, List<UUID> inserted) {
+
+        public Result {
+            Objects.requireNonNull(plan, "plan");
+            inserted = List.copyOf(inserted);
+        }
+    }
+
+    private GapFiller(TripFrame frame, int bufferMins, LegTimes estimate, LegTimes legs, Set<UUID> own,
+                      List<Set<UUID>> others, Supplier<UUID> activityIds) {
+        this.frame = frame;
+        this.bufferMins = bufferMins;
+        this.estimate = estimate;
+        this.legs = legs;
+        this.own = new HashSet<>(own);
+        this.others = others;
+        this.activityIds = activityIds;
+    }
+
+    /**
+     * @param extras               địa điểm dự phòng theo ngày, phần tử thứ i là ngày {@code i + 1}, theo độ ưu tiên
+     * @param unknownLegBufferMins khoảng đệm khi chặng chưa xác định
+     * @param estimate             thời gian chặng ước lượng, không dài hơn thực tế; loại sớm địa điểm chắc chắn không
+     *                             vừa để không gọi {@code legs}
+     * @param legs                 thời gian chặng bộ xếp giờ đã dùng
+     * @param own                  mọi địa điểm đã chọn của phương án này, kể cả địa điểm không xếp được
+     * @param others               bộ địa điểm của từng phương án còn lại (FR-T042-5)
+     */
+    public static Result fill(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> extras,
+                              int unknownLegBufferMins, LegTimes estimate, LegTimes legs, Set<UUID> own,
+                              List<Set<UUID>> others, Supplier<UUID> activityIds) {
+        GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, own, others, activityIds);
+        List<Day> days = new ArrayList<>();
+        for (int i = 0; i < plan.days().size(); i++) {
+            days.add(filler.fillDay(plan.days().get(i), extras.get(i)));
+        }
+        return new Result(filler.inserted.isEmpty() ? plan
+                : new ScheduledPlan(days, plan.unscheduledSuggestions(), plan.dropped()), filler.inserted);
+    }
+
+    private Day fillDay(Day day, List<SchedulablePlace> extras) {
+        Optional<DayWindow> window = frame.windowOf(day.dayIndex());
+        if (window.isEmpty() || extras.isEmpty()) {
+            return day;
+        }
+        int from = seconds(window.get().start());
+        if (day.intercityLeg() != null) {
+            Integer travel = day.intercityLeg().durationMinutes();
+            from += 60 * (travel != null ? travel : bufferMins);
+        }
+        int to = seconds(window.get().end());
+        List<Activity> acts = new ArrayList<>(day.activities());
+        acts.sort(Comparator.comparing(Activity::startTime).thenComparing(Activity::endTime));
+        int count = 0;
+        int i = 1;
+        while (i < acts.size() && count < MAX_INSERTED_PER_DAY) {
+            Activity before = latestEnding(acts.subList(0, i));
+            Activity after = acts.get(i);
+            Activity found = null;
+            if (seconds(after.startTime()) - seconds(before.endTime()) - legSeconds(legs, before.place(),
+                    after.place()) >= MIN_GAP_MINUTES * 60) {
+                found = firstFitting(day, acts, i, before, after, extras, from, to);
+            }
+            if (found == null) {
+                i++;
+                continue;
+            }
+            // Giữ nguyên i: xét lại phần trống còn lại trước địa điểm vừa chèn.
+            acts.add(i, found);
+            own.add(found.place().id());
+            inserted.add(found.place().id());
+            count++;
+        }
+        return count == 0 ? day
+                : new Day(day.date(), day.dayIndex(), day.destinationId(), acts, day.intercityLeg());
+    }
+
+    private Activity firstFitting(Day day, List<Activity> acts, int position, Activity before, Activity after,
+                                  List<SchedulablePlace> extras, int from, int to) {
+        for (SchedulablePlace place : extras) {
+            if (own.contains(place.id()) || place.visitMinutes() == null || place.isClosedOn(day.date())
+                    || others.stream().anyMatch(o -> OptionDiversity.wouldBeTooSimilar(own, o, place.id()))
+                    || start(day, before, after, place, estimate, from, to) == null) {
+                continue;
+            }
+            LocalTime start = start(day, before, after, place, legs, from, to);
+            if (start == null) {
+                continue;
+            }
+            List<Activity> trial = new ArrayList<>(acts);
+            // Id thật chỉ lấy khi chắc chắn chèn.
+            trial.add(position, new Activity(place.id(), day.date(), start, start.plusMinutes(place.visitMinutes()),
+                    place));
+            if (hasLunchBreak(acts) && !hasLunchBreak(trial)) {
+                continue;
+            }
+            return new Activity(activityIds.get(), day.date(), start, start.plusMinutes(place.visitMinutes()), place);
+        }
+        return null;
+    }
+
+    /** Giờ bắt đầu sớm nhất vừa hai chặng, giờ mở cửa và khung giờ ngày; {@code null} khi không vừa. */
+    private LocalTime start(Day day, Activity before, Activity after, SchedulablePlace place, LegTimes times, int from,
+                            int to) {
+        int earliest = Math.max(from, seconds(before.endTime()) + legSeconds(times, before.place(), place));
+        int latest = Math.min(to, seconds(after.startTime()) - legSeconds(times, place, after.place()));
+        return earliest >= latest ? null : PlanScheduler.findStart(place, day.date(),
+                LocalTime.ofSecondOfDay(earliest), LocalTime.ofSecondOfDay(latest));
+    }
+
+    /** Có ít nhất {@value #LUNCH_MINUTES} phút trống liền nhau trong 11:00–14:00, tính từ lúc tới nơi kế tiếp. */
+    private boolean hasLunchBreak(List<Activity> acts) {
+        int free = seconds(LUNCH_FROM);
+        Activity before = null;
+        for (Activity a : acts) {
+            int arrival = before == null ? free
+                    : seconds(before.endTime()) + legSeconds(legs, before.place(), a.place());
+            if (isLunchBreak(arrival, seconds(a.startTime()))) {
+                return true;
+            }
+            before = before == null || a.endTime().isAfter(before.endTime()) ? a : before;
+        }
+        return isLunchBreak(before == null ? free : seconds(before.endTime()), seconds(LUNCH_TO));
+    }
+
+    private static boolean isLunchBreak(int from, int to) {
+        return Math.min(to, seconds(LUNCH_TO)) - Math.max(from, seconds(LUNCH_FROM)) >= LUNCH_MINUTES * 60;
+    }
+
+    /** Hoạt động giữ lại có thể chồng nhau ⇒ khoảng trống tính từ hoạt động kết thúc muộn nhất. */
+    private static Activity latestEnding(List<Activity> acts) {
+        return acts.stream().max(Comparator.comparing(Activity::endTime)).orElseThrow();
+    }
+
+    private int legSeconds(LegTimes times, SchedulablePlace a, SchedulablePlace b) {
+        Integer minutes = times.minutes(a, b);
+        return 60 * (minutes != null ? minutes : bufferMins);
+    }
+
+    private static int seconds(LocalTime time) {
+        return time.toSecondOfDay();
+    }
+}
