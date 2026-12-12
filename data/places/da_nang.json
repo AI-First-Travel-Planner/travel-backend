@@ -338,7 +338,7 @@
     {
       "sourceRef": "osm:node/8474743417",
       "type": "attraction",
-      "name": "Bảo tàng Phật giáo",
+      "name": "Bảo tàng Phật giáo",
       "coordinates": {
         "lat": 15.9994308,
         "lng": 108.2545831
@@ -439,7 +439,9 @@
         "lat": 16.0432987,
         "lng": 108.22599
       },
-      "interestTags": [],
+      "interestTags": [
+        "entertainment"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -534,7 +536,7 @@
         "lng": 108.1821945
       },
       "interestTags": [
-        "nature"
+        "entertainment"
       ],
       "source": {
         "name": "OpenStreetMap",
@@ -654,7 +656,10 @@
         "lat": 16.0687444,
         "lng": 108.2138951
       },
-      "interestTags": [],
+      "interestTags": [
+        "shopping",
+        "food"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -761,7 +766,11 @@
         "lat": 16.0370944,
         "lng": 108.2248186
       },
-      "interestTags": [],
+      "interestTags": [
+        "food",
+        "entertainment",
+        "shopping"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -795,12 +804,14 @@
     {
       "sourceRef": "osm:node/14335313750",
       "type": "attraction",
-      "name": "Go Kart Da Phuoc",
+      "name": "Go Kart Đa Phước",
       "coordinates": {
         "lat": 16.0793567,
         "lng": 108.2064275
       },
-      "interestTags": [],
+      "interestTags": [
+        "entertainment"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -866,12 +877,15 @@
     {
       "sourceRef": "osm:node/11176025737",
       "type": "attraction",
-      "name": "Lang Bich hoa Da Nang",
+      "name": "Làng bích họa Đà Nẵng",
       "coordinates": {
         "lat": 16.0607097,
         "lng": 108.2200254
       },
-      "interestTags": [],
+      "interestTags": [
+        "photography",
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -910,7 +924,9 @@
         "lat": 16.0948084,
         "lng": 108.2200134
       },
-      "interestTags": [],
+      "interestTags": [
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -925,7 +941,9 @@
         "lat": 16.0608873,
         "lng": 108.224351
       },
-      "interestTags": [],
+      "interestTags": [
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -973,12 +991,14 @@
     {
       "sourceRef": "osm:node/11161070774",
       "type": "attraction",
-      "name": "Dragon's Tail",
+      "name": "Đuôi Cầu Rồng",
       "coordinates": {
         "lat": 16.06108,
         "lng": 108.2248167
       },
-      "interestTags": [],
+      "interestTags": [
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -993,7 +1013,9 @@
         "lat": 16.0721398,
         "lng": 108.2268106
       },
-      "interestTags": [],
+      "interestTags": [
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1003,12 +1025,14 @@
     {
       "sourceRef": "osm:node/11161070775",
       "type": "attraction",
-      "name": "Dragon's Head",
+      "name": "Đầu Cầu Rồng",
       "coordinates": {
         "lat": 16.0612476,
         "lng": 108.2296554
       },
-      "interestTags": [],
+      "interestTags": [
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1018,12 +1042,15 @@
     {
       "sourceRef": "osm:node/12815941401",
       "type": "attraction",
-      "name": "7 wonders",
+      "name": "Công viên Kỳ Quan Đà Nẵng",
       "coordinates": {
         "lat": 16.0988101,
         "lng": 108.2244144
       },
-      "interestTags": [],
+      "interestTags": [
+        "photography",
+        "entertainment"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1033,12 +1060,15 @@
     {
       "sourceRef": "osm:node/5276547123",
       "type": "attraction",
-      "name": "Cau Nguyen Van Troi Bridge",
+      "name": "Cầu Nguyễn Văn Trỗi",
       "coordinates": {
         "lat": 16.0510888,
         "lng": 108.2292466
       },
-      "interestTags": [],
+      "interestTags": [
+        "photography",
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1053,7 +1083,9 @@
         "lat": 16.050179,
         "lng": 108.2293814
       },
-      "interestTags": [],
+      "interestTags": [
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1257,7 +1289,7 @@
     {
       "sourceRef": "osm:node/12032859170",
       "type": "dining",
-      "name": "XÓM MỚI GARDEN ĐÀ NẴNG (씀모이가든 다낭)",
+      "name": "Xóm Mới Garden Đà Nẵng",
       "coordinates": {
         "lat": 16.0635146,
         "lng": 108.2232424
@@ -1277,7 +1309,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:30",
+                "open": "10:00",
                 "close": "22:00"
               }
             ]
@@ -1287,7 +1319,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:30",
+                "open": "10:00",
                 "close": "22:00"
               }
             ]
@@ -1297,7 +1329,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:30",
+                "open": "10:00",
                 "close": "22:00"
               }
             ]
@@ -1307,7 +1339,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:30",
+                "open": "10:00",
                 "close": "22:00"
               }
             ]
@@ -1317,7 +1349,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:30",
+                "open": "10:00",
                 "close": "22:00"
               }
             ]
@@ -1327,7 +1359,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:30",
+                "open": "10:00",
                 "close": "22:00"
               }
             ]
@@ -1337,19 +1369,27 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:30",
+                "open": "10:00",
                 "close": "22:00"
               }
             ]
           }
         ],
         "source": {
-          "name": "OpenStreetMap",
-          "url": "https://download.geofabrik.de/asia/vietnam.html",
-          "updatedAt": "2026-12-01T20:58:13.000Z"
+          "name": "nhập tay",
+          "url": "https://xommoigarden.com/vi/da-nang",
+          "updatedAt": "2026-12-10T00:00:00Z"
         }
       },
-      "providerUrl": "https://www.xommoigarden.com/"
+      "providerUrl": "https://www.xommoigarden.com/",
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://xommoigarden.com/vi/da-nang",
+          "updatedAt": "2026-12-10T00:00:00Z"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/14203033401",
@@ -2706,7 +2746,7 @@
     {
       "sourceRef": "osm:node/5541654969",
       "type": "dining",
-      "name": "Maison du Café",
+      "name": "Maison du Café",
       "coordinates": {
         "lat": 16.067526,
         "lng": 108.245011
@@ -3388,7 +3428,9 @@
         "lng": 108.2245026
       },
       "interestTags": [
-        "culture_history"
+        "culture_history",
+        "shopping",
+        "food"
       ],
       "source": {
         "name": "OpenStreetMap",
@@ -3587,6 +3629,137 @@
         "source": {
           "name": "nhập tay",
           "url": "https://mikazuki.com.vn/vn/du-lich-5-ngay-4-dem-da-nang.html"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:relation/19000664",
+      "type": "attraction",
+      "name": "Bãi biển Mỹ Khê",
+      "coordinates": {
+        "lat": 16.0522205,
+        "lng": 108.2483727
+      },
+      "interestTags": [
+        "beach",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/relation/19000664",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://welcome.vn/destinations/central-vietnam/da-nang/my-khe-beach?lang=en_us",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://welcome.vn/destinations/central-vietnam/da-nang/my-khe-beach?lang=en_us",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/1204900824",
+      "type": "attraction",
+      "name": "Bãi biển Non Nước",
+      "coordinates": {
+        "lat": 16.008553,
+        "lng": 108.2670673
+      },
+      "interestTags": [
+        "beach",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1204900824",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vnguide.vn/entertainment/non-nuoc-beach-2014928",
+          "updatedAt": "2026-12-12T00:00:00Z"
         }
       }
     }

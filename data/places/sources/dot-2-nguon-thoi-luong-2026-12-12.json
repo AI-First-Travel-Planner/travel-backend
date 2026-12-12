@@ -1,0 +1,413 @@
+{
+  "ngayDoiChieu": "2026-12-12",
+  "banNen": "_ghi-chu/dataset-dia-diem-dot-2-2026-12-12",
+  "nhanDinh": "Các giá trị mới là thời lượng tham khảo có phạm vi, chưa có người thứ hai kiểm chéo. Cả bảy bản ghi giữ nguyên mã, tên, vị trí, mức giá, nhãn và điểm đến.",
+  "payloads": [
+    {
+      "file": "places/ha_noi.json",
+      "code": "ha_noi",
+      "before": {
+        "places": 41,
+        "attractions": 23,
+        "withDuration": 16,
+        "missingNewDuration": 1,
+        "withHours": 15,
+        "withBeach": 0,
+        "withNature": 3
+      },
+      "after": {
+        "places": 41,
+        "attractions": 23,
+        "withDuration": 17,
+        "missingNewDuration": 0,
+        "withHours": 15,
+        "withBeach": 0,
+        "withNature": 3
+      }
+    },
+    {
+      "file": "places/da_nang.json",
+      "code": "da_nang",
+      "before": {
+        "places": 61,
+        "attractions": 32,
+        "withDuration": 16,
+        "missingNewDuration": 1,
+        "withHours": 31,
+        "withBeach": 2,
+        "withNature": 1
+      },
+      "after": {
+        "places": 61,
+        "attractions": 32,
+        "withDuration": 17,
+        "missingNewDuration": 0,
+        "withHours": 31,
+        "withBeach": 2,
+        "withNature": 1
+      }
+    },
+    {
+      "file": "places/hoi_an.json",
+      "code": "hoi_an",
+      "before": {
+        "places": 58,
+        "attractions": 29,
+        "withDuration": 13,
+        "missingNewDuration": 2,
+        "withHours": 33,
+        "withBeach": 3,
+        "withNature": 2
+      },
+      "after": {
+        "places": 58,
+        "attractions": 29,
+        "withDuration": 15,
+        "missingNewDuration": 0,
+        "withHours": 33,
+        "withBeach": 3,
+        "withNature": 2
+      }
+    },
+    {
+      "file": "places/da_lat.json",
+      "code": "da_lat",
+      "before": {
+        "places": 62,
+        "attractions": 33,
+        "withDuration": 14,
+        "missingNewDuration": 1,
+        "withHours": 39,
+        "withBeach": 0,
+        "withNature": 9
+      },
+      "after": {
+        "places": 62,
+        "attractions": 33,
+        "withDuration": 15,
+        "missingNewDuration": 0,
+        "withHours": 39,
+        "withBeach": 0,
+        "withNature": 9
+      }
+    },
+    {
+      "file": "places/tp_hcm.json",
+      "code": "tp_hcm",
+      "before": {
+        "places": 61,
+        "attractions": 32,
+        "withDuration": 15,
+        "missingNewDuration": 0,
+        "withHours": 44,
+        "withBeach": 0,
+        "withNature": 4
+      },
+      "after": {
+        "places": 61,
+        "attractions": 32,
+        "withDuration": 15,
+        "missingNewDuration": 0,
+        "withHours": 44,
+        "withBeach": 0,
+        "withNature": 4
+      }
+    },
+    {
+      "file": "places/vung_tau.json",
+      "code": "vung_tau",
+      "before": {
+        "places": 59,
+        "attractions": 30,
+        "withDuration": 10,
+        "missingNewDuration": 2,
+        "withHours": 28,
+        "withBeach": 4,
+        "withNature": 2
+      },
+      "after": {
+        "places": 59,
+        "attractions": 30,
+        "withDuration": 12,
+        "missingNewDuration": 0,
+        "withHours": 28,
+        "withBeach": 4,
+        "withNature": 2
+      }
+    }
+  ],
+  "tong": {
+    "banGhi": 342,
+    "moi": 13,
+    "diemThamQuan": 179,
+    "coThoiLuongTruoc": 84,
+    "coThoiLuongSau": 91,
+    "thieuThoiLuongMoiTruoc": 7,
+    "thieuThoiLuongMoiSau": 0,
+    "baiBienMoiCoThoiLuongTruoc": 1,
+    "baiBienMoiCoThoiLuongSau": 6,
+    "baiBienMoi": 6,
+    "diemMoiChuaCoGioSo": 12
+  },
+  "checksumDot2SHA256": {
+    "ha_noi.json": "3c3bc6193eb141bed5ad800cdadc9810620d812f54a24914f976f541f0eaf949",
+    "da_nang.json": "4affb2d2750e003f97055eb46e9d5e9800d8746cbdd46b6620b3efe7cd071338",
+    "hoi_an.json": "1783662995b973732c0c07c1ec1664c3ef9fd987066a3b450af8bb3420bc569c",
+    "da_lat.json": "a980d83f813c457d5735d3bef832d04acfe11d1204d5a746117b402f639be2e2",
+    "tp_hcm.json": "71b54fd734d6bfa3bea1c59589e25777381db5e1433f9d3183bd7b48b69b13d4",
+    "vung_tau.json": "f75c5d2db6e2037ec2b54c57a812f8c915ec51f229d15d2ec8e3901e9b560be0"
+  },
+  "checksumDot1SHA256": {
+    "ha_noi.json": "07449f0c48265f4e215304e51d016bf51a81954d06815b1efbd66a7d51e43567",
+    "da_nang.json": "24f916a591050134d9bcd2590c0aed2f0bc1e967861b37a93a7f0f919c876440",
+    "hoi_an.json": "f67dbf84600cc13a8ccdfa102a027713df608b4a519e37128e568ef8802531f8",
+    "da_lat.json": "47f5a31215786f5cafb5f454fc53617f2ef4e533cb669433a6bbcab269fc96e2",
+    "tp_hcm.json": "9aa7a236902d5af6360d6f3e1879af3cc09c1703adbfff2dfbc94f44bd51eab2",
+    "vung_tau.json": "cc714459da961f95f4e8e85ae09e542e5906429a3485bb788449470ec9b3e313"
+  },
+  "checksumRepoTruocSHA256": {
+    "ha_noi.json": "391dd2357cabed9e00564edb3e6aedecaef9722cab3f74f3f8b000925ad73a07",
+    "da_nang.json": "f4536570ae93a1978981a43324b0470fa88bfe085ef7377682f83b85464644b2",
+    "hoi_an.json": "1d80ff5858eee075a43ace311062dfd009011b4d8dc9776d591a57e2170c7862",
+    "da_lat.json": "33a90468c66e673f74800037e992c4e8ce52b804588646e453b5ec7b6a1ede40",
+    "tp_hcm.json": "bc563b6f8981415649c22b408e2300fbc766749ffc403c61e827de459086c83c",
+    "vung_tau.json": "73fe75d34230279736306c0deb843f3817c6a8d4df755031f6a94db680d4f292"
+  },
+  "boSungThoiLuong": [
+    {
+      "city": "ha_noi",
+      "ref": "osm:way/9635863",
+      "name": "Hồ Tây",
+      "minutes": 30,
+      "url": "https://vietpin.com/hanoi/column/en/hanoi-running-walking",
+      "extra": [
+        "https://viahanoi.com/places/west-lake-tay-ho/"
+      ],
+      "range": "10–15 phút một chiều; 20–30 phút khi đi và quay lại",
+      "scope": "Dạo đoạn đường Thanh Niên giữa Quán Thánh và lối vào Chùa Trấn Quốc, qua mốc ven hồ của bản ghi. Chọn cận trên 30 phút cho hai chiều. Không gồm vào chùa, đi vòng toàn hồ hoặc dừng ăn uống.",
+      "method": "tính hai chiều từ thời lượng một chiều công bố",
+      "field": "visitDuration",
+      "oldValue": null,
+      "newValue": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietpin.com/hanoi/column/en/hanoi-running-walking",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "reviewState": "tham-khao-co-nguon-chua-kiem-cheo"
+    },
+    {
+      "city": "da_nang",
+      "ref": "osm:relation/19000664",
+      "name": "Bãi biển Mỹ Khê",
+      "minutes": 60,
+      "url": "https://welcome.vn/destinations/central-vietnam/da-nang/my-khe-beach?lang=en_us",
+      "extra": [
+        "https://danangfantasticity.com/en/bien-vi/bien-my-khe"
+      ],
+      "range": "1–3 giờ",
+      "scope": "Chọn cận dưới cho một lượt dừng dạo biển và ngắm cảnh. Nguồn nói chung về đi dạo, nghỉ hoặc tắm biển. Quỹ thời gian không gồm đi xe và dịch vụ riêng.",
+      "method": "chọn trong khoảng tham quan",
+      "field": "visitDuration",
+      "oldValue": null,
+      "newValue": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://welcome.vn/destinations/central-vietnam/da-nang/my-khe-beach?lang=en_us",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "reviewState": "tham-khao-co-nguon-chua-kiem-cheo"
+    },
+    {
+      "city": "hoi_an",
+      "ref": "manual:hoi-an-bai-bien-an-bang",
+      "name": "Bãi biển An Bàng",
+      "minutes": 120,
+      "url": "https://danangtours.com/an-bang-beach-hoi-an",
+      "extra": [
+        "https://sgotrip.com/en/post/diem-du-lich/an-bang-beach-hoi-an-86"
+      ],
+      "range": "2–5 giờ theo Danang Tours; 1–2 giờ cho lượt ghé ngắn theo SGoTrip",
+      "scope": "Dành 2 giờ cho lượt ghé và nghỉ bên bãi. Đây là phần giao nhau của hai khung tham khảo. Không gồm đi từ phố cổ, ăn trưa dài hoặc dịch vụ đặt riêng.",
+      "method": "chọn trong khoảng giao nhau",
+      "field": "visitDuration",
+      "oldValue": null,
+      "newValue": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://danangtours.com/an-bang-beach-hoi-an",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "reviewState": "tham-khao-co-nguon-chua-kiem-cheo"
+    },
+    {
+      "city": "hoi_an",
+      "ref": "manual:hoi-an-bai-bien-ha-my",
+      "name": "Bãi biển Hà My",
+      "minutes": 120,
+      "url": "https://travelshelper.com/vietnam/hoi-an/ha-my-beach/",
+      "extra": [],
+      "range": "2–4 giờ",
+      "scope": "Chọn cận dưới cho lượt ghé bãi và nghỉ. Không gồm đưa đón, dịch vụ của resort hoặc hoạt động trả phí.",
+      "method": "chọn trong khoảng tham quan",
+      "review": "Giữ trong danh mục Hội An của bản nháp theo ranh đang dùng. Cần người phụ trách chốt điểm đến trước khi nạp. Mốc đường bộ không xác nhận lối xuống cát.",
+      "field": "visitDuration",
+      "oldValue": null,
+      "newValue": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travelshelper.com/vietnam/hoi-an/ha-my-beach/",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "reviewState": "tham-khao-co-nguon-chua-kiem-cheo"
+    },
+    {
+      "city": "da_lat",
+      "ref": "osm:way/125165263",
+      "name": "Hồ Tuyền Lâm",
+      "minutes": 60,
+      "url": "https://visitlamdong.vn/vi/hotuyenlam",
+      "extra": [
+        "https://dalatdiary.com/en/tuyen-lam-lake/"
+      ],
+      "range": "60 phút theo cổng du lịch tỉnh; 30–60 phút cho lượt dạo và quay lại theo hướng dẫn thứ hai",
+      "scope": "Dạo bờ hồ từ mốc bộ hành gần đập, quay lại cùng lối. Không gồm tour thuyền, cáp treo hoặc hoạt động ở resort.",
+      "method": "tham khảo thời lượng công bố và đối chiếu phạm vi",
+      "field": "visitDuration",
+      "oldValue": null,
+      "newValue": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visitlamdong.vn/vi/hotuyenlam",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "reviewState": "tham-khao-co-nguon-chua-kiem-cheo"
+    },
+    {
+      "city": "vung_tau",
+      "ref": "osm:way/234800751",
+      "name": "Bãi Sau (Bãi Thùy Vân)",
+      "minutes": 75,
+      "url": "https://baonghean.vn/du-lich-vung-tau-1-ngay-cong-thuc-cho-chuyen-di-day-muoi-bien-10301242.html",
+      "extra": [
+        "https://hello.hochiminhcity.gov.vn/vi/discover/bai-sau-va-quang-truong-tam-thang"
+      ],
+      "range": "60–90 phút cho hoạt động tại riêng Bãi Sau",
+      "scope": "Chọn 75 phút cho một lượt thư giãn hoặc dạo bãi. Trang thành phố gợi ý 240 phút cho cả Bãi Sau và Quảng trường Tam Thắng, là phạm vi rộng hơn nên không áp vào đây.",
+      "method": "chọn trung điểm khoảng tham quan",
+      "field": "visitDuration",
+      "oldValue": null,
+      "newValue": {
+        "minutes": 75,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://baonghean.vn/du-lich-vung-tau-1-ngay-cong-thuc-cho-chuyen-di-day-muoi-bien-10301242.html",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "reviewState": "tham-khao-co-nguon-chua-kiem-cheo"
+    },
+    {
+      "city": "vung_tau",
+      "ref": "osm:way/895756059",
+      "name": "Bãi Dâu",
+      "minutes": 120,
+      "url": "https://enter.vn/vi/discover/bai-dau-vung-tau",
+      "extra": [
+        "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-vung-tau.aspx",
+        "https://visitvungtau.travel/vi/kham-pha-ve-dep-binh-yen-bai-dau-vung-tau-5611"
+      ],
+      "range": "120 phút theo mục Bãi Dâu của Hello Vietnam",
+      "scope": "Khung tham quan tham khảo cho khu vực Bãi Dâu, không định nghĩa thời gian tắm hoặc đi bộ thuần túy. Bản ghi tiếp tục dùng mốc đường bộ Trần Phú, không đổi sang ghim khu hành hương.",
+      "method": "thời lượng tham quan được công bố",
+      "review": "Trang nguồn có liệt kê khu hành hương như một lựa chọn lân cận và không chia thời lượng theo từng hoạt động. Chưa xác nhận lối xuống cát ngay tại ghim.",
+      "field": "visitDuration",
+      "oldValue": null,
+      "newValue": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/bai-dau-vung-tau",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "reviewState": "tham-khao-co-nguon-chua-kiem-cheo"
+    }
+  ],
+  "doiChieuGio": [
+    {
+      "ref": "osm:relation/198437",
+      "ten": "Hồ Hoàn Kiếm (Hồ Gươm)",
+      "status": "co-nguon-mo-ca-ngay",
+      "urls": [
+        "https://www.vietnamtourism.com/en/hoan-kiem-lake-in-hanoi-what-to-see-the-walking-street-and-the-best-time-to-go"
+      ],
+      "scope": "Bờ hồ công cộng. Giờ của phố đi bộ, đền Ngọc Sơn và giờ hạn chế phương tiện là thông tin riêng."
+    },
+    {
+      "ref": "osm:relation/19000664",
+      "ten": "Bãi biển Mỹ Khê",
+      "status": "co-nguon-mo-ca-ngay",
+      "urls": [
+        "https://welcome.vn/destinations/central-vietnam/da-nang/my-khe-beach?lang=en_us"
+      ],
+      "scope": "Bãi biển mở cả ngày theo hướng dẫn du lịch. Giờ đông khách hoặc giờ dịch vụ không phải giờ mở bãi."
+    },
+    {
+      "ref": "osm:way/472074784",
+      "ten": "Công viên Bến Bạch Đằng",
+      "status": "co-nguon-mo-ca-ngay",
+      "urls": [
+        "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang"
+      ],
+      "scope": "Công viên công cộng. Ga tàu thủy và tuyến tàu có lịch riêng."
+    },
+    {
+      "ref": "osm:way/234800751",
+      "ten": "Bãi Sau (Bãi Thùy Vân)",
+      "status": "co-nguon-mo-ca-ngay",
+      "urls": [
+        "https://hello.hochiminhcity.gov.vn/vi/discover/bai-sau-va-quang-truong-tam-thang"
+      ],
+      "scope": "Bãi và quảng trường công cộng. Không suy ra giờ cứu hộ, giờ được xuống nước, hay giờ khu dịch vụ."
+    },
+    {
+      "ref": "osm:way/895756059",
+      "ten": "Bãi Dâu",
+      "status": "co-nguon-mo-ca-ngay",
+      "urls": [
+        "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-vung-tau.aspx",
+        "https://enter.vn/vi/discover/bai-dau-vung-tau"
+      ],
+      "scope": "Khu ven bãi mở tự do theo Vietravel. Khu hành hương có giờ riêng. Không xác nhận lối xuống cát tại mốc ghim."
+    },
+    {
+      "ref": "osm:way/125165263",
+      "ten": "Hồ Tuyền Lâm",
+      "status": "nguon-chua-thong-nhat",
+      "urls": [
+        "https://visitlamdong.vn/vi/hotuyenlam",
+        "https://dalat.geic.vn/dia-diem/tm"
+      ],
+      "scope": "Cổng du lịch Lâm Đồng ghi 07:00–17:00, bản đồ du lịch Đà Lạt ghi 24/7. Chưa rõ phạm vi áp dụng của từng nguồn với mốc ven hồ gần đập."
+    }
+  ],
+  "khongGhiGio": "Schema không biểu diễn ca kết thúc 24:00. Nguồn ghi mở cả ngày được giữ ở hồ sơ nguồn, không chuyển thành 00:00–23:59 và không áp dụng cho dịch vụ phụ.",
+  "canQuyetTruocKhiNap": [
+    {
+      "sourceRef": "manual:hoi-an-bai-bien-ha-my",
+      "hienTai": "hoi_an",
+      "ghiChu": "Cần người phụ trách chốt phân nhóm điểm đến. Bản nháp giữ phân nhóm và mốc đường bộ ban đầu."
+    }
+  ]
+}

@@ -15,7 +15,10 @@
         "lat": 15.8771236,
         "lng": 108.3259381
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -69,7 +72,8 @@
         "lng": 108.3342411
       },
       "interestTags": [
-        "culture_history"
+        "culture_history",
+        "photography"
       ],
       "source": {
         "name": "OpenStreetMap",
@@ -155,7 +159,15 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.rehahnphotographer.com"
+      "providerUrl": "https://www.rehahnphotographer.com",
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.rehahnphotographer.com/precious-heritage-museum/",
+          "updatedAt": "2026-12-10T00:00:00Z"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/565592419",
@@ -291,12 +303,16 @@
     {
       "sourceRef": "osm:node/6099308589",
       "type": "attraction",
-      "name": "Chợ Đêm",
+      "name": "Chợ đêm Nguyễn Hoàng",
       "coordinates": {
         "lat": 15.8757772,
         "lng": 108.3259285
       },
-      "interestTags": [],
+      "interestTags": [
+        "shopping",
+        "food",
+        "entertainment"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -390,7 +406,9 @@
         "lat": 15.8766712,
         "lng": 108.3329024
       },
-      "interestTags": [],
+      "interestTags": [
+        "shopping"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -479,7 +497,7 @@
     {
       "sourceRef": "osm:node/7127464285",
       "type": "attraction",
-      "name": "Hoi An Museum of Traditional Medicine",
+      "name": "Bảo tàng Nghề y truyền thống Hội An",
       "coordinates": {
         "lat": 15.8766492,
         "lng": 108.3298384
@@ -780,7 +798,9 @@
         "lat": 15.8779918,
         "lng": 108.3328837
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -795,7 +815,9 @@
         "lat": 15.8778696,
         "lng": 108.3319964
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -829,7 +851,7 @@
     {
       "sourceRef": "osm:node/2076856032",
       "type": "attraction",
-      "name": "Boa tang gom su mau dich",
+      "name": "Bảo tàng Gốm sứ Mậu dịch",
       "coordinates": {
         "lat": 15.8772671,
         "lng": 108.329548
@@ -948,7 +970,7 @@
     {
       "sourceRef": "osm:node/5674096859",
       "type": "attraction",
-      "name": "Diep Dong Nguyen",
+      "name": "Diệp Đồng Nguyên",
       "coordinates": {
         "lat": 15.8766285,
         "lng": 108.3285601
@@ -1004,7 +1026,7 @@
     {
       "sourceRef": "osm:way/565300448",
       "type": "attraction",
-      "name": "Hội Quán Quảng Triệu",
+      "name": "Hội quán Quảng Triệu",
       "coordinates": {
         "lat": 15.8775213,
         "lng": 108.3265274
@@ -1135,13 +1157,31 @@
         "lat": 15.8764766,
         "lng": 108.3736311
       },
-      "interestTags": [],
+      "interestTags": [
+        "nature"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://hoianbasketboats.com"
+      "providerUrl": "https://hoianbasketboats.com",
+      "price": {
+        "amountVnd": 90000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hoianbasketboats.com/",
+          "updatedAt": "2026-12-10T00:00:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hoianbasketboats.com/",
+          "updatedAt": "2026-12-10T00:00:00Z"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/14078442086",
@@ -1151,7 +1191,11 @@
         "lat": 15.8696196,
         "lng": 108.3670063
       },
-      "interestTags": [],
+      "interestTags": [
+        "nature",
+        "food",
+        "entertainment"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1162,12 +1206,15 @@
     {
       "sourceRef": "osm:node/4171971589",
       "type": "attraction",
-      "name": "כפר הקדרים טאן הא",
+      "name": "Làng gốm Thanh Hà",
       "coordinates": {
         "lat": 15.8832622,
         "lng": 108.3314662
       },
-      "interestTags": [],
+      "interestTags": [
+        "culture_history",
+        "shopping"
+      ],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1177,7 +1224,7 @@
     {
       "sourceRef": "osm:node/11259291337",
       "type": "attraction",
-      "name": "Hội Quán Phước Kiến",
+      "name": "Hội quán Phước Kiến",
       "coordinates": {
         "lat": 15.877412,
         "lng": 108.3306003
@@ -1284,9 +1331,7 @@
         "lat": 15.8764862,
         "lng": 108.3268477
       },
-      "interestTags": [
-        "nature"
-      ],
+      "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1375,7 +1420,7 @@
     {
       "sourceRef": "osm:node/4171964292",
       "type": "attraction",
-      "name": "Cua Dai",
+      "name": "Bãi biển Cửa Đại",
       "coordinates": {
         "lat": 15.8980583,
         "lng": 108.3662256
@@ -3664,6 +3709,58 @@
         "source": {
           "name": "nhập tay",
           "url": "https://hoianfairytour.com/vi/ve-tham-quan-pho-co-hoi-an/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hoi-an-bai-bien-an-bang",
+      "type": "attraction",
+      "name": "Bãi biển An Bàng",
+      "coordinates": {
+        "lat": 15.9133723,
+        "lng": 108.3405059
+      },
+      "interestTags": [
+        "beach",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://danangfantasticity.com/bien-an-bang",
+        "updatedAt": "2026-12-12T00:00:00Z"
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://danangtours.com/an-bang-beach-hoi-an",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hoi-an-bai-bien-ha-my",
+      "type": "attraction",
+      "name": "Bãi biển Hà My",
+      "coordinates": {
+        "lat": 15.9265999,
+        "lng": 108.3230469
+      },
+      "interestTags": [
+        "beach",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://quyhoach.xaydung.gov.vn/vn/quy-hoach/10364/quy-hoach-chi-tiet-xay-dung-%281-500%29-khu-bai-tam-ha-my-tai-xa-dien-duong--huyen-dien-ban-%28nay-la-phuong-dien-duong--thi-xa-dien-ban%29.aspx",
+        "updatedAt": "2026-12-12T00:00:00Z"
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travelshelper.com/vietnam/hoi-an/ha-my-beach/",
+          "updatedAt": "2026-12-12T00:00:00Z"
         }
       }
     }
