@@ -1,0 +1,1251 @@
+{
+  "destination": "khanh_hoa",
+  "bounds": {
+    "minLat": 11.3,
+    "minLng": 108.4,
+    "maxLat": 12.9,
+    "maxLng": 109.65
+  },
+  "places": [
+    {
+      "sourceRef": "osm:way/146780347",
+      "type": "attraction",
+      "name": "Tháp Bà Ponagar",
+      "coordinates": {
+        "lat": 12.26529,
+        "lng": 109.19514
+      },
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/W146780347"
+      },
+      "price": {
+        "amountVnd": 22000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ttdhsdl.khanhhoa.gov.vn/TourismResources/Detail/VanHoa-2"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "17:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietnamtripmap.com/vi/travel/nhatrang/attractions/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-vinh-san-ho",
+      "type": "attraction",
+      "name": "Vịnh San Hô",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "beach",
+        "nature"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-dao-yen-hon-noi",
+      "type": "attraction",
+      "name": "Đảo Yến – Hòn Nội",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "beach",
+        "nature"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-hon-tam",
+      "type": "attraction",
+      "name": "Hòn Tằm",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "beach",
+        "relaxation"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-vinh-ninh-van",
+      "type": "attraction",
+      "name": "Vịnh Ninh Vân",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "beach",
+        "nature"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-dam-mon",
+      "type": "attraction",
+      "name": "Đầm Môn",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "nature",
+        "beach"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-dao-hoa-lan",
+      "type": "attraction",
+      "name": "Đảo Hoa Lan",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "nature"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-dao-khi",
+      "type": "attraction",
+      "name": "Đảo Khỉ",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "nature",
+        "entertainment"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-hon-chong-nha-trang",
+      "type": "attraction",
+      "name": "Hòn Chồng Nha Trang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ],
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietnamtripmap.com/vi/travel/nhatrang/attractions/"
+        }
+      },
+      "price": {
+        "amountVnd": 30000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travel.com.vn/tin-tuc-du-lich/hon-chong-v18634.aspx"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-bai-dai",
+      "type": "attraction",
+      "name": "Bãi Dài",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "beach",
+        "relaxation"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-doc-let",
+      "type": "attraction",
+      "name": "Dốc Lết",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "beach",
+        "relaxation"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-vinwonders-nha-trang",
+      "type": "attraction",
+      "name": "VinWonders Nha Trang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "entertainment"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-khu-du-lich-con-se-tre",
+      "type": "attraction",
+      "name": "Khu du lịch Con Sẻ Tre",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "nature",
+        "relaxation"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-khu-du-lich-thac-yang-bay",
+      "type": "attraction",
+      "name": "Khu du lịch thác Yang Bay",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "nature"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-nha-hat-do",
+      "type": "attraction",
+      "name": "Nhà hát Đó",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "entertainment",
+        "culture_history"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-vien-hai-duong-hoc-nha-trang",
+      "type": "attraction",
+      "name": "Viện Hải dương học Nha Trang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "nature",
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 40000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietnamtripmap.com/vi/travel/nhatrang/attractions/"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietnamtripmap.com/vi/travel/nhatrang/attractions/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-bai-da-reu-nha-trang",
+      "type": "attraction",
+      "name": "Bãi đá rêu Nha Trang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-hang-heo",
+      "type": "attraction",
+      "name": "Hang Heo",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-quang-truong-2-4",
+      "type": "attraction",
+      "name": "Quảng trường 2/4",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "photography"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-thap-tram-huong",
+      "type": "attraction",
+      "name": "Tháp Trầm Hương",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "photography",
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-cho-dam",
+      "type": "attraction",
+      "name": "Chợ Đầm",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "shopping"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:00",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:00",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:00",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:00",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:00",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:00",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:00",
+                "close": "18:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietnamtripmap.com/vi/travel/nhatrang/attractions/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-chua-long-son",
+      "type": "attraction",
+      "name": "Chùa Long Sơn",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietnamtripmap.com/vi/travel/nhatrang/attractions/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-nha-tho-da-nha-trang",
+      "type": "attraction",
+      "name": "Nhà thờ Đá Nha Trang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietnamtripmap.com/vi/travel/nhatrang/attractions/"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:00",
+                "close": "07:00"
+              },
+              {
+                "open": "11:00",
+                "close": "16:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietnamtripmap.com/vi/travel/nhatrang/attractions/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-bao-tang-tinh-khanh-hoa",
+      "type": "attraction",
+      "name": "Bảo tàng tỉnh Khánh Hòa",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "culture_history"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-cho-dem-nha-trang",
+      "type": "attraction",
+      "name": "Chợ đêm Nha Trang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://blog.vexere.com/dia-diem-du-lich-nha-trang/"
+      },
+      "interestTags": [
+        "shopping",
+        "food"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-hai-san-thanh-suong",
+      "type": "dining",
+      "name": "Hải sản Thanh Sương",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://letsflytravel.vn/15-quan-an-ngon-nha-trang-chi-dan-sanh-an-moi-biet"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cá mú hấp xì dầu",
+        "Tôm hùm nướng phô mai",
+        "Ốc hương rang muối"
+      ],
+      "price": {
+        "amountVnd": 375000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://letsflytravel.vn/15-quan-an-ngon-nha-trang-chi-dan-sanh-an-moi-biet"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-banh-can-51",
+      "type": "dining",
+      "name": "Bánh căn 51",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://letsflytravel.vn/15-quan-an-ngon-nha-trang-chi-dan-sanh-an-moi-biet"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bánh căn mực",
+        "Bánh căn tôm",
+        "Bánh căn thập cẩm"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-nem-nuong-dang-van-quyen",
+      "type": "dining",
+      "name": "Nem nướng Đặng Văn Quyên",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://letsflytravel.vn/15-quan-an-ngon-nha-trang-chi-dan-sanh-an-moi-biet"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Nem nướng Ninh Hòa"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-banh-xeo-tay-nguyen",
+      "type": "dining",
+      "name": "Bánh Xèo Tây Nguyên",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://letsflytravel.vn/15-quan-an-ngon-nha-trang-chi-dan-sanh-an-moi-biet"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bánh xèo mực",
+        "Bánh xèo tôm mực"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-bo-nuong-lac-canh",
+      "type": "dining",
+      "name": "Bò nướng Lạc Cảnh",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://letsflytravel.vn/15-quan-an-ngon-nha-trang-chi-dan-sanh-an-moi-biet"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bò nướng",
+        "Cơm chiên tỏi",
+        "Bánh mì nướng"
+      ],
+      "price": {
+        "amountVnd": 275000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://letsflytravel.vn/15-quan-an-ngon-nha-trang-chi-dan-sanh-an-moi-biet"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-com-ga-tam",
+      "type": "dining",
+      "name": "Cơm gà Tám",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://letsflytravel.vn/15-quan-an-ngon-nha-trang-chi-dan-sanh-an-moi-biet"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cơm gà xé",
+        "Cơm đùi gà",
+        "Gỏi gà hành tây"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-banh-mi-nguyen-huong",
+      "type": "dining",
+      "name": "Bánh mì Nguyên Hương",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://letsflytravel.vn/15-quan-an-ngon-nha-trang-chi-dan-sanh-an-moi-biet"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bánh mì chả lụa"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-banh-beo-be-tu",
+      "type": "dining",
+      "name": "Bánh bèo Bé Tư",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://letsflytravel.vn/15-quan-an-ngon-nha-trang-chi-dan-sanh-an-moi-biet"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bánh bèo",
+        "Bánh nậm",
+        "Bánh bột lọc"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-banh-canh-co-ha",
+      "type": "dining",
+      "name": "Bánh canh Cô Hà",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bánh canh"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-banh-canh-nguyen-loan",
+      "type": "dining",
+      "name": "Bánh canh Nguyên Loan",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bánh canh"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-banh-canh-hai-ca",
+      "type": "dining",
+      "name": "Bánh canh Hai Cá",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bánh canh"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-banh-canh-ca-dam",
+      "type": "dining",
+      "name": "Bánh canh cá dầm",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bánh canh cá dầm"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-banh-canh-phuc",
+      "type": "dining",
+      "name": "Bánh canh Phúc",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bánh canh đầu cá thu"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-com-ga-tram-anh",
+      "type": "dining",
+      "name": "Cơm gà Trâm Anh",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cơm gà"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-com-ga-ha",
+      "type": "dining",
+      "name": "Cơm gà Hà",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cơm gà"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-com-ga-xoi-mo-thuy-kha",
+      "type": "dining",
+      "name": "Cơm gà xối mỡ Thụy Kha",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cơm gà xối mỡ"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-com-ga-quay-lu-co-van",
+      "type": "dining",
+      "name": "Cơm gà quay lu Cô Vân",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cơm gà quay lu"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-hai-san-a-thanh",
+      "type": "dining",
+      "name": "Hải sản A Thành",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-bo-ke-quan",
+      "type": "dining",
+      "name": "Bờ Kè quán",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-hai-san-hanh-xuan",
+      "type": "dining",
+      "name": "Hải sản Hạnh Xuân",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://cuongdulich.com/dia-diem/2562-quan-an-o-nha-trang.html"
+      },
+      "interestTags": [
+        "food"
+      ]
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-ana-mandara-cam-ranh-resort",
+      "type": "lodging",
+      "name": "Ana Mandara Cam Ranh Resort",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 3658000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-movenpick-resort-cam-ranh",
+      "type": "lodging",
+      "name": "Movenpick Resort Cam Ranh",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 2354000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-amiana-resort-cam-ranh",
+      "type": "lodging",
+      "name": "Amiana Resort Cam Ranh",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 3850000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-wyndham-grand-kn-paradise-cam-ranh",
+      "type": "lodging",
+      "name": "Wyndham Grand KN Paradise Cam Ranh",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 2200000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-khach-san-muong-thanh-luxury-nha-trang",
+      "type": "lodging",
+      "name": "Khách sạn Mường Thanh Luxury Nha Trang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1450000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-khach-san-vesna-nha-trang",
+      "type": "lodging",
+      "name": "Khách sạn Vesna Nha Trang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1190000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-khach-san-lavague-nha-trang",
+      "type": "lodging",
+      "name": "Khách sạn Lavague Nha Trang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 680000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-khach-san-queen-ann-nha-trang",
+      "type": "lodging",
+      "name": "Khách sạn Queen Ann Nha Trang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1190000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:khanh_hoa-wyndham-garden-cam-ranh-resort",
+      "type": "lodging",
+      "name": "Wyndham Garden Cam Ranh Resort",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 3289000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-nha-trang/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    }
+  ]
+}
