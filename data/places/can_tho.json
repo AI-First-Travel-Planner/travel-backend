@@ -40,19 +40,27 @@
       }
     },
     {
-      "sourceRef": "osm:node/6543736346",
+      "sourceRef": "manual:can_tho-ninh-kieu-riverside-hotel",
       "type": "lodging",
-      "name": "Khách sạn MỸ NGỌC",
-      "coordinates": {
-        "lat": 10.03074,
-        "lng": 105.78717
-      },
+      "name": "Khách sạn Ninh Kiều Riverside",
       "interestTags": [
         "relaxation"
       ],
       "source": {
-        "name": "OpenStreetMap",
-        "url": "https://mapcarta.com/vi/N6543736346"
+        "name": "nhập tay",
+        "url": "https://canthopromotion.vn/diem-den/khach-san-ninh-kieu-riverside/"
+      },
+      "coordinates": {
+        "lat": 10.03662255464127,
+        "lng": 105.78969266440379
+      },
+      "providerUrl": "https://www.ninhkieuriversidehotel.vn/",
+      "price": {
+        "amountVnd": 1700000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthopromotion.vn/diem-den/khach-san-ninh-kieu-riverside/"
+        }
       }
     },
     {
@@ -64,7 +72,15 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/grillvacheervincom"
+        "url": "https://grillandcheer.com/chi-nhanh/"
+      },
+      "providerUrl": "https://grillandcheer.com/",
+      "price": {
+        "amountVnd": 229000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinpearl.com/vi/buffet-can-tho-11-dia-chi-nha-hang-ngon-va-chat-luong-nhat"
+        }
       }
     },
     {
@@ -76,7 +92,107 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
+        "url": "https://canthopromotion.vn/diem-den/nha-hang-hoa-su/"
+      },
+      "coordinates": {
+        "lat": 10.038791015027602,
+        "lng": 105.79261842943689
+      },
+      "providerUrl": "https://canthotourist.vn/gioi-thieu-ve-nha-hang-hoa-su",
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourist.vn/gioi-thieu-ve-nha-hang-hoa-su"
+        }
+      },
+      "dishes": [
+        "Ốc nướng tiêu xanh",
+        "Tàu hủ sữa",
+        "Chả giò rế",
+        "Gỏi bông súng điên điển tép rong",
+        "Cá tai tượng chiên xù",
+        "Cá lóc quay me",
+        "Lẩu cua đồng hải sản",
+        "Lẩu mắm"
+      ],
+      "price": {
+        "amountVnd": 100000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthopromotion.vn/diem-den/nha-hang-hoa-su/"
+        }
       }
     },
     {
@@ -88,8 +204,103 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
-      }
+        "url": "https://canthopromotion.vn/diem-den/nha-hang-lua-nep/"
+      },
+      "coordinates": {
+        "lat": 10.044767833229738,
+        "lng": 105.79423301549794
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthopromotion.vn/diem-den/nha-hang-lua-nep/"
+        }
+      },
+      "price": {
+        "amountVnd": 100000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthopromotion.vn/diem-den/nha-hang-lua-nep/"
+        }
+      },
+      "providerUrl": "https://facebook.com/luanep.ct/",
+      "dishes": [
+        "Cá lóc nướng trui cuốn bánh tráng",
+        "Lẩu mắm",
+        "Lẩu cua đồng"
+      ]
     },
     {
       "sourceRef": "manual:can_tho-nha-hang-phuong-nam",
@@ -100,7 +311,7 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
+        "url": "https://canthotourism.vn/vi/phuongnam"
       }
     },
     {
@@ -112,8 +323,11 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
-      }
+        "url": "https://canthotourism.vn/vi/nhahangninhkieu2"
+      },
+      "dishes": [
+        "Cơm hải sản"
+      ]
     },
     {
       "sourceRef": "manual:can_tho-banh-cong-co-ut",
@@ -124,11 +338,18 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/detailrestaurant/?id=4302"
+        "url": "https://canthotourism.vn/vi/detailrestaurant/?id=724"
       },
       "dishes": [
         "Bánh cống"
-      ]
+      ],
+      "price": {
+        "amountVnd": 10000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://tripmap.vn/news-banh_cong_can_tho_ngon_nhat_vao_luc_nao-f728d562.html"
+        }
+      }
     },
     {
       "sourceRef": "manual:can_tho-bo-ne-3-ngon",
@@ -139,8 +360,12 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
-      }
+        "url": "https://canthotourism.vn/vi/bone3ngon"
+      },
+      "dishes": [
+        "Bò né",
+        "Mì gà"
+      ]
     },
     {
       "sourceRef": "manual:can_tho-buffet-lau-nuong-co-3-coi",
@@ -151,9 +376,16 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
+        "url": "https://canthotourism.vn/vi/cobacoi"
       },
-      "providerUrl": "https://www.facebook.com/Chuoibuffetlauvanuongco3coi/"
+      "providerUrl": "https://www.facebook.com/Chuoibuffetlauvanuongco3coi/",
+      "price": {
+        "amountVnd": 200000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinpearl.com/vi/buffet-can-tho-11-dia-chi-nha-hang-ngon-va-chat-luong-nhat"
+        }
+      }
     },
     {
       "sourceRef": "manual:can_tho-bun-dau-mam-tom-3-hien-146a",
@@ -164,8 +396,12 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
-      }
+        "url": "https://canthotourism.vn/vi/bundaumamtom3hien"
+      },
+      "providerUrl": "https://bundau3hien.com/lien-he.html",
+      "dishes": [
+        "Bún đậu mắm tôm"
+      ]
     },
     {
       "sourceRef": "manual:can_tho-bun-tho",
@@ -176,7 +412,7 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
+        "url": "https://canthotourism.vn/vi/buntho"
       }
     },
     {
@@ -188,7 +424,7 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
+        "url": "https://canthotourism.vn/vi/comtrangquynh"
       }
     },
     {
@@ -200,7 +436,17 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
+        "url": "https://cantho360.net/post/nha-hang-dookki"
+      },
+      "dishes": [
+        "Tokbokki"
+      ],
+      "price": {
+        "amountVnd": 139000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://cantho360.net/post/nha-hang-dookki"
+        }
       }
     },
     {
@@ -212,7 +458,14 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
+        "url": "https://mycantho.vn/vi/gogihouselotte"
+      },
+      "price": {
+        "amountVnd": 200000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinpearl.com/vi/buffet-can-tho-11-dia-chi-nha-hang-ngon-va-chat-luong-nhat"
+        }
       }
     },
     {
@@ -224,7 +477,7 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
+        "url": "https://canthotourism.vn/vi/kingbbqsensecity"
       }
     },
     {
@@ -236,7 +489,7 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/restaurants"
+        "url": "https://mycantho.vn/iv/quanancaloctaydo"
       }
     },
     {
@@ -248,8 +501,14 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/grillvacheervincom"
-      }
+        "url": "https://canthotourism.vn/vi/terracecafe"
+      },
+      "dishes": [
+        "Cappuccino",
+        "Latte",
+        "Trà đào cam sả",
+        "Bánh ngọt"
+      ]
     },
     {
       "sourceRef": "manual:can_tho-trung-nguyen-legend-cafe",
@@ -260,8 +519,99 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/grillvacheervincom"
-      }
+        "url": "https://canthopromotion.vn/diem-den/trung-nguyen-legend-cafe/"
+      },
+      "coordinates": {
+        "lat": 10.023131056354023,
+        "lng": 105.77273338884098
+      },
+      "providerUrl": "https://trungnguyenlegend.com/",
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthopromotion.vn/diem-den/trung-nguyen-legend-cafe/"
+        }
+      },
+      "dishes": [
+        "Cà phê sữa đá",
+        "Bạc xỉu",
+        "Cappuccino",
+        "Latte",
+        "Bánh mì Legend",
+        "Phở khô Gia Lai"
+      ]
     },
     {
       "sourceRef": "manual:can_tho-gia-hao-the-dimsum",
@@ -272,8 +622,102 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/grillvacheervincom"
-      }
+        "url": "https://canthotourism.vn/vi/giahaothedimsum"
+      },
+      "dishes": [
+        "Mì xuyên tiêu Trùng Khánh",
+        "Bánh cuốn"
+      ],
+      "coordinates": {
+        "lat": 10.0266739,
+        "lng": 105.7707875
+      },
+      "price": {
+        "amountVnd": 10000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.foody.vn/can-tho/gia-hao-the-dimsum"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.viet-biz.com/gia-h%E1%BA%A3o-the-dimsum-090-101-09-77"
+        }
+      },
+      "providerUrl": "https://fb.com/GiaHao99"
     },
     {
       "sourceRef": "manual:can_tho-nha-hang-hoang-cung",
@@ -303,69 +747,97 @@
       "sourceRef": "manual:can_tho-muong-thanh-luxury-can-tho",
       "type": "lodging",
       "name": "Mường Thanh Luxury Cần Thơ",
-      "interestTags": [],
+      "interestTags": [
+        "relaxation"
+      ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/muongthanhluxcantho"
+        "url": "https://canthopromotion.vn/diem-den/khach-san-muong-thanh-luxury-can-tho/"
       },
       "price": {
-        "amountVnd": 1450000,
+        "amountVnd": 1290000,
         "source": {
           "name": "nhập tay",
-          "url": "https://eholiday.vn/khach-san-can-tho/"
+          "url": "https://gobooking.com.vn/diem-den/can-tho"
         }
-      }
+      },
+      "coordinates": {
+        "lat": 10.042488185298394,
+        "lng": 105.79033337488187
+      },
+      "providerUrl": "https://luxurycantho.muongthanh.com/"
     },
     {
       "sourceRef": "manual:can_tho-sheraton-can-tho",
       "type": "lodging",
       "name": "Sheraton Cần Thơ",
-      "interestTags": [],
+      "interestTags": [
+        "relaxation"
+      ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/hotels"
+        "url": "https://canthopromotion.vn/diem-den/sheraton-can-tho/"
       },
       "price": {
-        "amountVnd": 2329900,
+        "amountVnd": 2290000,
         "source": {
           "name": "nhập tay",
-          "url": "https://eholiday.vn/khach-san-can-tho/"
+          "url": "https://gobooking.com.vn/diem-den/can-tho"
         }
-      }
+      },
+      "coordinates": {
+        "lat": 10.02418332790566,
+        "lng": 105.77423163895553
+      },
+      "providerUrl": "https://www.marriott.com/vi/hotels/vcasi-sheraton-can-tho/overview/"
     },
     {
       "sourceRef": "manual:can_tho-ttc-hotel-premium-can-tho",
       "type": "lodging",
       "name": "TTC Hotel Premium Cần Thơ",
-      "interestTags": [],
+      "interestTags": [
+        "relaxation"
+      ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/ttc"
+        "url": "https://canthopromotion.vn/diem-den/ttc-hotel-premium-can-tho/"
       },
       "price": {
-        "amountVnd": 1250000,
+        "amountVnd": 1190000,
         "source": {
           "name": "nhập tay",
-          "url": "https://eholiday.vn/khach-san-can-tho/"
+          "url": "https://gobooking.com.vn/diem-den/can-tho"
         }
-      }
+      },
+      "coordinates": {
+        "lat": 10.035642646229393,
+        "lng": 105.78919330165398
+      },
+      "providerUrl": "https://facebook.com/ttchotelcantho"
     },
     {
       "sourceRef": "manual:can_tho-victoria-can-tho-resort",
       "type": "lodging",
       "name": "Victoria Can Tho Resort",
-      "interestTags": [],
+      "interestTags": [
+        "relaxation"
+      ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/hotels"
+        "url": "https://mapcarta.com/W168424431"
       },
       "price": {
-        "amountVnd": 3390000,
+        "amountVnd": 2900000,
         "source": {
           "name": "nhập tay",
-          "url": "https://eholiday.vn/khach-san-can-tho/"
+          "url": "https://gobooking.com.vn/diem-den/can-tho"
         }
-      }
+      },
+      "coordinates": {
+        "lat": 10.0393,
+        "lng": 105.79335
+      },
+      "providerUrl": "https://victoriahotels.asia"
     },
     {
       "sourceRef": "manual:can_tho-khach-san-iris-can-tho",
@@ -374,18 +846,36 @@
       "interestTags": [],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/hotels"
-      }
+        "url": "https://www.theirissignature.com/trang-chu/"
+      },
+      "price": {
+        "amountVnd": 850000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://gobooking.com.vn/diem-den/can-tho"
+        }
+      },
+      "providerUrl": "https://www.theirissignature.com/trang-chu/"
     },
     {
       "sourceRef": "manual:can_tho-khach-san-van-phat-riverside",
       "type": "lodging",
       "name": "Khách sạn Vạn Phát Riverside",
-      "interestTags": [],
+      "interestTags": [
+        "relaxation"
+      ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/hotels"
-      }
+        "url": "https://vanphatriverside.com/"
+      },
+      "price": {
+        "amountVnd": 1050000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vanphatriverside.com/"
+        }
+      },
+      "providerUrl": "https://vanphatriverside.com/"
     },
     {
       "sourceRef": "manual:can_tho-vuon-du-lich-ba-cong",
@@ -396,7 +886,14 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/tourdetail/?tourid=2202"
+        "url": "https://canthotourism.vn/vi/vuontraicaybacong"
+      },
+      "price": {
+        "amountVnd": 20000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourism.vn/iv/vuontraicaybacong"
+        }
       }
     },
     {
@@ -408,7 +905,90 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/tourdetail/?tourid=2202"
+        "url": "https://mykhanh.com/bang-gia"
+      },
+      "coordinates": {
+        "lat": 9.99288,
+        "lng": 105.70527
+      },
+      "providerUrl": "https://mykhanh.com/",
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mykhanh.com/bang-gia"
+        }
       }
     },
     {
@@ -421,6 +1001,17 @@
       "source": {
         "name": "nhập tay",
         "url": "https://canthotourism.vn/vi/benninhkieu"
+      },
+      "coordinates": {
+        "lat": 10.0322715,
+        "lng": 105.7882308
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourism.vn/vi/benninhkieu"
+        }
       }
     },
     {
@@ -432,7 +1023,18 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/detailnews/?id=news_554&t=checkin-20-dia-diem-du-lich-noi-tieng-tai-can-tho"
+        "url": "https://canthotourism.vn/vi/chocairang"
+      },
+      "coordinates": {
+        "lat": 10.00249,
+        "lng": 105.74517
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourism.vn/vi/chocairang"
+        }
       }
     },
     {
@@ -444,7 +1046,14 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/dulichgiaoduong"
+        "url": "https://mycantho.vn/en/dulichgiaoduong"
+      },
+      "price": {
+        "amountVnd": 20000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourism.vn/iv/dulichgiaoduong"
+        }
       }
     },
     {
@@ -468,7 +1077,93 @@
       ],
       "source": {
         "name": "nhập tay",
-        "url": "https://canthotourism.vn/vi/detailnews/?id=heritage_346&t=cho-noi-can-tho-soi-dong-sau-nhung-ngay-ngu-quen"
+        "url": "https://ongde.vn/bang-gia-ve"
+      },
+      "price": {
+        "amountVnd": 130000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ongde.vn/bang-gia-ve"
+        }
+      },
+      "providerUrl": "https://ongde.vn/",
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ongde.vn/lien-he"
+        }
       }
     },
     {
@@ -477,7 +1172,7 @@
       "name": "Cầu đi bộ Ninh Kiều",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://mapcarta.com/N4465710189"
       },
       "interestTags": [
         "photography",
@@ -489,6 +1184,10 @@
           "name": "nhập tay",
           "url": "https://dulichdanda.com/du-lich/can-tho/"
         }
+      },
+      "coordinates": {
+        "lat": 10.03704,
+        "lng": 105.79124
       }
     },
     {
@@ -497,7 +1196,7 @@
       "name": "Chợ đêm Tây Đô",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://canthotourism.vn/vi/chodemninhkieu"
       },
       "interestTags": [
         "shopping",
@@ -507,7 +1206,7 @@
         "amountVnd": 0,
         "source": {
           "name": "nhập tay",
-          "url": "https://dulichdanda.com/du-lich/can-tho/"
+          "url": "https://www.dichoithoi.com/diem-den/cho-dem-tay-do-can-tho"
         }
       }
     },
@@ -517,16 +1216,105 @@
       "name": "Nhà cổ Bình Thủy",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://canthotourism.vn/vi/nhacobinhthuy"
       },
       "interestTags": [
         "culture_history"
       ],
       "price": {
-        "amountVnd": 15000,
+        "amountVnd": 20000,
         "source": {
           "name": "nhập tay",
-          "url": "https://dulichdanda.com/du-lich/can-tho/"
+          "url": "https://canthotourism.vn/vi/nhacobinhthuy"
+        }
+      },
+      "coordinates": {
+        "lat": 10.0670978,
+        "lng": 105.7494154
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourism.vn/vi/nhacobinhthuy"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "16:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "16:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "16:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "16:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "16:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "16:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "16:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthopromotion.vn/diem-den/nha-co-binh-thuy/"
         }
       }
     },
@@ -536,11 +1324,29 @@
       "name": "Đình Bình Thủy",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://canthotourism.vn/vi/dinhbinhthuy"
       },
       "interestTags": [
         "culture_history"
-      ]
+      ],
+      "coordinates": {
+        "lat": 10.07249,
+        "lng": 105.75224
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourism.vn/vi/dinhbinhthuy"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthopromotion.vn/diem-den/dinh-binh-thuy/"
+        }
+      }
     },
     {
       "sourceRef": "manual:can_tho-chua-ong",
@@ -548,7 +1354,7 @@
       "name": "Chùa Ông",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://cdt.gov.vn/data/chua-ong-quang-trieu-hoi-quan-can-tho"
       },
       "interestTags": [
         "culture_history"
@@ -557,8 +1363,12 @@
         "amountVnd": 0,
         "source": {
           "name": "nhập tay",
-          "url": "https://dulichdanda.com/du-lich/can-tho/"
+          "url": "https://www.dichoithoi.com/diem-den/chua-ong-can-tho"
         }
+      },
+      "coordinates": {
+        "lat": 10.03416,
+        "lng": 105.78853
       }
     },
     {
@@ -567,7 +1377,7 @@
       "name": "Thiền viện Trúc Lâm Phương Nam",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://tourismcantho.vn/thien-vien-truc-lam-phuong-nam-diem-du-lich-tam-linh-can-tho/"
       },
       "interestTags": [
         "culture_history"
@@ -576,7 +1386,89 @@
         "amountVnd": 0,
         "source": {
           "name": "nhập tay",
-          "url": "https://dulichdanda.com/du-lich/can-tho/"
+          "url": "https://tourismcantho.vn/thien-vien-truc-lam-phuong-nam-diem-du-lich-tam-linh-can-tho/"
+        }
+      },
+      "coordinates": {
+        "lat": 9.98968,
+        "lng": 105.70372
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://thienvientruclamphuongnam.io.vn/lien-he/"
         }
       }
     },
@@ -586,11 +1478,103 @@
       "name": "Vườn cò Bằng Lăng",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://canthotourism.vn/vi/detailtravelplace/?id=534"
       },
       "interestTags": [
         "nature"
-      ]
+      ],
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/bang-lang-stork-sanctuary/"
+        }
+      },
+      "price": {
+        "amountVnd": 20000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourism.vn/vi/detailtravelplace/?id=534"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "18:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "05:30",
+                "close": "18:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/bang-lang-stork-sanctuary/"
+        }
+      }
     },
     {
       "sourceRef": "manual:can_tho-con-son",
@@ -598,12 +1582,23 @@
       "name": "Cồn Sơn",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://canthotourism.vn/vi/dulichconson"
       },
       "interestTags": [
         "nature",
         "culture_history"
-      ]
+      ],
+      "coordinates": {
+        "lat": 10.08451,
+        "lng": 105.74988
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourism.vn/vi/dulichconson"
+        }
+      }
     },
     {
       "sourceRef": "manual:can_tho-vuon-trai-cay-vam-xang",
@@ -611,19 +1606,109 @@
       "name": "Vườn trái cây Vàm Xáng",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://canthotourism.vn/vi/khudlvamxang"
       },
       "interestTags": [
         "nature",
         "food"
       ],
       "price": {
-        "amountVnd": 20000,
+        "amountVnd": 50000,
         "source": {
           "name": "nhập tay",
-          "url": "https://dulichdanda.com/du-lich/can-tho/"
+          "url": "https://canthopromotion.vn/diem-den/vuon-trai-cay-vam-xang/"
         }
-      }
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourism.vn/vi/khudlvamxang"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthopromotion.vn/diem-den/vuon-trai-cay-vam-xang/"
+        }
+      },
+      "coordinates": {
+        "lat": 9.988171414478751,
+        "lng": 105.69179199658335
+      },
+      "providerUrl": "http://vamxangorchard.com/"
     },
     {
       "sourceRef": "manual:can_tho-vuon-trai-cay-chin-hong",
@@ -631,7 +1716,7 @@
       "name": "Vườn trái cây Chín Hồng",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://canthotourism.vn/vi/vuontraicay9hong"
       },
       "interestTags": [
         "nature",
@@ -651,17 +1736,95 @@
       "name": "Vườn ca cao Mười Cương",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://www.traveloka.com/vi-vn/explore/destination/vuon-ca-cao-muoi-cuong/321771"
       },
       "interestTags": [
         "nature",
         "food"
       ],
       "price": {
-        "amountVnd": 0,
+        "amountVnd": 50000,
         "source": {
           "name": "nhập tay",
-          "url": "https://dulichdanda.com/du-lich/can-tho/"
+          "url": "https://www.traveloka.com/vi-vn/explore/destination/vuon-ca-cao-muoi-cuong/321771"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "12:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "12:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.traveloka.com/vi-vn/explore/destination/vuon-ca-cao-muoi-cuong/321771"
         }
       }
     },
@@ -671,7 +1834,7 @@
       "name": "Đền thờ Vua Hùng",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://canthotourism.vn/vi/detailtravelplace/?id=778"
       },
       "interestTags": [
         "culture_history"
@@ -680,7 +1843,113 @@
         "amountVnd": 0,
         "source": {
           "name": "nhập tay",
-          "url": "https://dulichdanda.com/du-lich/can-tho/"
+          "url": "https://canthopromotion.vn/diem-den/den-tho-vua-hung/"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthopromotion.vn/diem-den/den-tho-vua-hung/"
         }
       }
     },
@@ -690,7 +1959,7 @@
       "name": "Khám lớn Cần Thơ",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://mapcarta.com/N4374993693"
       },
       "interestTags": [
         "culture_history"
@@ -774,6 +2043,10 @@
           "name": "nhập tay",
           "url": "https://dulichdanda.com/du-lich/can-tho/"
         }
+      },
+      "coordinates": {
+        "lat": 10.03609,
+        "lng": 105.78831
       }
     },
     {
@@ -782,11 +2055,118 @@
       "name": "Bảo tàng Cần Thơ",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://canthotourism.vn/vi/baotangcantho"
       },
       "interestTags": [
         "culture_history"
-      ]
+      ],
+      "coordinates": {
+        "lat": 10.03496,
+        "lng": 105.78684
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://canthotourism.vn/vi/baotangcantho"
+        }
+      },
+      "providerUrl": "https://baotangtpcantho.cantho.gov.vn/",
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://baotangso.web.app/about.html"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "14:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "14:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "14:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "18:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "18:30",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://baotangso.web.app/about.html"
+        }
+      }
     },
     {
       "sourceRef": "manual:can_tho-lo-hu-tieu-chin-cua",
@@ -794,7 +2174,7 @@
       "name": "Lò hủ tiếu Chín Của",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://travel.com.vn/en/kinh-nghiem-du-lich/du-lich-can-tho.aspx"
       },
       "interestTags": [
         "culture_history",
@@ -804,7 +2184,7 @@
         "amountVnd": 0,
         "source": {
           "name": "nhập tay",
-          "url": "https://dulichdanda.com/du-lich/can-tho/"
+          "url": "https://travel.com.vn/en/kinh-nghiem-du-lich/du-lich-can-tho.aspx"
         }
       }
     },
@@ -814,7 +2194,7 @@
       "name": "Làng bánh tráng Thuận Hưng",
       "source": {
         "name": "nhập tay",
-        "url": "https://dulichdanda.com/du-lich/can-tho/"
+        "url": "https://canthotourism.vn/vi/langnghebanhtrangthuanhung"
       },
       "interestTags": [
         "culture_history",
@@ -831,13 +2211,17 @@
       },
       "interestTags": [],
       "price": {
-        "amountVnd": 470000,
+        "amountVnd": 420000,
         "source": {
           "name": "nhập tay",
-          "url": "https://lionhotel.vn/khach-san/lion-6-hotel/"
+          "url": "https://lionhotel.vn/phong/lion-6-hotel/standard-double/"
         }
       },
-      "providerUrl": "https://lionhotel.vn/khach-san/lion-6-hotel/"
+      "providerUrl": "https://lionhotel.vn/khach-san/lion-6-hotel/",
+      "coordinates": {
+        "lat": 10.01743,
+        "lng": 105.76332
+      }
     },
     {
       "sourceRef": "manual:can_tho-lion-8-hotel",
@@ -849,13 +2233,17 @@
       },
       "interestTags": [],
       "price": {
-        "amountVnd": 463333,
+        "amountVnd": 420000,
         "source": {
           "name": "nhập tay",
-          "url": "https://lionhotel.vn/khach-san/lion-8-hotel/"
+          "url": "https://lionhotel.vn/phong/"
         }
       },
-      "providerUrl": "https://lionhotel.vn/khach-san/lion-8-hotel/"
+      "providerUrl": "https://lionhotel.vn/khach-san/lion-8-hotel/",
+      "coordinates": {
+        "lat": 10.04361,
+        "lng": 105.78685
+      }
     }
   ]
 }
