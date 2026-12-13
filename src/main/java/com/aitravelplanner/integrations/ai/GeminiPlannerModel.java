@@ -34,12 +34,12 @@ import java.util.concurrent.TimeUnit;
  */
 class GeminiPlannerModel implements PlannerModel {
 
-    static final String PROMPT = "plan-options.v8.md";
+    static final String PROMPT = "plan-options.v9.md";
     private static final String URI = "/v1beta/models/{model}:generateContent";
     /** Yêu cầu AI trả đúng 3; pipeline vẫn nhận 1–3 và bỏ bản trùng hệt (TASK-011). */
     private static final int REQUESTED_OPTIONS = 3;
-    /** Địa điểm dự phòng tối đa mỗi ngày (TASK-042 FR-T042-1). */
-    private static final int MAX_EXTRAS_PER_DAY = 3;
+    /** Yêu cầu AI trả đúng số này mỗi ngày (TASK-042 FR-T042-1, BUG-009); ít hơn pipeline vẫn nhận. */
+    private static final int EXTRAS_PER_DAY = 3;
     /** Tính cả token suy luận; chặn đầu ra chạy vô hạn. */
     private static final int MAX_OUTPUT_TOKENS = 16_384;
     private static final List<String> HARM_CATEGORIES = List.of("HARM_CATEGORY_HARASSMENT",
@@ -162,7 +162,7 @@ class GeminiPlannerModel implements PlannerModel {
                 "properties", Map.of("dayIndex", Map.of("type", "INTEGER"),
                         "morning", slot, "afternoon", slot, "evening", slot,
                         "extra", Map.of("type", "ARRAY", "items", Map.of("type", "STRING"),
-                                "maxItems", MAX_EXTRAS_PER_DAY)),
+                                "minItems", EXTRAS_PER_DAY, "maxItems", EXTRAS_PER_DAY)),
                 "required", DAY_FIELDS, "propertyOrdering", DAY_FIELDS);
         Map<String, Object> option = Map.of("type", "OBJECT",
                 "properties", Map.of("days", Map.of("type", "ARRAY", "items", day,
