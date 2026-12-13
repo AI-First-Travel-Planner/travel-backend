@@ -463,7 +463,7 @@ class GeminiPlannerModelTest {
 
         plan();
 
-        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v8").doesNotContain("\"retained\"")
+        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v9").doesNotContain("\"retained\"")
                 .doesNotContain(PLACE_NAME);
     }
 
@@ -483,7 +483,7 @@ class GeminiPlannerModelTest {
     void promptFile_hasVersion() {
         PlannerPrompt prompt = PlannerPrompt.load(GeminiPlannerModel.PROMPT);
 
-        assertThat(prompt.version()).isEqualTo("v8");
+        assertThat(prompt.version()).isEqualTo("v9");
         assertThat(prompt.instruction()).doesNotStartWith("---").contains("candidates").contains("retained");
     }
 
@@ -523,7 +523,7 @@ class GeminiPlannerModelTest {
         try (var in = GeminiPlannerModel.class.getResourceAsStream("/" + GeminiPlannerModel.PROMPT)) {
             assertThat(in).isNotNull();
             String raw = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v8");
+            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v9");
         }
     }
 }
