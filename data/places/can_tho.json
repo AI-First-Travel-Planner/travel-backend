@@ -1,0 +1,861 @@
+{
+  "destination": "can_tho",
+  "bounds": {
+    "minLat": 9.8,
+    "minLng": 105.4,
+    "maxLat": 10.4,
+    "maxLng": 105.95
+  },
+  "places": [
+    {
+      "sourceRef": "osm:node/5346561555",
+      "type": "attraction",
+      "name": "Khu di tích vườn mận",
+      "coordinates": {
+        "lat": 10.01765,
+        "lng": 105.73396
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/N5346561555"
+      }
+    },
+    {
+      "sourceRef": "osm:way/90080529",
+      "type": "attraction",
+      "name": "Công viên Đồ Chiểu",
+      "coordinates": {
+        "lat": 10.03726,
+        "lng": 105.78733
+      },
+      "interestTags": [
+        "relaxation"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/W90080529"
+      }
+    },
+    {
+      "sourceRef": "osm:node/6543736346",
+      "type": "lodging",
+      "name": "Khách sạn MỸ NGỌC",
+      "coordinates": {
+        "lat": 10.03074,
+        "lng": 105.78717
+      },
+      "interestTags": [
+        "relaxation"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/vi/N6543736346"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-nha-hang-grill-cheer-can-tho",
+      "type": "dining",
+      "name": "Nhà hàng Grill & Cheer Cần Thơ",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/grillvacheervincom"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-nha-hang-hoa-su",
+      "type": "dining",
+      "name": "Nhà hàng Hoa Sứ",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-nha-hang-lua-nep",
+      "type": "dining",
+      "name": "Nhà hàng Lúa Nếp",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-nha-hang-phuong-nam",
+      "type": "dining",
+      "name": "Nhà hàng Phương Nam",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-nha-hang-thuong-uyen-ninh-kieu-2",
+      "type": "dining",
+      "name": "Nhà hàng Thượng Uyển Ninh Kiều 2",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-banh-cong-co-ut",
+      "type": "dining",
+      "name": "Bánh cống Cô Út",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/detailrestaurant/?id=4302"
+      },
+      "dishes": [
+        "Bánh cống"
+      ]
+    },
+    {
+      "sourceRef": "manual:can_tho-bo-ne-3-ngon",
+      "type": "dining",
+      "name": "Bò Né 3 Ngon",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-buffet-lau-nuong-co-3-coi",
+      "type": "dining",
+      "name": "Buffet Lẩu Nướng Cô 3 Còi",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      },
+      "providerUrl": "https://www.facebook.com/Chuoibuffetlauvanuongco3coi/"
+    },
+    {
+      "sourceRef": "manual:can_tho-bun-dau-mam-tom-3-hien-146a",
+      "type": "dining",
+      "name": "Bún Đậu Mắm Tôm 3 Hiền - 146A",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-bun-tho",
+      "type": "dining",
+      "name": "Bún Thố",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-com-trang-quynh",
+      "type": "dining",
+      "name": "Cơm Trạng Quỳnh",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-dookki-can-tho",
+      "type": "dining",
+      "name": "Dookki Cần Thơ",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-gogi-house-lotte-can-tho",
+      "type": "dining",
+      "name": "GoGi House Lotte Cần Thơ",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-king-bbq-buffet-sense-city-can-tho",
+      "type": "dining",
+      "name": "King BBQ Buffet Sense City Cần Thơ",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-quan-an-ca-loc-tay-do",
+      "type": "dining",
+      "name": "Quán ăn Cá Lóc Tây Đô",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/restaurants"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-terrace-cafe",
+      "type": "dining",
+      "name": "Terrace Cafe",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/grillvacheervincom"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-trung-nguyen-legend-cafe",
+      "type": "dining",
+      "name": "Trung Nguyên Legend Café",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/grillvacheervincom"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-gia-hao-the-dimsum",
+      "type": "dining",
+      "name": "Gia Hảo the dimsum",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/grillvacheervincom"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-nha-hang-hoang-cung",
+      "type": "dining",
+      "name": "Nhà hàng Hoàng Cung",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/hoangcung"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-nha-hang-chang-vang",
+      "type": "dining",
+      "name": "Nhà hàng Chạng Vạng",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/nhahangchangvang"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-muong-thanh-luxury-can-tho",
+      "type": "lodging",
+      "name": "Mường Thanh Luxury Cần Thơ",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/muongthanhluxcantho"
+      },
+      "price": {
+        "amountVnd": 1450000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-sheraton-can-tho",
+      "type": "lodging",
+      "name": "Sheraton Cần Thơ",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/hotels"
+      },
+      "price": {
+        "amountVnd": 2329900,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-ttc-hotel-premium-can-tho",
+      "type": "lodging",
+      "name": "TTC Hotel Premium Cần Thơ",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/ttc"
+      },
+      "price": {
+        "amountVnd": 1250000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-victoria-can-tho-resort",
+      "type": "lodging",
+      "name": "Victoria Can Tho Resort",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/hotels"
+      },
+      "price": {
+        "amountVnd": 3390000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-khach-san-iris-can-tho",
+      "type": "lodging",
+      "name": "Khách sạn Iris Cần Thơ",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/hotels"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-khach-san-van-phat-riverside",
+      "type": "lodging",
+      "name": "Khách sạn Vạn Phát Riverside",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/hotels"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-vuon-du-lich-ba-cong",
+      "type": "attraction",
+      "name": "Vườn du lịch Ba Cống",
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/tourdetail/?tourid=2202"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-lang-du-lich-my-khanh",
+      "type": "attraction",
+      "name": "Làng du lịch Mỹ Khánh",
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/tourdetail/?tourid=2202"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-ben-ninh-kieu",
+      "type": "attraction",
+      "name": "Bến Ninh Kiều",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/benninhkieu"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-cho-noi-cai-rang",
+      "type": "attraction",
+      "name": "Chợ nổi Cái Răng",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/detailnews/?id=news_554&t=checkin-20-dia-diem-du-lich-noi-tieng-tai-can-tho"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-vuon-du-lich-sinh-thai-giao-duong",
+      "type": "attraction",
+      "name": "Vườn du lịch sinh thái Giáo Dương",
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/dulichgiaoduong"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-vuon-nho-than-go-thay-thong",
+      "type": "attraction",
+      "name": "Vườn Nho Thân Gỗ - Thầy Thống",
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/vuonnhothaythong"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-lang-du-lich-sinh-thai-ong-de",
+      "type": "attraction",
+      "name": "Làng du lịch sinh thái Ông Đề",
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://canthotourism.vn/vi/detailnews/?id=heritage_346&t=cho-noi-can-tho-soi-dong-sau-nhung-ngay-ngu-quen"
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-cau-di-bo-ninh-kieu",
+      "type": "attraction",
+      "name": "Cầu đi bộ Ninh Kiều",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "photography",
+        "relaxation"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-cho-dem-tay-do",
+      "type": "attraction",
+      "name": "Chợ đêm Tây Đô",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "shopping",
+        "food"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-nha-co-binh-thuy",
+      "type": "attraction",
+      "name": "Nhà cổ Bình Thủy",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 15000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-dinh-binh-thuy",
+      "type": "attraction",
+      "name": "Đình Bình Thủy",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "culture_history"
+      ]
+    },
+    {
+      "sourceRef": "manual:can_tho-chua-ong",
+      "type": "attraction",
+      "name": "Chùa Ông",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-thien-vien-truc-lam-phuong-nam",
+      "type": "attraction",
+      "name": "Thiền viện Trúc Lâm Phương Nam",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-vuon-co-bang-lang",
+      "type": "attraction",
+      "name": "Vườn cò Bằng Lăng",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "nature"
+      ]
+    },
+    {
+      "sourceRef": "manual:can_tho-con-son",
+      "type": "attraction",
+      "name": "Cồn Sơn",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "nature",
+        "culture_history"
+      ]
+    },
+    {
+      "sourceRef": "manual:can_tho-vuon-trai-cay-vam-xang",
+      "type": "attraction",
+      "name": "Vườn trái cây Vàm Xáng",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "nature",
+        "food"
+      ],
+      "price": {
+        "amountVnd": 20000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-vuon-trai-cay-chin-hong",
+      "type": "attraction",
+      "name": "Vườn trái cây Chín Hồng",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "nature",
+        "food"
+      ],
+      "price": {
+        "amountVnd": 20000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-vuon-ca-cao-muoi-cuong",
+      "type": "attraction",
+      "name": "Vườn ca cao Mười Cương",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "nature",
+        "food"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-den-tho-vua-hung",
+      "type": "attraction",
+      "name": "Đền thờ Vua Hùng",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-kham-lon-can-tho",
+      "type": "attraction",
+      "name": "Khám lớn Cần Thơ",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": true,
+            "periods": []
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-bao-tang-can-tho",
+      "type": "attraction",
+      "name": "Bảo tàng Cần Thơ",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "culture_history"
+      ]
+    },
+    {
+      "sourceRef": "manual:can_tho-lo-hu-tieu-chin-cua",
+      "type": "attraction",
+      "name": "Lò hủ tiếu Chín Của",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "culture_history",
+        "food"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichdanda.com/du-lich/can-tho/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:can_tho-lang-banh-trang-thuan-hung",
+      "type": "attraction",
+      "name": "Làng bánh tráng Thuận Hưng",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulichdanda.com/du-lich/can-tho/"
+      },
+      "interestTags": [
+        "culture_history",
+        "food"
+      ]
+    },
+    {
+      "sourceRef": "manual:can_tho-lion-6-hotel",
+      "type": "lodging",
+      "name": "Lion 6 Hotel",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://lionhotel.vn/khach-san/lion-6-hotel/"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 470000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://lionhotel.vn/khach-san/lion-6-hotel/"
+        }
+      },
+      "providerUrl": "https://lionhotel.vn/khach-san/lion-6-hotel/"
+    },
+    {
+      "sourceRef": "manual:can_tho-lion-8-hotel",
+      "type": "lodging",
+      "name": "Lion 8 Hotel",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://lionhotel.vn/khach-san/lion-8-hotel/"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 463333,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://lionhotel.vn/khach-san/lion-8-hotel/"
+        }
+      },
+      "providerUrl": "https://lionhotel.vn/khach-san/lion-8-hotel/"
+    }
+  ]
+}
