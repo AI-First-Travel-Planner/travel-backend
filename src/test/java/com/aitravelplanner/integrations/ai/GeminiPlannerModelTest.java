@@ -310,6 +310,21 @@ class GeminiPlannerModelTest {
         assertThat(extra.path("maxItems").asInt()).isEqualTo(3);
     }
 
+    /** BUG-009: "tối đa 3" làm AI chỉ trả 0–1 địa điểm dự phòng ⇒ schema và prompt phải đòi đúng 3. */
+    @Test
+    void bug009_responseSchemaAndPrompt_requireExactlyThreeExtras() throws IOException {
+        reply = envelope(VALID, "STOP");
+
+        plan();
+
+        JsonNode day = JSON.readTree(seenBody)
+                .at("/generationConfig/responseSchema/properties/options/items/properties/days/items");
+        assertThat(day.at("/properties/extra/minItems").asInt()).isEqualTo(3);
+        assertThat(day.at("/properties/extra/maxItems").asInt()).isEqualTo(3);
+        assertThat(day.path("required")).extracting(JsonNode::asText).contains("extra");
+        assertThat(PlannerPrompt.load(GeminiPlannerModel.PROMPT).instruction()).contains("đúng 3 `id`");
+    }
+
     /** {@link #VALID} có thêm {@code extra} ở ngày 1. */
     private static String withExtra(String extra) {
         return VALID.replaceFirst("\"evening\":\\[]", java.util.regex.Matcher.quoteReplacement(
