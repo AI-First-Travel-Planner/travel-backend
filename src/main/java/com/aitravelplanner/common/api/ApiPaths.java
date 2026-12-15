@@ -44,4 +44,8 @@ public final class ApiPaths {
 
     private ApiPaths() {
     }
+
+    // Social module
+    public static final String PLACES = APP_V1 + "/places";
+    public static final String COMMUNITY = APP_V1 + "/community";
 }

@@ -235,7 +235,24 @@ public enum ErrorCode {
             "At least 2 destinations are required."),
     ROUTING_QUERY_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
             "Danh sách điểm đến chưa hợp lệ.",
-            "Invalid destination list.");
+            "Invalid destination list."),
+
+    // Social module
+    UNAUTHORIZED(HttpStatus.FORBIDDEN,
+            "Bạn không có quyền thực hiện hành động này.",
+            "You are not authorized to perform this action."),
+
+    DUPLICATE_REVIEW(HttpStatus.CONFLICT,
+            "Bạn đã đánh giá địa điểm này rồi.",
+            "You have already reviewed this place."),
+
+    REVIEW_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy đánh giá.",
+            "Review not found."),
+
+    PLACE_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy địa điểm.",
+            "Place not found.");
 
     private final HttpStatus status;
     private final String messageVi;
