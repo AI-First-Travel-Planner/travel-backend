@@ -1,0 +1,1291 @@
+{
+  "destination": "quang_ninh",
+  "bounds": {
+    "minLat": 20.7,
+    "minLng": 106.3,
+    "maxLat": 21.9,
+    "maxLng": 108.3
+  },
+  "places": [
+    {
+      "sourceRef": "osm:node/5395107122",
+      "type": "attraction",
+      "name": "Bảo tàng Quảng Ninh",
+      "coordinates": {
+        "lat": 20.94868,
+        "lng": 107.09756
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/vi/N5395107122"
+      },
+      "price": {
+        "amountVnd": 40000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://baotangthuvienquangninh.vn/vi"
+        }
+      },
+      "providerUrl": "https://baotangthuvienquangninh.vn/vi",
+      "visitDuration": {
+        "minutes": 105,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travel.quangninh.gov.vn/article/bao-tang-quang-ninh-bieu-tuong-than-da-giua-long-ha-long-2d1"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "12:00"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travel.quangninh.gov.vn/article/bao-tang-quang-ninh-bieu-tuong-than-da-giua-long-ha-long-2d1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-sun-world-ha-long",
+      "type": "attraction",
+      "name": "Sun World Hạ Long",
+      "interestTags": [
+        "entertainment"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/quang-ninh/"
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-khu-danh-thang-yen-tu",
+      "type": "attraction",
+      "name": "Khu danh thắng Yên Tử",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/quang-ninh/"
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-chua-suoi-tam",
+      "type": "attraction",
+      "name": "Chùa Suối Tắm",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/quang-ninh/"
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-chua-van-trieu",
+      "type": "attraction",
+      "name": "Chùa Vạn Triều",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/quang-ninh/"
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-doi-vo-cuc",
+      "type": "attraction",
+      "name": "Đồi Vô Cực",
+      "interestTags": [
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/quang-ninh/"
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-den-ba-cua-cam-pha",
+      "type": "attraction",
+      "name": "Đền Ba Cửa Cẩm Phả",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/quang-ninh/"
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-vinh-ha-long",
+      "type": "attraction",
+      "name": "Vịnh Hạ Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-vinh-bai-tu-long",
+      "type": "attraction",
+      "name": "Vịnh Bái Tử Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-bai-bien-tra-co",
+      "type": "attraction",
+      "name": "Bãi biển Trà Cổ",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "beach"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-mui-sa-vi",
+      "type": "attraction",
+      "name": "Mũi Sa Vĩ",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-chua-cai-bau",
+      "type": "attraction",
+      "name": "Chùa Cái Bầu",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "culture_history"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-den-cua-ong",
+      "type": "attraction",
+      "name": "Đền Cửa Ông",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "culture_history"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-cau-bai-chay",
+      "type": "attraction",
+      "name": "Cầu Bãi Cháy",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "photography"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-bai-bien-quan-lan",
+      "type": "attraction",
+      "name": "Bãi biển Quan Lạn",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "beach"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-bai-minh-chau",
+      "type": "attraction",
+      "name": "Bãi Minh Châu",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "beach"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-bai-tuan-chau",
+      "type": "attraction",
+      "name": "Bãi Tuần Châu",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "beach"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-bai-dai-van-don",
+      "type": "attraction",
+      "name": "Bãi Dài Vân Đồn",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "beach"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-dao-ngoc-vung",
+      "type": "attraction",
+      "name": "Đảo Ngọc Vừng",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "nature",
+        "beach"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-dao-cai-chien",
+      "type": "attraction",
+      "name": "Đảo Cái Chiên",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "nature",
+        "beach"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-hang-sung-sot",
+      "type": "attraction",
+      "name": "Hang Sửng Sốt",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "nature"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-dong-thien-cung",
+      "type": "attraction",
+      "name": "Động Thiên Cung",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "nature"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-hang-dau-go",
+      "type": "attraction",
+      "name": "Hang Đầu Gỗ",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "nature"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-khu-di-tich-bach-dang",
+      "type": "attraction",
+      "name": "Khu di tích Bạch Đằng",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "culture_history"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-dinh-tra-co",
+      "type": "attraction",
+      "name": "Đình Trà Cổ",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hdvlocal.com/en/blogs/du-lich/top-dia-diem-du-lich-quang-ninh"
+      },
+      "interestTags": [
+        "culture_history"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-huong-duyen-hon-gai",
+      "type": "dining",
+      "name": "Hương Duyên Hòn Gai",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "price": {
+        "amountVnd": 235000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dichoihalong.com/en/an-uong"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-bun-cu-ky-huong-beo",
+      "type": "dining",
+      "name": "Bún cù kỳ Hường Béo",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bún cù kỳ"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-bun-cu-ky-268",
+      "type": "dining",
+      "name": "Bún cù kỳ 268",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bún cù kỳ"
+      ],
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dichoihalong.com/en/an-uong"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-sam-ba-ty",
+      "type": "dining",
+      "name": "Sam Bà Ty",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-dung-hoa",
+      "type": "dining",
+      "name": "Dũng Hoa",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Sam trứng nướng"
+      ],
+      "price": {
+        "amountVnd": 225000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dichoihalong.com/en/an-uong"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-khanh-tuyen",
+      "type": "dining",
+      "name": "Khánh Tuyền",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bún bề bề"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-dong-bac",
+      "type": "dining",
+      "name": "Đông Bắc",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bún bề bề"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-co-hang",
+      "type": "dining",
+      "name": "Cô Hằng",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cháo ngán"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-ba-nga",
+      "type": "dining",
+      "name": "Bà Nga",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cháo trai"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-sua-chua-co-cuong",
+      "type": "dining",
+      "name": "Sữa chua Cô Cương",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Sữa chua trân châu"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-sua-chua-co-dung",
+      "type": "dining",
+      "name": "Sữa chua Cô Dung",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Sữa chua trân châu"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-buffet-tien-thinh",
+      "type": "dining",
+      "name": "Buffet Tiến Thịnh",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-cua-vang",
+      "type": "dining",
+      "name": "Cua Vàng",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ]
+    },
+    {
+      "sourceRef": "manual:quang_ninh-thien-anh",
+      "type": "dining",
+      "name": "Thiên Anh",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "price": {
+        "amountVnd": 600000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dichoihalong.com/en/an-uong"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-hai-san-ha-long-179",
+      "type": "dining",
+      "name": "Hải sản Hạ Long 179",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "price": {
+        "amountVnd": 200000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dichoihalong.com/en/an-uong"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-linh-dan",
+      "type": "dining",
+      "name": "Linh Đan",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dichoihalong.com/en/an-uong"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "price": {
+        "amountVnd": 225000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dichoihalong.com/en/an-uong"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-com-ga-hoa",
+      "type": "dining",
+      "name": "Cơm gà Hoa",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://travel.quangninh.gov.vn/article/top-8-quan-com-ngon-cho-hanh-trinh-du-lich-ha-long-bac"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cơm gà Singapore"
+      ],
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travel.quangninh.gov.vn/article/top-8-quan-com-ngon-cho-hanh-trinh-du-lich-ha-long-bac"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-song-loc",
+      "type": "dining",
+      "name": "Song Lộc",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://travel.quangninh.gov.vn/article/top-8-quan-com-ngon-cho-hanh-trinh-du-lich-ha-long-bac"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cơm",
+        "Xôi",
+        "Gỏi gà",
+        "Gỏi vịt",
+        "Heo quay",
+        "Sườn non nướng",
+        "Xá xíu"
+      ],
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "15:00"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "15:00"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "15:00"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "15:00"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "15:00"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "15:00"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "15:00"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travel.quangninh.gov.vn/article/top-8-quan-com-ngon-cho-hanh-trinh-du-lich-ha-long-bac"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-com-suon-47",
+      "type": "dining",
+      "name": "Cơm sườn 47",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://travel.quangninh.gov.vn/article/top-8-quan-com-ngon-cho-hanh-trinh-du-lich-ha-long-bac"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cơm sườn nướng"
+      ],
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "17:30",
+                "close": "21:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travel.quangninh.gov.vn/article/top-8-quan-com-ngon-cho-hanh-trinh-du-lich-ha-long-bac"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-com-rang-quang-dong",
+      "type": "dining",
+      "name": "Cơm rang Quảng Đông",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://travel.quangninh.gov.vn/article/top-8-quan-com-ngon-cho-hanh-trinh-du-lich-ha-long-bac"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Cơm rang gà xé",
+        "Lòng xào",
+        "Canh cải"
+      ],
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "20:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travel.quangninh.gov.vn/article/top-8-quan-com-ngon-cho-hanh-trinh-du-lich-ha-long-bac"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-muong-thanh-luxury-ha-long-centre-toa-a",
+      "type": "lodging",
+      "name": "Mường Thanh Luxury Hạ Long Centre – Tòa A",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1430000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-khach-san-ha-long-dream",
+      "type": "lodging",
+      "name": "Khách sạn Hạ Long Dream",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 935000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-dlecia-ha-long",
+      "type": "lodging",
+      "name": "D’Lecia Hạ Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 880000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-khach-san-bach-dang-ha-long",
+      "type": "lodging",
+      "name": "Khách sạn Bạch Đằng Hạ Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 850000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-delasea-ha-long",
+      "type": "lodging",
+      "name": "DeLaSea Hạ Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1380000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-wyndham-legend-ha-long",
+      "type": "lodging",
+      "name": "Wyndham Legend Hạ Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1540000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-a-la-carte-ha-long-bay",
+      "type": "lodging",
+      "name": "À La Carte Hạ Long Bay",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1650000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-citadines-marina-ha-long",
+      "type": "lodging",
+      "name": "Citadines Marina Hạ Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1001000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:quang_ninh-novotel-ha-long",
+      "type": "lodging",
+      "name": "Novotel Hạ Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1265000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ha-long/?eh_adults=2&eh_area_filter=1&eh_checkin=2026-12-14&eh_checkout=2026-12-15&eh_children=0&eh_rooms=1"
+        }
+      }
+    }
+  ]
+}

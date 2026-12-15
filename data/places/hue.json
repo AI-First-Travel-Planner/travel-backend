@@ -1,0 +1,1257 @@
+{
+  "destination": "hue",
+  "bounds": {
+    "minLat": 16.32,
+    "minLng": 107.45,
+    "maxLat": 16.57,
+    "maxLng": 107.75
+  },
+  "places": [
+    {
+      "sourceRef": "osm:node/5182931945",
+      "type": "attraction",
+      "name": "Đại Nội Huế",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/N5182931945",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 200000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/complex-of-hue-monuments-unesco-world-heritage-site/",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "coordinates": {
+        "lat": 16.46897,
+        "lng": 107.57813
+      }
+    },
+    {
+      "sourceRef": "manual:hue-lang-minh-mang",
+      "type": "attraction",
+      "name": "Lăng Minh Mạng",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/royal-tombs-of-the-nguyen-dynasty/",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/royal-tombs-of-the-nguyen-dynasty/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hue-lang-tu-duc",
+      "type": "attraction",
+      "name": "Lăng Tự Đức",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/royal-tombs-of-the-nguyen-dynasty/",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/royal-tombs-of-the-nguyen-dynasty/"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/175035807",
+      "type": "attraction",
+      "name": "Lăng Khải Định",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/W175035807",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/royal-tombs-of-the-nguyen-dynasty/",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "coordinates": {
+        "lat": 16.39902,
+        "lng": 107.59034
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/royal-tombs-of-the-nguyen-dynasty/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hue-lang-gia-long",
+      "type": "attraction",
+      "name": "Lăng Gia Long",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hue-lang-dong-khanh",
+      "type": "attraction",
+      "name": "Lăng Đồng Khánh",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 100000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/thuy-xuan-incense-village/",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hue-lang-thieu-tri",
+      "type": "attraction",
+      "name": "Lăng Thiệu Trị",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hue-bao-tang-co-vat-cung-dinh-hue",
+      "type": "attraction",
+      "name": "Bảo tàng Cổ vật Cung đình Huế",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hue-dien-hon-chen",
+      "type": "attraction",
+      "name": "Điện Hòn Chén",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/1172897446",
+      "type": "attraction",
+      "name": "Cung An Định",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/W1172897446",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "coordinates": {
+        "lat": 16.45663,
+        "lng": 107.59831
+      }
+    },
+    {
+      "sourceRef": "osm:way/1174199427",
+      "type": "attraction",
+      "name": "Đàn Nam Giao",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/W1174199427",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "coordinates": {
+        "lat": 16.43763,
+        "lng": 107.58253
+      }
+    },
+    {
+      "sourceRef": "manual:hue-lang-duc-duc",
+      "type": "attraction",
+      "name": "Lăng Dục Đức",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vbpl.moj.gov.vn/FileData/TW/Lists/vbpq/Attachments/185769/VanBanGoc_55.2025.NQ.HDND.signed.pdf#page=3",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/205794912",
+      "type": "attraction",
+      "name": "Chùa Thiên Mụ",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/W205794912",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "coordinates": {
+        "lat": 16.4536,
+        "lng": 107.54466
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visithue.org/vi/dia-diem-tham-quan-hue/",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visithue.org/vi/dia-diem-tham-quan-hue/",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/161714451",
+      "type": "attraction",
+      "name": "Chợ Đông Ba",
+      "interestTags": [
+        "shopping",
+        "food",
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/W161714451",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "coordinates": {
+        "lat": 16.47253,
+        "lng": 107.58866
+      }
+    },
+    {
+      "sourceRef": "osm:way/519775822",
+      "type": "attraction",
+      "name": "Chùa Từ Hiếu",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/35928808",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "coordinates": {
+        "lat": 16.43891,
+        "lng": 107.57199
+      }
+    },
+    {
+      "sourceRef": "osm:node/14379527273",
+      "type": "attraction",
+      "name": "Cầu Trường Tiền",
+      "interestTags": [
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/N14379527273",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "coordinates": {
+        "lat": 16.46889,
+        "lng": 107.58887
+      }
+    },
+    {
+      "sourceRef": "manual:hue-doi-vong-canh",
+      "type": "attraction",
+      "name": "Đồi Vọng Cảnh",
+      "interestTags": [
+        "nature",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.vietnamtourism.com/vi/ban-do/hue",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/thuy-xuan-incense-village/",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/631871502",
+      "type": "attraction",
+      "name": "Chùa Từ Đàm",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/W631871502",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "coordinates": {
+        "lat": 16.45164,
+        "lng": 107.58177
+      }
+    },
+    {
+      "sourceRef": "osm:node/13503143701",
+      "type": "attraction",
+      "name": "Cầu ngói Thanh Toàn",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/N13503143701",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "coordinates": {
+        "lat": 16.46677,
+        "lng": 107.6427
+      }
+    },
+    {
+      "sourceRef": "manual:hue-lang-thuy-bieu",
+      "type": "attraction",
+      "name": "Làng Thủy Biều",
+      "interestTags": [
+        "nature",
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.vietnamtourism.com/vi/ban-do/hue",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/118792054",
+      "type": "attraction",
+      "name": "Nhà thờ Phủ Cam",
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/W118792054",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "coordinates": {
+        "lat": 16.45264,
+        "lng": 107.58774
+      }
+    },
+    {
+      "sourceRef": "manual:hue-ho-tinh-tam",
+      "type": "attraction",
+      "name": "Hồ Tịnh Tâm",
+      "interestTags": [
+        "nature",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.vietnamtourism.com/vi/ban-do/hue",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      }
+    },
+    {
+      "sourceRef": "manual:hue-lang-huong-thuy-xuan",
+      "type": "attraction",
+      "name": "Làng hương Thủy Xuân",
+      "interestTags": [
+        "culture_history",
+        "shopping",
+        "photography"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://huetripo.hue.gov.vn/diem-tham-quan/nong-thon/lang-huong-thuy-xuan-860726",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/thuy-xuan-incense-village/",
+          "updatedAt": "2026-12-13T08:33:00Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hue-nha-vuon-an-hien",
+      "type": "attraction",
+      "name": "Nhà vườn An Hiên",
+      "interestTags": [
+        "culture_history",
+        "nature"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://huetripo.hue.gov.vn/diem-tham-quan/di-tich/nha-vuon-an-hien-128645",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      }
+    },
+    {
+      "sourceRef": "manual:hue-di-tich-112-mai-thuc-loan",
+      "type": "attraction",
+      "name": "Di tích 112 Mai Thúc Loan",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://huetripo.hue.gov.vn/diem-tham-quan/di-tich/di-tich-thoi-nien-thieu-cua-chu-tich-ho-chi-minh-tai-112-mai-thuc-loan-865069",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      }
+    },
+    {
+      "sourceRef": "manual:hue-bun-bo-me-keo-20-bach-dang",
+      "type": "dining",
+      "name": "Bún bò Mệ Kéo - 20 Bạch Đằng",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bún bò Huế"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-bun-bo-cam-33-9-15-nguyen-cong-tru",
+      "type": "dining",
+      "name": "Bún bò Cẩm - 33/9/15 Nguyễn Công Trứ",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bún bò Huế"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-com-hen-dap-da-1-han-mac-tu",
+      "type": "dining",
+      "name": "Cơm hến Đập Đá - 1 Hàn Mặc Tử",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Cơm hến",
+        "Bánh bèo"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-com-hen-ba-cam-49-tung-thien-vuong",
+      "type": "dining",
+      "name": "Cơm hến Bà Cam - 49 Tùng Thiện Vương",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Cơm hến"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-banh-beo-hang-me-me-29-nguyen-cong-tru",
+      "type": "dining",
+      "name": "Bánh bèo Hàng Me Mẹ - 29 Nguyễn Công Trứ",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bánh bèo"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-quan-o-le-104-17-9-kim-long",
+      "type": "dining",
+      "name": "Quán O Lé - 104/17/9 Kim Long",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bánh bèo",
+        "Bánh nậm"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-banh-uot-huyen-anh-50-kim-long",
+      "type": "dining",
+      "name": "Bánh ướt Huyền Anh - 50 Kim Long",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bánh ướt",
+        "Bún thịt nướng"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-quan-tai-phu-2-4-dien-bien-phu",
+      "type": "dining",
+      "name": "Quán Tài Phú - 2/4 Điện Biên Phủ",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Nem lụi",
+        "Bánh khoái",
+        "Cơm gà"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-banh-canh-cua-roi-huong-doi-dien-238-pham-van-dong",
+      "type": "dining",
+      "name": "Bánh canh cua rời Hương - đối diện 238 Phạm Văn Đồng",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bánh canh cua"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-banh-canh-cua-roi-me-nga-32-pham-hong-thai",
+      "type": "dining",
+      "name": "Bánh canh cua rời Mệ Nga - 32 Phạm Hồng Thái",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bánh canh cua"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-banh-ep-gia-di-4-phung-chi-kien",
+      "type": "dining",
+      "name": "Bánh ép Gia Di - 4 Phùng Chí Kiên",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bánh ép"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-banh-beo-ba-cu-107-nguyen-hue",
+      "type": "dining",
+      "name": "Bánh bèo Bà Cư - 107 Nguyễn Huệ",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bánh bèo",
+        "Bánh nậm"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-quan-ba-do-8-nguyen-binh-khiem",
+      "type": "dining",
+      "name": "Quán Bà Đỏ - 8 Nguyễn Bỉnh Khiêm",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hue.aeonmall-vietnam.com/cam-nang-aeon-mall-hue/quan-an-ngon-o-hue.html",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bánh bèo"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-tiem-com-hoi-no-29a-le-hong-phong",
+      "type": "dining",
+      "name": "Tiệm cơm Hồi Nớ - 29A Lê Hồng Phong",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hue.aeonmall-vietnam.com/cam-nang-aeon-mall-hue/quan-an-ngon-o-hue.html",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Cơm",
+        "Thịt kho",
+        "Trứng chiên"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-banh-xeo-quan-moc-kiet-216-pham-van-dong",
+      "type": "dining",
+      "name": "Bánh xèo Quán Mộc - kiệt 216 Phạm Văn Đồng",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hue.aeonmall-vietnam.com/cam-nang-aeon-mall-hue/quan-an-ngon-o-hue.html",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bánh xèo"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-nem-lui-on-me-40-nguyen-chi-thanh",
+      "type": "dining",
+      "name": "Nem lụi Ôn Mệ - 40 Nguyễn Chí Thanh",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hue.aeonmall-vietnam.com/cam-nang-aeon-mall-hue/quan-an-ngon-o-hue.html",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Nem lụi"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-che-thanh-78-mai-thuc-loan",
+      "type": "dining",
+      "name": "Chè Thanh - 78 Mai Thúc Loan",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hue.aeonmall-vietnam.com/cam-nang-aeon-mall-hue/quan-an-ngon-o-hue.html",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Chè bột lọc heo quay",
+        "Chè bắp"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-che-ong-lac-36-thanh-tinh",
+      "type": "dining",
+      "name": "Chè Ông Lạc - 36 Thanh Tịnh",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hue.aeonmall-vietnam.com/cam-nang-aeon-mall-hue/quan-an-ngon-o-hue.html",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Chè đậu",
+        "Chè trái cây"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-bun-bo-kim-anh-29-ngo-gia-tu",
+      "type": "dining",
+      "name": "Bún bò Kim Anh - 29 Ngô Gia Tự",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://hue.aeonmall-vietnam.com/cam-nang-aeon-mall-hue/quan-an-ngon-o-hue.html",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bún bò Huế"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-quan-hanh-11-15-pho-duc-chinh",
+      "type": "dining",
+      "name": "Quán Hạnh - 11-15 Phó Đức Chính",
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://datviettour.com.vn/tin-tuc/den-hue-an-gi-top-20-quan-an-ngon-tru-danh-tai-hue-nen-thu",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "dishes": [
+        "Bánh khoái",
+        "Nem lụi",
+        "Bánh bèo"
+      ]
+    },
+    {
+      "sourceRef": "manual:hue-shine-hue-hotel-2",
+      "type": "lodging",
+      "name": "Shine Hue Hotel 2",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.traveloka.com/vi-vn/hotel/vietnam/city/hue-10010311",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      }
+    },
+    {
+      "sourceRef": "manual:hue-khach-san-flora-hue",
+      "type": "lodging",
+      "name": "Khách sạn Flora Huế",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.traveloka.com/vi-vn/hotel/vietnam/city/hue-10010311",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      }
+    },
+    {
+      "sourceRef": "manual:hue-magnolia-boutique-hotel",
+      "type": "lodging",
+      "name": "Magnolia Boutique Hotel",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.traveloka.com/vi-vn/hotel/vietnam/city/hue-10010311",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      }
+    },
+    {
+      "sourceRef": "manual:hue-khach-san-cherish-hue",
+      "type": "lodging",
+      "name": "Khách sạn Cherish Huế",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.traveloka.com/vi-vn/hotel/vietnam/city/hue-10010311",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 952000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-hue"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hue-khach-san-moonlight-hue",
+      "type": "lodging",
+      "name": "Khách sạn Moonlight Huế",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.traveloka.com/vi-vn/hotel/vietnam/city/hue-10010311",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      }
+    },
+    {
+      "sourceRef": "manual:hue-khach-san-eldora",
+      "type": "lodging",
+      "name": "Khách sạn Eldora",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.traveloka.com/vi-vn/hotel/vietnam/city/hue-10010311",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      }
+    },
+    {
+      "sourceRef": "manual:hue-melia-vinpearl-hue",
+      "type": "lodging",
+      "name": "Melia Vinpearl Hue",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.traveloka.com/vi-vn/hotel/vietnam/city/hue-10010311",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 2167000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-hue"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hue-indochine-palace",
+      "type": "lodging",
+      "name": "Indochine Palace",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.traveloka.com/vi-vn/hotel/vietnam/city/hue-10010311",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      }
+    },
+    {
+      "sourceRef": "manual:hue-khach-san-silk-path-grand-hue",
+      "type": "lodging",
+      "name": "Khách sạn Silk Path Grand Huế",
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.traveloka.com/vi-vn/hotel/vietnam/city/hue-10010311",
+        "updatedAt": "2026-12-13T08:33:00Z"
+      },
+      "price": {
+        "amountVnd": 2090000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-hue"
+        }
+      }
+    }
+  ]
+}

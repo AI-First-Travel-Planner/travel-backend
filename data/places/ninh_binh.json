@@ -1,0 +1,1458 @@
+{
+  "destination": "ninh_binh",
+  "bounds": {
+    "minLat": 19.8,
+    "minLng": 105.4,
+    "maxLat": 20.85,
+    "maxLng": 106.7
+  },
+  "places": [
+    {
+      "sourceRef": "osm:way/449263549",
+      "type": "attraction",
+      "name": "Chùa Bái Đính",
+      "coordinates": {
+        "lat": 20.27367,
+        "lng": 105.86439
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://mapcarta.com/W449263549"
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-vuon-quoc-gia-xuan-thuy",
+      "type": "attraction",
+      "name": "Vườn quốc gia Xuân Thủy",
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/ninh-binh/"
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-quan-the-danh-thang-trang-an",
+      "type": "attraction",
+      "name": "Quần thể danh thắng Tràng An",
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/ninh-binh/"
+      },
+      "price": {
+        "amountVnd": 300000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-chua-tam-chuc",
+      "type": "attraction",
+      "name": "Chùa Tam Chúc",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/ninh-binh/"
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-nha-tho-da-phat-diem",
+      "type": "attraction",
+      "name": "Nhà thờ đá Phát Diệm",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/ninh-binh/"
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-hang-mua",
+      "type": "attraction",
+      "name": "Hang Múa",
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/province/ninh-binh/"
+      },
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-co-do-hoa-lu",
+      "type": "attraction",
+      "name": "Cố đô Hoa Lư",
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/destination/hoa-lu-ancient-capital/"
+      },
+      "price": {
+        "amountVnd": 20000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/hoa-lu-ancient-capital/"
+        }
+      },
+      "visitDuration": {
+        "minutes": 105,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/hoa-lu-ancient-capital/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-thung-nang",
+      "type": "attraction",
+      "name": "Thung Nắng",
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://govietnam.travel/destination/thung-nang-boat-area/"
+      },
+      "price": {
+        "amountVnd": 20000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-tam-coc-bich-dong",
+      "type": "attraction",
+      "name": "Tam Cốc – Bích Động",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature",
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 250000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-dong-am-tien",
+      "type": "attraction",
+      "name": "Động Am Tiên",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature",
+        "culture_history"
+      ],
+      "price": {
+        "amountVnd": 100000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-dam-van-long",
+      "type": "attraction",
+      "name": "Đầm Vân Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "price": {
+        "amountVnd": 100000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-vuon-chim-thung-nham",
+      "type": "attraction",
+      "name": "Vườn chim Thung Nham",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "price": {
+        "amountVnd": 250000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-dong-thien-ha",
+      "type": "attraction",
+      "name": "Động Thiên Hà",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-thung-ui",
+      "type": "attraction",
+      "name": "Thung Ui",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-vuon-quoc-gia-cuc-phuong",
+      "type": "attraction",
+      "name": "Vườn quốc gia Cúc Phương",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "price": {
+        "amountVnd": 60000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-khu-du-lich-kenh-ga",
+      "type": "attraction",
+      "name": "Khu du lịch Kênh Gà",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "relaxation"
+      ],
+      "price": {
+        "amountVnd": 350000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-pho-co-hoa-lu",
+      "type": "attraction",
+      "name": "Phố cổ Hoa Lư",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "culture_history",
+        "shopping"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-lang-sinh-duoc",
+      "type": "attraction",
+      "name": "Làng Sinh Dược",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "culture_history",
+        "nature"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-co-so-bao-ton-gau-ninh-binh",
+      "type": "attraction",
+      "name": "Cơ sở bảo tồn gấu Ninh Bình",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-khu-sinh-thai-nui-ngam",
+      "type": "attraction",
+      "name": "Khu sinh thái Núi Ngăm",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "price": {
+        "amountVnd": 40000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-cong-vien-khung-long",
+      "type": "attraction",
+      "name": "Công viên Khủng Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "entertainment"
+      ],
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-den-truc-ngu-dong-thi-son",
+      "type": "attraction",
+      "name": "Đền Trúc – Ngũ Động Thi Sơn",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "culture_history",
+        "nature"
+      ],
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-cong-vien-nuoc-sun-world-ha-nam",
+      "type": "attraction",
+      "name": "Công viên nước Sun World Hà Nam",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "entertainment"
+      ],
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-san-golf-trang-an",
+      "type": "attraction",
+      "name": "Sân Golf Tràng An",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ],
+      "price": {
+        "amountVnd": 250000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-tuyen-hang-chua-hang-ghe-hang-but",
+      "type": "attraction",
+      "name": "Tuyến Hang Chùa – Hang Ghé – Hang Bụt",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "price": {
+        "amountVnd": 140000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ninhbinhtravelvietnam.com/bang-gia-ve-tham-quan-ninh-binh"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-de-chinh-thu",
+      "type": "dining",
+      "name": "Dê Chính Thư",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vietnammm.com/quan-an-ngon-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Dê tái chanh",
+        "Dê nướng",
+        "Dê cháy tỏi",
+        "Cơm cháy sốt dê"
+      ],
+      "price": {
+        "amountVnd": 200000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietnammm.com/quan-an-ngon-ninh-binh/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-thang-long",
+      "type": "dining",
+      "name": "Thăng Long",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vietnammm.com/quan-an-ngon-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Dê núi",
+        "Cơm cháy thịt dê",
+        "Dê cuộn mỡ chài",
+        "Xôi trứng kiến",
+        "Ốc núi"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-duc-de",
+      "type": "dining",
+      "name": "Đức Dê",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vietnammm.com/quan-an-ngon-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Dê hấp",
+        "Dê nướng",
+        "Lẩu dê",
+        "Nem dê",
+        "Cơm cháy",
+        "Rau rừng"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-de-nui-hoang-giang",
+      "type": "dining",
+      "name": "Dê núi Hoàng Giang",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vietnammm.com/quan-an-ngon-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Dê tái chanh",
+        "Dê hấp gừng",
+        "Cơm cháy"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-vua-de",
+      "type": "dining",
+      "name": "Vua Dê",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vietnammm.com/quan-an-ngon-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Dê núi"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-mien-luon-ba-phan",
+      "type": "dining",
+      "name": "Miến lươn Bà Phấn",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vietnammm.com/quan-an-ngon-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Miến lươn nước",
+        "Cháo lươn"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-bun-canh-rieu-co-hoa",
+      "type": "dining",
+      "name": "Bún canh riêu Cô Hoa",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vietnammm.com/quan-an-ngon-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bún canh riêu"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-family-restaurant-tam-coc",
+      "type": "dining",
+      "name": "Family Restaurant Tam Cốc",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vietnammm.com/quan-an-ngon-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bún chả quạt",
+        "Vịt nướng"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-van-bao-ngoc",
+      "type": "dining",
+      "name": "Vạn Bảo Ngọc",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vietnammm.com/quan-an-ngon-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Ốc núi",
+        "Xôi trứng kiến"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-vu-bao",
+      "type": "dining",
+      "name": "Vũ Bảo",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.dulichninhbinh.vn/cam-nang/nha-hang-quan-an-ngon-o-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Gỏi cá nhệch"
+      ],
+      "price": {
+        "amountVnd": 300000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.dulichninhbinh.vn/cam-nang/nha-hang-quan-an-ngon-o-ninh-binh/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-nha-hang-an-chay-bai-dinh",
+      "type": "dining",
+      "name": "Nhà hàng ăn chay Bái Đính",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.dulichninhbinh.vn/cam-nang/nha-hang-quan-an-ngon-o-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-banh-da-ca-ro-binh-minh",
+      "type": "dining",
+      "name": "Bánh đa cá rô Bình Minh",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.dulichninhbinh.vn/cam-nang/nha-hang-quan-an-ngon-o-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bánh đa cá rô"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-bun-cha-quat-tinh-mai",
+      "type": "dining",
+      "name": "Bún chả quạt Tình Mai",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.dulichninhbinh.vn/cam-nang/nha-hang-quan-an-ngon-o-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bún chả quạt"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-an-tam-coc-restaurant-coffee",
+      "type": "dining",
+      "name": "An Tam Coc Restaurant & Coffee",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bò xào rau muống",
+        "Bò xào măng",
+        "Bò xào sả ớt",
+        "Tôm sốt chua ngọt",
+        "Mực xào hành dứa"
+      ],
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-hoang-cuisine",
+      "type": "dining",
+      "name": "Hoang Cuisine",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Phở bò",
+        "Phở gà",
+        "Nem rán",
+        "Phở cuốn",
+        "Bún chả",
+        "Bánh xèo",
+        "Chả cá",
+        "Cơm rang bò dứa"
+      ],
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "12:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-father-cooking-restaurant",
+      "type": "dining",
+      "name": "Father Cooking Restaurant",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Lẩu nấm rau củ",
+        "Đậu phụ rán",
+        "Đậu phụ hấp",
+        "Đậu phụ sốt cà chua"
+      ],
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-ngon-vegan-restaurant",
+      "type": "dining",
+      "name": "NGON Vegan Restaurant",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-sri-rama-indian-restaurant",
+      "type": "dining",
+      "name": "Sri Rama Indian Restaurant",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-xa-ot-noodle-bar",
+      "type": "dining",
+      "name": "Xa Ot Noodle Bar",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+      },
+      "interestTags": [
+        "food"
+      ],
+      "dishes": [
+        "Bún chả",
+        "Trà tắc"
+      ],
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "11:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vn.bizlocations.info/blog/an-gi-o-tam-coc-ninh-binh/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-pho-kitchen-tam-coc",
+      "type": "dining",
+      "name": "Phở Kitchen Tam Cốc",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://dulich3d.com/an-uong/viet-nam/ninh-binh"
+      },
+      "interestTags": [
+        "food"
+      ]
+    },
+    {
+      "sourceRef": "manual:ninh_binh-khach-san-hoa-lu",
+      "type": "lodging",
+      "name": "Khách sạn Hoa Lư",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1025000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-khach-san-vissai",
+      "type": "lodging",
+      "name": "Khách sạn Vissai",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1125000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-hoang-son-peace",
+      "type": "lodging",
+      "name": "Hoàng Sơn Peace",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1050000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-khach-san-legend-ninh-binh",
+      "type": "lodging",
+      "name": "Khách sạn Legend Ninh Bình",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1491000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-the-reed-ninh-binh",
+      "type": "lodging",
+      "name": "The Reed Ninh Bình",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1428000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-lalita-boutique-ninh-binh",
+      "type": "lodging",
+      "name": "Lalita Boutique Ninh Bình",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1410000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-khach-san-elegance-ninh-binh",
+      "type": "lodging",
+      "name": "Khách sạn Elegance Ninh Bình",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 858000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-narci-resort-tam-coc",
+      "type": "lodging",
+      "name": "Narci Resort Tam Cốc",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 1045000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ninh_binh-emeralda-resort-tam-coc",
+      "type": "lodging",
+      "name": "Emeralda Resort Tam Cốc",
+      "source": {
+        "name": "nhập tay",
+        "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+      },
+      "interestTags": [],
+      "price": {
+        "amountVnd": 2106000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://eholiday.vn/khach-san-ninh-binh/?eh_adults=2&eh_children=0&eh_rooms=1"
+        }
+      }
+    }
+  ]
+}

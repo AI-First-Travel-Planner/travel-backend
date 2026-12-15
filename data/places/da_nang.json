@@ -338,7 +338,7 @@
     {
       "sourceRef": "osm:node/8474743417",
       "type": "attraction",
-      "name": "Bảo tàng Phật giáo",
+      "name": "Bảo tàng Phật giáo",
       "coordinates": {
         "lat": 15.9994308,
         "lng": 108.2545831
@@ -536,6 +536,7 @@
         "lng": 108.1821945
       },
       "interestTags": [
+        "nature",
         "entertainment"
       ],
       "source": {
@@ -645,6 +646,121 @@
         "source": {
           "name": "nhập tay",
           "url": "https://visitdanang.org/best-museums-in-da-nang/"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://danangfantasticity.com/en/kham-pha/nha-trung-bay-hoang-sa",
+          "updatedAt": "2026-12-13T08:57:15Z"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://danangfantasticity.com/en/kham-pha/nha-trung-bay-hoang-sa",
+          "updatedAt": "2026-12-13T08:57:15Z"
         }
       }
     },
@@ -799,12 +915,19 @@
           "name": "nhập tay",
           "url": "https://danangfantasticity.com/art-paradise-danang-nghe-thuat-danh-lua-thi-giac"
         }
+      },
+      "price": {
+        "amountVnd": 140000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/vn/vi/plan-book/travel/travel-guide/bao-tang-3d-art-in-paradise"
+        }
       }
     },
     {
       "sourceRef": "osm:node/14335313750",
       "type": "attraction",
-      "name": "Go Kart Đa Phước",
+      "name": "Go Kart Da Phuoc",
       "coordinates": {
         "lat": 16.0793567,
         "lng": 108.2064275
@@ -877,7 +1000,7 @@
     {
       "sourceRef": "osm:node/11176025737",
       "type": "attraction",
-      "name": "Làng bích họa Đà Nẵng",
+      "name": "Lang Bich hoa Da Nang",
       "coordinates": {
         "lat": 16.0607097,
         "lng": 108.2200254
@@ -991,7 +1114,7 @@
     {
       "sourceRef": "osm:node/11161070774",
       "type": "attraction",
-      "name": "Đuôi Cầu Rồng",
+      "name": "Dragon's Tail",
       "coordinates": {
         "lat": 16.06108,
         "lng": 108.2248167
@@ -1020,12 +1143,19 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://thanhphodanang.com/da-nang-mien-phi-di-dau/"
+        }
       }
     },
     {
       "sourceRef": "osm:node/11161070775",
       "type": "attraction",
-      "name": "Đầu Cầu Rồng",
+      "name": "Dragon's Head",
       "coordinates": {
         "lat": 16.0612476,
         "lng": 108.2296554
@@ -1042,7 +1172,7 @@
     {
       "sourceRef": "osm:node/12815941401",
       "type": "attraction",
-      "name": "Công viên Kỳ Quan Đà Nẵng",
+      "name": "7 wonders",
       "coordinates": {
         "lat": 16.0988101,
         "lng": 108.2244144
@@ -1060,7 +1190,7 @@
     {
       "sourceRef": "osm:node/5276547123",
       "type": "attraction",
-      "name": "Cầu Nguyễn Văn Trỗi",
+      "name": "Cau Nguyen Van Troi Bridge",
       "coordinates": {
         "lat": 16.0510888,
         "lng": 108.2292466
@@ -1284,18 +1414,34 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://luklak.vn/"
+      "providerUrl": "https://luklak.vn/",
+      "dishes": [
+        "Bún ốc làng Khương Thượng",
+        "Phở bò Hà Nội",
+        "Phở gà ta",
+        "Bánh cuốn Phủ Lý thịt nướng",
+        "Bánh mì sốt vang",
+        "Bún cá Hà Nội chả cá thái lát"
+      ],
+      "price": {
+        "amountVnd": 300000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://autoreserve.com/en/restaurants/vaks8714r6qTgjb3a2zj"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/12032859170",
       "type": "dining",
-      "name": "Xóm Mới Garden Đà Nẵng",
+      "name": "XÓM MỚI GARDEN ĐÀ NẴNG (씀모이가든 다낭)",
       "coordinates": {
         "lat": 16.0635146,
         "lng": 108.2232424
       },
       "interestTags": [
-        "food"
+        "food",
+        "relaxation"
       ],
       "source": {
         "name": "OpenStreetMap",
@@ -1309,7 +1455,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:00",
+                "open": "10:30",
                 "close": "22:00"
               }
             ]
@@ -1319,7 +1465,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:00",
+                "open": "10:30",
                 "close": "22:00"
               }
             ]
@@ -1329,7 +1475,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:00",
+                "open": "10:30",
                 "close": "22:00"
               }
             ]
@@ -1339,7 +1485,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:00",
+                "open": "10:30",
                 "close": "22:00"
               }
             ]
@@ -1349,7 +1495,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:00",
+                "open": "10:30",
                 "close": "22:00"
               }
             ]
@@ -1359,7 +1505,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:00",
+                "open": "10:30",
                 "close": "22:00"
               }
             ]
@@ -1369,27 +1515,29 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "10:00",
+                "open": "10:30",
                 "close": "22:00"
               }
             ]
           }
         ],
         "source": {
-          "name": "nhập tay",
-          "url": "https://xommoigarden.com/vi/da-nang",
-          "updatedAt": "2026-12-10T00:00:00Z"
+          "name": "OpenStreetMap",
+          "url": "https://download.geofabrik.de/asia/vietnam.html",
+          "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
       "providerUrl": "https://www.xommoigarden.com/",
-      "price": {
-        "amountVnd": 150000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://xommoigarden.com/vi/da-nang",
-          "updatedAt": "2026-12-10T00:00:00Z"
-        }
-      }
+      "dishes": [
+        "Nem nướng",
+        "Bún chả đặc biệt",
+        "Bánh xèo tôm thịt",
+        "Bánh xèo hải sản",
+        "Bánh xèo chay",
+        "Chả giò tôm thịt",
+        "Cơm chiên trái dừa tôm trứng",
+        "Rau muống xào tỏi"
+      ]
     },
     {
       "sourceRef": "osm:node/14203033401",
@@ -1583,7 +1731,16 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://cardipizzeria.com/"
+      "providerUrl": "https://cardipizzeria.com/",
+      "dishes": [
+        "Pizza Diavola",
+        "Pizza Nấm Truffle",
+        "Pizza Cá Cơm Ý",
+        "Pizza Cá Hồi Tươi",
+        "Pizza Gối Cổ Điển",
+        "Pizza Xúc Xích Ý",
+        "Pizza Xúc Xích Tươi và Sốt Rau Chân Vịt"
+      ]
     },
     {
       "sourceRef": "osm:node/11951128766",
@@ -1777,7 +1934,22 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.highlandscoffee.com.vn/"
+      "providerUrl": "https://www.highlandscoffee.com.vn/",
+      "dishes": [
+        "Phin Sữa Đá",
+        "Trà Sen Vàng (Củ Năng)",
+        "Freeze Trà Xanh",
+        "Phindi Hạnh Nhân",
+        "Trà Thanh Đào",
+        "Freeze Sô-Cô-La"
+      ],
+      "price": {
+        "amountVnd": 45667,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://order.highlandscoffee.com.vn/best-seller"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/11276780187",
@@ -2068,7 +2240,13 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://thucduongbaoan.com.vn/"
+      "providerUrl": "https://thucduongbaoan.com.vn/",
+      "dishes": [
+        "Súp mì thì là",
+        "Súp mì chua",
+        "Phở chay",
+        "Mì Quảng chay"
+      ]
     },
     {
       "sourceRef": "osm:node/5026609321",
@@ -2358,7 +2536,28 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://danasol-dn.com/"
+      "providerUrl": "https://danasol-dn.com/",
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://restaurantguru.com/Je-maime-cafe-and-eatery-Da-Nang"
+        }
+      },
+      "dishes": [
+        "Classic Eggs Benedict",
+        "Pulled Beef Eggs Benedict",
+        "Smoked Salmon Eggs Benedict",
+        "Danasol Full Breakfast",
+        "Omelette del Sol",
+        "Danasol Shakshuka",
+        "Croissant Sandwich",
+        "Croissant del Mar",
+        "Bacon & Cheese Bagel",
+        "Smoked Salmon Bagel",
+        "Grilled Chicken Pita",
+        "Nourishing Falafel Plate"
+      ]
     },
     {
       "sourceRef": "osm:node/10768346405",
@@ -2644,7 +2843,12 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://thepizzacompany.vn/"
+      "providerUrl": "https://thepizzacompany.vn/",
+      "dishes": [
+        "Pizza Tôm Cocktail",
+        "Pizza Thịt Xông Khói Đặc Biệt",
+        "Pizza Gà Nướng Dứa"
+      ]
     },
     {
       "sourceRef": "osm:node/5699726168",
@@ -2741,12 +2945,19 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://kfcvietnam.com.vn"
+      "providerUrl": "https://kfcvietnam.com.vn",
+      "dishes": [
+        "Salad xốt mè rang",
+        "Salad gà viên",
+        "Khoai tây chiên",
+        "Khoai tây nghiền",
+        "Súp rong biển"
+      ]
     },
     {
       "sourceRef": "osm:node/5541654969",
       "type": "dining",
-      "name": "Maison du Café",
+      "name": "Maison du Café",
       "coordinates": {
         "lat": 16.067526,
         "lng": 108.245011
@@ -3157,7 +3368,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://g8luxury.com/"
+      "providerUrl": "https://g8luxury.com/",
+      "price": {
+        "amountVnd": 286596,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.expedia.com.vn/Da-Nang-Khach-San-GIC-LAND-LUXURY-HOTEL-AND-SPA.h39032150.Thong-tin-khach-san?equalTargetTab=tab-4"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/2985700733",
@@ -3173,7 +3391,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.sanouvadanang.com"
+      "providerUrl": "https://www.sanouvadanang.com",
+      "price": {
+        "amountVnd": 2908499,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://viethotels.com/st_hotel/sanouva-da-nang-hotel-daily-afternoon-tea-inclusive-1077611/"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/316236720",
@@ -3237,7 +3462,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://avorahotel.vn"
+      "providerUrl": "https://avorahotel.vn",
+      "price": {
+        "amountVnd": 879629,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.expedia.com.vn/Da-Nang-Khach-San-Avora-Hotel.h17804096.Thong-tin-khach-san?rfrr=HOT.HIS.question.link.click"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/2987527833",
@@ -3253,7 +3485,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://brillianthotel.vn"
+      "providerUrl": "https://brillianthotel.vn",
+      "price": {
+        "amountVnd": 1305228,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://triphunter.vn/places/da-nang/items/brilliant-hotel"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/404714309",
@@ -3735,6 +3974,13 @@
           "url": "https://welcome.vn/destinations/central-vietnam/da-nang/my-khe-beach?lang=en_us",
           "updatedAt": "2026-12-12T00:00:00Z"
         }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://heritagevietnamairlines.com/dia-diem-du-lich-noi-tieng-da-nang-phan-1/"
+        }
       }
     },
     {
@@ -3760,6 +4006,91 @@
           "name": "nhập tay",
           "url": "https://vnguide.vn/entertainment/non-nuoc-beach-2014928",
           "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/ca/vi/plan-book/travel/travel-guide/dia-diem-check-in-da-nang"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/ca/vi/plan-book/travel/travel-guide/dia-diem-check-in-da-nang"
         }
       }
     }
