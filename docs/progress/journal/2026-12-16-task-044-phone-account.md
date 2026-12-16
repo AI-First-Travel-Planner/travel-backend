@@ -5,6 +5,7 @@
 - Ghi nhận: Bình chốt 16/12/2026 lối số điện thoại + mật khẩu, OTP chỉ lúc đăng ký và quên mật khẩu (ADR-E06 sửa 16/12/2026, `account-api.md` v1.0, PR travel-spec #73, #74), rồi bảo "bắt đầu code". Phiếu: `TASK-044` (PR travel-spec #75).
 - Ba điểm Backend đề xuất trong phiếu (§11), chờ Sang duyệt ở PR #75: tài khoản số từ chối token `password`/`google.com` (FR-T044-3); khoá HMAC `PHONE_SIGN_IN_HMAC_KEY`; Firebase tự khoá ⇒ `429`, `Retry-After: 900`.
 - Sửa expected của một test cũ theo spec mới: `FirebaseIdentityProviderMappingTest` bỏ ca `custom` bị từ chối (TASK-002), vì `account-api.md` v1.0 §1.1 nhận `custom` cho tài khoản số. Nêu trong PR để Sang xác nhận.
+- Ghi nhận: Bình chốt 16/12/2026 ("oke") sửa expected trên theo contract v1.0 §1.1 → giữ thay đổi, treo hard rule #3 theo `00-authority` §A; Sang xác nhận khi duyệt PR.
 
 ## Việc đã làm
 
