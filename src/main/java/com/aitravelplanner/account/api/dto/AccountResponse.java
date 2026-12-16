@@ -9,20 +9,20 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * {@code Account} của {@code account-api.md} v1.0 §3.1. {@code contactEmail}, {@code contactEmailVerification} luôn
- * {@code null} tới TASK-045. Field null vẫn có trong JSON.
+ * {@code Account} của {@code account-api.md} v1.0 §3.1. Field null vẫn có trong JSON.
  */
 @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
 public record AccountResponse(UUID id, String email, String phoneNumber, List<SignInMethod> signInMethods,
                               EmailVerification emailVerification, ConsentView consent, String contactEmail,
-                              String contactEmailVerification, Instant createdAt) {
+                              EmailVerification contactEmailVerification, Instant createdAt) {
 
     public record ConsentView(String termsVersion, Instant acceptedAt) {
     }
 
     public static AccountResponse from(AccountSnapshot a) {
         return new AccountResponse(a.id(), a.email(), a.phoneNumber(), a.signInMethods(), a.emailVerification(),
-                new ConsentView(a.termsVersion(), a.acceptedAt()), null, null, a.createdAt());
+                new ConsentView(a.termsVersion(), a.acceptedAt()), a.contactEmail(), a.contactEmailVerification(),
+                a.createdAt());
     }
 
     @Override
