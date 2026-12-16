@@ -159,7 +159,8 @@ public class FirebaseIdentityProvider implements IdentityProvider {
         if (method != SignInMethod.PHONE_PASSWORD && (email == null || email.isBlank())) {
             throw new IdentityVerificationException(Reason.INVALID);
         }
-        if (otp && phone == null) {
+        // Token phone, custom đều phải mang số: custom token phát cho việc khác không thành tài khoản số
+        if (method == SignInMethod.PHONE_PASSWORD && phone == null) {
             throw new IdentityVerificationException(Reason.INVALID);
         }
         return new VerifiedIdentity(uid, email, emailVerified, method, phone, otp, issuedAtOf(claims));
