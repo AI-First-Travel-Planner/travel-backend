@@ -6,6 +6,7 @@
 - Ba điểm Backend đề xuất trong phiếu (§11), chờ Sang duyệt ở PR #75: tài khoản số từ chối token `password`/`google.com` (FR-T044-3); khoá HMAC `PHONE_SIGN_IN_HMAC_KEY`; Firebase tự khoá ⇒ `429`, `Retry-After: 900`.
 - Sửa expected của một test cũ theo spec mới: `FirebaseIdentityProviderMappingTest` bỏ ca `custom` bị từ chối (TASK-002), vì `account-api.md` v1.0 §1.1 nhận `custom` cho tài khoản số. Nêu trong PR để Sang xác nhận.
 - Ghi nhận: Bình chốt 16/12/2026 ("oke") sửa expected trên theo contract v1.0 §1.1 → giữ thay đổi, treo hard rule #3 theo `00-authority` §A; Sang xác nhận khi duyệt PR.
+- Ghi nhận: Bình chốt 16/12/2026 (thẻ quyết định "Đồng ý thêm") token `custom` thiếu `phone_number` bị từ chối `401 AUTH_TOKEN_INVALID`, để custom token phát cho việc khác không thành tài khoản số; khớp `account-api` v1.0 §1.1. Test `signInProvider_custom_withoutPhoneNumber_isRejectedAsInvalid`.
 
 ## Việc đã làm
 
