@@ -20,8 +20,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/445345255"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -97,19 +96,12 @@
           "name": "nhập tay",
           "url": "https://banqldtdthanoi.vn/lien-he/lien-he-danh-thang/"
         }
-      },
-      "visitDuration": {
-        "minutes": 120,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://myhanoi.vn/vi/toanha48hangngan"
-        }
       }
     },
     {
       "sourceRef": "osm:node/6605457432",
       "type": "attraction",
-      "name": "В.И. Ленину",
+      "name": "Tượng đài V.I. Lênin",
       "coordinates": {
         "lat": 21.031696,
         "lng": 105.839388
@@ -119,8 +111,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/6605457432"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -136,101 +127,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/relation/16640104"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "18:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "18:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "18:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "18:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "18:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "18:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "18:00"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://myhanoi.vn/vi/denbakieu"
-        }
-      },
-      "visitDuration": {
-        "minutes": 120,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://myhanoi.vn/vi/denbakieu",
-          "updatedAt": "2026-12-13T08:57:15Z"
-        }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://myhanoi.vn/vi/denbakieu"
-        }
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -246,8 +143,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/relation/19179452"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "visitDuration": {
         "minutes": 30,
@@ -271,8 +167,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/relation/21843768"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "visitDuration": {
         "minutes": 30,
@@ -297,8 +192,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/9566542"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "visitDuration": {
         "minutes": 30,
@@ -322,8 +216,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/28912942"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "visitDuration": {
         "minutes": 30,
@@ -348,8 +241,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/28945667"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -426,8 +318,7 @@
         ],
         "source": {
           "name": "OpenStreetMap",
-          "updatedAt": "2026-12-01T20:58:13Z",
-          "url": "https://www.openstreetmap.org/way/28945667"
+          "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
       "providerUrl": "https://hanoizoo.com/",
@@ -437,13 +328,6 @@
           "name": "nhập tay",
           "url": "https://www.holidify.com/places/hanoi/thu-le-park-sightseeing-121970.html",
           "updatedAt": "2026-12-07T00:00:00Z"
-        }
-      },
-      "price": {
-        "amountVnd": 50000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://mia.vn/cam-nang-du-lich/cuoi-tuan-den-cong-vien-thu-le-tim-ve-ky-uc-tuoi-tho-2792"
         }
       }
     },
@@ -460,8 +344,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/37625751"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -528,15 +411,7 @@
         ],
         "source": {
           "name": "OpenStreetMap",
-          "updatedAt": "2026-12-01T20:58:13Z",
-          "url": "https://www.openstreetmap.org/way/37625751"
-        }
-      },
-      "visitDuration": {
-        "minutes": 90,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://govietnam.travel/destination/ho-chi-minh-mausoleum-complex-mausoleum-presidential-palace-stilt-house-one-pillar-pagoda/"
+          "updatedAt": "2026-12-01T20:58:13Z"
         }
       }
     },
@@ -553,8 +428,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/37629143"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -621,8 +495,7 @@
         ],
         "source": {
           "name": "OpenStreetMap",
-          "updatedAt": "2026-12-01T20:58:13Z",
-          "url": "https://www.openstreetmap.org/way/37629143"
+          "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
       "providerUrl": "https://baotanghochiminh.vn/",
@@ -638,7 +511,7 @@
     {
       "sourceRef": "osm:way/37629570",
       "type": "attraction",
-      "name": "Phủ Chủ Tịch",
+      "name": "Phủ Chủ tịch",
       "coordinates": {
         "lat": 21.039302,
         "lng": 105.834441
@@ -648,21 +521,13 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/37629570"
-      },
-      "visitDuration": {
-        "minutes": 120,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://myhanoi.vn/vi/phuchutich"
-        }
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
       "sourceRef": "osm:way/37933050",
       "type": "attraction",
-      "name": "Nhà hát Lớn",
+      "name": "Nhà hát Lớn Hà Nội",
       "coordinates": {
         "lat": 21.024192,
         "lng": 105.857825
@@ -672,15 +537,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/37933050"
-      },
-      "visitDuration": {
-        "minutes": 120,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://myhanoi.vn/vi/nhahatlonhanoi"
-        }
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -696,8 +553,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/340128580"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -807,8 +663,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/339936730"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -913,8 +768,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/1582902152"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -986,8 +840,7 @@
         ],
         "source": {
           "name": "OpenStreetMap",
-          "updatedAt": "2026-12-01T20:58:13Z",
-          "url": "https://www.openstreetmap.org/way/1582902152"
+          "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
       "visitDuration": {
@@ -1020,8 +873,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/220302249"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "visitDuration": {
         "minutes": 45,
@@ -1053,8 +905,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/704147278"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -1166,8 +1017,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/178995262"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -1276,8 +1126,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/704134588"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "visitDuration": {
         "minutes": 30,
@@ -1309,8 +1158,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/37933256"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -1436,108 +1284,11 @@
         "lng": 105.830565
       },
       "interestTags": [
-        "food",
-        "photography"
+        "food"
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/8939472327"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "06:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "06:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "06:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "06:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "06:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "06:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "06:00",
-                "close": "23:00"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://vietcetera.com/amp/vn/5-quan-ca-phe-ben-ho-tay"
-        }
-      },
-      "dishes": [
-        "Nước ép dưa hấu",
-        "Cà phê cốt dừa",
-        "Nước ép cam",
-        "Nước ép dâu",
-        "Nước ép chanh dây",
-        "Espresso",
-        "Americano"
-      ],
-      "providerUrl": "https://www.facebook.com/tayta.hanoi/",
-      "price": {
-        "amountVnd": 52500,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://vietcetera.com/amp/vn/5-quan-ca-phe-ben-ho-tay"
-        }
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -1553,31 +1304,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/11521920518"
-      },
-      "dishes": [
-        "Cà phê đen",
-        "Cà phê sữa",
-        "Bạc xỉu",
-        "Cà phê cốt dừa",
-        "Espresso",
-        "Americano",
-        "Cappuccino",
-        "Latte",
-        "Mocha",
-        "Trà hoa quả nhiệt đới",
-        "Trà vải AHA",
-        "Trà sen AHA",
-        "Cà phê kem AHA"
-      ],
-      "providerUrl": "https://ahacafe.vn/",
-      "price": {
-        "amountVnd": 42889,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://menu.ahacafe.vn/"
-        }
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -1593,8 +1320,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/10114776452"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -1671,8 +1397,7 @@
         ],
         "source": {
           "name": "OpenStreetMap",
-          "updatedAt": "2026-12-01T20:58:13Z",
-          "url": "https://www.openstreetmap.org/node/10114776452"
+          "updatedAt": "2026-12-01T20:58:13Z"
         }
       }
     },
@@ -1689,8 +1414,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/2399239576"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -1706,8 +1430,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/11883463169"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -1774,8 +1497,7 @@
         ],
         "source": {
           "name": "OpenStreetMap",
-          "updatedAt": "2026-12-01T20:58:13Z",
-          "url": "https://www.openstreetmap.org/node/11883463169"
+          "updatedAt": "2026-12-01T20:58:13Z"
         }
       }
     },
@@ -1792,8 +1514,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/11254919076"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -1809,24 +1530,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/13884420696"
-      },
-      "dishes": [
-        "Phin Sữa Đá",
-        "Trà Sen Vàng (Củ Năng)",
-        "Freeze Trà Xanh",
-        "Phindi Hạnh Nhân",
-        "Trà Thanh Đào",
-        "Freeze Sô-Cô-La"
-      ],
-      "providerUrl": "https://order.highlandscoffee.com.vn/",
-      "price": {
-        "amountVnd": 45667,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://order.highlandscoffee.com.vn/best-seller"
-        }
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -1842,8 +1546,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/11649543053"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -1859,8 +1562,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/6142520285"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -1876,8 +1578,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/11591740420"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -1982,34 +1683,15 @@
         ],
         "source": {
           "name": "OpenStreetMap",
-          "updatedAt": "2026-12-01T20:58:13Z",
-          "url": "https://www.openstreetmap.org/node/11591740420"
+          "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
       "providerUrl": "https://sushila.vn/",
       "dishes": [
         "Sashimi cá hồi",
         "Súp miso",
-        "Cơm cá hồi ngâm tương",
-        "Cơm lươn Nhật nướng",
-        "Cơm gà teriyaki",
-        "Mỳ udon xào bò",
-        "Bánh takoyaki",
-        "Salad healthy cá hồi nướng",
-        "Sashimi cá ngừ",
-        "Cuộn rồng đen",
-        "Cuộn Rainbow",
-        "Cuộn cá hồi phô mai",
-        "Set sushi siêu ngon rẻ 1",
-        "Set sushi siêu ngon rẻ 2"
-      ],
-      "price": {
-        "amountVnd": 161857,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://sushila.vn/menu"
-        }
-      }
+        "Cơm cá hồi ngâm tương"
+      ]
     },
     {
       "sourceRef": "osm:way/1331658942",
@@ -2024,14 +1706,13 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/1331658942"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
       "sourceRef": "osm:node/995391083",
       "type": "dining",
-      "name": "Cà Phê Cosa Nostra",
+      "name": "Cà phê Cosa Nostra",
       "coordinates": {
         "lat": 21.025509,
         "lng": 105.857987
@@ -2041,8 +1722,7 @@
       ],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/995391083"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "openingHours": {
         "weekly": [
@@ -2119,8 +1799,7 @@
         ],
         "source": {
           "name": "OpenStreetMap",
-          "updatedAt": "2026-12-01T20:58:13Z",
-          "url": "https://www.openstreetmap.org/node/995391083"
+          "updatedAt": "2026-12-01T20:58:13Z"
         }
       }
     },
@@ -2135,8 +1814,7 @@
       "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/13536421742"
+        "updatedAt": "2026-12-01T20:58:13Z"
       },
       "providerUrl": "https://dluxhotel.com/"
     },
@@ -2151,8 +1829,7 @@
       "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/5713788598"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -2166,14 +1843,13 @@
       "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/11564316621"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
       "sourceRef": "osm:node/708488386",
       "type": "lodging",
-      "name": "Khách Sạn Hanoi Youth",
+      "name": "Khách sạn Hanoi Youth",
       "coordinates": {
         "lat": 21.033115,
         "lng": 105.850488
@@ -2181,8 +1857,7 @@
       "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/708488386"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -2196,8 +1871,7 @@
       "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/way/1238050541"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -2211,8 +1885,7 @@
       "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
-        "updatedAt": "2026-12-01T20:58:13Z",
-        "url": "https://www.openstreetmap.org/node/7216005385"
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     },
     {
@@ -2319,7 +1992,6 @@
           "updatedAt": "2026-12-12T00:00:00Z"
         }
       },
-      "providerUrl": "https://vanmieu.gov.vn/vi/visitor-information",
       "price": {
         "amountVnd": 70000,
         "source": {
@@ -2327,7 +1999,8 @@
           "url": "https://vanmieu.gov.vn/vi/visitor-information",
           "updatedAt": "2026-12-12T00:00:00Z"
         }
-      }
+      },
+      "providerUrl": "https://vanmieu.gov.vn/vi/visitor-information"
     },
     {
       "sourceRef": "osm:relation/198437",
@@ -2432,13 +2105,6 @@
           "url": "https://www.vietnamtourism.com/en/hoan-kiem-lake-in-hanoi-what-to-see-the-walking-street-and-the-best-time-to-go",
           "updatedAt": "2026-12-12T00:00:00Z"
         }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://myhanoi.vn/vi/hoguom"
-        }
       }
     },
     {
@@ -2464,1168 +2130,6 @@
           "name": "nhập tay",
           "url": "https://vietpin.com/hanoi/column/en/hanoi-running-walking",
           "updatedAt": "2026-12-12T00:00:00Z"
-        }
-      }
-    },
-    {
-      "sourceRef": "osm:way/1582902098",
-      "type": "attraction",
-      "name": "Bảo tàng Mỹ thuật Việt Nam",
-      "coordinates": {
-        "lat": 21.03067,
-        "lng": 105.83703
-      },
-      "interestTags": [
-        "culture_history"
-      ],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://mapcarta.com/W1582902098"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "17:30"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/entertainment/article/hanoi-fine-arts-museum"
-        }
-      },
-      "providerUrl": "https://vnfam.vn/",
-      "price": {
-        "amountVnd": 40000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/entertainment/article/hanoi-fine-arts-museum"
-        }
-      },
-      "visitDuration": {
-        "minutes": 120,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://myhanoi.vn/vi/baotangmythuatvi"
-        }
-      }
-    },
-    {
-      "sourceRef": "osm:way/207178320",
-      "type": "attraction",
-      "name": "Đền Quán Thánh",
-      "coordinates": {
-        "lat": 21.04303,
-        "lng": 105.83659
-      },
-      "interestTags": [
-        "culture_history"
-      ],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://mapcarta.com/W207178320"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:00"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/hanoi-heritage/quan-thanh-temple-discovering-a-place-that-preserves-the-soul-of-thang-long"
-        }
-      },
-      "price": {
-        "amountVnd": 10000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/hanoi-heritage/quan-thanh-temple-discovering-a-place-that-preserves-the-soul-of-thang-long"
-        }
-      },
-      "visitDuration": {
-        "minutes": 120,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://myhanoi.vn/vi/denquanthanh"
-        }
-      }
-    },
-    {
-      "sourceRef": "manual:ha_noi-pho-thin-13-lo-duc",
-      "type": "dining",
-      "name": "Phở Thìn – 13 Lò Đúc",
-      "interestTags": [
-        "food"
-      ],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://hanoigo.hanoi.gov.vn/en/restaurant/pho-thin-lo-duc-hai-ba-trung"
-      },
-      "dishes": [
-        "Phở bò tái lăn",
-        "Quẩy",
-        "Trứng"
-      ],
-      "coordinates": {
-        "lat": 21.0187,
-        "lng": 105.8579
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "05:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "05:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "05:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "05:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "05:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "05:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "05:00",
-                "close": "22:00"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://dantri.com.vn/du-lich/bat-pho-thin-o-ha-noi-100000-dong-khach-than-dat-nhung-quan-van-dong-20261208115718377.htm"
-        }
-      }
-    },
-    {
-      "sourceRef": "manual:ha_noi-bun-cha-ta",
-      "type": "dining",
-      "name": "Bún Chả Ta – 21 Nguyễn Hữu Huân",
-      "interestTags": [
-        "food"
-      ],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://hanoigo.hanoi.gov.vn/en/restaurant/bun-cha-ta-nguyen-huu-huan-street"
-      },
-      "dishes": [
-        "Bún chả",
-        "Nem cua biển",
-        "Nem gà",
-        "Bún đậu sốt cà chua",
-        "Nem chay"
-      ],
-      "providerUrl": "https://www.bunchata.com/",
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "22:00"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hanoigo.hanoi.gov.vn/restaurant/bun-cha-ta-nguyen-huu-huan-street"
-        }
-      },
-      "coordinates": {
-        "lat": 21.03436,
-        "lng": 105.85439
-      },
-      "price": {
-        "amountVnd": 90000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hanoigo.hanoi.gov.vn/restaurant/bun-cha-ta-nguyen-huu-huan-street"
-        }
-      }
-    },
-    {
-      "sourceRef": "manual:ha_noi-co-vietnamese-restaurant",
-      "type": "dining",
-      "name": "Cọ Vietnamese Restaurant – 21 Hàng Cân",
-      "interestTags": [
-        "food"
-      ],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://hanoigo.hanoi.gov.vn/en/restaurant/co-vietnamese-restaurant"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:00",
-                "close": "23:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:00",
-                "close": "23:00"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hanoigo.hanoi.gov.vn/en/restaurant/co-vietnamese-restaurant"
-        }
-      },
-      "providerUrl": "https://covietnameserestaurant.com/",
-      "dishes": [
-        "Phở bò",
-        "Phở gà",
-        "Bún chả",
-        "Bánh xèo",
-        "Nem rán hải sản",
-        "Nem rán chay",
-        "Cà phê trứng",
-        "Nước dừa tươi"
-      ]
-    },
-    {
-      "sourceRef": "manual:ha_noi-banh-mi-25",
-      "type": "dining",
-      "name": "Bánh Mì 25 – 25 Hàng Cá",
-      "interestTags": [
-        "food"
-      ],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://hanoigo.hanoi.gov.vn/restaurant/banh-mi-25-hoan-kiem"
-      },
-      "dishes": [
-        "Bánh mì thịt nướng",
-        "Bánh mì patê",
-        "Bánh mì xúc xích",
-        "Bánh mì chay"
-      ],
-      "providerUrl": "https://banhmi25.net/",
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "21:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "21:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "21:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "21:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "21:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "21:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "21:00"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://tablejourney.com/vietnam/hanoi/bakeries/banh-mi-25/"
-        }
-      },
-      "price": {
-        "amountVnd": 35000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hanoigo.hanoi.gov.vn/restaurant/banh-mi-25-hoan-kiem"
-        }
-      }
-    },
-    {
-      "sourceRef": "manual:ha_noi-tuyet-bun-cha-34",
-      "type": "dining",
-      "name": "Tuyết Bún Chả – 34 Hàng Than",
-      "interestTags": [
-        "food"
-      ],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://hanoigo.hanoi.gov.vn/restaurant/tuyet-bun-cha-34"
-      },
-      "dishes": [
-        "Bún chả",
-        "Nem rán"
-      ],
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:30"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hanoigo.hanoi.gov.vn/restaurant/tuyet-bun-cha-34"
-        }
-      },
-      "price": {
-        "amountVnd": 65000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hanoigo.hanoi.gov.vn/restaurant/tuyet-bun-cha-34"
-        }
-      }
-    },
-    {
-      "sourceRef": "manual:ha_noi-banh-cuon-thanh-van",
-      "type": "dining",
-      "name": "Bánh cuốn Thanh Vân – 14 Hàng Gà",
-      "interestTags": [
-        "food"
-      ],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://hanoigo.hanoi.gov.vn/en/restaurant/banh-cuon-gia-truyen-thanh-van-hang-ga-street"
-      },
-      "dishes": [
-        "Bánh cuốn nhân thịt",
-        "Bánh cuốn nhân tôm",
-        "Bánh cuốn nhân gà",
-        "Bún thang"
-      ],
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "13:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "13:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "13:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "13:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "13:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "13:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:00",
-                "close": "13:30"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hanoigo.hanoi.gov.vn/restaurant/banh-cuon-gia-truyen-thanh-van-hang-ga-street"
-        }
-      },
-      "price": {
-        "amountVnd": 55000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hanoigo.hanoi.gov.vn/restaurant/banh-cuon-gia-truyen-thanh-van-hang-ga-street"
-        }
-      }
-    },
-    {
-      "sourceRef": "manual:ha_noi-pizza-4ps-trang-tien",
-      "type": "dining",
-      "name": "Pizza 4P’s – 43 Tràng Tiền",
-      "interestTags": [
-        "food"
-      ],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://visithanoi.hanoi.gov.vn/kham-pha/dia-diem/pizza-4ps-trang-tien"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/kham-pha/dia-diem/pizza-4ps-trang-tien"
-        }
-      },
-      "providerUrl": "https://pizza4ps.com/vn/location/922",
-      "dishes": [
-        "Pizza nướng lò củi",
-        "Pizza 4 loại phô mai nhà làm",
-        "Pizza cá hồi xốt kem miso",
-        "Pizza tôm và xốt mayonnaise",
-        "Pizza Margherita",
-        "Mì Ý cua với xốt kem cà chua và phô mai Ricotta",
-        "Mì Ý nghêu và xốt quế tây",
-        "Mì Fettuccine nhà làm kèm xốt kem cá hồi"
-      ],
-      "price": {
-        "amountVnd": 375000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/kham-pha/dia-diem/pizza-4ps-trang-tien"
-        }
-      }
-    },
-    {
-      "sourceRef": "manual:ha_noi-bun-cha-huong-lien",
-      "type": "dining",
-      "name": "Bún chả Hương Liên – 24 Lê Văn Hưu",
-      "interestTags": [
-        "food"
-      ],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://visithanoi.hanoi.gov.vn/kham-pha/dia-diem/bun-cha-huong-lien"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "10:30",
-                "close": "14:30"
-              },
-              {
-                "open": "17:30",
-                "close": "22:00"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/kham-pha/dia-diem/bun-cha-huong-lien"
-        }
-      },
-      "dishes": [
-        "Bún chả",
-        "Nem cua"
-      ],
-      "price": {
-        "amountVnd": 120000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/kham-pha/dia-diem/bun-cha-huong-lien"
-        }
-      }
-    },
-    {
-      "sourceRef": "manual:ha_noi-1a-tang-bat-ho",
-      "type": "lodging",
-      "name": "Khách sạn 1A Tăng Bạt Hổ",
-      "coordinates": {
-        "lat": 21.0169,
-        "lng": 105.8576
-      },
-      "interestTags": [],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://visithanoi.hanoi.gov.vn/hanoi-accommodation/article/khach-san-1a-tang-bat-ho-hai-ba-trung"
-      },
-      "price": {
-        "amountVnd": 500000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/hanoi-accommodation/budget-places"
-        }
-      }
-    },
-    {
-      "sourceRef": "manual:ha_noi-la-palm-hotel",
-      "type": "lodging",
-      "name": "La Palm Hotel – 45 Hàng Bồ",
-      "coordinates": {
-        "lat": 21.0339,
-        "lng": 105.8494
-      },
-      "interestTags": [],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://visithanoi.hanoi.gov.vn/hanoi-accommodation/article/la-palm-hotel-phuong-hoan-kiem"
-      },
-      "price": {
-        "amountVnd": 800000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/hanoi-accommodation/budget-places"
-        }
-      }
-    },
-    {
-      "sourceRef": "manual:ha_noi-vietnam-trade-union-hotel",
-      "type": "lodging",
-      "name": "Khách sạn Công đoàn Việt Nam – 14 Trần Bình Trọng",
-      "coordinates": {
-        "lat": 21.0207,
-        "lng": 105.8446
-      },
-      "interestTags": [],
-      "source": {
-        "name": "nhập tay",
-        "url": "https://visithanoi.hanoi.gov.vn/hanoi-accommodation/article/cong-ty-tnhh-mot-thanh-vien-du-lich-cong-doan-viet-nam"
-      },
-      "price": {
-        "amountVnd": 950000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visithanoi.hanoi.gov.vn/hanoi-accommodation/budget-places"
         }
       }
     }

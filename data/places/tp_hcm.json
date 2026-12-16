@@ -318,7 +318,7 @@
     {
       "sourceRef": "osm:node/4110078089",
       "type": "attraction",
-      "name": "Bảo Tàng FITO",
+      "name": "Bảo tàng FITO",
       "coordinates": {
         "lat": 10.7762825,
         "lng": 106.6719677
@@ -614,13 +614,6 @@
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/cho-ben-thanh"
         }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/cho-ben-thanh"
-        }
       }
     },
     {
@@ -724,19 +717,12 @@
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/buu-dien-thanh-pho"
         }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/buu-dien-thanh-pho"
-        }
       }
     },
     {
       "sourceRef": "osm:node/13336584701",
       "type": "attraction",
-      "name": "Quang San Art Museum",
+      "name": "Bảo tàng Nghệ thuật Quang San",
       "coordinates": {
         "lat": 10.8180655,
         "lng": 106.7300732
@@ -824,14 +810,6 @@
         }
       },
       "providerUrl": "https://quangsanartmuseum.com.vn/",
-      "visitDuration": {
-        "minutes": 120,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/bao-tang-nghe-thuat-quang-san",
-          "updatedAt": "2026-12-13T08:57:15Z"
-        }
-      },
       "price": {
         "amountVnd": 200000,
         "source": {
@@ -974,15 +952,7 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://saigonconcert.com/",
-      "visitDuration": {
-        "minutes": 90,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/nha-hat-lon-thanh-pho",
-          "updatedAt": "2026-12-13T08:57:15Z"
-        }
-      }
+      "providerUrl": "https://saigonconcert.com/"
     },
     {
       "sourceRef": "osm:way/377308558",
@@ -1007,27 +977,22 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "09:00",
                 "close": "18:00"
               }
             ]
           },
           {
             "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "18:00"
-              }
-            ]
+            "isClosed": true,
+            "periods": []
           },
           {
             "dayOfWeek": 3,
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "09:00",
                 "close": "18:00"
               }
             ]
@@ -1037,7 +1002,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "09:00",
                 "close": "18:00"
               }
             ]
@@ -1047,7 +1012,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "09:00",
                 "close": "18:00"
               }
             ]
@@ -1057,7 +1022,7 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "09:00",
                 "close": "18:00"
               }
             ]
@@ -1067,27 +1032,19 @@
             "isClosed": false,
             "periods": [
               {
-                "open": "08:00",
+                "open": "08:30",
                 "close": "18:00"
               }
             ]
           }
         ],
         "source": {
-          "name": "OpenStreetMap",
-          "url": "https://download.geofabrik.de/asia/vietnam.html",
-          "updatedAt": "2026-12-01T20:58:13.000Z"
+          "name": "nhập tay",
+          "url": "https://damsenwaterpark.com.vn/gio-hoat-dong-dam-sen-nuoc/",
+          "updatedAt": "2026-12-12T00:00:00Z"
         }
       },
       "providerUrl": "https://www.damsenwaterpark.com.vn/",
-      "visitDuration": {
-        "minutes": 240,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/cong-vien-nuoc-dam-sen",
-          "updatedAt": "2026-12-13T08:57:15Z"
-        }
-      },
       "price": {
         "amountVnd": 220000,
         "source": {
@@ -1218,7 +1175,6 @@
         "lng": 106.6629489
       },
       "interestTags": [
-        "nature",
         "food",
         "shopping",
         "entertainment"
@@ -1401,22 +1357,6 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
-        }
-      },
-      "visitDuration": {
-        "minutes": 45,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/hoi-quan-phuoc-an",
-          "updatedAt": "2026-12-13T08:57:15Z"
-        }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/hoi-quan-phuoc-an",
-          "updatedAt": "2026-12-13T08:57:15Z"
         }
       }
     },
@@ -1720,103 +1660,6 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "visitDuration": {
-        "minutes": 60,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/bao-tang-chien-dich-ho-chi-minh",
-          "updatedAt": "2026-12-13T08:57:15Z"
-        }
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "11:00"
-              },
-              {
-                "open": "13:30",
-                "close": "16:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "11:00"
-              },
-              {
-                "open": "13:30",
-                "close": "16:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "11:00"
-              },
-              {
-                "open": "13:30",
-                "close": "16:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "11:00"
-              },
-              {
-                "open": "13:30",
-                "close": "16:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "07:30",
-                "close": "11:00"
-              },
-              {
-                "open": "13:30",
-                "close": "16:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": true,
-            "periods": []
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": true,
-            "periods": []
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/bao-tang-chien-dich-ho-chi-minh",
-          "updatedAt": "2026-12-13T08:57:15Z"
-        }
       }
     },
     {
@@ -1952,13 +1795,12 @@
     {
       "sourceRef": "osm:node/13253059391",
       "type": "attraction",
-      "name": "level 48 view is free and sufficient, level 75 bar forces to buy one item per person - roughly 300.000 Dong per item - watery cocktails",
+      "name": "Điểm ngắm cảnh tại Landmark 81",
       "coordinates": {
         "lat": 10.7950361,
         "lng": 106.7217426
       },
       "interestTags": [
-        "nature",
         "photography"
       ],
       "source": {
@@ -2529,7 +2371,7 @@
     {
       "sourceRef": "osm:node/4245717091",
       "type": "dining",
-      "name": "Nhà Hàng L'usine",
+      "name": "Nhà hàng L'usine",
       "coordinates": {
         "lat": 10.7731015,
         "lng": 106.6994604
@@ -2718,27 +2560,7 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://bangmixanh.com",
-      "dishes": [
-        "Bánh mì thập cẩm chay",
-        "Bánh Mì Thập Cẩm",
-        "Bánh Mì Chả Lát Chay",
-        "Bánh Mì Đậu Hũ Cay",
-        "Bánh Mì Bơ Đường",
-        "Bánh Mì Thượng Hạng — Premium",
-        "Cà Phê Đen",
-        "Cà Phê Sữa Hạt",
-        "Trà Chanh Hoa Nhài",
-        "Trà Sữa Hạt Trân Châu",
-        "Trà Sữa Hạt Trân Châu Đường Đen"
-      ],
-      "price": {
-        "amountVnd": 54200,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://banhmixanh.com/our-menu/"
-        }
-      }
+      "providerUrl": "https://bangmixanh.com"
     },
     {
       "sourceRef": "osm:node/12759088201",
@@ -2835,20 +2657,7 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://quan-bui.com/",
-      "dishes": [
-        "Cơm áp chảo xốt nấm chay",
-        "Nấm thập cẩm kho tiêu",
-        "Nấm thập cẩm xào tỏi",
-        "Cơm áp chảo, xốt nấm chay",
-        "Canh chua chay",
-        "Miến xào nấm và rau củ chay",
-        "Mì xào nấm và rau củ chay",
-        "Cơm chiên gạo lức, đậu hủ, nấm, bắp và hạt điều",
-        "Chả giò chay",
-        "Gỏi cuốn chay",
-        "Đậu hủ sốt sa tế"
-      ]
+      "providerUrl": "https://quan-bui.com/"
     },
     {
       "sourceRef": "osm:node/6909743962",
@@ -3042,20 +2851,7 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://quan-bui.com",
-      "dishes": [
-        "Cơm áp chảo xốt nấm chay",
-        "Nấm thập cẩm kho tiêu",
-        "Nấm thập cẩm xào tỏi",
-        "Cơm áp chảo, xốt nấm chay",
-        "Canh chua chay",
-        "Miến xào nấm và rau củ chay",
-        "Mì xào nấm và rau củ chay",
-        "Cơm chiên gạo lức, đậu hủ, nấm, bắp và hạt điều",
-        "Chả giò chay",
-        "Gỏi cuốn chay",
-        "Đậu hủ sốt sa tế"
-      ]
+      "providerUrl": "https://quan-bui.com"
     },
     {
       "sourceRef": "osm:node/13255356828",
@@ -3152,25 +2948,7 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://ivegansupershop.com/",
-      "dishes": [
-        "Falafel Bowl",
-        "Tokyo Bowl",
-        "Vedic Bowl",
-        "Super Green Bowl",
-        "Saigon Bowl",
-        "Ohana Burger",
-        "Katsu Burger",
-        "Falafel Burger",
-        "Vegan Meat Burger"
-      ],
-      "price": {
-        "amountVnd": 183600,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://ivegansupershop.com/menu/tp-hcm/"
-        }
-      }
+      "providerUrl": "https://ivegansupershop.com/"
     },
     {
       "sourceRef": "osm:node/4151538489",
@@ -3655,22 +3433,7 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.highlandscoffee.com.vn/",
-      "dishes": [
-        "Phin Sữa Đá",
-        "Trà Sen Vàng (Củ Năng)",
-        "Freeze Trà Xanh",
-        "Phindi Hạnh Nhân",
-        "Trà Thanh Đào",
-        "Freeze Sô-Cô-La"
-      ],
-      "price": {
-        "amountVnd": 45667,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://order.highlandscoffee.com.vn/best-seller"
-        }
-      }
+      "providerUrl": "https://www.highlandscoffee.com.vn/"
     },
     {
       "sourceRef": "osm:node/13319722322",
@@ -3961,17 +3724,7 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://banhmihuynhhoa.vn/",
-      "dishes": [
-        "Bánh bao Huynh Hoa",
-        "Bánh mì 2 vị Tê Bơ",
-        "Bánh mì 3 vị Tê Bơ Bông",
-        "Bánh mì 3 vị Tê Bơ Xá xíu",
-        "Bánh mì Bơ Huynh Hoa",
-        "Bánh mì Huynh Hoa truyền thống (Đặc biệt)",
-        "Cơm cháy Chà Bông",
-        "Cơm cháy mắm"
-      ]
+      "providerUrl": "https://banhmihuynhhoa.vn/"
     },
     {
       "sourceRef": "osm:node/6315683496",
@@ -4510,19 +4263,12 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://cochinsaigonhotels.com/",
-      "price": {
-        "amountVnd": 3827160,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://www.expedia.com.vn/Ho-Chi-Minh-City-Khach-San-COCHIN-SANG-HOTEL.h78123803.Thong-tin-khach-san"
-        }
-      }
+      "providerUrl": "https://cochinsaigonhotels.com/"
     },
     {
       "sourceRef": "osm:node/4530261654",
       "type": "lodging",
-      "name": "Khách Sạn Anpha Boutique",
+      "name": "Khách sạn Anpha Boutique",
       "coordinates": {
         "lat": 10.7728676,
         "lng": 106.697015
@@ -4885,14 +4631,6 @@
           "name": "nhập tay",
           "url": "https://ticket.saigonzoo.net/"
         }
-      },
-      "price": {
-        "amountVnd": 60000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/thao-cam-vien-sai-gon",
-          "updatedAt": "2026-12-13T00:00:00Z"
-        }
       }
     },
     {
@@ -4913,13 +4651,6 @@
       },
       "visitDuration": {
         "minutes": 45,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/pho-di-bo-nguyen-hue"
-        }
-      },
-      "price": {
-        "amountVnd": 0,
         "source": {
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/pho-di-bo-nguyen-hue"
@@ -5054,13 +4785,6 @@
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang",
           "updatedAt": "2026-12-12T00:00:00Z"
-        }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang"
         }
       }
     }

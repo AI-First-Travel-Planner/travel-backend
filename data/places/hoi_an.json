@@ -160,13 +160,6 @@
         }
       },
       "providerUrl": "https://www.rehahnphotographer.com",
-      "visitDuration": {
-        "minutes": 60,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://www.rehahnphotographer.com/precious-heritage-museum/"
-        }
-      },
       "price": {
         "amountVnd": 0,
         "source": {
@@ -310,7 +303,7 @@
     {
       "sourceRef": "osm:node/6099308589",
       "type": "attraction",
-      "name": "Chợ Đêm",
+      "name": "Chợ đêm Nguyễn Hoàng",
       "coordinates": {
         "lat": 15.8757772,
         "lng": 108.3259285
@@ -402,13 +395,6 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
-        }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://www.momo.vn/du-lich-di-lai/diem-den/hoi-an/cho-dem-hoi-an-89"
         }
       }
     },
@@ -511,7 +497,7 @@
     {
       "sourceRef": "osm:node/7127464285",
       "type": "attraction",
-      "name": "Hoi An Museum of Traditional Medicine",
+      "name": "Bảo tàng Nghề y truyền thống Hội An",
       "coordinates": {
         "lat": 15.8766492,
         "lng": 108.3298384
@@ -601,14 +587,6 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
-        }
-      },
-      "visitDuration": {
-        "minutes": 30,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://daivietourist.vn/bao-tang-nghe-y-truyen-thong-hoi-an/",
-          "updatedAt": "2026-12-13T08:57:15Z"
         }
       }
     },
@@ -868,19 +846,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "visitDuration": {
-        "minutes": 30,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://dltm.vnptit3.vn/vi/chuaong"
-        }
       }
     },
     {
       "sourceRef": "osm:node/2076856032",
       "type": "attraction",
-      "name": "Boa tang gom su mau dich",
+      "name": "Bảo tàng Gốm sứ Mậu dịch",
       "coordinates": {
         "lat": 15.8772671,
         "lng": 108.329548
@@ -892,13 +863,6 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "visitDuration": {
-        "minutes": 35,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://hoiannow.com/hoi-an-guide/discover-hoi-an/ancient-town/museums/"
-        }
       }
     },
     {
@@ -1006,7 +970,7 @@
     {
       "sourceRef": "osm:node/5674096859",
       "type": "attraction",
-      "name": "Diep Dong Nguyen",
+      "name": "Diệp Đồng Nguyên",
       "coordinates": {
         "lat": 15.8766285,
         "lng": 108.3285601
@@ -1052,9 +1016,7 @@
         "lat": 15.8764811,
         "lng": 108.3270804
       },
-      "interestTags": [
-        "shopping"
-      ],
+      "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1064,7 +1026,7 @@
     {
       "sourceRef": "osm:way/565300448",
       "type": "attraction",
-      "name": "Hội Quán Quảng Triệu",
+      "name": "Hội quán Quảng Triệu",
       "coordinates": {
         "lat": 15.8775213,
         "lng": 108.3265274
@@ -1204,16 +1166,16 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://hoianbasketboats.com",
-      "visitDuration": {
-        "minutes": 60,
+      "price": {
+        "amountVnd": 90000,
         "source": {
           "name": "nhập tay",
           "url": "https://hoianbasketboats.com/",
           "updatedAt": "2026-12-10T00:00:00Z"
         }
       },
-      "price": {
-        "amountVnd": 90000,
+      "visitDuration": {
+        "minutes": 60,
         "source": {
           "name": "nhập tay",
           "url": "https://hoianbasketboats.com/",
@@ -1244,7 +1206,7 @@
     {
       "sourceRef": "osm:node/4171971589",
       "type": "attraction",
-      "name": "כפר הקדרים טאן הא",
+      "name": "Làng gốm Thanh Hà",
       "coordinates": {
         "lat": 15.8832622,
         "lng": 108.3314662
@@ -1257,97 +1219,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:30"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:00",
-                "close": "17:30"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://danangfantasticity.com/tin-tuc/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich"
-        }
-      },
-      "price": {
-        "amountVnd": 35000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://danangfantasticity.com/tin-tuc/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich"
-        }
       }
     },
     {
       "sourceRef": "osm:node/11259291337",
       "type": "attraction",
-      "name": "Hội Quán Phước Kiến",
+      "name": "Hội quán Phước Kiến",
       "coordinates": {
         "lat": 15.877412,
         "lng": 108.3306003
@@ -1454,9 +1331,7 @@
         "lat": 15.8764862,
         "lng": 108.3268477
       },
-      "interestTags": [
-        "nature"
-      ],
+      "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1545,7 +1420,7 @@
     {
       "sourceRef": "osm:node/4171964292",
       "type": "attraction",
-      "name": "Cua Dai",
+      "name": "Bãi biển Cửa Đại",
       "coordinates": {
         "lat": 15.8980583,
         "lng": 108.3662256
@@ -2231,30 +2106,7 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.nourisheatery.com/",
-      "dishes": [
-        "The Classic Burger",
-        "Falafel Burger",
-        "“Vish” Burger",
-        "Hummus",
-        "Three Dips",
-        "Falafel Platter",
-        "Spiced Fries",
-        "Nourish Bowl",
-        "Greek Out",
-        "Kale & Co",
-        "Hola Hola",
-        "Cauliflower Tacos",
-        "Granola Heaven",
-        "Nutty Toast"
-      ],
-      "price": {
-        "amountVnd": 111667,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://nourisheatery.com/menu/"
-        }
-      }
+      "providerUrl": "https://www.nourisheatery.com/"
     },
     {
       "sourceRef": "osm:way/1245731730",
@@ -2351,17 +2203,7 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://missteak.co/",
-      "dishes": [
-        "Flat Iron",
-        "Rib Eye",
-        "Steak Sando",
-        "Shroom Toast",
-        "Tallow Fries",
-        "Truffle Gratin",
-        "Miso Shrooms",
-        "Salted Caramel Cheesecake"
-      ]
+      "providerUrl": "https://missteak.co/"
     },
     {
       "sourceRef": "osm:node/13164974235",
@@ -2458,19 +2300,7 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://bikinibottomexpress.com/",
-      "dishes": [
-        "Bikini Bottom Burger",
-        "Cali Babi",
-        "Truffle Tussle",
-        "Jammin’ Jalapeno",
-        "Big City Boi",
-        "Classic Double Double",
-        "The Baconator",
-        "Okla Home Run",
-        "Jack in a Bun",
-        "Classic Montreal"
-      ]
+      "providerUrl": "https://bikinibottomexpress.com/"
     },
     {
       "sourceRef": "osm:node/4706534566",
@@ -2567,20 +2397,7 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.orivy.com/",
-      "dishes": [
-        "Vietnamese Spring Rolls",
-        "Hoi An Spring Rolls",
-        "Papaya Salad with Dry Beef",
-        "Grilled Mackerel & Banana leaf",
-        "Stewed Loc Fish in a Claypot",
-        "Hoi An Fresh Cao Lau",
-        "Fried Rice w Seafood",
-        "Xèo Pancake",
-        "White Rose dumplings",
-        "Fried Wontons",
-        "Chicken Rice"
-      ]
+      "providerUrl": "https://www.orivy.com/"
     },
     {
       "sourceRef": "osm:node/5061520126",
@@ -3813,14 +3630,7 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.ancienthouseresort.com/",
-      "price": {
-        "amountVnd": 1100000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://www.traveloka.com/vi-vn/explore/destination/hoi-an-ancient-house-resort-spa/59104"
-        }
-      }
+      "providerUrl": "https://www.ancienthouseresort.com/"
     },
     {
       "sourceRef": "osm:node/13537125069",
@@ -3926,91 +3736,6 @@
           "url": "https://danangtours.com/an-bang-beach-hoi-an",
           "updatedAt": "2026-12-12T00:00:00Z"
         }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://www.vietnamairlines.com/sg/vi/plan-book/travel/travel-guide/da-nang-co-gi-choi"
-        }
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "00:00",
-                "close": "23:59"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "00:00",
-                "close": "23:59"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "00:00",
-                "close": "23:59"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "00:00",
-                "close": "23:59"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "00:00",
-                "close": "23:59"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "00:00",
-                "close": "23:59"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "00:00",
-                "close": "23:59"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "nhập tay",
-          "url": "https://www.vietnamairlines.com/sg/vi/plan-book/travel/travel-guide/da-nang-co-gi-choi"
-        }
       }
     },
     {
@@ -4036,13 +3761,6 @@
           "name": "nhập tay",
           "url": "https://travelshelper.com/vietnam/hoi-an/ha-my-beach/",
           "updatedAt": "2026-12-12T00:00:00Z"
-        }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://localtrips.org/en/products/ha-my-beach-da-nang"
         }
       }
     }
