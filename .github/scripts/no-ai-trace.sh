@@ -3,7 +3,7 @@
 # Chạy tay: BRANCH=... TITLE=... BODY=... BASE_SHA=origin/main HEAD_SHA=HEAD bash .github/scripts/no-ai-trace.sh
 set -euo pipefail
 
-pattern='co-authored-by:[^\n]*(claude|anthropic|copilot|chatgpt|openai|gemini|cursor|codex)|generated (with|by) \[?(claude|chatgpt|copilot|cursor|codex)|claude-session|claude-projects-attribution|noreply@anthropic\.com|🤖'
+pattern='co-authored-by:.*(claude|anthropic|copilot|chatgpt|openai|gemini|cursor|codex)|generated (with|by) \[?(claude|chatgpt|copilot|cursor|codex)|claude-session|claude-projects-attribution|noreply@anthropic\.com|🤖'
 failed=0
 
 report() {

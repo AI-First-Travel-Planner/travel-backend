@@ -68,4 +68,6 @@ sourceSets {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// PlaceDataFilesTest đọc data/places: đổi dữ liệu thì test chạy lại, không báo UP-TO-DATE.
+	inputs.dir('data/places').withPropertyName('placeData')
 }
