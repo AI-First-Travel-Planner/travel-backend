@@ -31,7 +31,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiResponse<Void>> handleApi(ApiException ex) {
-        return respond(ex.code(), ApiError.of(ex.code(), ex.details()));
+        ResponseEntity<ApiResponse<Void>> response = respond(ex.code(), ApiError.of(ex.code(), ex.details()));
+        if (ex.retryAfterSeconds() == null) {
+            return response;
+        }
+        return ResponseEntity.status(response.getStatusCode())
+                .header(org.springframework.http.HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds()))
+                .body(response.getBody());
     }
 
     /** Body JSON + Bean Validation ({@code @Valid @RequestBody}) và binding query/form. */

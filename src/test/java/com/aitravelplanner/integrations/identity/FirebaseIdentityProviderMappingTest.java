@@ -32,7 +32,6 @@ class FirebaseIdentityProviderMappingTest {
     void unsupportedOrMissingProvider_isRejectedAsInvalid() {
         for (Map<String, Object> claims : java.util.List.<Map<String, Object>>of(
                 Map.of("firebase", Map.of("sign_in_provider", "anonymous")),
-                Map.of("firebase", Map.of("sign_in_provider", "custom")),
                 Map.of("firebase", Map.of()),
                 Map.of())) {
             assertThatThrownBy(() -> FirebaseIdentityProvider.toIdentity("uid", "c@example.com", true, claims))
@@ -40,6 +39,40 @@ class FirebaseIdentityProviderMappingTest {
                     .extracting(e -> ((IdentityVerificationException) e).reason())
                     .isEqualTo(Reason.INVALID);
         }
+    }
+
+    /** TASK-044 TC-22: token vừa OTP ⇒ {@code phone_password} + {@code otp}; thiếu số ⇒ không hợp lệ. */
+    @Test
+    void signInProvider_phone_mapsToPhonePassword_otp() {
+        VerifiedIdentity id = FirebaseIdentityProvider.toIdentity("uid-p", null, false,
+                Map.of("firebase", Map.of("sign_in_provider", "phone"), "phone_number", "+84912345678",
+                        "iat", 1_800_000_000L));
+        assertThat(id.signInMethod()).isEqualTo(SignInMethod.PHONE_PASSWORD);
+        assertThat(id.otp()).isTrue();
+        assertThat(id.phoneNumber()).isEqualTo("+84912345678");
+        assertThat(id.issuedAt()).isEqualTo(java.time.Instant.ofEpochSecond(1_800_000_000L));
+        assertThat(id.toString()).doesNotContain("+84912345678");
+
+        assertThatThrownBy(() -> FirebaseIdentityProvider.toIdentity("uid-p", null, false,
+                Map.of("firebase", Map.of("sign_in_provider", "phone"))))
+                .isInstanceOf(IdentityVerificationException.class);
+    }
+
+    /** TASK-044 TC-22: token sau {@code signInWithCustomToken} (§2.12) ⇒ {@code phone_password}, không {@code otp}. */
+    @Test
+    void signInProvider_custom_mapsToPhonePassword_notOtp_emailOptional() {
+        VerifiedIdentity id = FirebaseIdentityProvider.toIdentity("uid-c", null, false,
+                Map.of("firebase", Map.of("sign_in_provider", "custom"), "phone_number", "+84912345678"));
+        assertThat(id.signInMethod()).isEqualTo(SignInMethod.PHONE_PASSWORD);
+        assertThat(id.otp()).isFalse();
+    }
+
+    /** Token {@code custom} thiếu {@code phone_number} (custom token phát cho việc khác) ⇒ không hợp lệ. */
+    @Test
+    void signInProvider_custom_withoutPhoneNumber_isRejectedAsInvalid() {
+        assertThatThrownBy(() -> FirebaseIdentityProvider.toIdentity("uid-c", "c@example.com", true,
+                Map.of("firebase", Map.of("sign_in_provider", "custom"))))
+                .isInstanceOf(IdentityVerificationException.class);
     }
 
     @Test

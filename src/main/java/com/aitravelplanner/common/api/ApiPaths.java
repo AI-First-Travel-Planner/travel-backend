@@ -18,6 +18,10 @@ public final class ApiPaths {
     public static final String ACCOUNT_EMAIL_VERIFICATION = ACCOUNT_ME + "/email-verification";
     public static final String ACCOUNT_PASSWORD_RESET_REQUESTS = ACCOUNT + "/password-reset-requests";
     public static final String ACCOUNT_TRAVEL_PROFILE = ACCOUNT_ME + "/travel-profile";
+    // account-api.md v1.0 §2.11–2.13 (TASK-044)
+    public static final String ACCOUNT_PHONE_REGISTRATIONS = ACCOUNT + "/phone-registrations";
+    public static final String ACCOUNT_SESSIONS = ACCOUNT + "/sessions";
+    public static final String ACCOUNT_PHONE_PASSWORD_RESETS = ACCOUNT + "/phone-password-resets";
 
     public static final String TRIP = APP_V1 + "/trip";
     public static final String TRIP_DESTINATIONS = TRIP + "/destinations";

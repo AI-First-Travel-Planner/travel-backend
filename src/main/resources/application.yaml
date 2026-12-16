@@ -111,6 +111,10 @@ app:
     terms-version: ${APP_LEGAL_TERMS_VERSION:mock-1}
     terms-url: ${APP_LEGAL_TERMS_URL:https://example.invalid/terms}
     privacy-policy-url: ${APP_LEGAL_PRIVACY_URL:https://example.invalid/privacy}
+  account:
+    # Khoá HMAC của bộ đếm sai mật khẩu đăng nhập bằng số (TASK-044); bắt buộc khi INTEGRATION_IDENTITY=real
+    phone-sign-in:
+      hmac-key: ${PHONE_SIGN_IN_HMAC_KEY:}
   # Giữ Idempotency-Key 24 giờ (ADR-E02 Decision 6; CQ-AC-06 còn mở), dọn mỗi giờ
   idempotency:
     ttl: PT24H

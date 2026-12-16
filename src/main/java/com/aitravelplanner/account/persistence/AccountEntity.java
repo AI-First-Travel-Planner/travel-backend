@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Bảng {@code account} (V2). Không có cột mật khẩu (AC-F01.4). {@link #toString()} không in PII. */
+/** Bảng {@code account} (V2, V17). Không có cột mật khẩu (AC-F01.4). {@link #toString()} không in PII. */
 @Entity
 @Table(name = "account")
 public class AccountEntity implements Persistable<UUID> {
@@ -33,8 +33,12 @@ public class AccountEntity implements Persistable<UUID> {
     @Column(name = "firebase_uid", nullable = false, length = 128)
     private String firebaseUid;
 
-    @Column(nullable = false, length = 254)
+    /** {@code null} = tài khoản số điện thoại (V17, TASK-044). */
+    @Column(length = 254)
     private String email;
+
+    @Column(name = "phone_number", length = 16)
+    private String phoneNumber;
 
     @Column(name = "email_verification", nullable = false, length = 16)
     private String emailVerification;
@@ -93,6 +97,19 @@ public class AccountEntity implements Persistable<UUID> {
         return true;
     }
 
+    /** Tài khoản số điện thoại + mật khẩu ({@code account-api.md} v1.0 §2.11, TASK-044). */
+    public static AccountEntity createPhone(UUID id, String firebaseUid, String phoneNumber, Instant now) {
+        AccountEntity a = create(id, firebaseUid, null, EmailVerification.NOT_REQUIRED, SignInMethod.PHONE_PASSWORD, now);
+        a.phoneNumber = phoneNumber;
+        return a;
+    }
+
+    /** Thu hồi mọi phiên phát trước {@code at} (§2.13). */
+    public void revokeSessionsBefore(Instant at) {
+        this.sessionsValidAfter = at;
+        this.updatedAt = at;
+    }
+
     @PostLoad
     @PostPersist
     void markNotNew() {
@@ -115,6 +132,10 @@ public class AccountEntity implements Persistable<UUID> {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
     }
 
     public EmailVerification getEmailVerification() {

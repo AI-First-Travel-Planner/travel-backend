@@ -62,6 +62,10 @@ public class AccountService {
         if (existing.isPresent()) {
             return new CreateResult(existing.get(), false);
         }
+        if (identity.signInMethod() == SignInMethod.PHONE_PASSWORD) {
+            // Tài khoản số chỉ tạo qua §2.11 (account-api v1.0, TASK-044); token custom không có tài khoản là bất thường
+            throw new ApiException(ErrorCode.AUTH_TOKEN_INVALID);
+        }
         try {
             AccountSnapshot created = tx.execute(s -> insert(identity, termsVersion));
             log.info("Account created id={}", created.id());
@@ -112,10 +116,12 @@ public class AccountService {
         return identity.emailVerified() ? EmailVerification.VERIFIED : EmailVerification.UNVERIFIED;
     }
 
-    private AccountSnapshot snapshot(AccountEntity account) {
+    /** Đọc trạng thái tài khoản cho module {@code account} (TASK-044). */
+    AccountSnapshot snapshot(AccountEntity account) {
         ConsentEntity consent = consents.findFirstByAccountIdOrderByAcceptedAtDesc(account.getId())
                 .orElseThrow(() -> new IllegalStateException("Account without consent: " + account.getId()));
-        return new AccountSnapshot(account.getId(), account.getEmail(), account.getSignInMethods(),
+        return new AccountSnapshot(account.getId(), account.getEmail(), account.getPhoneNumber(),
+                account.getSignInMethods(),
                 account.getEmailVerification(), consent.getTermsVersion(), consent.getAcceptedAt(),
                 account.getCreatedAt());
     }
