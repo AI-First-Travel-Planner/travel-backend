@@ -1,0 +1,29 @@
+# Chặn dấu vết ghi công AI trong PR (rule 10-no-ai-attribution): tên nhánh, tiêu đề, thân PR, message mọi commit của PR.
+# Chạy lại khi sửa tiêu đề hoặc thân PR. Bật "Require status checks to pass" cho job `no-ai-trace` trong branch protection.
+name: No AI trace
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  no-ai-trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Giá trị từ PR đi qua biến môi trường, không chèn thẳng vào script, để tiêu đề hay thân PR không chạy được lệnh.
+      - name: Check branch, title, body and commits
+        env:
+          BRANCH: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/no-ai-trace.sh
