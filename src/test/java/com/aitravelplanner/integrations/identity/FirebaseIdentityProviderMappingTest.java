@@ -67,6 +67,14 @@ class FirebaseIdentityProviderMappingTest {
         assertThat(id.otp()).isFalse();
     }
 
+    /** Token {@code custom} thiếu {@code phone_number} (custom token phát cho việc khác) ⇒ không hợp lệ. */
+    @Test
+    void signInProvider_custom_withoutPhoneNumber_isRejectedAsInvalid() {
+        assertThatThrownBy(() -> FirebaseIdentityProvider.toIdentity("uid-c", "c@example.com", true,
+                Map.of("firebase", Map.of("sign_in_provider", "custom"))))
+                .isInstanceOf(IdentityVerificationException.class);
+    }
+
     @Test
     void missingEmail_isRejectedAsInvalid() {
         assertThatThrownBy(() -> FirebaseIdentityProvider.toIdentity("uid", null, true,
