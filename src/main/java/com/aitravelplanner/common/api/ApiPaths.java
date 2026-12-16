@@ -22,6 +22,9 @@ public final class ApiPaths {
     public static final String ACCOUNT_PHONE_REGISTRATIONS = ACCOUNT + "/phone-registrations";
     public static final String ACCOUNT_SESSIONS = ACCOUNT + "/sessions";
     public static final String ACCOUNT_PHONE_PASSWORD_RESETS = ACCOUNT + "/phone-password-resets";
+    // account-api.md v1.0 §2.14, §2.15 (TASK-045)
+    public static final String ACCOUNT_CONTACT_EMAIL = ACCOUNT_ME + "/contact-email";
+    public static final String ACCOUNT_CONTACT_EMAIL_VERIFICATION = ACCOUNT_CONTACT_EMAIL + "/verification";
 
     public static final String TRIP = APP_V1 + "/trip";
     public static final String TRIP_DESTINATIONS = TRIP + "/destinations";

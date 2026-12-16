@@ -40,6 +40,14 @@ public class AccountEntity implements Persistable<UUID> {
     @Column(name = "phone_number", length = 16)
     private String phoneNumber;
 
+    /** Email liên hệ của tài khoản số (V18, TASK-045); {@code null} khi chưa có. */
+    @Column(name = "contact_email", length = 254)
+    private String contactEmail;
+
+    /** {@code verified}·{@code unverified}; {@code null} cùng lúc với {@link #contactEmail}. */
+    @Column(name = "contact_email_verification", length = 16)
+    private String contactEmailVerification;
+
     @Column(name = "email_verification", nullable = false, length = 16)
     private String emailVerification;
 
@@ -136,6 +144,39 @@ public class AccountEntity implements Persistable<UUID> {
 
     public String getPhoneNumber() {
         return phoneNumber;
+    }
+
+    public String getContactEmail() {
+        return contactEmail;
+    }
+
+    /** {@code null} khi chưa có email liên hệ. */
+    public EmailVerification getContactEmailVerification() {
+        return contactEmailVerification == null ? null : EmailVerification.fromValue(contactEmailVerification);
+    }
+
+    /** Đặt email liên hệ mới, chưa xác minh (§2.14). */
+    public void setContactEmail(String email, Instant now) {
+        this.contactEmail = email;
+        this.contactEmailVerification = EmailVerification.UNVERIFIED.value();
+        this.updatedAt = now;
+    }
+
+    /** Gỡ email liên hệ (§2.14 {@code DELETE}). */
+    public void clearContactEmail(Instant now) {
+        this.contactEmail = null;
+        this.contactEmailVerification = null;
+        this.updatedAt = now;
+    }
+
+    /** @return true nếu đổi từ {@code unverified} sang {@code verified} */
+    public boolean markContactEmailVerified(Instant now) {
+        if (!EmailVerification.UNVERIFIED.value().equals(contactEmailVerification)) {
+            return false;
+        }
+        this.contactEmailVerification = EmailVerification.VERIFIED.value();
+        this.updatedAt = now;
+        return true;
     }
 
     public EmailVerification getEmailVerification() {

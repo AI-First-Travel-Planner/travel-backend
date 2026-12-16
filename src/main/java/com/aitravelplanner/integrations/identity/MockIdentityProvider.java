@@ -61,6 +61,10 @@ public class MockIdentityProvider implements IdentityProvider {
     private final java.util.concurrent.atomic.AtomicInteger attachCalls = new java.util.concurrent.atomic.AtomicInteger();
     private final java.util.concurrent.atomic.AtomicInteger failNextAttach = new java.util.concurrent.atomic.AtomicInteger();
     private final java.util.Set<String> revoked = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final java.util.concurrent.atomic.AtomicInteger emailUpdates = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicInteger failNextEmailUpdate = new java.util.concurrent.atomic.AtomicInteger();
+    /** Email coi như đã có người dùng khác ({@code account-api.md} v1.0 §5). */
+    public static final String TAKEN_EMAIL = "taken@example.com";
 
     public MockIdentityProvider() {
         resetPhone();
@@ -104,6 +108,9 @@ public class MockIdentityProvider implements IdentityProvider {
             throw new IdentityUnavailableException("mock IdP delete failure", null);
         }
         deletedSubjects.add(subject);
+        emails.remove(subject);
+        passwords.remove(subject);
+        verifiedAtIdp.remove(subject);
     }
 
     public void failNextDeletes(int times) {
@@ -140,7 +147,7 @@ public class MockIdentityProvider implements IdentityProvider {
         return identity;
     }
 
-    private static VerifiedIdentity session(String idToken) {
+    private VerifiedIdentity session(String idToken) {
         int at = idToken.indexOf('@');
         String base = at < 0 ? idToken : idToken.substring(0, at);
         VerifiedIdentity s = PHONE_SESSIONS.get(base);
@@ -153,8 +160,10 @@ public class MockIdentityProvider implements IdentityProvider {
         } catch (NumberFormatException e) {
             return null;
         }
-        return new VerifiedIdentity(s.subject(), s.email(), s.emailVerified(), s.signInMethod(), s.phoneNumber(), false,
-                iat);
+        // Token custom mang email, email_verified hiện tại của danh tính (TASK-045 FR-T045-8)
+        String email = emails.getOrDefault(s.subject(), s.email());
+        return new VerifiedIdentity(s.subject(), email, verifiedAtIdp.contains(s.subject()), s.signInMethod(),
+                s.phoneNumber(), false, iat);
     }
 
     // --- Số điện thoại (TASK-044) ---
@@ -194,6 +203,33 @@ public class MockIdentityProvider implements IdentityProvider {
         return CUSTOM_TOKEN;
     }
 
+    @Override
+    public void updateEmail(String subject, String email, boolean emailVerified) {
+        if (failNextEmailUpdate.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
+            throw new IdentityUnavailableException("mock IdP updateEmail failure", null);
+        }
+        boolean taken = TAKEN_EMAIL.equalsIgnoreCase(email) || emails.entrySet().stream()
+                .anyMatch(e -> !e.getKey().equals(subject) && e.getValue().equalsIgnoreCase(email));
+        if (taken) {
+            throw new EmailAlreadyInUseException("mock email exists");
+        }
+        emailUpdates.incrementAndGet();
+        emails.put(subject, email);
+        if (emailVerified) {
+            verifiedAtIdp.add(subject);
+        } else {
+            verifiedAtIdp.remove(subject);
+        }
+    }
+
+    public int emailUpdateCount() {
+        return emailUpdates.get();
+    }
+
+    public void failNextEmailUpdate(int times) {
+        failNextEmailUpdate.set(times);
+    }
+
     /** Dùng bởi {@link MockPasswordChecker}. */
     boolean checkPassword(String email, String password) {
         return emails.entrySet().stream()
@@ -228,6 +264,10 @@ public class MockIdentityProvider implements IdentityProvider {
         revoked.clear();
         attachCalls.set(0);
         failNextAttach.set(0);
+        emailUpdates.set(0);
+        failNextEmailUpdate.set(0);
+        verifiedAtIdp.remove(PHONE_USER_SUB);
+        verifiedAtIdp.remove(PHONE_NEW_SUB);
         emails.put(PHONE_USER_SUB, PHONE_USER_INTERNAL_EMAIL);
         passwords.put(PHONE_USER_SUB, PHONE_USER_PASSWORD);
     }

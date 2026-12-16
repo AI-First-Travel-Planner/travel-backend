@@ -9,7 +9,7 @@ import java.util.UUID;
 /** Trạng thái tài khoản trả ra khỏi service; controller map sang {@code AccountResponse}. */
 public record AccountSnapshot(UUID id, String email, String phoneNumber, List<SignInMethod> signInMethods,
                               EmailVerification emailVerification, String termsVersion, Instant acceptedAt,
-                              Instant createdAt) {
+                              String contactEmail, EmailVerification contactEmailVerification, Instant createdAt) {
 
     @Override
     public String toString() {
