@@ -27,4 +27,42 @@ public interface IdentityProvider {
      * @throws IdentityUnavailableException khi IdP không trả lời
      */
     boolean isEmailVerified(String subject);
+
+    // --- Tài khoản số điện thoại (account-api.md v1.0 §2.11–2.13, ADR-E06 P2, TASK-044) ---
+
+    /**
+     * Gắn email nội bộ và mật khẩu cho danh tính (sau OTP).
+     *
+     * @throws IdentityUnavailableException khi IdP không gắn được
+     */
+    void attachPassword(String subject, String email, String password);
+
+    /** Gỡ phương thức mật khẩu vừa gắn (bù khi tạo tài khoản lỗi sau khi đã gắn). Lỗi chỉ log, không ném. */
+    void detachPassword(String subject);
+
+    /**
+     * @throws IdentityUnavailableException khi IdP không đặt được
+     */
+    void updatePassword(String subject, String password);
+
+    /**
+     * Thu hồi refresh token: máy khác phải đăng nhập lại.
+     *
+     * @throws IdentityUnavailableException khi IdP không thu hồi được
+     */
+    void revokeSessions(String subject);
+
+    /**
+     * Email đang gắn với danh tính ở IdP; {@code null} khi không có hoặc danh tính không còn.
+     *
+     * @throws IdentityUnavailableException khi IdP không trả lời
+     */
+    String currentEmail(String subject);
+
+    /**
+     * Custom token để App gọi {@code signInWithCustomToken}.
+     *
+     * @throws IdentityUnavailableException khi IdP không tạo được
+     */
+    String createCustomToken(String subject);
 }

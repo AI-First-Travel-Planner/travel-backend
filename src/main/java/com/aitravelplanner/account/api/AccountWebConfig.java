@@ -17,7 +17,7 @@ import java.util.List;
  * Profile {@code prod}: URL điều khoản/chính sách bắt buộc HTTPS (AC-BE-02.1), sai ⇒ không khởi động.
  */
 @Configuration
-@EnableConfigurationProperties(LegalProperties.class)
+@EnableConfigurationProperties({LegalProperties.class, com.aitravelplanner.account.application.PhoneSignInProperties.class})
 public class AccountWebConfig implements WebMvcConfigurer {
 
     public static final int INTERCEPTOR_ORDER = 0;

@@ -9,6 +9,9 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
 
     Optional<AccountEntity> findByFirebaseUid(String firebaseUid);
 
+    /** Số điện thoại đã chuẩn hoá {@code +84…} (TASK-044). */
+    Optional<AccountEntity> findByPhoneNumber(String phoneNumber);
+
     /** Email không phân biệt hoa thường, tạo sớm nhất trước (TASK-034 §6). */
     @org.springframework.data.jpa.repository.Query(
             "select a from AccountEntity a where lower(a.email) = lower(:email) order by a.createdAt asc")

@@ -91,6 +91,34 @@ public class IdentityConfig {
         return new FirebaseAccountEmailSender(FirebaseAccountEmailSender.httpClient(baseUrl), key);
     }
 
+    /**
+     * Kiểm mật khẩu cho đăng nhập bằng số điện thoại (TASK-044 FR-T044-9): mock dùng chung trạng thái với
+     * {@link MockIdentityProvider}; thật cần {@code FIREBASE_WEB_API_KEY} như {@link #accountEmailSender}, trừ khi dùng
+     * emulator.
+     */
+    @Bean
+    public PasswordChecker passwordChecker(IdentityProperties properties, Environment environment,
+                                           IdentityProvider identityProvider) {
+        if (identityProvider instanceof MockIdentityProvider mock) {
+            return new MockPasswordChecker(mock);
+        }
+        String emulator = System.getenv(EMULATOR_ENV);
+        if (emulator == null || emulator.isBlank()) {
+            emulator = environment.getProperty(EMULATOR_ENV);
+        }
+        boolean useEmulator = emulator != null && !emulator.isBlank();
+        String key = properties.firebase().webApiKey();
+        if (key == null || key.isBlank()) {
+            if (!useEmulator) {
+                throw new IllegalStateException("INTEGRATION_IDENTITY=real needs FIREBASE_WEB_API_KEY "
+                        + "(Firebase web API key, used to check phone account passwords)");
+            }
+            key = "emulator";
+        }
+        String baseUrl = FirebaseAccountEmailSender.baseUrl(useEmulator ? emulator : null);
+        return new FirebasePasswordChecker(FirebaseAccountEmailSender.httpClient(baseUrl), key);
+    }
+
     private static FirebaseApp firebaseApp(IdentityProperties.Firebase firebase, ResourceLoader resourceLoader)
             throws IOException {
         for (FirebaseApp existing : FirebaseApp.getApps()) {

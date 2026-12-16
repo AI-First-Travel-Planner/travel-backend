@@ -43,9 +43,12 @@ public class AccountDeletionService {
     private final IdentityProvider identityProvider;
     private final TransactionTemplate tx;
     private final Clock clock;
+    private final SignInAttempts attempts;
 
     public AccountDeletionService(AccountRepository accounts, AccountSessionStore store, IdempotencyService idempotency,
-                                  IdentityProvider identityProvider, TransactionTemplate tx, Clock clock) {
+                                  IdentityProvider identityProvider, TransactionTemplate tx, Clock clock,
+                                  SignInAttempts attempts) {
+        this.attempts = attempts;
         this.accounts = accounts;
         this.store = store;
         this.idempotency = idempotency;
@@ -71,6 +74,10 @@ public class AccountDeletionService {
             Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
             int keys = idempotency.deleteForSubject(subject);
             UUID logId = store.insertDeletion(UuidV7.next(), accountHash, "app", now, now.plus(LOG_RETENTION));
+            if (account.get().getPhoneNumber() != null) {
+                // Bộ đếm sai mật khẩu của số xoá cùng tài khoản (account-api v1.0 §2.9, TASK-044 FR-T044-11)
+                attempts.reset(account.get().getPhoneNumber());
+            }
             accounts.deleteNow(account.get().getId());
             log.info("account data deleted deletionLogId={} idempotencyKeys={}", logId, keys);
             return Optional.of(new AccountSessionStore.Deletion(logId, now, null));

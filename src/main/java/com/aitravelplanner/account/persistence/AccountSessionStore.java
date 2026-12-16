@@ -20,7 +20,12 @@ public class AccountSessionStore {
     }
 
     /** Kết quả kiểm phiên trong một truy vấn. */
-    public record SessionFlags(boolean tokenRevoked, boolean identityDeleted) {
+    public record SessionFlags(boolean tokenRevoked, boolean identityDeleted, boolean phoneAccount,
+                               Instant sessionsValidAfter) {
+
+        public SessionFlags(boolean tokenRevoked, boolean identityDeleted) {
+            this(tokenRevoked, identityDeleted, false, null);
+        }
     }
 
     private final JdbcTemplate jdbc;
@@ -39,11 +44,18 @@ public class AccountSessionStore {
                 tokenHash, Timestamp.from(expiresAt), accountId);
     }
 
-    public SessionFlags flags(String tokenHash, String accountHash, Instant now) {
+    /**
+     * Một truy vấn mỗi request (TASK-017, TASK-044): token đã thu hồi, danh tính đã xoá, tài khoản có phải tài khoản số,
+     * mốc thu hồi phiên của tài khoản. {@code subject} so với {@code account.firebase_uid} (cột có UNIQUE index).
+     */
+    public SessionFlags flags(String tokenHash, String accountHash, String subject, Instant now) {
         return jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM revoked_token WHERE token_hash = ? AND expires_at > ?), "
-                        + "EXISTS (SELECT 1 FROM deletion_log WHERE account_hash = ?)",
-                (rs, i) -> new SessionFlags(rs.getBoolean(1), rs.getBoolean(2)),
-                tokenHash, Timestamp.from(now), accountHash);
+                        + "EXISTS (SELECT 1 FROM deletion_log WHERE account_hash = ?), "
+                        + "a.phone_number IS NOT NULL, a.sessions_valid_after "
+                        + "FROM (SELECT 1) one LEFT JOIN account a ON a.firebase_uid = ?",
+                (rs, i) -> new SessionFlags(rs.getBoolean(1), rs.getBoolean(2), rs.getBoolean(3),
+                        rs.getTimestamp(4) == null ? null : rs.getTimestamp(4).toInstant()),
+                tokenHash, Timestamp.from(now), accountHash, subject);
     }
 
     public Optional<Deletion> findDeletion(String accountHash) {

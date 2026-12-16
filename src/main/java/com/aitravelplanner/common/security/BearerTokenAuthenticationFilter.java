@@ -50,9 +50,13 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
         if (token != null) {
             try {
                 VerifiedIdentity identity = identityProvider.verify(token);
+                // Token vừa OTP chỉ dùng để đăng ký và đặt lại mật khẩu (account-api.md v1.0 §1.1, TASK-044 FR-T044-2)
+                if (identity.otp() && !isOtpPath(request)) {
+                    throw new IdentityVerificationException(IdentityVerificationException.Reason.INVALID);
+                }
                 SessionGuard.Status status;
                 try {
-                    status = sessions.statusOf(token, identity.subject());
+                    status = sessions.statusOf(token, identity);
                 } catch (RuntimeException e) {
                     // CSDL không kiểm được phiên ⇒ 503 có envelope, đường dẫn công khai vẫn qua (review TASK-017).
                     throw new IdentityVerificationException(IdentityVerificationException.Reason.UNAVAILABLE, e);
@@ -61,6 +65,9 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
                 if (status == SessionGuard.Status.TOKEN_REVOKED
                         || (status == SessionGuard.Status.IDENTITY_DELETED && !isAccountDeletion(request))) {
                     throw new IdentityVerificationException(IdentityVerificationException.Reason.REVOKED);
+                }
+                if (status == SessionGuard.Status.SIGN_IN_METHOD_NOT_ALLOWED) {
+                    throw new IdentityVerificationException(IdentityVerificationException.Reason.INVALID);
                 }
                 SecurityContext context = SecurityContextHolder.createEmptyContext();
                 context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
@@ -76,6 +83,12 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
     private static boolean isAccountDeletion(HttpServletRequest request) {
         return HttpMethod.DELETE.matches(request.getMethod())
                 && ApiPaths.ACCOUNT_ME.equals(request.getRequestURI().substring(request.getContextPath().length()));
+    }
+
+    private static boolean isOtpPath(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        return HttpMethod.POST.matches(request.getMethod())
+                && (ApiPaths.ACCOUNT_PHONE_REGISTRATIONS.equals(path) || ApiPaths.ACCOUNT_PHONE_PASSWORD_RESETS.equals(path));
     }
 
     /** {@code null} khi thiếu header, không phải Bearer, hoặc Bearer rỗng ⇒ coi là thiếu token. */

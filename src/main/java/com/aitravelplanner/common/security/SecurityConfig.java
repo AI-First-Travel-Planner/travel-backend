@@ -45,6 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .requestMatchers(HttpMethod.GET, ApiPaths.ACCOUNT_LEGAL).permitAll()
                         .requestMatchers(HttpMethod.POST, ApiPaths.ACCOUNT_PASSWORD_RESET_REQUESTS).permitAll()
+                        .requestMatchers(HttpMethod.POST, ApiPaths.ACCOUNT_SESSIONS).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new BearerTokenAuthenticationFilter(identityProvider, sessions.getIfAvailable(() -> SessionGuard.NONE)),
                         AnonymousAuthenticationFilter.class);

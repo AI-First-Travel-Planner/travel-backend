@@ -21,6 +21,51 @@ public class MockIdentityProvider implements IdentityProvider {
     /** Danh tính email chưa xác minh, không seed tài khoản ({@code account-api.md} v0.3 §5, TASK-034). */
     public static final String TOKEN_EMAIL_NEW = PREFIX + "email-new";
 
+    // --- Số điện thoại (account-api.md v1.0.1 §5, TASK-044 FR-T044-12) ---
+    public static final String PHONE_NEW_SUB = "mock-phone-new";
+    public static final String PHONE_USER_SUB = "mock-phone-user";
+    public static final String PHONE_USER_NUMBER = "+84900000002";
+    public static final String PHONE_USER_PASSWORD = "mock-password-1";
+    public static final String CUSTOM_TOKEN = "mock-custom-token";
+    /** Token OTP ({@code sign_in_provider = phone}). */
+    public static final String TOKEN_PHONE_NEW = PREFIX + "phone-new";
+    public static final String TOKEN_PHONE_USER = PREFIX + "phone-user";
+    public static final String TOKEN_PHONE_FOREIGN = PREFIX + "phone-foreign";
+    /** Token {@code custom} (sau §2.12); hậu tố {@code @<epoch giây>} đặt {@code iat}, không có ⇒ {@code iat} = lúc kiểm. */
+    public static final String TOKEN_PHONE_USER_SESSION = PREFIX + "phone-user-session";
+    public static final String TOKEN_PHONE_NEW_SESSION = PREFIX + "phone-new-session";
+    /** Token {@code password} của danh tính tài khoản số (đăng nhập thẳng IdP bằng email nội bộ) — FR-T044-3. */
+    public static final String TOKEN_PHONE_USER_PASSWORD = PREFIX + "phone-user-password";
+    static final String PHONE_USER_INTERNAL_EMAIL = "84900000002@phone.invalid";
+
+    private static final Map<String, VerifiedIdentity> PHONE_IDENTITIES = Map.of(
+            TOKEN_PHONE_NEW, new VerifiedIdentity(PHONE_NEW_SUB, null, false, SignInMethod.PHONE_PASSWORD,
+                    "+84900000001", true, null),
+            TOKEN_PHONE_USER, new VerifiedIdentity(PHONE_USER_SUB, null, false, SignInMethod.PHONE_PASSWORD,
+                    PHONE_USER_NUMBER, true, null),
+            TOKEN_PHONE_FOREIGN, new VerifiedIdentity("mock-phone-foreign", null, false, SignInMethod.PHONE_PASSWORD,
+                    "+14155550100", true, null),
+            TOKEN_PHONE_USER_PASSWORD, new VerifiedIdentity(PHONE_USER_SUB, PHONE_USER_INTERNAL_EMAIL, false,
+                    SignInMethod.EMAIL_PASSWORD, null, false, null)
+    );
+
+    private static final Map<String, VerifiedIdentity> PHONE_SESSIONS = Map.of(
+            TOKEN_PHONE_USER_SESSION, new VerifiedIdentity(PHONE_USER_SUB, PHONE_USER_INTERNAL_EMAIL, false,
+                    SignInMethod.PHONE_PASSWORD, PHONE_USER_NUMBER, false, null),
+            TOKEN_PHONE_NEW_SESSION, new VerifiedIdentity(PHONE_NEW_SUB, "84900000001@phone.invalid", false,
+                    SignInMethod.PHONE_PASSWORD, "+84900000001", false, null)
+    );
+
+    private final Map<String, String> passwords = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, String> emails = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.atomic.AtomicInteger attachCalls = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicInteger failNextAttach = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.Set<String> revoked = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    public MockIdentityProvider() {
+        resetPhone();
+    }
+
     private static final Map<String, VerifiedIdentity> IDENTITIES = Map.of(
             TOKEN_USER_A, new VerifiedIdentity("mock-user-a", "user-a@example.com", true, SignInMethod.EMAIL_PASSWORD),
             TOKEN_USER_B, new VerifiedIdentity("mock-user-b", "user-b@example.com", true, SignInMethod.EMAIL_PASSWORD),
@@ -79,10 +124,111 @@ public class MockIdentityProvider implements IdentityProvider {
         if (TOKEN_EXPIRED.equals(idToken)) {
             throw new IdentityVerificationException(Reason.EXPIRED);
         }
-        VerifiedIdentity identity = idToken == null ? null : IDENTITIES.get(idToken);
+        if (idToken == null) {
+            throw new IdentityVerificationException(Reason.INVALID);
+        }
+        VerifiedIdentity identity = IDENTITIES.get(idToken);
+        if (identity == null) {
+            identity = PHONE_IDENTITIES.get(idToken);
+        }
+        if (identity == null) {
+            identity = session(idToken);
+        }
         if (identity == null) {
             throw new IdentityVerificationException(Reason.INVALID);
         }
         return identity;
+    }
+
+    private static VerifiedIdentity session(String idToken) {
+        int at = idToken.indexOf('@');
+        String base = at < 0 ? idToken : idToken.substring(0, at);
+        VerifiedIdentity s = PHONE_SESSIONS.get(base);
+        if (s == null) {
+            return null;
+        }
+        java.time.Instant iat;
+        try {
+            iat = at < 0 ? java.time.Instant.now() : java.time.Instant.ofEpochSecond(Long.parseLong(idToken.substring(at + 1)));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        return new VerifiedIdentity(s.subject(), s.email(), s.emailVerified(), s.signInMethod(), s.phoneNumber(), false,
+                iat);
+    }
+
+    // --- Số điện thoại (TASK-044) ---
+
+    @Override
+    public void attachPassword(String subject, String email, String password) {
+        if (failNextAttach.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
+            throw new IdentityUnavailableException("mock IdP attach failure", null);
+        }
+        attachCalls.incrementAndGet();
+        emails.put(subject, email);
+        passwords.put(subject, password);
+    }
+
+    @Override
+    public void detachPassword(String subject) {
+        passwords.remove(subject);
+    }
+
+    @Override
+    public void updatePassword(String subject, String password) {
+        passwords.put(subject, password);
+    }
+
+    @Override
+    public void revokeSessions(String subject) {
+        revoked.add(subject);
+    }
+
+    @Override
+    public String currentEmail(String subject) {
+        return emails.get(subject);
+    }
+
+    @Override
+    public String createCustomToken(String subject) {
+        return CUSTOM_TOKEN;
+    }
+
+    /** Dùng bởi {@link MockPasswordChecker}. */
+    boolean checkPassword(String email, String password) {
+        return emails.entrySet().stream()
+                .filter(e -> e.getValue().equalsIgnoreCase(email))
+                .anyMatch(e -> password != null && password.equals(passwords.get(e.getKey())));
+    }
+
+    public String passwordOf(String subject) {
+        return passwords.get(subject);
+    }
+
+    public String emailOf(String subject) {
+        return emails.get(subject);
+    }
+
+    public int attachCount() {
+        return attachCalls.get();
+    }
+
+    public void failNextAttach(int times) {
+        failNextAttach.set(times);
+    }
+
+    public java.util.Set<String> revokedSubjects() {
+        return java.util.Set.copyOf(revoked);
+    }
+
+    /** Trả trạng thái số điện thoại về seed: {@code mock:phone-user} có email nội bộ + {@code mock-password-1}. */
+    public void resetPhone() {
+        passwords.clear();
+        emails.clear();
+        revoked.clear();
+        attachCalls.set(0);
+        failNextAttach.set(0);
+        emails.put(PHONE_USER_SUB, PHONE_USER_INTERNAL_EMAIL);
+        passwords.put(PHONE_USER_SUB, PHONE_USER_PASSWORD);
     }
 }
