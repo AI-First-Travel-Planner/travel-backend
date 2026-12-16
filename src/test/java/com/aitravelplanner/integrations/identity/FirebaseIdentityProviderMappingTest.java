@@ -99,4 +99,15 @@ class FirebaseIdentityProviderMappingTest {
         assertThat(FirebaseIdentityProvider.isAlreadyDeleted(
                 com.google.firebase.auth.AuthErrorCode.CERTIFICATE_FETCH_FAILED)).isFalse();
     }
+
+    // TASK-045 TC-19
+    @Test
+    void emailUpdateFailure_emailExists_inUse_otherwiseUnavailable() {
+        assertThat(FirebaseIdentityProvider.emailUpdateFailure(com.google.firebase.auth.AuthErrorCode.EMAIL_ALREADY_EXISTS))
+                .isInstanceOf(EmailAlreadyInUseException.class);
+        assertThat(FirebaseIdentityProvider.emailUpdateFailure(com.google.firebase.auth.AuthErrorCode.USER_NOT_FOUND))
+                .isInstanceOf(IdentityUnavailableException.class);
+        assertThat(FirebaseIdentityProvider.emailUpdateFailure(null))
+                .isInstanceOf(IdentityUnavailableException.class);
+    }
 }
