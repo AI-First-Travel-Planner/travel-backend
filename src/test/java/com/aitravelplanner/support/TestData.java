@@ -29,7 +29,8 @@ public final class TestData {
         jdbc.update("DELETE FROM account WHERE firebase_uid = ?", PHONE_NEW_SUB);
         // Giữ khoá seed của +84900000009 (khoá tới năm 2100, account-api §5)
         jdbc.update("DELETE FROM sign_in_attempt WHERE locked_until IS NULL OR locked_until < TIMESTAMPTZ '2099-01-01Z'");
-        jdbc.update("UPDATE account SET sessions_valid_after = NULL WHERE id = ?", MockAccountSeeder.PHONE_USER_ID);
+        jdbc.update("UPDATE account SET sessions_valid_after = NULL, contact_email = NULL, contact_email_verification = NULL "
+                + "WHERE id = ?", MockAccountSeeder.PHONE_USER_ID);
         jdbc.update("UPDATE account SET email_verification = 'verified', sign_in_methods = ARRAY['email_password']::varchar(32)[] "
                 + "WHERE id = ?", MockAccountSeeder.USER_A_ID);
     }

@@ -117,6 +117,26 @@ public class FirebaseIdentityProvider implements IdentityProvider {
         return call("createCustomToken", () -> firebaseAuth.createCustomToken(subject));
     }
 
+    @Override
+    public void updateEmail(String subject, String email, boolean emailVerified) {
+        try {
+            firebaseAuth.updateUser(new com.google.firebase.auth.UserRecord.UpdateRequest(subject).setEmail(email)
+                    .setEmailVerified(emailVerified));
+        } catch (FirebaseAuthException e) {
+            throw emailUpdateFailure(e.getAuthErrorCode());
+        } catch (RuntimeException e) {
+            throw new IdentityUnavailableException("IdP updateUser failed: " + e.getClass().getSimpleName(), null);
+        }
+    }
+
+    /** {@code EMAIL_ALREADY_EXISTS} ⇒ email đã có người dùng khác; lỗi khác ⇒ IdP lỗi (TASK-045 FR-T045-2). */
+    static RuntimeException emailUpdateFailure(AuthErrorCode code) {
+        if (code == AuthErrorCode.EMAIL_ALREADY_EXISTS) {
+            return new EmailAlreadyInUseException("IdP updateUser: email already exists");
+        }
+        return new IdentityUnavailableException("IdP updateUser failed: " + code, null);
+    }
+
     private interface FirebaseCall<T> {
         T run() throws FirebaseAuthException;
     }

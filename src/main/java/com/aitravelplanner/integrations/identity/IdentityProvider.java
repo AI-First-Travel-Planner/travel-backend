@@ -65,4 +65,14 @@ public interface IdentityProvider {
      * @throws IdentityUnavailableException khi IdP không tạo được
      */
     String createCustomToken(String subject);
+
+    // --- Email liên hệ (account-api.md v1.0 §2.14, ADR-E06 P4, TASK-045) ---
+
+    /**
+     * Đổi email của danh tính ở IdP, đặt trạng thái xác minh.
+     *
+     * @throws EmailAlreadyInUseException khi email đã gắn với danh tính khác
+     * @throws IdentityUnavailableException khi IdP không đổi được
+     */
+    void updateEmail(String subject, String email, boolean emailVerified);
 }

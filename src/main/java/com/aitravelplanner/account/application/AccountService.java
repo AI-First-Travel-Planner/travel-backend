@@ -85,6 +85,11 @@ public class AccountService {
             Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
             boolean changed = identity.emailVerified() && account.markEmailVerified(now);
             changed |= account.addSignInMethod(identity.signInMethod(), now);
+            // Email liên hệ đã xác minh: token mang email đó với email_verified (TASK-045 FR-T045-5)
+            if (identity.emailVerified() && account.getContactEmail() != null && identity.email() != null
+                    && account.getContactEmail().equalsIgnoreCase(identity.email())) {
+                changed |= account.markContactEmailVerified(now);
+            }
             if (changed) {
                 accounts.save(account);
             }
@@ -123,6 +128,6 @@ public class AccountService {
         return new AccountSnapshot(account.getId(), account.getEmail(), account.getPhoneNumber(),
                 account.getSignInMethods(),
                 account.getEmailVerification(), consent.getTermsVersion(), consent.getAcceptedAt(),
-                account.getCreatedAt());
+                account.getContactEmail(), account.getContactEmailVerification(), account.getCreatedAt());
     }
 }

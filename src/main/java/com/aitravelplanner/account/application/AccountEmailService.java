@@ -60,7 +60,7 @@ public class AccountEmailService {
 
     /** §2.5 (FR-T034-4). */
     public void requestPasswordReset(String email) {
-        if (email == null || email.isBlank() || email.length() > EMAIL_MAX_LENGTH || !EMAIL.matcher(email).matches()) {
+        if (!isValidEmail(email)) {
             throw new ApiException(ErrorCode.ACCOUNT_EMAIL_INVALID);
         }
         Target target = tx.execute(s -> accounts.findByEmailIgnoreCase(email).stream().findFirst()
@@ -141,6 +141,11 @@ public class AccountEmailService {
             }));
         }
         return verified;
+    }
+
+    /** Định dạng email của §2.5, dùng lại cho email liên hệ (TASK-045). */
+    static boolean isValidEmail(String email) {
+        return email != null && !email.isBlank() && email.length() <= EMAIL_MAX_LENGTH && EMAIL.matcher(email).matches();
     }
 
     private static ApiException resetNotAvailable(String reason) {
