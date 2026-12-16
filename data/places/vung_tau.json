@@ -245,9 +245,7 @@
         "lat": 10.3505359,
         "lng": 107.0715014
       },
-      "interestTags": [
-        "nature"
-      ],
+      "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -318,13 +316,6 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "visitDuration": {
-        "minutes": 45,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/nha-tho-vung-tau"
-        }
       }
     },
     {
@@ -553,7 +544,7 @@
     {
       "sourceRef": "osm:node/1276258153",
       "type": "attraction",
-      "name": "Thích ca Phật Đài",
+      "name": "Thích Ca Phật Đài",
       "coordinates": {
         "lat": 10.3746285,
         "lng": 107.0705354
@@ -565,20 +556,6 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "visitDuration": {
-        "minutes": 90,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/thich-ca-phat-dai"
-        }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/thich-ca-phat-dai"
-        }
       }
     },
     {
@@ -706,13 +683,6 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "visitDuration": {
-        "minutes": 90,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://dulichvungtau.net/duong-sach-vung-tau/"
-        }
       }
     },
     {
@@ -1095,7 +1065,7 @@
     {
       "sourceRef": "osm:way/790787160",
       "type": "attraction",
-      "name": "Nhà Thờ Nam Đồng",
+      "name": "Nhà thờ Nam Đồng",
       "coordinates": {
         "lat": 10.3906518,
         "lng": 107.1089602
@@ -1796,18 +1766,7 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      },
-      "price": {
-        "amountVnd": 37500,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://anchoivungtau.vn/20-quan-bun-bo-vung-tau-ai-cung-nen-biet/"
-        }
-      },
-      "dishes": [
-        "Bún bò Huế",
-        "Bún bò Huế thêm giò"
-      ]
+      }
     },
     {
       "sourceRef": "osm:node/4455286890",
@@ -1903,28 +1862,12 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      },
-      "dishes": [
-        "Phin Sữa Đá",
-        "Trà Sen Vàng (Củ Năng)",
-        "Freeze Trà Xanh",
-        "Phindi Hạnh Nhân",
-        "Trà Thanh Đào",
-        "Freeze Sô-Cô-La"
-      ],
-      "providerUrl": "https://order.highlandscoffee.com.vn/",
-      "price": {
-        "amountVnd": 45667,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://order.highlandscoffee.com.vn/best-seller"
-        }
       }
     },
     {
       "sourceRef": "osm:node/4907557722",
       "type": "dining",
-      "name": "Pho ha noi",
+      "name": "Phở Hà Nội",
       "coordinates": {
         "lat": 10.3543232,
         "lng": 107.0847911
@@ -2111,15 +2054,7 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      },
-      "dishes": [
-        "Pizza Hải Sản Xốt Pesto Truyền Thống",
-        "Pizza Bò BBQ Xốt Cay Hàn Quốc",
-        "Khoai Tây Chiên",
-        "Bánh Mì Bơ Tỏi",
-        "Pizza Hải Sản Tom Yum"
-      ],
-      "providerUrl": "https://pizzahut.vn/"
+      }
     },
     {
       "sourceRef": "osm:way/1324035536",
@@ -2402,22 +2337,6 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      },
-      "dishes": [
-        "Phin Sữa Đá",
-        "Trà Sen Vàng (Củ Năng)",
-        "Freeze Trà Xanh",
-        "Phindi Hạnh Nhân",
-        "Trà Thanh Đào",
-        "Freeze Sô-Cô-La"
-      ],
-      "providerUrl": "https://order.highlandscoffee.com.vn/",
-      "price": {
-        "amountVnd": 45667,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://order.highlandscoffee.com.vn/best-seller"
-        }
       }
     },
     {
@@ -2508,29 +2427,6 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
-        }
-      },
-      "dishes": [
-        "Latte Hạnh Nhân Oatside",
-        "Latte Classic",
-        "Latte Bạc Xỉu",
-        "Latte Hazelnut",
-        "Latte Nóng",
-        "Bạc Xỉu Foam Dừa",
-        "Bạc Xỉu Caramel Muối",
-        "Bạc Xỉu",
-        "Bạc Xỉu Nóng",
-        "Cà Phê Đen Nóng",
-        "Cà Phê Sữa Nóng",
-        "Cà Phê Đen Đá",
-        "Cà Phê Sữa Đá"
-      ],
-      "providerUrl": "https://thecoffeehouse.com/",
-      "price": {
-        "amountVnd": 40500,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://info.thecoffeehouse.com/collections/ca-phe-viet-nam"
         }
       }
     },
@@ -3041,7 +2937,7 @@
     {
       "sourceRef": "osm:node/4844807706",
       "type": "dining",
-      "name": "Bánh cuôn Nam dinh",
+      "name": "Bánh cuốn Nam Định",
       "coordinates": {
         "lat": 10.3697202,
         "lng": 107.0839827
@@ -3180,14 +3076,7 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.booking.com/hotel/vn/green.html",
-      "price": {
-        "amountVnd": 700000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://dulichyenviet.com/san-pham/gia-phong-khach-san-green-vung-tau-3-sao/"
-        }
-      }
+      "providerUrl": "https://www.booking.com/hotel/vn/green.html"
     },
     {
       "sourceRef": "osm:way/796932653",
@@ -3279,15 +3168,7 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "price": {
-        "amountVnd": 850000,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://annatabeachhotel.vn/en/hang-phong/phong/superior/"
-        }
-      },
-      "providerUrl": "https://annatabeachhotel.vn/en/hang-phong/"
+      }
     },
     {
       "sourceRef": "osm:way/229301316",
@@ -3477,6 +3358,14 @@
         "url": "https://www.openstreetmap.org/way/234800751",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visitvungtau.travel/vi/truc-duong-ven-bien-thuy-van-diem-dao-bien-moi-cua-vung-tau-20963",
+          "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
       "visitDuration": {
         "minutes": 75,
         "source": {
@@ -3561,14 +3450,6 @@
         "source": {
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bai-sau-va-quang-truong-tam-thang",
-          "updatedAt": "2026-12-12T00:00:00Z"
-        }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://visitvungtau.travel/vi/truc-duong-ven-bien-thuy-van-diem-dao-bien-moi-cua-vung-tau-20963",
           "updatedAt": "2026-12-12T00:00:00Z"
         }
       }
@@ -3675,14 +3556,6 @@
           "name": "nhập tay",
           "url": "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-vung-tau.aspx",
           "updatedAt": "2026-12-12T00:00:00Z"
-        }
-      },
-      "price": {
-        "amountVnd": 0,
-        "source": {
-          "name": "nhập tay",
-          "url": "https://enter.vn/vi/discover/bai-dau-vung-tau",
-          "updatedAt": "2026-12-13T00:00:00Z"
         }
       }
     }
