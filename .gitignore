@@ -43,6 +43,6 @@ secrets/
 *firebase-adminsdk*.json
 *service-account*.json
 
-# EVAL-01: JSON đầy đủ của lần chạy (có đường vẽ bản đồ) không commit; lần chạy thử không commit
-evals/eval-01/runs/*/raw/
-evals/eval-01/runs/*/summary.json
+# EVAL: kết quả thô mỗi lần chạy giữ trên máy, không commit (số đo cần giữ ghi vào tài liệu qua PR).
+# Các lần chạy đã commit trước đây vẫn được theo dõi; muốn commit một lần chạy chính thức thì dùng git add -f.
+evals/*/runs/
