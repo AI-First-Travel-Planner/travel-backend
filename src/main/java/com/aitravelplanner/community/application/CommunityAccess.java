@@ -6,6 +6,7 @@ import com.aitravelplanner.community.persistence.CommunityBlockRepository;
 import com.aitravelplanner.community.persistence.CommunityFollowRepository;
 import com.aitravelplanner.community.persistence.CommunityHideRepository;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
+import com.aitravelplanner.community.persistence.HiddenPostRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -27,18 +28,26 @@ public class CommunityAccess {
     private final CommunityFollowRepository follows;
     private final CommunityBlockRepository blocks;
     private final CommunityHideRepository hides;
+    private final HiddenPostRepository hiddenPosts;
 
     public CommunityAccess(CommunityProfileRepository profiles, CommunityFollowRepository follows,
-                           CommunityBlockRepository blocks, CommunityHideRepository hides) {
+                           CommunityBlockRepository blocks, CommunityHideRepository hides,
+                           HiddenPostRepository hiddenPosts) {
         this.profiles = profiles;
         this.follows = follows;
         this.blocks = blocks;
         this.hides = hides;
+        this.hiddenPosts = hiddenPosts;
     }
 
-    /** Người đăng {@code viewer} đã ẩn khỏi bảng tin (TASK-049; bảng tin dùng ở TASK-055). */
+    /** Người đăng {@code viewer} đã ẩn khỏi bảng tin (TASK-049; bảng tin dùng ở TASK-056). */
     public Set<UUID> hiddenAuthors(UUID viewer) {
         return hides.hiddenBy(viewer);
+    }
+
+    /** Bài ({@code sharedTripId}) {@code viewer} đã ẩn khỏi bảng tin (TASK-055; lọc ở TASK-056, TASK-065). */
+    public Set<UUID> hiddenPosts(UUID viewer) {
+        return hiddenPosts.hiddenBy(viewer);
     }
 
     /** {@code a} chặn {@code b} hoặc {@code b} chặn {@code a} (R-12.1). */

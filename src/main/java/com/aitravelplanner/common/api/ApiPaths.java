@@ -67,6 +67,7 @@ public final class ApiPaths {
     public static final String COMMUNITY_SHARED_TRIP_BY_LINK = COMMUNITY + "/shared-trips/by-link/{linkToken}";
     public static final String COMMUNITY_PROFILE_SHARED_TRIPS = COMMUNITY + "/profiles/{accountId}/shared-trips";
     public static final String COMMUNITY_HIDDEN_AUTHOR = COMMUNITY + "/hidden-authors/{accountId}";
+    public static final String COMMUNITY_HIDDEN_POST = COMMUNITY + "/hidden-posts/{postId}";
     public static final String COMMUNITY_REPORTS = COMMUNITY + "/reports";
 
     private ApiPaths() {
