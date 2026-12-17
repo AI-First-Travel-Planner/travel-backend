@@ -293,6 +293,24 @@ class SharedTripViewIT {
         authorPage(USER_A, TOKEN_USER_B).andExpect(status().isNotFound());
     }
 
+    // /code-review: địa điểm bị gỡ khỏi dữ liệu (OQ-BE-12) chỉ làm mất chuyến đó khỏi danh sách
+    @Test
+    void authorPage_tripWithMissingPlace_skippedNotWholeList() throws Exception {
+        jdbc.update("DELETE FROM community_shared_trip WHERE owner_id = ?", USER_A);
+        makeProfilePublic(USER_A);
+        UUID good = tripWithItinerary(TOKEN_USER_A);
+        UUID broken = tripWithItinerary(TOKEN_USER_A);
+        UUID goodShared = sharedId(share(good, TOKEN_USER_A, "{\"level\":\"public\"}"));
+        share(broken, TOKEN_USER_A, "{\"level\":\"public\"}");
+        jdbc.update("UPDATE itinerary_activity SET place_id = ? WHERE day_id IN (SELECT d.id FROM itinerary_day d "
+                + "JOIN itinerary i ON i.id = d.itinerary_id WHERE i.trip_id = ?)", UUID.randomUUID(), broken);
+
+        authorPage(USER_A, TOKEN_USER_B)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].id").value(goodShared.toString()));
+    }
+
     // TC-09
     @Test
     void reportPost_visibleToReporter_selfRejected() throws Exception {
