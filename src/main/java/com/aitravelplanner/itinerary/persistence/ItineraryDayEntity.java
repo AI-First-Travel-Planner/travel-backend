@@ -70,6 +70,10 @@ public class ItineraryDayEntity implements Persistable<UUID> {
         return dayIndex;
     }
 
+    public UUID getItineraryId() {
+        return itineraryId;
+    }
+
     public UUID getDestinationId() {
         return destinationId;
     }

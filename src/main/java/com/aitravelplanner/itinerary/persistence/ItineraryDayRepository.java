@@ -13,6 +13,9 @@ public interface ItineraryDayRepository extends JpaRepository<ItineraryDayEntity
 
     List<ItineraryDayEntity> findByItineraryIdOrderByDayIndexAsc(UUID itineraryId);
 
+    /** Ngày của nhiều lịch trình trong một truy vấn (TASK-054, không N+1). */
+    List<ItineraryDayEntity> findByItineraryIdInOrderByDayIndexAsc(java.util.Collection<UUID> itineraryIds);
+
     /** Thay lịch trình: xoá mọi ngày; hoạt động và chặng mất theo FK cascade. */
     @Modifying(flushAutomatically = true)
     @Query(value = "DELETE FROM itinerary_day WHERE itinerary_id = :itineraryId", nativeQuery = true)

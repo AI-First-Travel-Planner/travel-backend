@@ -52,6 +52,8 @@ class MySharesIT {
         jdbc.update("DELETE FROM community_profile");
         TestData.reset(jdbc);
         seeder.seed();
+        // Bỏ chuyến chia sẻ mẫu (TASK-054, contract §5): test tự dựng chuyến của mình
+        jdbc.update("DELETE FROM community_shared_trip");
     }
 
     // TC-01

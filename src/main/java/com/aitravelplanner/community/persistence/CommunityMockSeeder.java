@@ -3,6 +3,9 @@ package com.aitravelplanner.community.persistence;
 import com.aitravelplanner.account.application.AccountService;
 import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileVisibility;
+import com.aitravelplanner.community.domain.ShareLevel;
+import com.aitravelplanner.itinerary.persistence.ItineraryMockSeeder;
+import com.aitravelplanner.trip.persistence.TripMockSeeder;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
@@ -11,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -28,15 +33,31 @@ public class CommunityMockSeeder {
     /** {@code mock:user-a} (account-api §5). */
     public static final UUID MOCK_USER_A_ID = UUID.fromString("01900000-0000-7000-8000-0000000a0001");
 
+    /** Chuyến chia sẻ mẫu §5: {@code public} của {@code mock:user-a}, bật hiện ngày và chi phí. */
+    public static final UUID SHARED_TRIP_1 = UUID.fromString("01900000-0000-7000-8000-0000000c0001");
+    /** {@code link} của {@code mock:user-b}, {@code linkToken = mock-link-0002}. */
+    public static final UUID SHARED_TRIP_2 = UUID.fromString("01900000-0000-7000-8000-0000000c0002");
+    /** {@code public} nhưng chuyến đã bỏ lịch trình ⇒ {@code itinerary = null}. */
+    public static final UUID SHARED_TRIP_3 = UUID.fromString("01900000-0000-7000-8000-0000000c0003");
+
+    private static final Instant SAMPLE_AT = Instant.parse("2026-12-01T00:00:00Z");
+
     private final CommunityProfileRepository profiles;
     private final CommunityFollowRepository follows;
     private final AccountService accounts;
+    private final TripMockSeeder trips;
+    private final ItineraryMockSeeder itineraries;
+    private final SharedTripRepository shares;
 
     public CommunityMockSeeder(CommunityProfileRepository profiles, CommunityFollowRepository follows,
-                               AccountService accounts) {
+                               AccountService accounts, TripMockSeeder trips, ItineraryMockSeeder itineraries,
+                               SharedTripRepository shares) {
         this.profiles = profiles;
         this.follows = follows;
         this.accounts = accounts;
+        this.trips = trips;
+        this.itineraries = itineraries;
+        this.shares = shares;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -49,6 +70,36 @@ public class CommunityMockSeeder {
         // mock:user-a có thể mang id khác (xoá rồi đăng ký lại) ⇒ bỏ qua thay vì vướng khoá ngoại lúc khởi động.
         if (created && accounts.exists(MOCK_USER_A_ID)) {
             follows.insert(MOCK_USER_2_ID, MOCK_USER_A_ID, now);
+        }
+        seedSharedTrips();
+    }
+
+    /**
+     * Ba chuyến chia sẻ mẫu §5 (TASK-054). Mỗi module tự ghi bảng của mình: chuyến (trip), lịch trình (itinerary),
+     * dòng chia sẻ (community). Đã có ⇒ không đụng; chủ không còn ⇒ bỏ qua.
+     */
+    private void seedSharedTrips() {
+        Set<UUID> owners = new HashSet<>();
+        if (accounts.exists(MOCK_USER_A_ID)) {
+            owners.add(MOCK_USER_A_ID);
+        }
+        if (accounts.exists(MOCK_USER_2_ID)) {
+            owners.add(MOCK_USER_2_ID);
+        }
+        Set<UUID> present = trips.seed(MOCK_USER_A_ID, MOCK_USER_2_ID, owners);
+        if (present.contains(TripMockSeeder.TRIP_1) && itineraries.seedHaNoiTwoDays(TripMockSeeder.TRIP_1)) {
+            shares.seed(new SharedTripRepository.Row(SHARED_TRIP_1, TripMockSeeder.TRIP_1, MOCK_USER_A_ID,
+                    ShareLevel.PUBLIC, "mock-link-0001", true, true, "Hai ngày Hà Nội (mẫu)", SAMPLE_AT, SAMPLE_AT,
+                    SAMPLE_AT), SAMPLE_AT);
+        }
+        if (present.contains(TripMockSeeder.TRIP_2) && itineraries.seedDaNangOneDay(TripMockSeeder.TRIP_2)) {
+            shares.seed(new SharedTripRepository.Row(SHARED_TRIP_2, TripMockSeeder.TRIP_2, MOCK_USER_2_ID,
+                    ShareLevel.LINK, "mock-link-0002", false, false, null, null, SAMPLE_AT, SAMPLE_AT), SAMPLE_AT);
+        }
+        if (present.contains(TripMockSeeder.TRIP_3)) {
+            shares.seed(new SharedTripRepository.Row(SHARED_TRIP_3, TripMockSeeder.TRIP_3, MOCK_USER_A_ID,
+                    ShareLevel.PUBLIC, "mock-link-0003", false, false, null, SAMPLE_AT, SAMPLE_AT, SAMPLE_AT),
+                    SAMPLE_AT);
         }
     }
 }
