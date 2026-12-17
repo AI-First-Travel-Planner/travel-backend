@@ -9,6 +9,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -49,6 +50,48 @@ public class CommunityFollowRepository {
         Integer n = jdbc.queryForObject("SELECT count(*) FROM community_follow WHERE follower_id = ?", Integer.class,
                 accountId);
         return n == null ? 0 : n;
+    }
+
+    /**
+     * Một trang người theo dõi ({@code followers = true}) hoặc người được theo dõi của {@code owner}, mới theo dõi
+     * trước; bỏ người có chặn hai chiều với {@code viewer} (TASK-051).
+     */
+    public Page page(UUID owner, boolean followers, UUID viewer, int limit, int offset) {
+        // Tổng tính cùng câu lệnh (count(*) OVER ()) để khớp đúng các dòng trả về; trang rỗng (offset quá cuối) thì
+        // không có dòng mang tổng nên đếm riêng.
+        long[] total = {-1};
+        List<UUID> ids = jdbc.query("SELECT " + other(followers) + ", count(*) OVER () AS total FROM community_follow f "
+                        + "WHERE " + self(followers) + " = ? " + notBlocked(followers)
+                        + " ORDER BY f.created_at DESC, " + other(followers) + " LIMIT ? OFFSET ?",
+                (rs, i) -> {
+                    total[0] = rs.getLong("total");
+                    return rs.getObject(1, UUID.class);
+                }, owner, viewer, viewer, limit, offset);
+        return new Page(ids, ids.isEmpty() ? count(owner, followers, viewer) : total[0]);
+    }
+
+    public record Page(List<UUID> ids, long total) {
+    }
+
+    /** Tổng của {@link #page} (cùng điều kiện lọc). */
+    public long count(UUID owner, boolean followers, UUID viewer) {
+        Long n = jdbc.queryForObject("SELECT count(*) FROM community_follow f WHERE " + self(followers) + " = ? "
+                + notBlocked(followers), Long.class, owner, viewer, viewer);
+        return n == null ? 0 : n;
+    }
+
+    private static String self(boolean followers) {
+        return followers ? "f.followee_id" : "f.follower_id";
+    }
+
+    private static String other(boolean followers) {
+        return followers ? "f.follower_id" : "f.followee_id";
+    }
+
+    private static String notBlocked(boolean followers) {
+        String o = other(followers);
+        return "AND NOT EXISTS (SELECT 1 FROM community_block b WHERE (b.blocker_id = ? AND b.blocked_id = " + o
+                + ") OR (b.blocked_id = ? AND b.blocker_id = " + o + "))";
     }
 
     /** Trong {@code accountIds}, những người {@code viewer} đang theo dõi. */

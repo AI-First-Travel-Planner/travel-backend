@@ -56,6 +56,8 @@ public final class ApiPaths {
     public static final String COMMUNITY_PROFILE = COMMUNITY + "/profiles/{accountId}";
     public static final String COMMUNITY_PROFILE_BY_USERNAME = COMMUNITY + "/profiles/by-username/{username}";
     public static final String COMMUNITY_PROFILE_FOLLOW = COMMUNITY + "/profiles/{accountId}/follow";
+    public static final String COMMUNITY_PROFILE_FOLLOWERS = COMMUNITY + "/profiles/{accountId}/followers";
+    public static final String COMMUNITY_PROFILE_FOLLOWING = COMMUNITY + "/profiles/{accountId}/following";
     public static final String COMMUNITY_BLOCK = COMMUNITY + "/blocks/{accountId}";
     public static final String COMMUNITY_ME_BLOCKS = COMMUNITY + "/me/blocks";
     public static final String COMMUNITY_HIDDEN_AUTHOR = COMMUNITY + "/hidden-authors/{accountId}";
