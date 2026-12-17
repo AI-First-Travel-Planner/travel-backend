@@ -57,6 +57,8 @@ class CommunityMyProfileIT {
     @BeforeEach
     @AfterEach
     void reset() {
+        // Số đếm theo dõi của hồ sơ trống là 0 khi không ai theo dõi; dữ liệu mẫu theo dõi (TASK-047) do CommunityFollowIT kiểm.
+        jdbc.update("DELETE FROM community_follow");
         jdbc.update("DELETE FROM community_profile WHERE account_id <> ?", MockAccountSeeder.USER_B_ID);
         jdbc.update("UPDATE community_profile SET display_name = 'Mock User 2', username = 'mock_user_2', bio = NULL, "
                 + "profile_visibility = 'public' WHERE account_id = ?", MockAccountSeeder.USER_B_ID);
