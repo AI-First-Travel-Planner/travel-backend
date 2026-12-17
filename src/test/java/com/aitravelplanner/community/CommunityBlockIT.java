@@ -93,6 +93,15 @@ class CommunityBlockIT {
         assertThat(followsBetween(USER_A, USER_B)).isZero();
     }
 
+    @Test
+    void blockedUser_unfollowingBlocker_gets404_noCountLeak() throws Exception {
+        mvc.perform(authed(put(blockPath(USER_A)), TOKEN_USER_B)).andExpect(status().isOk());
+
+        mvc.perform(authed(delete(followPath(USER_B)), TOKEN_USER_A))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("COMMUNITY_PROFILE_NOT_FOUND"));
+    }
+
     // TC-03
     @Test
     void unblockTwice_returnsFalse_andDoesNotRefollow() throws Exception {
