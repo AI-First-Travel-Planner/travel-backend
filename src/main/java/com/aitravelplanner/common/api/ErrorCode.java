@@ -267,7 +267,14 @@ public enum ErrorCode {
     // --- community-api.md v0.1.1 §4 (TASK-046) ---
     COMMUNITY_USERNAME_TAKEN(HttpStatus.CONFLICT,
             "Tên này đã có người dùng.",
-            "This username is taken.");
+            "This username is taken."),
+    // --- community-api.md v0.1.2 §4 (TASK-047) ---
+    COMMUNITY_PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy người dùng.",
+            "User not found."),
+    COMMUNITY_FOLLOW_SELF(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Bạn không thể tự theo dõi mình.",
+            "You cannot follow yourself.");
 
     private final HttpStatus status;
     private final String messageVi;

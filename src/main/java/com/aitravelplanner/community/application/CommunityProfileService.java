@@ -8,6 +8,7 @@ import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileVisibility;
 import com.aitravelplanner.community.domain.Usernames;
+import com.aitravelplanner.community.persistence.CommunityFollowRepository;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -28,18 +29,20 @@ public class CommunityProfileService {
     static final int BIO_MAX = 280;
 
     private final CommunityProfileRepository repository;
+    private final CommunityFollowRepository follows;
     private final TransactionTemplate tx;
 
-    public CommunityProfileService(CommunityProfileRepository repository, TransactionTemplate tx) {
+    public CommunityProfileService(CommunityProfileRepository repository, CommunityFollowRepository follows,
+                                   TransactionTemplate tx) {
         this.repository = repository;
+        this.follows = follows;
         this.tx = tx;
     }
 
     /** Hồ sơ của mình kèm số đếm; chưa có dòng ⇒ hồ sơ trống, {@code private}. */
     public MyProfile get(AccountRef account) {
-        CommunityProfile profile = tx.execute(s -> repository.find(account.id())
-                .orElseGet(() -> CommunityProfile.empty(account.id())));
-        return withCounts(profile);
+        return tx.execute(s -> withCounts(repository.find(account.id())
+                .orElseGet(() -> CommunityProfile.empty(account.id()))));
     }
 
     /**
@@ -104,9 +107,10 @@ public class CommunityProfileService {
         return new Availability(handle, free);
     }
 
-    // TASK-047, TASK-059 thay số 0 bằng số đếm thật.
-    private static MyProfile withCounts(CommunityProfile profile) {
-        return new MyProfile(profile, 0, 0, 0);
+    // Số theo dõi đếm khi đọc (TASK-047); lượt thích = 0 tới TASK-059.
+    private MyProfile withCounts(CommunityProfile profile) {
+        return new MyProfile(profile, follows.followerCount(profile.accountId()),
+                follows.followingCount(profile.accountId()), 0);
     }
 
     /** Độ dài theo ký tự (code point), như {@code varchar(n)} của Postgres; emoji tính một. */
