@@ -56,10 +56,21 @@ public class CommunityFollowRepository {
      * Một trang người theo dõi ({@code followers = true}) hoặc người được theo dõi của {@code owner}, mới theo dõi
      * trước; bỏ người có chặn hai chiều với {@code viewer} (TASK-051).
      */
-    public List<UUID> page(UUID owner, boolean followers, UUID viewer, int limit, int offset) {
-        return jdbc.query("SELECT " + other(followers) + " FROM community_follow f WHERE " + self(followers) + " = ? "
-                        + notBlocked(followers) + " ORDER BY f.created_at DESC, " + other(followers) + " LIMIT ? OFFSET ?",
-                (rs, i) -> rs.getObject(1, UUID.class), owner, viewer, viewer, limit, offset);
+    public Page page(UUID owner, boolean followers, UUID viewer, int limit, int offset) {
+        // Tổng tính cùng câu lệnh (count(*) OVER ()) để khớp đúng các dòng trả về; trang rỗng (offset quá cuối) thì
+        // không có dòng mang tổng nên đếm riêng.
+        long[] total = {-1};
+        List<UUID> ids = jdbc.query("SELECT " + other(followers) + ", count(*) OVER () AS total FROM community_follow f "
+                        + "WHERE " + self(followers) + " = ? " + notBlocked(followers)
+                        + " ORDER BY f.created_at DESC, " + other(followers) + " LIMIT ? OFFSET ?",
+                (rs, i) -> {
+                    total[0] = rs.getLong("total");
+                    return rs.getObject(1, UUID.class);
+                }, owner, viewer, viewer, limit, offset);
+        return new Page(ids, ids.isEmpty() ? count(owner, followers, viewer) : total[0]);
+    }
+
+    public record Page(List<UUID> ids, long total) {
     }
 
     /** Tổng của {@link #page} (cùng điều kiện lọc). */

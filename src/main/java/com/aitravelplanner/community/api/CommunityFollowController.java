@@ -5,15 +5,15 @@ import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.api.ApiResponse;
 import com.aitravelplanner.community.api.dto.FollowResponse;
-import com.aitravelplanner.community.application.CommunityFollowService;
 import com.aitravelplanner.community.api.dto.ProfileSummaryResponse;
+import com.aitravelplanner.community.application.CommunityFollowService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;

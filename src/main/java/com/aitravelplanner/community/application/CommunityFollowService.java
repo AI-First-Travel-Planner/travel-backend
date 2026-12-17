@@ -84,7 +84,8 @@ public class CommunityFollowService {
     public Page list(AccountRef caller, UUID owner, boolean followers, int limit, int offset) {
         return tx.execute(s -> {
             if (!caller.id().equals(owner)) {
-                if (!accounts.exists(owner) || blocks.exists(owner, caller.id())) {
+                // Chặn hai chiều ⇒ như không có (community-api §2, R-12.1).
+                if (!accounts.exists(owner) || access.isBlockedEitherWay(owner, caller.id())) {
                     throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
                 }
                 boolean isPublic = profiles.find(owner).map(CommunityProfile::visibility)
@@ -93,9 +94,9 @@ public class CommunityFollowService {
                     throw new ApiException(ErrorCode.COMMUNITY_PROFILE_PRIVATE);
                 }
             }
-            List<UUID> ids = follows.page(owner, followers, caller.id(), limit, offset);
-            List<ProfileSummary> items = List.copyOf(access.summaries(ids, caller.id()).values());
-            return new Page(items, limit, offset, follows.count(owner, followers, caller.id()));
+            CommunityFollowRepository.Page rows = follows.page(owner, followers, caller.id(), limit, offset);
+            List<ProfileSummary> items = List.copyOf(access.summaries(rows.ids(), caller.id()).values());
+            return new Page(items, limit, offset, rows.total());
         });
     }
 
