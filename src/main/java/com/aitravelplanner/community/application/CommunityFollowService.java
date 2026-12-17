@@ -64,6 +64,10 @@ public class CommunityFollowService {
         check(caller, target);
         return tx.execute(s -> {
             pairLock.lock(caller.id(), target);
+            // Người kia chặn mình ⇒ như không có (community-api §2), không lộ số người theo dõi.
+            if (blocks.exists(target, caller.id())) {
+                throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+            }
             follows.delete(caller.id(), target);
             return result(false, target);
         });
