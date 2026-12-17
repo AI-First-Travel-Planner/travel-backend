@@ -56,7 +56,7 @@ public final class CostCalculator {
     /**
      * @param travelerCount     {@code null} ⇒ tạm tính 1 người
      * @param lodging           theo thứ tự điểm đến; tổng {@code days} = số ngày lịch
-     * @param diningByDay       giá lựa chọn ăn uống 1 của từng ngày (một bữa/người)
+     * @param diningByDay       giá lựa chọn ăn uống tính tiền của từng ngày (một bữa/người; TASK-043 Q6)
      * @param attractionTickets giá vé/người của từng hoạt động có vé
      * @param intracityLegs     chi phí từng chặng nội thành, tính theo xe cho cả nhóm
      * @param transportModes    phương tiện phương án dùng — quyết nhóm gửi xe

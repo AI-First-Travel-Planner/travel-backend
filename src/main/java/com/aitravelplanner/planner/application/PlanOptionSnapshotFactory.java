@@ -4,6 +4,7 @@ import com.aitravelplanner.costing.domain.CostEstimate;
 import com.aitravelplanner.place.api.dto.PlaceResponse;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.domain.DaySelection;
+import com.aitravelplanner.planner.domain.DiningChoices;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.IntracityLeg;
 import com.aitravelplanner.planner.domain.PlanValidator;
@@ -132,14 +133,18 @@ public class PlanOptionSnapshotFactory {
         return out;
     }
 
-    /** {@code DiningOption} §3.7: hạng theo thứ tự, {@code isUsedForCost} chỉ ở hạng 1. */
+    /**
+     * {@code DiningOption} §3.7: hạng theo thứ tự; {@code isUsedForCost} ở quán ăn đầu tiên, không ở quán cà phê,
+     * không có quán ăn ⇒ không lựa chọn nào (TASK-043 Q6).
+     */
     private static List<Object> dining(List<Place> places) {
         List<Object> out = new ArrayList<>();
+        Place costed = DiningChoices.costChoice(places);
         for (int k = 0; k < places.size(); k++) {
             Map<String, Object> c = new LinkedHashMap<>();
             c.put("rank", k + 1);
             c.put("place", PlaceResponse.from(places.get(k)));
-            c.put("isUsedForCost", k == 0);
+            c.put("isUsedForCost", places.get(k) == costed);
             out.add(c);
         }
         return out;

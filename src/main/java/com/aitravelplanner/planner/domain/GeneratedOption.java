@@ -10,7 +10,8 @@ import java.util.Objects;
  * ({@code itinerary-api.md} §3.2).
  *
  * @param rank        1–3 theo {@code PlanRanker}
- * @param stayChoices    lựa chọn lưu trú/ăn uống (TASK-028), giống nhau giữa các phương án của một job
+ * @param stayChoices    lựa chọn lưu trú (TASK-028) giống nhau giữa các phương án của một job; ăn uống tính theo
+ *                       từng phương án (TASK-043)
  * @param intracityLegs  chặng nội thành theo thứ tự ngày của {@code plan} (TASK-030); rỗng khi không tính tuyến
  */
 public record GeneratedOption(int rank, Kind kind, ScheduledPlan plan, CostEstimate costEstimate,

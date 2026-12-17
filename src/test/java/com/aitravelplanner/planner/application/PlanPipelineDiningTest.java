@@ -71,8 +71,9 @@ class PlanPipelineDiningTest {
     }
 
     static Place dining(String ddss, String name, Coordinates at, Long vnd, OpeningHours hours) {
-        return new Place(place(ddss), DA_NANG, PlaceType.DINING, name, at, List.of(Interest.FOOD), null, hours, null,
-                price(vnd), null, null, null, "test", Instant.EPOCH);
+        return new Place(place(ddss), DA_NANG, PlaceType.DINING, name, at, List.of(Interest.FOOD), null,
+                hours == null ? new OpeningHours(DataStatus.UNKNOWN, null, List.of(), null, null) : hours,
+                new Place.VisitDuration(null, DataStatus.UNKNOWN, null, null), price(vnd), null, null, null, "test", Instant.EPOCH);
     }
 
     /** Mở 07:00–21:00, thứ Ba đóng cả ngày. */
