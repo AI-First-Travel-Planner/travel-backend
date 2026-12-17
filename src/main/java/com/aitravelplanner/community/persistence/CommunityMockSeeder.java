@@ -21,13 +21,18 @@ import java.util.UUID;
 @ConditionalOnProperty(name = "app.integration.identity.mode", havingValue = "mock", matchIfMissing = true)
 public class CommunityMockSeeder {
 
-    /** {@code mock:user-2} = tài khoản mock user-b (account-api §5). */
+    /** {@code mock:user-b} (account-api §5). */
     public static final UUID MOCK_USER_2_ID = UUID.fromString("01900000-0000-7000-8000-0000000a0002");
 
-    private final CommunityProfileRepository profiles;
+    /** {@code mock:user-a} (account-api §5). */
+    public static final UUID MOCK_USER_A_ID = UUID.fromString("01900000-0000-7000-8000-0000000a0001");
 
-    public CommunityMockSeeder(CommunityProfileRepository profiles) {
+    private final CommunityProfileRepository profiles;
+    private final CommunityFollowRepository follows;
+
+    public CommunityMockSeeder(CommunityProfileRepository profiles, CommunityFollowRepository follows) {
         this.profiles = profiles;
+        this.follows = follows;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -36,5 +41,6 @@ public class CommunityMockSeeder {
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         profiles.seed(new CommunityProfile(MOCK_USER_2_ID, "Mock User 2", "mock_user_2", null,
                 ProfileVisibility.PUBLIC), now);
+        follows.insert(MOCK_USER_2_ID, MOCK_USER_A_ID, now);
     }
 }

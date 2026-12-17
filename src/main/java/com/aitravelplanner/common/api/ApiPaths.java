@@ -53,6 +53,7 @@ public final class ApiPaths {
     public static final String COMMUNITY = APP_V1 + "/community";
     public static final String COMMUNITY_ME_PROFILE = COMMUNITY + "/me/profile";
     public static final String COMMUNITY_USERNAME_AVAILABILITY = COMMUNITY + "/usernames/{username}/availability";
+    public static final String COMMUNITY_PROFILE_FOLLOW = COMMUNITY + "/profiles/{accountId}/follow";
 
     private ApiPaths() {
     }

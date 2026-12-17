@@ -97,6 +97,11 @@ public class AccountService {
         });
     }
 
+    /** Tài khoản ATP có tồn tại không — module khác gọi thay vì đọc bảng {@code account} (rule 03 luật 4). */
+    public boolean exists(java.util.UUID accountId) {
+        return Boolean.TRUE.equals(tx.execute(s -> accounts.existsById(accountId)));
+    }
+
     public Optional<AccountRef> findRef(String subject) {
         return tx.execute(s -> accounts.findByFirebaseUid(subject).map(a -> new AccountRef(a.getId())));
     }
