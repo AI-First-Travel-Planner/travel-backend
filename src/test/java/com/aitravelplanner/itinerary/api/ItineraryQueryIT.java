@@ -30,6 +30,7 @@ import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.createTrip;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.getItinerary;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.insertJob;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.insertOption;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.insertOptionWithDining;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.patchTrip;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.select;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -128,6 +129,30 @@ class ItineraryQueryIT {
         // 2 người = 1 phòng × 1 đêm × 600.000; ăn uống 80.000 × 2 người × 3 bữa × 2 ngày.
         assertThat(category(json, "lodging").get("amountVnd")).isEqualTo(600000);
         assertThat(category(json, "lodging").get("status")).isEqualTo("known");
+        assertThat(category(json, "dining").get("amountVnd")).isEqualTo(960000);
+        assertThat(category(json, "dining").get("status")).isEqualTo("known");
+    }
+
+    /**
+     * TASK-043 TC-11d: quán cà phê đứng hạng 1, quán ăn hạng 2 mang {@code isUsedForCost} ⇒ chi phí ăn uống theo quán ăn
+     * hạng 2 (Q6), không theo hạng 1.
+     */
+    @Test
+    void task043_tc11d_costUsesChoiceMarkedUsedForCost_notRankOne() throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        UUID job = insertJob(jdbc, tripId, "succeeded");
+        String dining = "{\"rank\":1,\"place\":{\"id\":\"01900000-0000-7000-8000-0000000eff99\",\"type\":\"dining\"},"
+                + "\"isUsedForCost\":false},{\"rank\":2,\"place\":{\"id\":\"" + P09_DINING
+                + "\",\"type\":\"dining\"},\"isUsedForCost\":true}";
+        UUID opt = insertOptionWithDining(jdbc, job, 1, "valid", List.of(Act.of(1, P01, "09:00", "10:00")), List.of(),
+                null, dining);
+        assertThat(send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), job, opt)).getStatus())
+                .isEqualTo(201);
+
+        String json = send(getItinerary(tripId, TOKEN_USER_A)).getContentAsString();
+
+        assertThat((String) JsonPath.read(json, "$.data.days[0].diningOptions[1].place.id")).isEqualTo(P09_DINING);
+        // 80.000 × 2 người × 3 bữa × 2 ngày
         assertThat(category(json, "dining").get("amountVnd")).isEqualTo(960000);
         assertThat(category(json, "dining").get("status")).isEqualTo("known");
     }

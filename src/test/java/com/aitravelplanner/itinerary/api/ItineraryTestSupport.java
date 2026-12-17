@@ -89,6 +89,12 @@ final class ItineraryTestSupport {
                              List<String> suggestions, String lodgingPlaceId, String diningPlaceId) {
         String dining = diningPlaceId == null ? "" : "{\"rank\":1,\"place\":{\"id\":\"" + diningPlaceId
                 + "\",\"type\":\"dining\"},\"isUsedForCost\":true}";
+        return insertOptionWithDining(jdbc, jobId, rank, kind, acts, suggestions, lodgingPlaceId, dining);
+    }
+
+    /** Như trên, {@code diningJson} là các phần tử {@code DiningOption} (không có ngoặc mảng) cho mỗi ngày — TASK-043. */
+    static UUID insertOptionWithDining(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts,
+                                       List<String> suggestions, String lodgingPlaceId, String dining) {
         String lodging = lodgingPlaceId == null ? "" : "{\"destinationId\":\"" + DA_NANG
                 + "\",\"choices\":[{\"rank\":1,\"place\":{\"id\":\"" + lodgingPlaceId
                 + "\",\"type\":\"lodging\"},\"distance\":{\"meters\":null,\"status\":\"unknown\"},"
