@@ -55,6 +55,9 @@ app:
     # Commit của bản đang chạy, ghi vào generation_run (TASK-037); Railway tự đặt biến này khi deploy từ GitHub
     commit: ${RAILWAY_GIT_COMMIT_SHA:unknown}
   base-url: ${APP_BASE_URL}
+  community:
+    # Gốc của link chia sẻ {WEB_BASE_URL}/s/{linkToken} (community-api §3.12, TASK-052); chờ CQ-CM-04
+    web-base-url: ${WEB_BASE_URL:http://localhost:8080}
   integration:
     # mock | real (ADR-E07). Prod khởi động thất bại nếu là mock (R-BE-09)
     identity:
