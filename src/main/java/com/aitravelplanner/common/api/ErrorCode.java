@@ -274,7 +274,14 @@ public enum ErrorCode {
             "User not found."),
     COMMUNITY_FOLLOW_SELF(HttpStatus.UNPROCESSABLE_ENTITY,
             "Bạn không thể tự theo dõi mình.",
-            "You cannot follow yourself.");
+            "You cannot follow yourself."),
+    // --- community-api.md v0.1.2 §4 (TASK-048) ---
+    COMMUNITY_BLOCK_SELF(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Bạn không thể tự chặn mình.",
+            "You cannot block yourself."),
+    COMMUNITY_BLOCKED(HttpStatus.CONFLICT,
+            "Bạn đã chặn người này. Bỏ chặn để tiếp tục.",
+            "You have blocked this user. Unblock to continue.");
 
     private final HttpStatus status;
     private final String messageVi;

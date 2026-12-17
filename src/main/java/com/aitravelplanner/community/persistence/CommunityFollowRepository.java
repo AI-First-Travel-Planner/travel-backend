@@ -33,6 +33,12 @@ public class CommunityFollowRepository {
         jdbc.update("DELETE FROM community_follow WHERE follower_id = ? AND followee_id = ?", follower, followee);
     }
 
+    /** Xoá theo dõi cả hai chiều giữa {@code a} và {@code b}. */
+    public void deleteBothWays(UUID a, UUID b) {
+        jdbc.update("DELETE FROM community_follow WHERE (follower_id = ? AND followee_id = ?) "
+                + "OR (follower_id = ? AND followee_id = ?)", a, b, b, a);
+    }
+
     public int followerCount(UUID accountId) {
         Integer n = jdbc.queryForObject("SELECT count(*) FROM community_follow WHERE followee_id = ?", Integer.class,
                 accountId);

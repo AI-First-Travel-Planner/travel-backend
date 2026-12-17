@@ -2,6 +2,7 @@ package com.aitravelplanner.community.application;
 
 import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileSummary;
+import com.aitravelplanner.community.persistence.CommunityBlockRepository;
 import com.aitravelplanner.community.persistence.CommunityFollowRepository;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
 import org.springframework.stereotype.Component;
@@ -23,13 +24,35 @@ public class CommunityAccess {
 
     private final CommunityProfileRepository profiles;
     private final CommunityFollowRepository follows;
+    private final CommunityBlockRepository blocks;
 
-    public CommunityAccess(CommunityProfileRepository profiles, CommunityFollowRepository follows) {
+    public CommunityAccess(CommunityProfileRepository profiles, CommunityFollowRepository follows,
+                           CommunityBlockRepository blocks) {
         this.profiles = profiles;
         this.follows = follows;
+        this.blocks = blocks;
     }
 
-    /** {@code ProfileSummary} cho từng id, giữ thứ tự vào; chưa có hồ sơ ⇒ tên {@code null}. */
+    /** {@code a} chặn {@code b} hoặc {@code b} chặn {@code a} (R-12.1). */
+    public boolean isBlockedEitherWay(UUID a, UUID b) {
+        return blocks.exists(a, b) || blocks.exists(b, a);
+    }
+
+    /** Mọi người {@code viewer} chặn hoặc đã chặn {@code viewer}. */
+    public Set<UUID> blockedEitherWay(UUID viewer) {
+        return blocks.eitherWay(viewer);
+    }
+
+    /** Như {@link #summaries(Collection, UUID)}; {@code excludeBlocked} ⇒ bỏ người chặn hai chiều với người xem. */
+    public Map<UUID, ProfileSummary> summaries(Collection<UUID> accountIds, UUID viewer, boolean excludeBlocked) {
+        if (!excludeBlocked || accountIds.isEmpty()) {
+            return summaries(accountIds, viewer);
+        }
+        Set<UUID> hidden = blockedEitherWay(viewer);
+        return summaries(accountIds.stream().filter(id -> !hidden.contains(id)).toList(), viewer);
+    }
+
+    /** {@code ProfileSummary} cho từng id, giữ thứ tự vào; chưa có hồ sơ ⇒ tên {@code null}. Không lọc chặn. */
     public Map<UUID, ProfileSummary> summaries(Collection<UUID> accountIds, UUID viewer) {
         Map<UUID, CommunityProfile> rows = profiles.findAll(accountIds).stream()
                 .collect(Collectors.toMap(CommunityProfile::accountId, Function.identity()));
