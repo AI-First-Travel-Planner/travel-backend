@@ -4,6 +4,7 @@ import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileSummary;
 import com.aitravelplanner.community.persistence.CommunityBlockRepository;
 import com.aitravelplanner.community.persistence.CommunityFollowRepository;
+import com.aitravelplanner.community.persistence.CommunityHideRepository;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
 import org.springframework.stereotype.Component;
 
@@ -25,12 +26,19 @@ public class CommunityAccess {
     private final CommunityProfileRepository profiles;
     private final CommunityFollowRepository follows;
     private final CommunityBlockRepository blocks;
+    private final CommunityHideRepository hides;
 
     public CommunityAccess(CommunityProfileRepository profiles, CommunityFollowRepository follows,
-                           CommunityBlockRepository blocks) {
+                           CommunityBlockRepository blocks, CommunityHideRepository hides) {
         this.profiles = profiles;
         this.follows = follows;
         this.blocks = blocks;
+        this.hides = hides;
+    }
+
+    /** Người đăng {@code viewer} đã ẩn khỏi bảng tin (TASK-049; bảng tin dùng ở TASK-055). */
+    public Set<UUID> hiddenAuthors(UUID viewer) {
+        return hides.hiddenBy(viewer);
     }
 
     /** {@code a} chặn {@code b} hoặc {@code b} chặn {@code a} (R-12.1). */

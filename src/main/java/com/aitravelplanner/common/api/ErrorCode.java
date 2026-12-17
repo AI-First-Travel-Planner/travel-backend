@@ -281,7 +281,14 @@ public enum ErrorCode {
             "You cannot block yourself."),
     COMMUNITY_BLOCKED(HttpStatus.CONFLICT,
             "Bạn đã chặn người này. Bỏ chặn để tiếp tục.",
-            "You have blocked this user. Unblock to continue.");
+            "You have blocked this user. Unblock to continue."),
+    // --- community-api.md v0.1.2 §4 (TASK-049) ---
+    COMMUNITY_REPORT_TARGET_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy nội dung cần báo cáo.",
+            "Reported content not found."),
+    COMMUNITY_REPORT_SELF(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Bạn không thể báo cáo chính mình.",
+            "You cannot report yourself.");
 
     private final HttpStatus status;
     private final String messageVi;
