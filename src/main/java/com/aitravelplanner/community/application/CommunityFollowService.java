@@ -5,6 +5,7 @@ import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.community.domain.CommunityProfile;
+import com.aitravelplanner.community.domain.ProfileSummary;
 import com.aitravelplanner.community.domain.ProfileVisibility;
 import com.aitravelplanner.community.persistence.CommunityBlockRepository;
 import com.aitravelplanner.community.persistence.CommunityFollowRepository;
@@ -15,6 +16,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.UUID;
 
 /** Theo dõi một chiều (FR-BE-48, TASK-047). Ghi trong giao dịch có {@link PairLock} của cặp. Log chỉ id. */
@@ -26,11 +28,13 @@ public class CommunityFollowService {
     private final CommunityBlockRepository blocks;
     private final AccountService accounts;
     private final PairLock pairLock;
+    private final CommunityAccess access;
     private final TransactionTemplate tx;
 
     public CommunityFollowService(CommunityFollowRepository follows, CommunityProfileRepository profiles,
                                   CommunityBlockRepository blocks, AccountService accounts, PairLock pairLock,
-                                  TransactionTemplate tx) {
+                                  CommunityAccess access, TransactionTemplate tx) {
+        this.access = access;
         this.follows = follows;
         this.profiles = profiles;
         this.blocks = blocks;
@@ -71,6 +75,31 @@ public class CommunityFollowService {
             follows.delete(caller.id(), target);
             return result(false, target);
         });
+    }
+
+    /**
+     * Người theo dõi ({@code followers = true}) hoặc đang theo dõi của {@code owner} (TASK-051). Không có hoặc chặn
+     * người gọi ⇒ {@code 404}; hồ sơ {@code private} và người gọi không phải chủ ⇒ {@code 403}.
+     */
+    public Page list(AccountRef caller, UUID owner, boolean followers, int limit, int offset) {
+        return tx.execute(s -> {
+            if (!caller.id().equals(owner)) {
+                if (!accounts.exists(owner) || blocks.exists(owner, caller.id())) {
+                    throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+                }
+                boolean isPublic = profiles.find(owner).map(CommunityProfile::visibility)
+                        .orElse(ProfileVisibility.PRIVATE) == ProfileVisibility.PUBLIC;
+                if (!isPublic) {
+                    throw new ApiException(ErrorCode.COMMUNITY_PROFILE_PRIVATE);
+                }
+            }
+            List<UUID> ids = follows.page(owner, followers, caller.id(), limit, offset);
+            List<ProfileSummary> items = List.copyOf(access.summaries(ids, caller.id()).values());
+            return new Page(items, limit, offset, follows.count(owner, followers, caller.id()));
+        });
+    }
+
+    public record Page(List<ProfileSummary> items, int limit, int offset, long total) {
     }
 
     private void check(AccountRef caller, UUID target) {
