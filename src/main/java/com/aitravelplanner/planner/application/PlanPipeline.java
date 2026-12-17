@@ -19,6 +19,7 @@ import com.aitravelplanner.planner.application.PlanGenerationException.Failure;
 import com.aitravelplanner.planner.domain.DayOrderOptimizer;
 import com.aitravelplanner.planner.domain.DaySelection;
 import com.aitravelplanner.planner.domain.DaySlot;
+import com.aitravelplanner.planner.domain.DiningChoices;
 import com.aitravelplanner.planner.domain.GapFiller;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.IntracityLeg;
@@ -190,7 +191,8 @@ public class PlanPipeline {
         long validatingStarted = System.nanoTime();
         List<GenerationRunLog.OptionViolations> violations = new ArrayList<>();
         int optionIndex = 0;
-        // Lưu trú/ăn uống do code chọn, không phụ thuộc phương án AI (TASK-028 FR-T028-6)
+        // Lưu trú do code chọn, không phụ thuộc phương án AI (TASK-028 FR-T028-6); ăn uống tính lại theo từng phương án
+        // sau khi lấp khoảng trống (TASK-043 FR-T043-1)
         StayChoices.Result stayChoices = StayChoices.of(input.destinationIds(), dayDestinations, candidates.values(),
                 input.interests());
         JobRoutes jobRoutes = routes == null ? null : routes.forJob(input.transportMode());
@@ -229,7 +231,8 @@ public class PlanPipeline {
             ScheduledPlan plan = draft.plan();
             PlanValidator.ValidationResult result = validator.validate(frame, plan, input.retained());
             if (result.isValid()) {
-                valid.add(new Evaluated(plan, cost(input, plan, candidates, stayChoices), result.warnings()));
+                StayChoices.Result stay = stayChoices.withDining(dining(input, plan, candidates));
+                valid.add(new Evaluated(plan, cost(input, plan, candidates, stay), result.warnings(), stay));
             } else {
                 violations.add(new GenerationRunLog.OptionViolations(draft.optionIndex(), result.violations().stream()
                         .map(v -> v.type().value()).distinct().toList()));
@@ -253,7 +256,7 @@ public class PlanPipeline {
                 .map(r -> {
                     Evaluated e = valid.get(r.candidate().generationOrder());
                     return new GeneratedOption(r.rank(), GeneratedOption.Kind.VALID, e.plan(), e.cost(), e.warnings(),
-                            stayChoices, intracityLegs(e.plan(), candidates, jobRoutes));
+                            e.stay(), intracityLegs(e.plan(), candidates, jobRoutes));
                 })
                 .toList();
         log.info("plan pipeline tripId={} candidates={} rejected={} options={} routeCalls={} reorderedDays={}"
@@ -855,9 +858,22 @@ public class PlanPipeline {
         return out;
     }
 
+    /** Gợi ý ăn uống theo ngày của chính phương án: ngày, toạ độ các địa điểm trong ngày (TASK-043 §6). */
+    private static List<List<Place>> dining(PlanningInput input, ScheduledPlan plan, Map<UUID, Place> candidates) {
+        List<DiningChoices.Day> days = new ArrayList<>();
+        for (ScheduledPlan.Day day : plan.days()) {
+            days.add(new DiningChoices.Day(day.destinationId(), day.date(), day.activities().stream()
+                    .map(a -> candidates.get(a.place().id()))
+                    .filter(Objects::nonNull)
+                    .map(Place::coordinates)
+                    .toList()));
+        }
+        return DiningChoices.of(days, candidates.values(), input.interests());
+    }
+
     /**
-     * Chi phí theo TASK-010, đầu vào dựng chung với lịch trình đã lưu ({@link PlanCostInputs}, TASK-016); lưu trú, ăn
-     * uống theo lựa chọn hạng 1 (TASK-028 FR-T028-4).
+     * Chi phí theo TASK-010, đầu vào dựng chung với lịch trình đã lưu ({@link PlanCostInputs}, TASK-016); lưu trú theo
+     * lựa chọn hạng 1 (TASK-028 FR-T028-4), ăn uống theo quán ăn đầu tiên (TASK-043 Q6).
      */
     private static CostEstimate cost(PlanningInput input, ScheduledPlan plan, Map<UUID, Place> candidates,
                                      StayChoices.Result stayChoices) {
@@ -873,12 +889,13 @@ public class PlanPipeline {
         stayChoices.lodging().forEach(l -> lodging.put(l.destinationId(),
                 PlanCostInputs.lodgingPrice(l.choices().isEmpty() ? null : l.choices().get(0))));
         List<Price> dining = stayChoices.diningByDay().stream()
-                .map(d -> PlanCostInputs.diningPrice(d.isEmpty() ? null : d.get(0))).toList();
+                .map(d -> PlanCostInputs.diningPrice(DiningChoices.costChoice(d))).toList();
         return CostCalculator.calculate(PlanCostInputs.of(days, lodging, dining, travelers, input.budgetVnd(), modes),
                 input.createdAt());
     }
 
-    private record Evaluated(ScheduledPlan plan, CostEstimate cost, List<PlanValidator.Warning> warnings) {
+    private record Evaluated(ScheduledPlan plan, CostEstimate cost, List<PlanValidator.Warning> warnings,
+                             StayChoices.Result stay) {
     }
 
     /** Kết quả pipeline: 1–3 phương án đã xếp hạng + ID AI chọn bị loại (dấu vết cho bản ghi chạy AI). */

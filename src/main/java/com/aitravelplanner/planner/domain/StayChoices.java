@@ -8,11 +8,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -20,7 +16,8 @@ import java.util.UUID;
 /**
  * Lựa chọn lưu trú theo điểm đến và ăn uống theo ngày, do code chọn, không hỏi AI (TASK-028 §6, OQ-BE-10). Hàm thuần.
  * Thứ tự: số sở thích của chuyến khớp với thẻ của địa điểm giảm dần, rồi đánh giá giảm dần (thiếu xếp sau), rồi
- * {@code place.id} tăng dần. Ăn uống: ngày sau của cùng điểm đến ưu tiên quán phù hợp chưa gợi ý ở ngày trước.
+ * {@code place.id} tăng dần. Ăn uống theo {@link DiningChoices} (TASK-043); pipeline tính lại cho từng phương án bằng
+ * {@link Result#withDining}.
  */
 public final class StayChoices {
 
@@ -49,6 +46,11 @@ public final class StayChoices {
             diningByDay = diningByDay.stream().map(List::copyOf).toList();
         }
 
+        /** Cùng lưu trú, ăn uống tính riêng cho một phương án (TASK-043 FR-T043-1). */
+        public Result withDining(List<List<Place>> dining) {
+            return new Result(lodging, dining);
+        }
+
         public static Result empty(int days) {
             return new Result(List.of(), java.util.Collections.nCopies(days, List.of()));
         }
@@ -69,29 +71,10 @@ public final class StayChoices {
             lodging.add(new LodgingOptions(destination, ranked.subList(0, Math.min(MAX_CHOICES, ranked.size()))));
         }
 
-        Map<UUID, List<Place>> diningRanked = new HashMap<>();
-        Map<UUID, Set<UUID>> shown = new HashMap<>();
-        List<List<Place>> diningByDay = new ArrayList<>();
-        for (UUID destination : dayDestinations) {
-            List<Place> ranked = diningRanked.computeIfAbsent(destination,
-                    d -> ranked(places, d, PlaceType.DINING, wanted));
-            Set<UUID> before = shown.computeIfAbsent(destination, d -> new HashSet<>());
-            List<Place> day = pickDay(ranked, before, wanted);
-            day.forEach(p -> before.add(p.id()));
-            diningByDay.add(day);
-        }
-        return new Result(lodging, diningByDay);
-    }
-
-    /** Nhóm 1 phù hợp chưa gợi ý · nhóm 2 phù hợp đã gợi ý · nhóm 3 còn lại; mỗi nhóm giữ thứ hạng (TASK-028 §6). */
-    private static List<Place> pickDay(List<Place> ranked, Set<UUID> shownBefore, Set<Interest> wanted) {
-        boolean anyMatch = ranked.stream().anyMatch(p -> matches(p, wanted) > 0);
-        LinkedHashSet<Place> out = new LinkedHashSet<>();
-        List<Place> suitable = ranked.stream().filter(p -> !anyMatch || matches(p, wanted) > 0).toList();
-        suitable.stream().filter(p -> !shownBefore.contains(p.id())).forEach(out::add);
-        suitable.stream().filter(p -> shownBefore.contains(p.id())).forEach(out::add);
-        out.addAll(ranked);
-        return out.stream().limit(MAX_CHOICES).toList();
+        // Chưa biết lịch của phương án: không xét giờ mở cửa, khoảng cách
+        List<DiningChoices.Day> days = dayDestinations.stream()
+                .map(d -> new DiningChoices.Day(d, null, List.of())).toList();
+        return new Result(lodging, DiningChoices.of(days, places, interests));
     }
 
     private static List<Place> ranked(Collection<Place> places, UUID destination, PlaceType type,

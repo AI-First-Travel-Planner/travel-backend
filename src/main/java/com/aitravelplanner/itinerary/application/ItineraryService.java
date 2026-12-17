@@ -212,7 +212,7 @@ public class ItineraryService {
             JsonNode dining = read(d.getDiningOptions());
             outDays.add(new ItineraryView.Day(d.getDayDate(), d.getDayIndex(), d.getDestinationId(),
                     d.isIntercityTravelDay(), outActs, List.copyOf(dayLegs), dining));
-            diningPrices.add(PlanCostInputs.diningPrice(topChoice(dining, placeById, trip)));
+            diningPrices.add(PlanCostInputs.diningPrice(costedChoice(dining, placeById, trip)));
             costDays.add(new PlanCostInputs.DayCost(d.getDestinationId(), acts.stream()
                     .map(a -> PlanCostInputs.ticketPrice(placeOfActivity.get(a.getId()))).toList()));
         }
@@ -246,6 +246,25 @@ public class ItineraryService {
     private static Place topChoice(JsonNode choices, Map<UUID, Place> placeById, Trip trip) {
         for (JsonNode c : choices) {
             if (c.path("rank").asInt() != 1) {
+                continue;
+            }
+            String id = c.path("place").path("id").asText(null);
+            Place place = id == null ? null : placeById.get(UUID.fromString(id));
+            if (place == null) {
+                log.warn("itinerary choice place missing tripId={} placeId={}", trip.id(), id);
+            }
+            return place;
+        }
+        return null;
+    }
+
+    /**
+     * Địa điểm của lựa chọn ăn uống mang {@code isUsedForCost = true} đã lưu (TASK-043 Q6: quán ăn đầu tiên, có thể không
+     * ở hạng 1). Không có lựa chọn nào ⇒ {@code null} (giá thiếu); không còn trong dữ liệu ⇒ {@code null}, không ném lỗi.
+     */
+    private static Place costedChoice(JsonNode choices, Map<UUID, Place> placeById, Trip trip) {
+        for (JsonNode c : choices) {
+            if (!c.path("isUsedForCost").asBoolean(false)) {
                 continue;
             }
             String id = c.path("place").path("id").asText(null);

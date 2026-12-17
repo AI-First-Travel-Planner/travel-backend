@@ -47,7 +47,7 @@ public final class PlanCostInputs {
 
     /**
      * @param lodgingByDestination giá phòng/đêm của nơi ở hạng 1 theo điểm đến; thiếu điểm đến ⇒ {@code Price(null)}
-     * @param diningByDay          giá/người của quán hạng 1 từng ngày, cùng số phần tử với {@code days}
+     * @param diningByDay          giá/người của quán ăn tính tiền từng ngày (TASK-043 Q6), cùng số phần tử với {@code days}
      */
     public static CostInput of(List<DayCost> days, Map<UUID, Price> lodgingByDestination, List<Price> diningByDay,
                                Integer travelerCount, long budgetVnd, Set<TransportMode> modes) {
