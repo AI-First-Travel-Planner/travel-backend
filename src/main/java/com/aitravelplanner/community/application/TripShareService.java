@@ -112,6 +112,12 @@ public class TripShareService {
         });
     }
 
+    /** Chuyến của mình đang {@code link} hoặc {@code public} (TASK-053), mới cập nhật trước. */
+    public SharedTripRepository.Page<SharedTripRepository.ShareRef> listShared(AccountRef caller, int limit,
+                                                                              int offset) {
+        return tx.execute(s -> shares.pageShared(caller.id(), limit, offset));
+    }
+
     /** Đổi link: token mới, bỏ mọi quyền đã mở bằng link cũ. Không đổi {@code content_updated_at}. */
     public TripShare rotateLink(AccountRef caller, String tripId) {
         return tx.execute(s -> {
