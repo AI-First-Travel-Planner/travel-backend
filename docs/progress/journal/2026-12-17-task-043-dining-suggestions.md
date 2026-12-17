@@ -23,3 +23,20 @@
 - `./gradlew test`: 998 test, 0 lỗi, 0 bỏ qua. Không test cũ nào đỏ.
 - Chưa đo lại bảng §1 trên EVAL-01: đo ở lượt EVAL-01 kế tiếp sau deploy.
 - Còn lại theo phiếu: ghi chú `isUsedForCost` ở `itinerary-api.md` §3.7, PRD-GD1 AC-F23.4 (PR spec riêng); ghim `specs/` sau khi PR #79 merge.
+
+## Số đo sau deploy (EVAL-01 `20261217-1808-lan1`, so với `20261213-1810-lan1`)
+
+Đo trên đầu ra thật, ngày có hoạt động của mọi phương án; quy tắc nhận cà phê, quán chuỗi, giờ ăn như §6 phiếu.
+
+| Chỉ số | Trước | Sau | Mô phỏng ở phiếu |
+|---|---|---|---|
+| Hạng 1 là quán cà phê | 95/185 (51%) | 0/180 | 0 |
+| Ngày có từ 2 quán cà phê | 59/185 (32%) | 0/180 | 0 |
+| Lượt gợi ý quán đóng cửa giờ ăn | 6 | 0 | 0 |
+| Khoảng cách hạng 1, trung vị | 1,61 km | 0,42 km | 0,46 km |
+| Hạng 1 xa hơn 3 km | 32/185 | 4/180 | 8/185 |
+| Lượt gợi ý quán chuỗi | 51/555 | 0/540 | 0 |
+| `isUsedForCost` không ở hạng 1 | 0 | 0 | — |
+| Ngày lịch có gợi ý khác nhau giữa các phương án | 0/62 | 45/62 | — |
+
+Script đo: `_ghi-chu/staging/do-an-uong-tiep.cjs` (máy Bình, không trong repo).
