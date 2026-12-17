@@ -1,5 +1,6 @@
 package com.aitravelplanner.community.application;
 
+import com.aitravelplanner.account.application.AccountService;
 import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiError;
 import com.aitravelplanner.common.api.ApiException;
@@ -20,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Hồ sơ cộng đồng của người gọi (FR-BE-47, TASK-046). Log chỉ id — không log tên, giới thiệu. */
 @Service
@@ -30,12 +32,14 @@ public class CommunityProfileService {
 
     private final CommunityProfileRepository repository;
     private final CommunityFollowRepository follows;
+    private final AccountService accounts;
     private final TransactionTemplate tx;
 
     public CommunityProfileService(CommunityProfileRepository repository, CommunityFollowRepository follows,
-                                   TransactionTemplate tx) {
+                                   AccountService accounts, TransactionTemplate tx) {
         this.repository = repository;
         this.follows = follows;
+        this.accounts = accounts;
         this.tx = tx;
     }
 
@@ -107,6 +111,49 @@ public class CommunityProfileService {
         return new Availability(handle, free);
     }
 
+    /** Hồ sơ người khác theo id (§2.1). Không có hoặc người này chặn người gọi ⇒ {@code 404}. */
+    public ProfileView view(AccountRef caller, UUID target) {
+        return tx.execute(s -> {
+            if (!caller.id().equals(target) && !accounts.exists(target)) {
+                throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+            }
+            return viewOf(caller, target);
+        });
+    }
+
+    /** Hồ sơ người khác theo tên (đổi chữ thường). Tài khoản chưa có dòng hồ sơ không có tên ⇒ {@code 404}. */
+    public ProfileView viewByUsername(AccountRef caller, String username) {
+        String handle = Usernames.normalize(username);
+        if (!Usernames.isValid(handle)) {
+            throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+        }
+        return tx.execute(s -> viewOf(caller, repository.ownerOf(handle)
+                .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND))));
+    }
+
+    private ProfileView viewOf(AccountRef caller, UUID target) {
+        CommunityProfile profile = repository.find(target).orElseGet(() -> CommunityProfile.empty(target));
+        if (caller.id().equals(target)) {
+            MyProfile mine = withCounts(profile);
+            return new ProfileView(profile, mine.followerCount(), mine.followingCount(), mine.likeCount(), true,
+                    false, false, false, false, true);
+        }
+        CommunityProfileRepository.Relation r = repository.relation(caller.id(), target);
+        if (r.isBlockedBy()) {
+            throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+        }
+        if (r.isBlocking()) {
+            return new ProfileView(profile, null, null, null, false, false, false, true, false, false);
+        }
+        if (profile.visibility() != ProfileVisibility.PUBLIC) {
+            return new ProfileView(profile, null, null, null, false, r.isFollowing(), r.isFollowedBy(), false,
+                    r.isAuthorHidden(), false);
+        }
+        MyProfile counted = withCounts(profile);
+        return new ProfileView(profile, counted.followerCount(), counted.followingCount(), counted.likeCount(), false,
+                r.isFollowing(), r.isFollowedBy(), false, r.isAuthorHidden(), true);
+    }
+
     // Số theo dõi đếm khi đọc (TASK-047); lượt thích = 0 tới TASK-059.
     private MyProfile withCounts(CommunityProfile profile) {
         return new MyProfile(profile, follows.followerCount(profile.accountId()),
@@ -125,6 +172,15 @@ public class CommunityProfileService {
 
     /** Hồ sơ của chính người gọi kèm số đếm. */
     public record MyProfile(CommunityProfile profile, int followerCount, int followingCount, int likeCount) {
+    }
+
+    /**
+     * Hồ sơ như người gọi được thấy (§3.1). {@code showBio = false} ⇒ {@code bio} trả {@code null} (hồ sơ
+     * {@code private} của người khác, hoặc người gọi đã chặn); số đếm {@code null} cùng điều kiện.
+     */
+    public record ProfileView(CommunityProfile profile, Integer followerCount, Integer followingCount,
+                              Integer likeCount, boolean isMe, boolean isFollowing, boolean isFollowedBy,
+                              boolean isBlocked, boolean isAuthorHidden, boolean showBio) {
     }
 
     public record Availability(String username, boolean isAvailable) {
