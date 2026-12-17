@@ -27,7 +27,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_GOOGLE_NEW;
-import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_PHONE_USER;
+import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_UNVERIFIED;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_B;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -175,7 +175,7 @@ class CommunityMyProfileIT {
         try {
             CountDownLatch start = new CountDownLatch(1);
             List<Future<Integer>> results = new ArrayList<>();
-            for (String token : List.of(TOKEN_USER_A, TOKEN_PHONE_USER)) {
+            for (String token : List.of(TOKEN_USER_A, TOKEN_USER_UNVERIFIED)) {
                 Callable<Integer> call = () -> {
                     start.await();
                     return mvc.perform(putProfile(token, "{\"displayName\":\"X\",\"username\":\"race_name\"}"))
