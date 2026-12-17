@@ -16,6 +16,9 @@ public interface ItineraryRepository extends JpaRepository<ItineraryEntity, UUID
 
     boolean existsByTripId(UUID tripId);
 
+    /** Lịch trình của nhiều chuyến đi trong một truy vấn (TASK-054). */
+    List<ItineraryEntity> findByTripIdIn(Collection<UUID> tripIds);
+
     /** Chuyến đi nào trong lô đã có lịch trình — một truy vấn cho cả trang (không N+1). */
     @Query("select i.tripId from ItineraryEntity i where i.tripId in :tripIds")
     List<UUID> findTripIdsWithItinerary(@Param("tripIds") Collection<UUID> tripIds);

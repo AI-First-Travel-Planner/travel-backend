@@ -1,0 +1,48 @@
+package com.aitravelplanner.trip.application;
+
+import com.aitravelplanner.trip.domain.Destination;
+import com.aitravelplanner.trip.domain.Trip;
+import com.aitravelplanner.trip.persistence.TripEntity;
+import com.aitravelplanner.trip.persistence.TripRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+/**
+ * Đọc chuyến đi theo id, không kiểm chủ (TASK-054): chỉ cho module đã tự kiểm quyền xem, như chuyến được chia sẻ
+ * ({@code community-api.md} §2). Mọi đường của chủ chuyến vẫn đi qua {@link TripService}.
+ */
+@Service
+public class TripDirectory {
+
+    private final TripRepository trips;
+    private final DestinationService destinations;
+    private final TransactionTemplate tx;
+
+    public TripDirectory(TripRepository trips, DestinationService destinations, TransactionTemplate tx) {
+        this.trips = trips;
+        this.destinations = destinations;
+        this.tx = tx;
+    }
+
+    /** Chuyến của các id, một truy vấn; id không có ⇒ không có khoá. */
+    public Map<UUID, Trip> findAll(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, String> names = destinations.all().stream()
+                .collect(Collectors.toMap(Destination::id, Destination::name));
+        return tx.execute(s -> {
+            Map<UUID, Trip> out = new LinkedHashMap<>();
+            for (TripEntity e : trips.findAllById(ids)) {
+                out.put(e.getId(), e.toDomain(names));
+            }
+            return out;
+        });
+    }
+}

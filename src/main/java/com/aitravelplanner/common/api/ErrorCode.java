@@ -298,7 +298,11 @@ public enum ErrorCode {
             "Choose an itinerary before sharing this trip."),
     COMMUNITY_SHARE_PRIVATE(HttpStatus.CONFLICT,
             "Chuyến đang ở chế độ riêng tư.",
-            "This trip is private.");
+            "This trip is private."),
+    // --- community-api.md v0.1.2 §4 (TASK-054) ---
+    COMMUNITY_SHARED_TRIP_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy chuyến đi được chia sẻ.",
+            "Shared trip not found.");
 
     private final HttpStatus status;
     private final String messageVi;

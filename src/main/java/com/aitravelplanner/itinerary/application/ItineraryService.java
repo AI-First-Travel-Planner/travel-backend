@@ -163,26 +163,68 @@ public class ItineraryService {
      * package: sửa tay (TASK-025) và ghim (TASK-027) trả cùng shape với {@code GET …/itinerary}.
      */
     ItineraryView view(Trip trip, ItineraryEntity itinerary, AccountRef account) {
-        List<ItineraryDayEntity> dayRows = days.findByItineraryIdOrderByDayIndexAsc(itinerary.getId());
-        List<UUID> dayIds = dayRows.stream().map(ItineraryDayEntity::getId).toList();
+        return compose(List.of(trip), List.of(itinerary)).get(trip.id());
+    }
+
+    /**
+     * Lịch trình hiện tại của nhiều chuyến đi, không kiểm chủ (TASK-054: chuyến được chia sẻ). Chuyến không có lịch
+     * trình ⇒ không có khoá. Cùng phép tính chi phí với {@code GET …/itinerary}, đọc theo lô. Phải gọi trong giao dịch.
+     */
+    Map<UUID, ItineraryView> viewAll(List<Trip> tripList) {
+        if (tripList.isEmpty()) {
+            return Map.of();
+        }
+        List<ItineraryEntity> rows = itineraries.findByTripIdIn(tripList.stream().map(Trip::id).toList());
+        Map<UUID, Trip> byId = new HashMap<>();
+        tripList.forEach(t -> byId.put(t.id(), t));
+        return compose(rows.stream().map(i -> byId.get(i.getTripId())).toList(), rows);
+    }
+
+    /** {@code trips.get(i)} là chuyến của {@code itineraryRows.get(i)}. Mọi truy vấn chạy một lần cho cả lô. */
+    private Map<UUID, ItineraryView> compose(List<Trip> tripList, List<ItineraryEntity> itineraryRows) {
+        List<UUID> itineraryIds = itineraryRows.stream().map(ItineraryEntity::getId).toList();
+        Map<UUID, List<ItineraryDayEntity>> daysByItinerary = new HashMap<>();
+        if (!itineraryIds.isEmpty()) {
+            days.findByItineraryIdInOrderByDayIndexAsc(itineraryIds).forEach(d -> daysByItinerary
+                    .computeIfAbsent(d.getItineraryId(), k -> new ArrayList<>()).add(d));
+        }
+        List<UUID> dayIds = daysByItinerary.values().stream().flatMap(List::stream).map(ItineraryDayEntity::getId)
+                .toList();
         Map<UUID, List<ItineraryActivityEntity>> actsByDay = new HashMap<>();
         Map<UUID, ItineraryActivityEntity> actById = new HashMap<>();
+        Map<UUID, List<ItineraryLegEntity.Values>> legsByDay = new HashMap<>();
         if (!dayIds.isEmpty()) {
             for (ItineraryActivityEntity a : activities.findByDayIdInOrderByStartTimeAscEndTimeAsc(dayIds)) {
                 actsByDay.computeIfAbsent(a.getDayId(), k -> new ArrayList<>()).add(a);
                 actById.put(a.getId(), a);
             }
-        }
-        Map<UUID, List<ItineraryLegEntity.Values>> legsByDay = new HashMap<>();
-        if (!dayIds.isEmpty()) {
             legs.findByDayIdIn(dayIds).forEach(l -> legsByDay.computeIfAbsent(l.getDayId(), k -> new ArrayList<>())
                     .add(l.values()));
         }
         Set<UUID> destinationIds = new java.util.LinkedHashSet<>();
-        dayRows.forEach(d -> destinationIds.add(d.getDestinationId()));
-        trip.destinations().forEach(st -> destinationIds.add(st.destinationId()));
+        daysByItinerary.values().forEach(list -> list.forEach(d -> destinationIds.add(d.getDestinationId())));
+        tripList.forEach(t -> t.destinations().forEach(st -> destinationIds.add(st.destinationId())));
         Map<UUID, Place> placeById = places.placesById(destinationIds);
+        Map<UUID, TravelProfile> profileByAccount = new HashMap<>();
 
+        Map<UUID, ItineraryView> out = new LinkedHashMap<>();
+        for (int i = 0; i < itineraryRows.size(); i++) {
+            Trip trip = tripList.get(i);
+            ItineraryEntity itinerary = itineraryRows.get(i);
+            TravelProfile profile = profileByAccount.computeIfAbsent(trip.accountId(),
+                    id -> profiles.get(new AccountRef(id)));
+            out.put(trip.id(), composeOne(trip, itinerary, daysByItinerary.getOrDefault(itinerary.getId(), List.of()),
+                    actsByDay, actById, legsByDay, placeById, profile));
+        }
+        return out;
+    }
+
+    /** Ghép một lịch trình từ dữ liệu đã nạp (FR-T016-4). */
+    private ItineraryView composeOne(Trip trip, ItineraryEntity itinerary, List<ItineraryDayEntity> dayRows,
+                                     Map<UUID, List<ItineraryActivityEntity>> actsByDay,
+                                     Map<UUID, ItineraryActivityEntity> actById,
+                                     Map<UUID, List<ItineraryLegEntity.Values>> legsByDay,
+                                     Map<UUID, Place> placeById, TravelProfile profile) {
         List<ItineraryView.Day> outDays = new ArrayList<>();
         List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
         List<Price> diningPrices = new ArrayList<>();
@@ -217,7 +259,6 @@ public class ItineraryService {
                     .map(a -> PlanCostInputs.ticketPrice(placeOfActivity.get(a.getId()))).toList()));
         }
 
-        TravelProfile profile = profiles.get(account);
         TransportMode mode = trip.preferredTransport() != null ? trip.preferredTransport()
                 : profile == null ? null : profile.preferredTransport();
         JsonNode lodgingOptions = read(itinerary.getLodgingOptions());
