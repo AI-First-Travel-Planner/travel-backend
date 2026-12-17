@@ -67,10 +67,11 @@ public class CommunityProfileRepository {
     }
 
     /** Dữ liệu mẫu §5: chạy lại không đổi. */
-    public void seed(CommunityProfile p, Instant now) {
-        jdbc.update("INSERT INTO community_profile (account_id, display_name, username, bio, profile_visibility, "
+    /** @return {@code true} nếu vừa thêm dòng, {@code false} nếu đã có. */
+    public boolean seed(CommunityProfile p, Instant now) {
+        return jdbc.update("INSERT INTO community_profile (account_id, display_name, username, bio, profile_visibility, "
                         + "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
                 p.accountId(), p.displayName(), p.username(), p.bio(), p.visibility().value(),
-                Timestamp.from(now), Timestamp.from(now));
+                Timestamp.from(now), Timestamp.from(now)) == 1;
     }
 }

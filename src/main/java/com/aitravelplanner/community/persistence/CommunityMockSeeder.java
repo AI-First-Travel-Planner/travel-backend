@@ -1,5 +1,6 @@
 package com.aitravelplanner.community.persistence;
 
+import com.aitravelplanner.account.application.AccountService;
 import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileVisibility;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -29,18 +30,25 @@ public class CommunityMockSeeder {
 
     private final CommunityProfileRepository profiles;
     private final CommunityFollowRepository follows;
+    private final AccountService accounts;
 
-    public CommunityMockSeeder(CommunityProfileRepository profiles, CommunityFollowRepository follows) {
+    public CommunityMockSeeder(CommunityProfileRepository profiles, CommunityFollowRepository follows,
+                               AccountService accounts) {
         this.profiles = profiles;
         this.follows = follows;
+        this.accounts = accounts;
     }
 
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
     public void seed() {
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        profiles.seed(new CommunityProfile(MOCK_USER_2_ID, "Mock User 2", "mock_user_2", null,
+        boolean created = profiles.seed(new CommunityProfile(MOCK_USER_2_ID, "Mock User 2", "mock_user_2", null,
                 ProfileVisibility.PUBLIC), now);
-        follows.insert(MOCK_USER_2_ID, MOCK_USER_A_ID, now);
+        // Chỉ theo dõi lúc tạo hồ sơ lần đầu: người dùng đã bỏ theo dõi thì khởi động lại không thêm lại. Tài khoản
+        // mock:user-a có thể mang id khác (xoá rồi đăng ký lại) ⇒ bỏ qua thay vì vướng khoá ngoại lúc khởi động.
+        if (created && accounts.exists(MOCK_USER_A_ID)) {
+            follows.insert(MOCK_USER_2_ID, MOCK_USER_A_ID, now);
+        }
     }
 }
