@@ -6,6 +6,7 @@ import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileVisibility;
+import com.aitravelplanner.community.persistence.CommunityBlockRepository;
 import com.aitravelplanner.community.persistence.CommunityFollowRepository;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -22,14 +23,17 @@ public class CommunityFollowService {
 
     private final CommunityFollowRepository follows;
     private final CommunityProfileRepository profiles;
+    private final CommunityBlockRepository blocks;
     private final AccountService accounts;
     private final PairLock pairLock;
     private final TransactionTemplate tx;
 
     public CommunityFollowService(CommunityFollowRepository follows, CommunityProfileRepository profiles,
-                                  AccountService accounts, PairLock pairLock, TransactionTemplate tx) {
+                                  CommunityBlockRepository blocks, AccountService accounts, PairLock pairLock,
+                                  TransactionTemplate tx) {
         this.follows = follows;
         this.profiles = profiles;
+        this.blocks = blocks;
         this.accounts = accounts;
         this.pairLock = pairLock;
         this.tx = tx;
@@ -40,6 +44,13 @@ public class CommunityFollowService {
         try {
             return tx.execute(s -> {
                 pairLock.lock(caller.id(), target);
+                // Kiểm chặn sau khi giữ khoá cặp: giao dịch chặn cùng cặp chạy trước hoặc sau trọn vẹn (TASK-048).
+                if (blocks.exists(caller.id(), target)) {
+                    throw new ApiException(ErrorCode.COMMUNITY_BLOCKED);
+                }
+                if (blocks.exists(target, caller.id())) {
+                    throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+                }
                 follows.insert(caller.id(), target, Instant.now().truncatedTo(ChronoUnit.MILLIS));
                 return result(true, target);
             });
@@ -53,6 +64,10 @@ public class CommunityFollowService {
         check(caller, target);
         return tx.execute(s -> {
             pairLock.lock(caller.id(), target);
+            // Người kia chặn mình ⇒ như không có (community-api §2), không lộ số người theo dõi.
+            if (blocks.exists(target, caller.id())) {
+                throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+            }
             follows.delete(caller.id(), target);
             return result(false, target);
         });
