@@ -263,7 +263,11 @@ public enum ErrorCode {
             "At least 2 destinations are required."),
     ROUTING_QUERY_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
             "Danh sách điểm đến chưa hợp lệ.",
-            "Invalid destination list.");
+            "Invalid destination list."),
+    // --- community-api.md v0.1.1 §4 (TASK-046) ---
+    COMMUNITY_USERNAME_TAKEN(HttpStatus.CONFLICT,
+            "Tên này đã có người dùng.",
+            "This username is taken.");
 
     private final HttpStatus status;
     private final String messageVi;

@@ -49,6 +49,11 @@ public final class ApiPaths {
     public static final String ROUTING_TRIP_ITINERARY_MAP = ROUTING + "/trips/{tripId}/itinerary/map";
     public static final String ROUTING_DESTINATION_ORDER = ROUTING + "/destination-order";
 
+    // community-api.md v0.1.1 (CR-007, chain CH-046-community)
+    public static final String COMMUNITY = APP_V1 + "/community";
+    public static final String COMMUNITY_ME_PROFILE = COMMUNITY + "/me/profile";
+    public static final String COMMUNITY_USERNAME_AVAILABILITY = COMMUNITY + "/usernames/{username}/availability";
+
     private ApiPaths() {
     }
 }

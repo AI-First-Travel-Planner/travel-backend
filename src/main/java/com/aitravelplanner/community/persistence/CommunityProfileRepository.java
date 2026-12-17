@@ -1,0 +1,76 @@
+package com.aitravelplanner.community.persistence;
+
+import com.aitravelplanner.community.domain.CommunityProfile;
+import com.aitravelplanner.community.domain.ProfileVisibility;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Bảng {@code community_profile} (V19, TASK-046). Câu lệnh tham gia giao dịch đang mở. */
+@Repository
+public class CommunityProfileRepository {
+
+    private static final RowMapper<CommunityProfile> ROW = (rs, i) -> new CommunityProfile(
+            rs.getObject("account_id", UUID.class),
+            rs.getString("display_name"),
+            rs.getString("username"),
+            rs.getString("bio"),
+            ProfileVisibility.parse(rs.getString("profile_visibility")).orElseThrow());
+
+    private final JdbcTemplate jdbc;
+    private final NamedParameterJdbcTemplate named;
+
+    public CommunityProfileRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+        this.named = new NamedParameterJdbcTemplate(jdbc);
+    }
+
+    public Optional<CommunityProfile> find(UUID accountId) {
+        return jdbc.query("SELECT * FROM community_profile WHERE account_id = ?", ROW, accountId).stream().findFirst();
+    }
+
+    public List<CommunityProfile> findAll(Collection<UUID> accountIds) {
+        if (accountIds.isEmpty()) {
+            return List.of();
+        }
+        return named.query("SELECT * FROM community_profile WHERE account_id IN (:ids)",
+                new MapSqlParameterSource("ids", accountIds), ROW);
+    }
+
+    /** Chủ của {@code username} (đã chuẩn hoá), nếu có. */
+    public Optional<UUID> ownerOf(String username) {
+        return jdbc.query("SELECT account_id FROM community_profile WHERE username = ?",
+                (rs, i) -> rs.getObject(1, UUID.class), username).stream().findFirst();
+    }
+
+    /**
+     * Ghi cả hồ sơ. Trùng {@code username} ⇒ {@code DuplicateKeyException} từ ràng buộc
+     * {@code uq_community_profile_username}; hai lần chèn đầu song song cùng tài khoản gặp nhau ở {@code ON CONFLICT}.
+     */
+    public void upsert(CommunityProfile p, Instant now) {
+        jdbc.update("INSERT INTO community_profile (account_id, display_name, username, bio, profile_visibility, "
+                        + "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) "
+                        + "ON CONFLICT (account_id) DO UPDATE SET display_name = EXCLUDED.display_name, "
+                        + "username = EXCLUDED.username, bio = EXCLUDED.bio, "
+                        + "profile_visibility = EXCLUDED.profile_visibility, updated_at = EXCLUDED.updated_at",
+                p.accountId(), p.displayName(), p.username(), p.bio(), p.visibility().value(),
+                Timestamp.from(now), Timestamp.from(now));
+    }
+
+    /** Dữ liệu mẫu §5: chạy lại không đổi. */
+    public void seed(CommunityProfile p, Instant now) {
+        jdbc.update("INSERT INTO community_profile (account_id, display_name, username, bio, profile_visibility, "
+                        + "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+                p.accountId(), p.displayName(), p.username(), p.bio(), p.visibility().value(),
+                Timestamp.from(now), Timestamp.from(now));
+    }
+}
