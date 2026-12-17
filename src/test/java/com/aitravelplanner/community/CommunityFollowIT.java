@@ -3,6 +3,7 @@ package com.aitravelplanner.community;
 import com.aitravelplanner.account.persistence.MockAccountSeeder;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
+import com.aitravelplanner.community.persistence.CommunityMockSeeder;
 import com.aitravelplanner.support.TestData;
 import com.aitravelplanner.support.WebLayerTest;
 import com.jayway.jsonpath.JsonPath;
@@ -48,15 +49,16 @@ class CommunityFollowIT {
     @Autowired
     JdbcTemplate jdbc;
 
+    @Autowired
+    CommunityMockSeeder seeder;
+
     @BeforeEach
     @AfterEach
     void reset() {
         jdbc.update("DELETE FROM community_follow");
-        jdbc.update("INSERT INTO community_follow (follower_id, followee_id, created_at) VALUES (?, ?, now())",
-                USER_B, USER_A);
-        jdbc.update("DELETE FROM community_profile WHERE account_id <> ?", USER_B);
-        jdbc.update("UPDATE community_profile SET profile_visibility = 'public' WHERE account_id = ?", USER_B);
+        jdbc.update("DELETE FROM community_profile");
         TestData.reset(jdbc);
+        seeder.seed();
     }
 
     // TC-01
@@ -150,6 +152,17 @@ class CommunityFollowIT {
         mvc.perform(authed(get(ApiPaths.COMMUNITY_ME_PROFILE), TOKEN_USER_B))
                 .andExpect(jsonPath("$.data.followerCount").value(0))
                 .andExpect(jsonPath("$.data.followingCount").value(1));
+    }
+
+    @Test
+    void seeder_userBFollowsUserA_onlyWhenProfileFirstCreated() throws Exception {
+        assertThat(count("SELECT count(*) FROM community_follow WHERE follower_id = ? AND followee_id = ?",
+                USER_B, USER_A)).isEqualTo(1);
+        mvc.perform(authed(delete(followPath(USER_A)), TOKEN_USER_B)).andExpect(status().isOk());
+
+        seeder.seed();
+
+        assertThat(count("SELECT count(*) FROM community_follow")).isZero();
     }
 
     @Test
