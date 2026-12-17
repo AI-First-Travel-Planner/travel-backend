@@ -291,7 +291,14 @@ public enum ErrorCode {
             "Reported content not found."),
     COMMUNITY_REPORT_SELF(HttpStatus.UNPROCESSABLE_ENTITY,
             "Bạn không thể báo cáo chính mình.",
-            "You cannot report yourself.");
+            "You cannot report yourself."),
+    // --- community-api.md v0.1.2 §4 (TASK-052) ---
+    COMMUNITY_TRIP_NOT_SHAREABLE(HttpStatus.CONFLICT,
+            "Chọn xong lịch trình rồi mới chia sẻ được.",
+            "Choose an itinerary before sharing this trip."),
+    COMMUNITY_SHARE_PRIVATE(HttpStatus.CONFLICT,
+            "Chuyến đang ở chế độ riêng tư.",
+            "This trip is private.");
 
     private final HttpStatus status;
     private final String messageVi;
