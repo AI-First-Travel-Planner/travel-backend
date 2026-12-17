@@ -27,9 +27,12 @@ class UsernamesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "ab", "abcdefghijabcdefghijabcdefghijk", "bình", "a-b", "a b", "a.b", "Abc"})
+    @ValueSource(strings = {"", "ab", "abcdefghijabcdefghijabcdefghijk", "bình", "a-b", "a b", "a.b", "Abc", "\u212Aate"})
     void invalid(String username) {
         assertThat(Usernames.isValid(username)).isFalse();
+        if (!username.isEmpty() && !"Abc".equals(username)) {
+            assertThat(Usernames.isValid(Usernames.normalize(username))).isFalse();
+        }
     }
 
     @org.junit.jupiter.api.Test

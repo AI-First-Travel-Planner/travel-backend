@@ -114,6 +114,20 @@ class CommunityMyProfileIT {
                 .andExpect(jsonPath("$.data.profileVisibility").value("public"));
     }
 
+    @Test
+    void blankBioBecomesNull_emojiCountAsOneCharacter() throws Exception {
+        String emoji = "\uD83D\uDE00";
+        mvc.perform(putProfile(TOKEN_USER_A, "{\"displayName\":\"" + emoji.repeat(50) + "\",\"username\":\"emoji_user\","
+                        + "\"bio\":\"   \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.bio").isEmpty());
+
+        mvc.perform(putProfile(TOKEN_USER_A, "{\"displayName\":\"" + emoji.repeat(51) + "\",\"username\":\"emoji_user\","
+                        + "\"bio\":\"" + emoji.repeat(281) + "\"}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.details.fieldErrors[*].field", containsInAnyOrder("displayName", "bio")));
+    }
+
     // TC-03
     @Test
     void usernameTakenByOther_caseInsensitive_returns409() throws Exception {
