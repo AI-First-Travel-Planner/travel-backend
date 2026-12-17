@@ -2,6 +2,7 @@ package com.aitravelplanner.community;
 
 import com.aitravelplanner.account.persistence.MockAccountSeeder;
 import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.common.idempotency.IdempotencyFaults;
 import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
 import com.aitravelplanner.community.persistence.CommunityMockSeeder;
 import com.aitravelplanner.support.TestData;
@@ -55,9 +56,13 @@ class CommunityReportIT {
     @Autowired
     CommunityMockSeeder seeder;
 
+    @Autowired
+    IdempotencyFaults faults;
+
     @BeforeEach
     @AfterEach
     void reset() {
+        faults.clear();
         jdbc.update("DELETE FROM community_report");
         jdbc.update("DELETE FROM community_block");
         jdbc.update("DELETE FROM community_follow");
@@ -92,6 +97,22 @@ class CommunityReportIT {
                 .containsEntry("reason", "spam")
                 .containsEntry("status", "pending");
         assertThat(first.getContentAsString()).doesNotContain(USER_A.toString());
+    }
+
+    /** Báo cáo đã commit nhưng chết trước khi trả response: gửi lại cùng key ⇒ đúng {@code 201} cũ (BUG-003). */
+    @Test
+    void crashAfterCommit_retrySameKey_replays201() throws Exception {
+        String key = UUID.randomUUID().toString();
+        faults.crashAfterCommit();
+
+        assertThat(mvc.perform(report(TOKEN_USER_A, key, "account", USER_B.toString(), "spam")).andReturn()
+                .getResponse().getStatus()).isEqualTo(500);
+        assertThat(count("SELECT count(*) FROM community_report")).isEqualTo(1);
+        String stored = jdbc.queryForObject("SELECT id::text FROM community_report", String.class);
+
+        mvc.perform(report(TOKEN_USER_A, key, "account", USER_B.toString(), "spam"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.reportId").value(stored));
     }
 
     // TC-05

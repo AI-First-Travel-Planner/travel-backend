@@ -103,6 +103,14 @@ class CommunityHideIT {
         assertThat(rows("true")).isZero();
     }
 
+    @Test
+    void hidingSelf_storesNothing() throws Exception {
+        mvc.perform(authed(put(hidePath(USER_A)), TOKEN_USER_A))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.isHidden").value(false));
+        assertThat(rows("true")).isZero();
+    }
+
     static String hidePath(UUID id) {
         return ApiPaths.COMMUNITY_HIDDEN_AUTHOR.replace("{accountId}", id.toString());
     }
