@@ -5,6 +5,7 @@ import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.api.ApiResponse;
 import com.aitravelplanner.common.idempotency.Idempotent;
+import com.aitravelplanner.common.idempotency.IdempotentExecution;
 import com.aitravelplanner.community.api.dto.ReportRequest;
 import com.aitravelplanner.community.api.dto.ReportResponse;
 import com.aitravelplanner.community.application.CommunityReportService;
@@ -19,18 +20,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class CommunityReportController {
 
     private final CommunityReportService service;
+    private final IdempotentExecution idempotent;
 
-    public CommunityReportController(CommunityReportService service) {
+    public CommunityReportController(CommunityReportService service, IdempotentExecution idempotent) {
         this.service = service;
+        this.idempotent = idempotent;
     }
 
     @PostMapping(ApiPaths.COMMUNITY_REPORTS)
     @Idempotent
     public ResponseEntity<ApiResponse<ReportResponse>> report(@CurrentAccount AccountRef account,
                                                               @RequestBody ReportRequest request) {
-        CommunityReportService.Result r = service.report(account, request.targetType(), request.targetId(),
-                request.reason());
-        return ResponseEntity.status(r.created() ? HttpStatus.CREATED : HttpStatus.OK)
-                .body(ApiResponse.ok(new ReportResponse(r.reportId(), r.createdAt())));
+        // Ghi báo cáo và chốt bản ghi idempotency trong một giao dịch (BUG-003).
+        return idempotent.runEntity(() -> {
+            CommunityReportService.Result r = service.report(account, request.targetType(), request.targetId(),
+                    request.reason());
+            return ResponseEntity.status(r.created() ? HttpStatus.CREATED : HttpStatus.OK)
+                    .body(ApiResponse.ok(new ReportResponse(r.reportId(), r.createdAt())));
+        });
     }
 }

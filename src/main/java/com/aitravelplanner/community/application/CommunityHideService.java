@@ -31,7 +31,11 @@ public class CommunityHideService {
         this.tx = tx;
     }
 
-    public void hide(AccountRef caller, UUID author) {
+    /** @return trạng thái sau thao tác; tự ẩn mình không ghi gì ⇒ {@code false} (bài của mình luôn hiện với mình). */
+    public boolean hide(AccountRef caller, UUID author) {
+        if (caller.id().equals(author)) {
+            return false;
+        }
         try {
             tx.executeWithoutResult(s -> {
                 if (!accounts.exists(author) || blocks.exists(author, caller.id())) {
@@ -39,6 +43,7 @@ public class CommunityHideService {
                 }
                 hides.insert(caller.id(), author, Instant.now().truncatedTo(ChronoUnit.MILLIS));
             });
+            return true;
         } catch (DataIntegrityViolationException accountDeletedMeanwhile) {
             throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
         }

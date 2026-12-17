@@ -25,8 +25,7 @@ public class CommunityHideController {
 
     @PutMapping(ApiPaths.COMMUNITY_HIDDEN_AUTHOR)
     public ApiResponse<HiddenResponse> hide(@CurrentAccount AccountRef account, @PathVariable UUID accountId) {
-        service.hide(account, accountId);
-        return ApiResponse.ok(new HiddenResponse(true));
+        return ApiResponse.ok(new HiddenResponse(service.hide(account, accountId)));
     }
 
     @DeleteMapping(ApiPaths.COMMUNITY_HIDDEN_AUTHOR)
