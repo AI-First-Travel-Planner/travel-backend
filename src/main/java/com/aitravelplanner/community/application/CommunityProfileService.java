@@ -51,14 +51,15 @@ public class CommunityProfileService {
                              String profileVisibility) {
         List<FieldErrorItem> errors = new ArrayList<>();
         String name = displayName == null ? null : displayName.strip();
-        if (name == null || name.isEmpty() || name.length() > DISPLAY_NAME_MAX) {
+        if (name == null || name.isEmpty() || characters(name) > DISPLAY_NAME_MAX) {
             errors.add(fieldError("displayName"));
         }
         String handle = Usernames.normalize(username);
         if (!Usernames.isValid(handle)) {
             errors.add(fieldError("username"));
         }
-        if (bio != null && bio.length() > BIO_MAX) {
+        String about = bio == null || bio.isBlank() ? null : bio.strip();
+        if (about != null && characters(about) > BIO_MAX) {
             errors.add(fieldError("bio"));
         }
         Optional<ProfileVisibility> visibility = Optional.empty();
@@ -80,7 +81,7 @@ public class CommunityProfileService {
                 });
                 ProfileVisibility keep = repository.find(account.id())
                         .map(CommunityProfile::visibility).orElse(ProfileVisibility.PRIVATE);
-                CommunityProfile next = new CommunityProfile(account.id(), name, handle, bio, requested.orElse(keep));
+                CommunityProfile next = new CommunityProfile(account.id(), name, handle, about, requested.orElse(keep));
                 repository.upsert(next, now);
                 return next;
             });
@@ -106,6 +107,11 @@ public class CommunityProfileService {
     // TASK-047, TASK-059 thay số 0 bằng số đếm thật.
     private static MyProfile withCounts(CommunityProfile profile) {
         return new MyProfile(profile, 0, 0, 0);
+    }
+
+    /** Độ dài theo ký tự (code point), như {@code varchar(n)} của Postgres; emoji tính một. */
+    private static int characters(String s) {
+        return s.codePointCount(0, s.length());
     }
 
     private static FieldErrorItem fieldError(String field) {
