@@ -1,0 +1,43 @@
+package com.aitravelplanner.community.api;
+
+import com.aitravelplanner.account.api.CurrentAccount;
+import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.common.api.ApiResponse;
+import com.aitravelplanner.community.api.dto.ProfileRequest;
+import com.aitravelplanner.community.api.dto.ProfileResponse;
+import com.aitravelplanner.community.api.dto.UsernameAvailabilityResponse;
+import com.aitravelplanner.community.application.CommunityProfileService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+/** {@code community-api.md} v0.1.1 §2.1: hồ sơ của mình, kiểm tên. PUT tự idempotent. */
+@RestController
+public class CommunityProfileController {
+
+    private final CommunityProfileService service;
+
+    public CommunityProfileController(CommunityProfileService service) {
+        this.service = service;
+    }
+
+    @GetMapping(ApiPaths.COMMUNITY_ME_PROFILE)
+    public ApiResponse<ProfileResponse> get(@CurrentAccount AccountRef account) {
+        return ApiResponse.ok(ProfileResponse.mine(service.get(account)));
+    }
+
+    @PutMapping(ApiPaths.COMMUNITY_ME_PROFILE)
+    public ApiResponse<ProfileResponse> put(@CurrentAccount AccountRef account, @RequestBody ProfileRequest body) {
+        return ApiResponse.ok(ProfileResponse.mine(service.replace(account, body.displayName(), body.username(),
+                body.bio(), body.profileVisibility())));
+    }
+
+    @GetMapping(ApiPaths.COMMUNITY_USERNAME_AVAILABILITY)
+    public ApiResponse<UsernameAvailabilityResponse> availability(@CurrentAccount AccountRef account,
+                                                                  @PathVariable String username) {
+        return ApiResponse.ok(UsernameAvailabilityResponse.from(service.availability(account, username)));
+    }
+}
