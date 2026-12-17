@@ -11,7 +11,6 @@ import com.aitravelplanner.community.domain.ProfileVisibility;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
 import com.aitravelplanner.community.persistence.SharedTripRepository;
 import com.aitravelplanner.community.persistence.SharedTripRepository.Row;
-import com.aitravelplanner.itinerary.application.ItineraryView;
 import com.aitravelplanner.itinerary.application.SharedItineraryReader;
 import com.aitravelplanner.trip.application.TripDirectory;
 import com.aitravelplanner.trip.domain.Trip;
@@ -56,7 +55,7 @@ public class SharedTripQueryService {
     public SharedTrip view(AccountRef viewer, String sharedTripId) {
         UUID id = parseOrNotFound(sharedTripId);
         return tx.execute(s -> shares.findVisible(id, viewer.id())
-                .flatMap(row -> assemble(List.of(row), viewer.id()).stream().findFirst())
+                .flatMap(row -> assemble(List.of(row), viewer.id(), false).stream().findFirst())
                 .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_SHARED_TRIP_NOT_FOUND)));
     }
 
@@ -68,7 +67,7 @@ public class SharedTripQueryService {
             if (!row.ownerId().equals(viewer.id())) {
                 shares.grantLinkAccess(row.id(), viewer.id(), linkToken, Instant.now().truncatedTo(ChronoUnit.MILLIS));
             }
-            return assemble(List.of(row), viewer.id()).stream().findFirst()
+            return assemble(List.of(row), viewer.id(), false).stream().findFirst()
                     .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_SHARED_TRIP_NOT_FOUND));
         });
     }
@@ -89,17 +88,20 @@ public class SharedTripQueryService {
                 }
             }
             SharedTripRepository.Page<Row> rows = shares.pageByOwner(owner, self, limit, offset);
-            return new Page(assemble(rows.items(), viewer.id()), limit, offset, rows.total());
+            return new Page(assemble(rows.items(), viewer.id(), true), limit, offset, rows.total());
         });
     }
 
-    /** Dựng theo lô, giữ thứ tự {@code rows}; chuyến vừa bị xoá ⇒ bỏ dòng. */
-    private List<SharedTrip> assemble(List<Row> rows, UUID viewer) {
+    /**
+     * Dựng theo lô, giữ thứ tự {@code rows}; chuyến vừa bị xoá ⇒ bỏ dòng. Lịch trình không dựng được (OQ-BE-12):
+     * danh sách ({@code skipUnreadable}) bỏ dòng đó; xem một chuyến ⇒ lỗi như {@code GET …/itinerary} của chủ.
+     */
+    private List<SharedTrip> assemble(List<Row> rows, UUID viewer, boolean skipUnreadable) {
         if (rows.isEmpty()) {
             return List.of();
         }
         Map<UUID, Trip> tripById = trips.findAll(rows.stream().map(Row::tripId).toList());
-        Map<UUID, ItineraryView> itineraryByTrip = itineraries.readAll(List.copyOf(tripById.values()));
+        SharedItineraryReader.Result read = itineraries.readAll(List.copyOf(tripById.values()));
         Map<UUID, ProfileSummary> authors = access.summaries(rows.stream().map(Row::ownerId).distinct().toList(),
                 viewer);
         List<SharedTrip> out = new ArrayList<>();
@@ -108,7 +110,13 @@ public class SharedTripQueryService {
             if (trip == null) {
                 continue;
             }
-            out.add(SharedTripMapper.map(row, trip, itineraryByTrip.get(trip.id()), authors.get(row.ownerId()),
+            if (read.unreadable().contains(trip.id())) {
+                if (skipUnreadable) {
+                    continue;
+                }
+                throw new IllegalStateException("shared trip itinerary unreadable sharedTripId=" + row.id());
+            }
+            out.add(SharedTripMapper.map(row, trip, read.views().get(trip.id()), authors.get(row.ownerId()),
                     viewer));
         }
         return out;

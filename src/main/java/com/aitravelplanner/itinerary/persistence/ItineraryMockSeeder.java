@@ -1,5 +1,6 @@
 package com.aitravelplanner.itinerary.persistence;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -16,16 +17,25 @@ import java.util.UUID;
 public class ItineraryMockSeeder {
 
     private final JdbcTemplate jdbc;
+    private final boolean mockPlaces;
 
-    public ItineraryMockSeeder(JdbcTemplate jdbc) {
+    public ItineraryMockSeeder(JdbcTemplate jdbc, @Value("${app.integration.places.mode:mock}") String placesMode) {
         this.jdbc = jdbc;
+        // Id địa điểm dưới đây chỉ có trong dữ liệu mock; địa điểm thật ⇒ không dựng lịch mẫu (/code-review)
+        this.mockPlaces = "mock".equalsIgnoreCase(placesMode.trim());
     }
 
-    /** Hà Nội 2 ngày: ngày 1 tham quan {@code e0101} + ăn {@code e0109}, ngày 2 tham quan {@code e0106}. */
-    public void seedHaNoiTwoDays(UUID tripId) {
+    /**
+     * Hà Nội 2 ngày: ngày 1 tham quan {@code e0101} + ăn {@code e0109}, ngày 2 tham quan {@code e0106}. Trả
+     * {@code false} khi không dùng địa điểm mock (không dựng).
+     */
+    public boolean seedHaNoiTwoDays(UUID tripId) {
+        if (!mockPlaces) {
+            return false;
+        }
         UUID itinerary = id("d1001");
         if (!insertItinerary(itinerary, tripId)) {
-            return;
+            return true;
         }
         UUID day1 = id("d2001");
         UUID day2 = id("d2002");
@@ -34,17 +44,22 @@ public class ItineraryMockSeeder {
         insertActivity(id("d3001"), day1, "0000000e0101", "09:00", "09:45");
         insertActivity(id("d3002"), day1, "0000000e0109", "12:00", "13:00");
         insertActivity(id("d3003"), day2, "0000000e0106", "09:00", "11:00");
+        return true;
     }
 
-    /** Đà Nẵng 1 ngày: tham quan {@code e0201}. */
-    public void seedDaNangOneDay(UUID tripId) {
+    /** Đà Nẵng 1 ngày: tham quan {@code e0201}. Như trên. */
+    public boolean seedDaNangOneDay(UUID tripId) {
+        if (!mockPlaces) {
+            return false;
+        }
         UUID itinerary = id("d1002");
         if (!insertItinerary(itinerary, tripId)) {
-            return;
+            return true;
         }
         UUID day = id("d2003");
         insertDay(day, itinerary, "2027-02-01", 1, "000000000002");
         insertActivity(id("d3004"), day, "0000000e0201", "09:00", "09:45");
+        return true;
     }
 
     private boolean insertItinerary(UUID itinerary, UUID tripId) {

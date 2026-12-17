@@ -163,25 +163,30 @@ public class ItineraryService {
      * package: sửa tay (TASK-025) và ghim (TASK-027) trả cùng shape với {@code GET …/itinerary}.
      */
     ItineraryView view(Trip trip, ItineraryEntity itinerary, AccountRef account) {
-        return compose(List.of(trip), List.of(itinerary)).get(trip.id());
+        return compose(List.of(trip), List.of(itinerary), null).get(trip.id());
     }
 
     /**
      * Lịch trình hiện tại của nhiều chuyến đi, không kiểm chủ (TASK-054: chuyến được chia sẻ). Chuyến không có lịch
-     * trình ⇒ không có khoá. Cùng phép tính chi phí với {@code GET …/itinerary}, đọc theo lô. Phải gọi trong giao dịch.
+     * trình ⇒ không có khoá. Cùng phép tính chi phí với {@code GET …/itinerary}, đọc theo lô. Lịch trình dựng lỗi
+     * (địa điểm bị gỡ, OQ-BE-12) ⇒ ghi vào {@code unreadable}, không làm hỏng cả lô. Phải gọi trong giao dịch.
      */
-    Map<UUID, ItineraryView> viewAll(List<Trip> tripList) {
+    Map<UUID, ItineraryView> viewAll(List<Trip> tripList, Set<UUID> unreadable) {
         if (tripList.isEmpty()) {
             return Map.of();
         }
         List<ItineraryEntity> rows = itineraries.findByTripIdIn(tripList.stream().map(Trip::id).toList());
         Map<UUID, Trip> byId = new HashMap<>();
         tripList.forEach(t -> byId.put(t.id(), t));
-        return compose(rows.stream().map(i -> byId.get(i.getTripId())).toList(), rows);
+        return compose(rows.stream().map(i -> byId.get(i.getTripId())).toList(), rows, unreadable);
     }
 
-    /** {@code trips.get(i)} là chuyến của {@code itineraryRows.get(i)}. Mọi truy vấn chạy một lần cho cả lô. */
-    private Map<UUID, ItineraryView> compose(List<Trip> tripList, List<ItineraryEntity> itineraryRows) {
+    /**
+     * {@code trips.get(i)} là chuyến của {@code itineraryRows.get(i)}. Mọi truy vấn chạy một lần cho cả lô.
+     * {@code unreadable} {@code null} ⇒ lỗi dựng ném ra như cũ; khác ⇒ bỏ chuyến lỗi, ghi id vào đó.
+     */
+    private Map<UUID, ItineraryView> compose(List<Trip> tripList, List<ItineraryEntity> itineraryRows,
+                                             Set<UUID> unreadable) {
         List<UUID> itineraryIds = itineraryRows.stream().map(ItineraryEntity::getId).toList();
         Map<UUID, List<ItineraryDayEntity>> daysByItinerary = new HashMap<>();
         if (!itineraryIds.isEmpty()) {
@@ -213,8 +218,16 @@ public class ItineraryService {
             ItineraryEntity itinerary = itineraryRows.get(i);
             TravelProfile profile = profileByAccount.computeIfAbsent(trip.accountId(),
                     id -> profiles.get(new AccountRef(id)));
-            out.put(trip.id(), composeOne(trip, itinerary, daysByItinerary.getOrDefault(itinerary.getId(), List.of()),
-                    actsByDay, actById, legsByDay, placeById, profile));
+            try {
+                out.put(trip.id(), composeOne(trip, itinerary,
+                        daysByItinerary.getOrDefault(itinerary.getId(), List.of()), actsByDay, actById, legsByDay,
+                        placeById, profile));
+            } catch (IllegalStateException e) {
+                if (unreadable == null) {
+                    throw e;
+                }
+                unreadable.add(trip.id());
+            }
         }
         return out;
     }

@@ -87,14 +87,12 @@ public class CommunityMockSeeder {
             owners.add(MOCK_USER_2_ID);
         }
         Set<UUID> present = trips.seed(MOCK_USER_A_ID, MOCK_USER_2_ID, owners);
-        if (present.contains(TripMockSeeder.TRIP_1)) {
-            itineraries.seedHaNoiTwoDays(TripMockSeeder.TRIP_1);
+        if (present.contains(TripMockSeeder.TRIP_1) && itineraries.seedHaNoiTwoDays(TripMockSeeder.TRIP_1)) {
             shares.seed(new SharedTripRepository.Row(SHARED_TRIP_1, TripMockSeeder.TRIP_1, MOCK_USER_A_ID,
                     ShareLevel.PUBLIC, "mock-link-0001", true, true, "Hai ngày Hà Nội (mẫu)", SAMPLE_AT, SAMPLE_AT,
                     SAMPLE_AT), SAMPLE_AT);
         }
-        if (present.contains(TripMockSeeder.TRIP_2)) {
-            itineraries.seedDaNangOneDay(TripMockSeeder.TRIP_2);
+        if (present.contains(TripMockSeeder.TRIP_2) && itineraries.seedDaNangOneDay(TripMockSeeder.TRIP_2)) {
             shares.seed(new SharedTripRepository.Row(SHARED_TRIP_2, TripMockSeeder.TRIP_2, MOCK_USER_2_ID,
                     ShareLevel.LINK, "mock-link-0002", false, false, null, null, SAMPLE_AT, SAMPLE_AT), SAMPLE_AT);
         }
