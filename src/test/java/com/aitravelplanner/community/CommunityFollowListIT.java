@@ -138,6 +138,36 @@ class CommunityFollowListIT {
                 .andExpect(jsonPath("$.error.code").value("COMMON_VALIDATION_FAILED"));
     }
 
+    @Test
+    void callerBlockedOwner_returns404_followingPrivate403_ownerReads() throws Exception {
+        follow(B, C, "2026-12-01T00:00:00Z");
+        mvc.perform(authed(put(blockPath(C)), TOKEN_USER_A)).andExpect(status().isOk());
+        mvc.perform(authed(get(followers(C)), TOKEN_USER_A))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("COMMUNITY_PROFILE_NOT_FOUND"));
+
+        follow(A, D, "2026-12-01T00:00:00Z");
+        mvc.perform(authed(get(following(A)), TOKEN_MAIL_DOWN))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("COMMUNITY_PROFILE_PRIVATE"));
+        mvc.perform(authed(get(following(A)), TOKEN_USER_A))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].accountId").value(D.toString()));
+    }
+
+    @Test
+    void pagingBounds_422_andOffsetPastEnd_keepsTotal() throws Exception {
+        follow(A, C, "2026-12-01T00:00:00Z");
+        mvc.perform(authed(get(followers(C)).param("limit", "51"), TOKEN_MAIL_DOWN))
+                .andExpect(status().isUnprocessableEntity());
+        mvc.perform(authed(get(followers(C)).param("offset", "-1"), TOKEN_MAIL_DOWN))
+                .andExpect(status().isUnprocessableEntity());
+        mvc.perform(authed(get(followers(C)).param("offset", "5"), TOKEN_MAIL_DOWN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(0))
+                .andExpect(jsonPath("$.pagination.total").value(1));
+    }
+
     private void follow(UUID follower, UUID followee, String at) {
         jdbc.update("INSERT INTO community_follow (follower_id, followee_id, created_at) VALUES (?, ?, ?::timestamptz)",
                 follower, followee, at);
