@@ -46,6 +46,23 @@ public class CommunityProfileRepository {
                 new MapSqlParameterSource("ids", accountIds), ROW);
     }
 
+    /** Quan hệ giữa người xem và người được xem, một truy vấn (TASK-050 FR-T050-4). */
+    public Relation relation(UUID viewer, UUID target) {
+        return jdbc.queryForObject("SELECT "
+                        + "EXISTS (SELECT 1 FROM community_follow WHERE follower_id = ? AND followee_id = ?) AS following, "
+                        + "EXISTS (SELECT 1 FROM community_follow WHERE follower_id = ? AND followee_id = ?) AS followed_by, "
+                        + "EXISTS (SELECT 1 FROM community_block WHERE blocker_id = ? AND blocked_id = ?) AS blocking, "
+                        + "EXISTS (SELECT 1 FROM community_block WHERE blocker_id = ? AND blocked_id = ?) AS blocked_by, "
+                        + "EXISTS (SELECT 1 FROM community_hidden_author WHERE account_id = ? AND author_id = ?) AS hidden",
+                (rs, i) -> new Relation(rs.getBoolean("following"), rs.getBoolean("followed_by"),
+                        rs.getBoolean("blocking"), rs.getBoolean("blocked_by"), rs.getBoolean("hidden")),
+                viewer, target, target, viewer, viewer, target, target, viewer, viewer, target);
+    }
+
+    public record Relation(boolean isFollowing, boolean isFollowedBy, boolean isBlocking, boolean isBlockedBy,
+                           boolean isAuthorHidden) {
+    }
+
     /** Chủ của {@code username} (đã chuẩn hoá), nếu có. */
     public Optional<UUID> ownerOf(String username) {
         return jdbc.query("SELECT account_id FROM community_profile WHERE username = ?",

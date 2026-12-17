@@ -1,6 +1,7 @@
 package com.aitravelplanner.community.api.dto;
 
 import com.aitravelplanner.community.application.CommunityProfileService.MyProfile;
+import com.aitravelplanner.community.application.CommunityProfileService.ProfileView;
 import com.aitravelplanner.community.domain.CommunityProfile;
 
 import java.util.UUID;
@@ -15,5 +16,13 @@ public record ProfileResponse(UUID accountId, String displayName, String usernam
         CommunityProfile p = mine.profile();
         return new ProfileResponse(p.accountId(), p.displayName(), p.username(), p.bio(), p.visibility().value(),
                 mine.followerCount(), mine.followingCount(), mine.likeCount(), true, false, false, false, false);
+    }
+
+    /** Hồ sơ như người gọi được thấy ({@code GET /community/profiles/…}, TASK-050). */
+    public static ProfileResponse of(ProfileView v) {
+        CommunityProfile p = v.profile();
+        return new ProfileResponse(p.accountId(), p.displayName(), p.username(), v.showBio() ? p.bio() : null,
+                p.visibility().value(), v.followerCount(), v.followingCount(), v.likeCount(), v.isMe(),
+                v.isFollowing(), v.isFollowedBy(), v.isBlocked(), v.isAuthorHidden());
     }
 }
