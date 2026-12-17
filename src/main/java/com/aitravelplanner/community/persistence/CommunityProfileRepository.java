@@ -46,7 +46,10 @@ public class CommunityProfileRepository {
                 new MapSqlParameterSource("ids", accountIds), ROW);
     }
 
-    /** Quan hệ giữa người xem và người được xem, một truy vấn (TASK-050 FR-T050-4). */
+    /**
+     * Quan hệ giữa người xem và người được xem, một truy vấn (TASK-050 FR-T050-4). Đọc thẳng bảng theo dõi, chặn, ẩn
+     * của module: đổi nghĩa chặn ở {@code CommunityBlockRepository.exists} thì sửa cả chỗ này.
+     */
     public Relation relation(UUID viewer, UUID target) {
         return jdbc.queryForObject("SELECT "
                         + "EXISTS (SELECT 1 FROM community_follow WHERE follower_id = ? AND followee_id = ?) AS following, "
