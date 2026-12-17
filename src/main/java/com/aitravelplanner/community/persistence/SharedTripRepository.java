@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -59,6 +60,27 @@ public class SharedTripRepository {
                 ts(r.contentUpdatedAt()), ts(r.updatedAt()), r.id());
     }
 
+    /** Chuyến của chủ đang {@code link} hoặc {@code public}, mới cập nhật trước; tổng tính cùng câu lệnh. */
+    public Page<ShareRef> pageShared(UUID ownerId, int limit, int offset) {
+        List<Object[]> rows = jdbc.query("SELECT trip_id, id, level, count(*) OVER () AS total "
+                        + "FROM community_shared_trip WHERE owner_id = ? AND level <> 'private' "
+                        + "ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?",
+                (rs, i) -> new Object[]{new ShareRef(rs.getObject("trip_id", UUID.class),
+                        rs.getObject("id", UUID.class), ShareLevel.parse(rs.getString("level")).orElseThrow()),
+                        rs.getLong("total")},
+                ownerId, limit, offset);
+        long total = rows.isEmpty()
+                ? countShared(ownerId)
+                : (long) rows.get(0)[1];
+        return new Page<>(rows.stream().map(r -> (ShareRef) r[0]).toList(), total);
+    }
+
+    private long countShared(UUID ownerId) {
+        Long n = jdbc.queryForObject("SELECT count(*) FROM community_shared_trip WHERE owner_id = ? "
+                + "AND level <> 'private'", Long.class, ownerId);
+        return n == null ? 0 : n;
+    }
+
     /** Link cũ hết hiệu lực: bỏ mọi quyền đã mở bằng link của chuyến. */
     public void deleteLinkAccess(UUID sharedTripId) {
         jdbc.update("DELETE FROM community_link_access WHERE shared_trip_id = ?", sharedTripId);
@@ -70,6 +92,12 @@ public class SharedTripRepository {
 
     private static Instant instant(Timestamp t) {
         return t == null ? null : t.toInstant();
+    }
+
+    public record ShareRef(UUID tripId, UUID sharedTripId, ShareLevel level) {
+    }
+
+    public record Page<T>(List<T> items, long total) {
     }
 
     public record Row(UUID id, UUID tripId, UUID ownerId, ShareLevel level, String linkToken, boolean showDates,
