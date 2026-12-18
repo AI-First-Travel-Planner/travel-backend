@@ -1,5 +1,6 @@
 package com.aitravelplanner.community.persistence;
 
+import com.aitravelplanner.community.application.SharedTripAccess;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -8,6 +9,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -52,6 +54,32 @@ public class SavedTripRepository {
                             new Saves(rs.getInt("n"), rs.getBoolean("mine")));
                 });
         return out;
+    }
+
+    /**
+     * Chuyến {@code viewer} đã lưu mà còn xem được ({@link SharedTripAccess#visibleSql}), lưu gần nhất trước; mất quyền
+     * ⇒ không hiện, dòng vẫn giữ. {@code total} đếm sau khi lọc.
+     */
+    public SharedTripRepository.Page<Saved> pageVisible(UUID viewer, int limit, int offset) {
+        String from = " FROM community_saved_trip sv JOIN community_shared_trip st ON st.id = sv.shared_trip_id "
+                + "WHERE sv.account_id = :viewer AND " + SharedTripAccess.visibleSql("st");
+        MapSqlParameterSource p = new MapSqlParameterSource("viewer", viewer).addValue("limit", limit)
+                .addValue("offset", offset);
+        List<Object[]> rows = named.query("SELECT st.*, sv.saved_at AS sv_saved_at, count(*) OVER () AS total" + from
+                        + " ORDER BY sv.saved_at DESC, st.id LIMIT :limit OFFSET :offset", p,
+                (rs, i) -> new Object[]{new Saved(SharedTripRepository.ROW.mapRow(rs, i),
+                        rs.getTimestamp("sv_saved_at").toInstant()), rs.getLong("total")});
+        long total;
+        if (rows.isEmpty()) {
+            Long n = named.queryForObject("SELECT count(*)" + from, p, Long.class);
+            total = n == null ? 0 : n;
+        } else {
+            total = (long) rows.get(0)[1];
+        }
+        return new SharedTripRepository.Page<>(rows.stream().map(r -> (Saved) r[0]).toList(), total);
+    }
+
+    public record Saved(SharedTripRepository.Row row, Instant savedAt) {
     }
 
     public record Saves(int count, boolean savedByViewer) {

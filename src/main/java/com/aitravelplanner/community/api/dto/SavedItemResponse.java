@@ -1,5 +1,6 @@
 package com.aitravelplanner.community.api.dto;
 
+import com.aitravelplanner.community.application.SavedListService;
 import com.aitravelplanner.community.application.SavedPlaceService.SavedPlace;
 import com.aitravelplanner.community.application.SavedTripService;
 import com.aitravelplanner.place.api.dto.PlaceResponse;
@@ -23,6 +24,12 @@ public record SavedItemResponse(String kind, Instant savedAt, String note, Place
     public static SavedItemResponse of(SavedTripService.Saved s) {
         return new SavedItemResponse(KIND_SHARED_TRIP, s.savedAt(), null, null,
                 SharedTripSummaryResponse.from(s.sharedTrip()));
+    }
+
+    public static SavedItemResponse of(SavedListService.Item i) {
+        return new SavedItemResponse(i.kind(), i.savedAt(), i.note(),
+                i.place() == null ? null : PlaceResponse.from(i.place()),
+                i.sharedTrip() == null ? null : SharedTripSummaryResponse.from(i.sharedTrip()));
     }
 
     /** {@code DELETE …/saved/…}: {@code { isSaved: false }}. */

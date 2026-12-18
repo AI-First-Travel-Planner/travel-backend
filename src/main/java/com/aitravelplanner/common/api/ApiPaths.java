@@ -65,6 +65,7 @@ public final class ApiPaths {
     public static final String COMMUNITY_TRIP_SHARE_LINK_ROTATION = COMMUNITY_TRIP_SHARE + "/link-rotation";
     public static final String COMMUNITY_SHARED_TRIP = COMMUNITY + "/shared-trips/{sharedTripId}";
     public static final String COMMUNITY_SHARED_TRIP_COPIES = COMMUNITY_SHARED_TRIP + "/copies";
+    public static final String COMMUNITY_ME_SAVED = COMMUNITY + "/me/saved";
     public static final String COMMUNITY_SAVED_PLACE = COMMUNITY + "/me/saved/places/{placeId}";
     public static final String COMMUNITY_SAVED_SHARED_TRIP = COMMUNITY + "/me/saved/shared-trips/{sharedTripId}";
     public static final String COMMUNITY_SHARED_TRIP_BY_LINK = COMMUNITY + "/shared-trips/by-link/{linkToken}";
