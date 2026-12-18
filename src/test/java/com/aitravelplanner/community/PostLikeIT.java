@@ -125,8 +125,8 @@ class PostLikeIT {
                 .andExpect(jsonPath("$.data.likeCount").value(2))
                 .andExpect(jsonPath("$.data.isLiked").value(false));
         mvc.perform(authed(get(ApiPaths.COMMUNITY_FEED).param("tab", "for_you"), TOKEN_USER_B))
-                .andExpect(jsonPath("$.data[?(@.id == '" + SHARED_1 + "')].likeCount").value(2))
-                .andExpect(jsonPath("$.data[?(@.id == '" + SHARED_1 + "')].isLiked").value(true));
+                .andExpect(jsonPath("$.data[?(@.sharedTrip.id == '" + SHARED_1 + "')].sharedTrip.likeCount").value(2))
+                .andExpect(jsonPath("$.data[?(@.sharedTrip.id == '" + SHARED_1 + "')].sharedTrip.isLiked").value(true));
     }
 
     // TC-04
