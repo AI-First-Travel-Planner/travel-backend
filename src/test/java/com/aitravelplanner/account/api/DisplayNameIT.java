@@ -176,6 +176,24 @@ class DisplayNameIT {
         assertThat(storedName(MockAccountSeeder.USER_B_ID)).isEqualTo("Bình");
     }
 
+    // TC-13: câu chép tên của V33 (chạy lại trên dữ liệu dựng tay)
+    @Test
+    void v33_copiesCommunityNameToAccount() throws Exception {
+        jdbc.update("INSERT INTO community_profile (account_id, display_name, username, profile_visibility, created_at, "
+                + "updated_at) VALUES (?, '  Tên Cũ  ', 'ten_cu', 'private', now(), now())", MockAccountSeeder.USER_A_ID);
+        String sql = new String(getClass().getResourceAsStream("/db/migration/V33__account_display_name.sql")
+                .readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        String update = sql.substring(sql.indexOf("UPDATE account"), sql.indexOf(';', sql.indexOf("UPDATE account")));
+        jdbc.update(update);
+        assertThat(storedName(MockAccountSeeder.USER_A_ID)).isEqualTo("Tên Cũ");
+    }
+
+    @Test
+    void patchMe_withoutBody_422() throws Exception {
+        expectDisplayNameError(mvc.perform(patch(ApiPaths.ACCOUNT_ME)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN_USER_A)));
+    }
+
     // TC-09
     @Test
     void seededAccounts_haveSampleNames() throws Exception {
