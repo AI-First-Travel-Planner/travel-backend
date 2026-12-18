@@ -8,11 +8,13 @@ import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.community.application.SharedTripMapper.SharedActivity;
 import com.aitravelplanner.community.application.SharedTripMapper.SharedDay;
 import com.aitravelplanner.community.application.SharedTripMapper.SharedTrip;
+import com.aitravelplanner.community.persistence.SharedTripRepository;
 import com.aitravelplanner.community.persistence.TripCopyRepository;
 import com.aitravelplanner.itinerary.application.ItineraryCopier;
 import com.aitravelplanner.itinerary.application.ItineraryCopier.CopyActivity;
 import com.aitravelplanner.itinerary.application.ItineraryCopier.CopyDay;
 import com.aitravelplanner.itinerary.application.ItineraryLegRecalculator;
+import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.application.TripValidator;
 import com.aitravelplanner.trip.domain.Trip;
@@ -44,15 +46,20 @@ public class TripCopyService {
     private final TripService trips;
     private final ItineraryCopier copier;
     private final ItineraryLegRecalculator legs;
+    private final SharedTripRepository shares;
+    private final PlaceService places;
     private final TransactionTemplate tx;
 
     public TripCopyService(SharedTripQueryService sharedTrips, TripCopyRepository copies, TripService trips,
-                           ItineraryCopier copier, ItineraryLegRecalculator legs, TransactionTemplate tx) {
+                           ItineraryCopier copier, ItineraryLegRecalculator legs, SharedTripRepository shares,
+                           PlaceService places, TransactionTemplate tx) {
         this.sharedTrips = sharedTrips;
         this.copies = copies;
         this.trips = trips;
         this.copier = copier;
         this.legs = legs;
+        this.shares = shares;
+        this.places = places;
         this.tx = tx;
     }
 
@@ -78,9 +85,15 @@ public class TripCopyService {
                 throw new ApiException(ErrorCode.COMMUNITY_COPY_NO_ITINERARY);
             }
             List<SharedDay> days = shared.itinerary().days();
+            UUID sourceTripId = shares.findVisible(shared.id(), viewer.id())
+                    .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_SHARED_TRIP_NOT_FOUND)).tripId();
+            // Bài chia sẻ đọc cả nơi đã ngừng dùng; lịch của người chép chỉ giữ nơi đang dùng (sửa tay sẽ từ chối nơi
+            // ngừng dùng bằng PLACE_NOT_ALLOWED).
+            Set<UUID> active = places.activePlaces(days.stream().flatMap(d -> d.activities().stream())
+                    .map(a -> a.place().id()).distinct().toList()).keySet();
             Trip trip = create(viewer, shared, days.size(), startDate, budgetVnd, travelerCount);
-            Set<UUID> dayIds = copier.copy(trip.id(), shared.id(), shared.itinerary().timezone(), trip.startDate(),
-                    days.stream().map(TripCopyService::copyDay).toList());
+            Set<UUID> dayIds = copier.copy(trip.id(), sourceTripId, shared.id(), shared.itinerary().timezone(),
+                    trip.startDate(), days.stream().map(d -> copyDay(d, active)).toList());
             copies.insert(viewer.id(), shared.id(), trip.id(), Instant.now().truncatedTo(ChronoUnit.MILLIS));
             log.info("shared trip copied sharedTripId={} tripId={}", shared.id(), trip.id());
             return new Result(trip.id(), true, dayIds);
@@ -137,9 +150,9 @@ public class TripCopyService {
         }
     }
 
-    private static CopyDay copyDay(SharedDay d) {
-        return new CopyDay(d.destinationId(), d.isIntercityTravelDay(),
-                d.activities().stream().map(TripCopyService::copyActivity).toList());
+    private static CopyDay copyDay(SharedDay d, Set<UUID> activePlaces) {
+        return new CopyDay(d.destinationId(), d.isIntercityTravelDay(), d.activities().stream()
+                .filter(a -> activePlaces.contains(a.place().id())).map(TripCopyService::copyActivity).toList());
     }
 
     private static CopyActivity copyActivity(SharedActivity a) {
