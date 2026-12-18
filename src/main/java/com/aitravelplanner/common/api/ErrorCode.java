@@ -324,7 +324,11 @@ public enum ErrorCode {
     /** TASK-061: địa điểm không có hoặc ngừng dùng ({@code community-api.md} §2.10). */
     COMMUNITY_PLACE_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Không tìm thấy địa điểm.",
-            "Place not found.");
+            "Place not found."),
+    /** TASK-062: lưu chuyến của chính mình ({@code community-api.md} §2.10). */
+    COMMUNITY_SAVE_OWN_TRIP(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Đây là chuyến của bạn.",
+            "This is your own trip.");
 
     private final HttpStatus status;
     private final String messageVi;
