@@ -18,7 +18,7 @@ import java.util.UUID;
 @Repository
 public class SharedTripRepository {
 
-    private static final RowMapper<Row> ROW = (rs, i) -> new Row(
+    static final RowMapper<Row> ROW = (rs, i) -> new Row(
             rs.getObject("id", UUID.class),
             rs.getObject("trip_id", UUID.class),
             rs.getObject("owner_id", UUID.class),

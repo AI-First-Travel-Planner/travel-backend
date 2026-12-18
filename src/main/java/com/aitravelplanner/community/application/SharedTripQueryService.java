@@ -92,6 +92,11 @@ public class SharedTripQueryService {
         });
     }
 
+    /** Dựng danh sách theo lô cho module {@code community} (bảng tin TASK-056): bỏ dòng không dựng được. */
+    List<SharedTrip> assembleList(List<Row> rows, UUID viewer) {
+        return assemble(rows, viewer, true);
+    }
+
     /**
      * Dựng theo lô, giữ thứ tự {@code rows}; chuyến vừa bị xoá ⇒ bỏ dòng. Lịch trình không dựng được (OQ-BE-12):
      * danh sách ({@code skipUnreadable}) bỏ dòng đó; xem một chuyến ⇒ lỗi như {@code GET …/itinerary} của chủ.
