@@ -6,6 +6,7 @@ import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.api.ApiResponse;
 import com.aitravelplanner.common.idempotency.Idempotent;
 import com.aitravelplanner.common.idempotency.IdempotentExecution;
+import com.aitravelplanner.community.api.dto.CommentLikeResponse;
 import com.aitravelplanner.community.api.dto.CommentRequest;
 import com.aitravelplanner.community.api.dto.CommentResponse;
 import com.aitravelplanner.community.application.PostCommentService;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -23,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** {@code community-api.md} v0.1.2 §2.8: đọc, viết, xoá bình luận của bài. */
+/** {@code community-api.md} v0.1.2 §2.8: đọc, viết, xoá, thích bình luận của bài. */
 @RestController
 public class PostCommentController {
 
@@ -61,5 +63,17 @@ public class PostCommentController {
                                                        @PathVariable String postId,
                                                        @PathVariable String commentId) {
         return ApiResponse.ok(new CommentResponse.Deleted(service.delete(account, postId, commentId)));
+    }
+
+    @PutMapping(ApiPaths.COMMUNITY_POST_COMMENT_LIKE)
+    public ApiResponse<CommentLikeResponse> like(@CurrentAccount AccountRef account, @PathVariable String postId,
+                                                 @PathVariable String commentId) {
+        return ApiResponse.ok(CommentLikeResponse.from(service.setLiked(account, postId, commentId, true)));
+    }
+
+    @DeleteMapping(ApiPaths.COMMUNITY_POST_COMMENT_LIKE)
+    public ApiResponse<CommentLikeResponse> unlike(@CurrentAccount AccountRef account, @PathVariable String postId,
+                                                   @PathVariable String commentId) {
+        return ApiResponse.ok(CommentLikeResponse.from(service.setLiked(account, postId, commentId, false)));
     }
 }
