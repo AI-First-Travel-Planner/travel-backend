@@ -17,6 +17,8 @@ import java.util.Map;
  */
 public class FirebaseIdentityProvider implements IdentityProvider {
 
+    private static final String PASSWORD_PROVIDER = "password";
+
     private final FirebaseAuth firebaseAuth;
 
     public FirebaseIdentityProvider(FirebaseAuth firebaseAuth) {
@@ -82,6 +84,39 @@ public class FirebaseIdentityProvider implements IdentityProvider {
             org.slf4j.LoggerFactory.getLogger(FirebaseIdentityProvider.class)
                     .warn("IdP detach password failed: {}", e.getClass().getSimpleName());
         }
+    }
+
+    @Override
+    public boolean unlinkPassword(String subject) {
+        com.google.firebase.auth.UserRecord user;
+        try {
+            user = firebaseAuth.getUser(subject);
+        } catch (FirebaseAuthException e) {
+            if (e.getAuthErrorCode() == AuthErrorCode.USER_NOT_FOUND) {
+                return false;
+            }
+            throw new IdentityUnavailableException("IdP getUser failed: " + e.getAuthErrorCode(), null);
+        } catch (RuntimeException e) {
+            throw new IdentityUnavailableException("IdP getUser failed: " + e.getClass().getSimpleName(), null);
+        }
+        if (!hasPasswordProvider(user.getProviderData())) {
+            return false;
+        }
+        call("updateUser", () -> firebaseAuth.updateUser(new com.google.firebase.auth.UserRecord.UpdateRequest(subject)
+                .setProvidersToUnlink(java.util.List.of(PASSWORD_PROVIDER))));
+        return true;
+    }
+
+    static boolean hasPasswordProvider(com.google.firebase.auth.UserInfo[] providers) {
+        if (providers == null) {
+            return false;
+        }
+        for (com.google.firebase.auth.UserInfo p : providers) {
+            if (p != null && PASSWORD_PROVIDER.equals(p.getProviderId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -183,7 +218,8 @@ public class FirebaseIdentityProvider implements IdentityProvider {
         if (method == SignInMethod.PHONE_PASSWORD && phone == null) {
             throw new IdentityVerificationException(Reason.INVALID);
         }
-        return new VerifiedIdentity(uid, email, emailVerified, method, phone, otp, issuedAtOf(claims));
+        return new VerifiedIdentity(uid, email, emailVerified, method, phone, otp, epochSecondsOf(claims, "iat"),
+                epochSecondsOf(claims, "auth_time"));
     }
 
     /**
@@ -203,8 +239,8 @@ public class FirebaseIdentityProvider implements IdentityProvider {
         throw new IdentityVerificationException(Reason.INVALID);
     }
 
-    private static java.time.Instant issuedAtOf(Map<String, Object> claims) {
-        if (claims != null && claims.get("iat") instanceof Number n) {
+    private static java.time.Instant epochSecondsOf(Map<String, Object> claims, String claim) {
+        if (claims != null && claims.get(claim) instanceof Number n) {
             return java.time.Instant.ofEpochSecond(n.longValue());
         }
         return null;

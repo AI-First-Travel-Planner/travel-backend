@@ -21,10 +21,10 @@ public class AccountSessionStore {
 
     /** Kết quả kiểm phiên trong một truy vấn. */
     public record SessionFlags(boolean tokenRevoked, boolean identityDeleted, boolean phoneAccount,
-                               Instant sessionsValidAfter) {
+                               Instant sessionsValidAfter, Instant passwordSessionsValidAfter) {
 
         public SessionFlags(boolean tokenRevoked, boolean identityDeleted) {
-            this(tokenRevoked, identityDeleted, false, null);
+            this(tokenRevoked, identityDeleted, false, null, null);
         }
     }
 
@@ -46,16 +46,20 @@ public class AccountSessionStore {
 
     /**
      * Một truy vấn mỗi request (TASK-017, TASK-044): token đã thu hồi, danh tính đã xoá, tài khoản có phải tài khoản số,
-     * mốc thu hồi phiên của tài khoản. {@code subject} so với {@code account.firebase_uid} (cột có UNIQUE index).
+     * mốc thu hồi phiên của tài khoản, mốc thu hồi phiên mật khẩu (TASK-066). {@code subject} so với {@code account.firebase_uid} (cột có UNIQUE index).
      */
     public SessionFlags flags(String tokenHash, String accountHash, String subject, Instant now) {
         return jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM revoked_token WHERE token_hash = ? AND expires_at > ?), "
                         + "EXISTS (SELECT 1 FROM deletion_log WHERE account_hash = ?), "
-                        + "a.phone_number IS NOT NULL, a.sessions_valid_after "
+                        + "a.phone_number IS NOT NULL, a.sessions_valid_after, a.email_sign_in_valid_after "
                         + "FROM (SELECT 1) one LEFT JOIN account a ON a.firebase_uid = ?",
                 (rs, i) -> new SessionFlags(rs.getBoolean(1), rs.getBoolean(2), rs.getBoolean(3),
-                        rs.getTimestamp(4) == null ? null : rs.getTimestamp(4).toInstant()),
+                        instant(rs.getTimestamp(4)), instant(rs.getTimestamp(5))),
                 tokenHash, Timestamp.from(now), accountHash, subject);
+    }
+
+    private static Instant instant(Timestamp t) {
+        return t == null ? null : t.toInstant();
     }
 
     public Optional<Deletion> findDeletion(String accountHash) {

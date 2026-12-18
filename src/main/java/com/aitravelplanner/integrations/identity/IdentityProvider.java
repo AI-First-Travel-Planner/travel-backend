@@ -41,6 +41,14 @@ public interface IdentityProvider {
     void detachPassword(String subject);
 
     /**
+     * Gỡ mật khẩu khỏi danh tính khi Google gộp vào email chưa xác minh (TASK-066 FR-T066-4). Gọi lại an toàn.
+     *
+     * @return {@code true} khi danh tính có mật khẩu và đã gỡ; {@code false} khi không có hoặc danh tính không còn
+     * @throws IdentityUnavailableException khi IdP không trả lời hoặc không gỡ được
+     */
+    boolean unlinkPassword(String subject);
+
+    /**
      * @throws IdentityUnavailableException khi IdP không đặt được
      */
     void updatePassword(String subject, String password);

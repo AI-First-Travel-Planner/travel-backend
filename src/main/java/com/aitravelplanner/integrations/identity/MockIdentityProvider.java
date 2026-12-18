@@ -20,6 +20,8 @@ public class MockIdentityProvider implements IdentityProvider {
     public static final String TOKEN_MAIL_DOWN = PREFIX + "mail-down";
     /** Danh tính email chưa xác minh, không seed tài khoản ({@code account-api.md} v0.3 §5, TASK-034). */
     public static final String TOKEN_EMAIL_NEW = PREFIX + "email-new";
+    /** Token Google của danh tính {@code mock:user-unverified} — gộp Google vào email chưa xác minh (v1.1 §5, TASK-066). */
+    public static final String TOKEN_USER_UNVERIFIED_GOOGLE = PREFIX + "user-unverified-google";
 
     // --- Số điện thoại (account-api.md v1.0.1 §5, TASK-044 FR-T044-12) ---
     public static final String PHONE_NEW_SUB = "mock-phone-new";
@@ -68,6 +70,7 @@ public class MockIdentityProvider implements IdentityProvider {
 
     public MockIdentityProvider() {
         resetPhone();
+        resetPasswordLinks();
     }
 
     private static final Map<String, VerifiedIdentity> IDENTITIES = Map.of(
@@ -79,8 +82,49 @@ public class MockIdentityProvider implements IdentityProvider {
             TOKEN_MAIL_DOWN, new VerifiedIdentity("mock-mail-down", "mail-down@example.com", false,
                     SignInMethod.EMAIL_PASSWORD),
             TOKEN_EMAIL_NEW, new VerifiedIdentity("mock-email-new", "email-new@example.com", false,
-                    SignInMethod.EMAIL_PASSWORD)
+                    SignInMethod.EMAIL_PASSWORD),
+            TOKEN_USER_UNVERIFIED_GOOGLE, new VerifiedIdentity("mock-user-unverified", "user-unverified@example.com",
+                    true, SignInMethod.GOOGLE)
     );
+
+    // --- Mật khẩu của danh tính email/Google (TASK-066) ---
+    private final java.util.Set<String> passwordLinked = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final java.util.List<String> unlinkedSubjects = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.concurrent.atomic.AtomicInteger failNextUnlink = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** Gỡ mật khẩu: danh tính email của §5 có mật khẩu từ đầu; {@link #linkPassword} gắn thêm cho test. */
+    @Override
+    public boolean unlinkPassword(String subject) {
+        if (failNextUnlink.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
+            throw new IdentityUnavailableException("mock IdP unlink failure", null);
+        }
+        if (!passwordLinked.remove(subject)) {
+            return false;
+        }
+        unlinkedSubjects.add(subject);
+        return true;
+    }
+
+    public void linkPassword(String subject) {
+        passwordLinked.add(subject);
+    }
+
+    public void failNextUnlink(int times) {
+        failNextUnlink.set(times);
+    }
+
+    public java.util.List<String> unlinkedSubjects() {
+        return java.util.List.copyOf(unlinkedSubjects);
+    }
+
+    /** Trả về seed: mọi danh tính email của §5 có mật khẩu, chưa gỡ lần nào. */
+    public void resetPasswordLinks() {
+        passwordLinked.clear();
+        IDENTITIES.values().stream().filter(i -> i.signInMethod() == SignInMethod.EMAIL_PASSWORD)
+                .forEach(i -> passwordLinked.add(i.subject()));
+        unlinkedSubjects.clear();
+        failNextUnlink.set(0);
+    }
 
     private final java.util.concurrent.atomic.AtomicInteger failNextDeletes = new java.util.concurrent.atomic.AtomicInteger();
     private final java.util.List<String> deletedSubjects = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -92,7 +136,10 @@ public class MockIdentityProvider implements IdentityProvider {
         if (verifiedAtIdp.contains(subject)) {
             return true;
         }
-        return IDENTITIES.values().stream()
+        // Token Google gộp (TASK-066) không đổi trạng thái của danh tính email trước khi gộp
+        return IDENTITIES.entrySet().stream()
+                .filter(e -> !TOKEN_USER_UNVERIFIED_GOOGLE.equals(e.getKey()))
+                .map(Map.Entry::getValue)
                 .anyMatch(i -> i.subject().equals(subject) && i.emailVerified());
     }
 
@@ -136,6 +183,9 @@ public class MockIdentityProvider implements IdentityProvider {
         }
         VerifiedIdentity identity = IDENTITIES.get(idToken);
         if (identity == null) {
+            identity = withAuthTime(idToken);
+        }
+        if (identity == null) {
             identity = PHONE_IDENTITIES.get(idToken);
         }
         if (identity == null) {
@@ -145,6 +195,23 @@ public class MockIdentityProvider implements IdentityProvider {
             throw new IdentityVerificationException(Reason.INVALID);
         }
         return identity;
+    }
+
+    /** {@code <token §5>@<epoch giây>} ⇒ danh tính của token đó có {@code auth_time} (v1.1 §5, TASK-066). */
+    private static VerifiedIdentity withAuthTime(String idToken) {
+        int at = idToken.indexOf('@');
+        if (at < 0) {
+            return null;
+        }
+        VerifiedIdentity base = IDENTITIES.get(idToken.substring(0, at));
+        if (base == null) {
+            return null;
+        }
+        try {
+            return base.withAuthTime(java.time.Instant.ofEpochSecond(Long.parseLong(idToken.substring(at + 1))));
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private VerifiedIdentity session(String idToken) {

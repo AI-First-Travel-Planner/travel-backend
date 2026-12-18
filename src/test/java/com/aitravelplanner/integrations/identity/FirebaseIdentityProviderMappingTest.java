@@ -108,6 +108,35 @@ class FirebaseIdentityProviderMappingTest {
                 com.google.firebase.auth.AuthErrorCode.CERTIFICATE_FETCH_FAILED)).isFalse();
     }
 
+    /** TASK-066 TC-10: claim {@code auth_time} (giây) ⇒ {@code authTime}; thiếu ⇒ {@code null}. */
+    @Test
+    void authTimeClaim_mapsToAuthTime_missingIsNull() {
+        VerifiedIdentity id = FirebaseIdentityProvider.toIdentity("uid-1", "a@example.com", false,
+                Map.of("firebase", Map.of("sign_in_provider", "password"), "auth_time", 1_800_000_000L,
+                        "iat", 1_800_003_600L));
+        assertThat(id.authTime()).isEqualTo(java.time.Instant.ofEpochSecond(1_800_000_000L));
+        assertThat(id.issuedAt()).isEqualTo(java.time.Instant.ofEpochSecond(1_800_003_600L));
+
+        VerifiedIdentity noAuthTime = FirebaseIdentityProvider.toIdentity("uid-1", "a@example.com", false,
+                Map.of("firebase", Map.of("sign_in_provider", "password")));
+        assertThat(noAuthTime.authTime()).isNull();
+    }
+
+    /** TASK-066 TC-13: chỉ gỡ khi danh tính có nhà cung cấp {@code password}. */
+    @Test
+    void hasPasswordProvider_onlyWhenPasswordLinked() {
+        com.google.firebase.auth.UserInfo google = org.mockito.Mockito.mock(com.google.firebase.auth.UserInfo.class);
+        org.mockito.Mockito.when(google.getProviderId()).thenReturn("google.com");
+        com.google.firebase.auth.UserInfo password = org.mockito.Mockito.mock(com.google.firebase.auth.UserInfo.class);
+        org.mockito.Mockito.when(password.getProviderId()).thenReturn("password");
+
+        assertThat(FirebaseIdentityProvider.hasPasswordProvider(null)).isFalse();
+        assertThat(FirebaseIdentityProvider.hasPasswordProvider(new com.google.firebase.auth.UserInfo[0])).isFalse();
+        assertThat(FirebaseIdentityProvider.hasPasswordProvider(new com.google.firebase.auth.UserInfo[]{google})).isFalse();
+        assertThat(FirebaseIdentityProvider.hasPasswordProvider(
+                new com.google.firebase.auth.UserInfo[]{google, password})).isTrue();
+    }
+
     // TASK-045 TC-19
     @Test
     void emailUpdateFailure_emailExists_inUse_otherwiseUnavailable() {
