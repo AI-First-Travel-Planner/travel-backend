@@ -1,0 +1,145 @@
+package com.aitravelplanner.community.application;
+
+import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.common.api.ApiError;
+import com.aitravelplanner.common.api.ApiException;
+import com.aitravelplanner.common.api.ErrorCode;
+import com.aitravelplanner.common.api.FieldErrorItem;
+import com.aitravelplanner.community.application.SharedTripMapper.SharedActivity;
+import com.aitravelplanner.community.application.SharedTripMapper.SharedDay;
+import com.aitravelplanner.community.application.SharedTripMapper.SharedTrip;
+import com.aitravelplanner.community.persistence.TripCopyRepository;
+import com.aitravelplanner.itinerary.application.ItineraryCopier;
+import com.aitravelplanner.itinerary.application.ItineraryCopier.CopyActivity;
+import com.aitravelplanner.itinerary.application.ItineraryCopier.CopyDay;
+import com.aitravelplanner.itinerary.application.ItineraryLegRecalculator;
+import com.aitravelplanner.trip.application.TripService;
+import com.aitravelplanner.trip.application.TripValidator;
+import com.aitravelplanner.trip.domain.Trip;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/** Chép chuyến được chia sẻ thành chuyến riêng của người gọi ({@code community-api.md} v0.1.2 §2.9, TASK-060). */
+@Service
+public class TripCopyService {
+
+    private static final Logger log = LoggerFactory.getLogger(TripCopyService.class);
+    private static final String END_DATE = "endDate";
+
+    private final SharedTripQueryService sharedTrips;
+    private final TripCopyRepository copies;
+    private final TripService trips;
+    private final ItineraryCopier copier;
+    private final ItineraryLegRecalculator legs;
+    private final TransactionTemplate tx;
+
+    public TripCopyService(SharedTripQueryService sharedTrips, TripCopyRepository copies, TripService trips,
+                           ItineraryCopier copier, ItineraryLegRecalculator legs, TransactionTemplate tx) {
+        this.sharedTrips = sharedTrips;
+        this.copies = copies;
+        this.trips = trips;
+        this.copier = copier;
+        this.legs = legs;
+        this.tx = tx;
+    }
+
+    /**
+     * Một giao dịch (tham gia giao dịch idempotency): xem được (FR-T060-1, không ⇒ {@code 404}) → không phải chuyến
+     * của mình ({@code 422 COMMUNITY_COPY_OWN_TRIP}) → khoá theo cặp người chép, chuyến chia sẻ → đã chép ⇒ trả chuyến
+     * cũ, bỏ qua body → nguồn còn lịch ({@code 409}) → tạo chuyến (lỗi như tạo chuyến) → chép lịch → ghi nhận →
+     * tính lại chặng.
+     */
+    public Result copy(AccountRef viewer, String rawSharedTripId, String startDate, Long budgetVnd,
+                       Integer travelerCount) {
+        return tx.execute(s -> {
+            SharedTrip shared = sharedTrips.view(viewer, rawSharedTripId);
+            if (shared.isMine()) {
+                throw new ApiException(ErrorCode.COMMUNITY_COPY_OWN_TRIP);
+            }
+            copies.lock(viewer.id(), shared.id());
+            Optional<UUID> existing = copies.find(viewer.id(), shared.id());
+            if (existing.isPresent()) {
+                return new Result(existing.get(), false);
+            }
+            if (shared.itinerary() == null || shared.itinerary().days().isEmpty()) {
+                throw new ApiException(ErrorCode.COMMUNITY_COPY_NO_ITINERARY);
+            }
+            List<SharedDay> days = shared.itinerary().days();
+            Trip trip = create(viewer, shared, days.size(), startDate, budgetVnd, travelerCount);
+            Set<UUID> dayIds = copier.copy(trip.id(), shared.id(), shared.itinerary().timezone(), trip.startDate(),
+                    days.stream().map(TripCopyService::copyDay).toList());
+            copies.insert(viewer.id(), shared.id(), trip.id(), Instant.now().truncatedTo(ChronoUnit.MILLIS));
+            recalculateLegs(viewer, trip.id(), dayIds);
+            log.info("shared trip copied sharedTripId={} tripId={}", shared.id(), trip.id());
+            return new Result(trip.id(), true);
+        });
+    }
+
+    /**
+     * Tạo chuyến qua {@code TripService.create} (FR-T060-2): điểm đến theo thứ tự gốc, {@code endDate} theo số ngày.
+     * {@code endDate} không phải trường của request ⇒ bỏ lỗi của nó (sai {@code startDate} đã có lỗi riêng).
+     */
+    private Trip create(AccountRef viewer, SharedTrip shared, int dayCount, String startDate, Long budgetVnd,
+                        Integer travelerCount) {
+        String endDate = null;
+        try {
+            if (startDate != null) {
+                endDate = LocalDate.parse(startDate).plusDays(dayCount - 1L).toString();
+            }
+        } catch (DateTimeParseException malformed) {
+            endDate = null;
+        }
+        TripValidator.Input input = new TripValidator.Input(
+                shared.destinations().stream().map(d -> d.id().toString()).toList(), startDate, endDate, budgetVnd,
+                null, null, travelerCount != null ? travelerCount : shared.travelerCount(), null, null, null);
+        try {
+            return trips.create(viewer, input);
+        } catch (ApiException e) {
+            if (e.code() != ErrorCode.TRIP_VALIDATION_FAILED
+                    || !(e.details().get(ApiError.DETAIL_FIELD_ERRORS) instanceof Collection<?> errors)) {
+                throw e;
+            }
+            List<?> kept = errors.stream()
+                    .filter(f -> !(f instanceof FieldErrorItem item && END_DATE.equals(item.field())))
+                    .toList();
+            if (kept.isEmpty() || kept.size() == errors.size()) {
+                throw e;
+            }
+            throw new ApiException(ErrorCode.TRIP_VALIDATION_FAILED, Map.of(ApiError.DETAIL_FIELD_ERRORS, kept));
+        }
+    }
+
+    /** Lỗi tuyến không làm hỏng lần chép: chặng thiếu như khi sửa tay (TASK-033). */
+    private void recalculateLegs(AccountRef viewer, UUID tripId, Set<UUID> dayIds) {
+        try {
+            legs.recalculate(viewer, tripId.toString(), 1, dayIds);
+        } catch (RuntimeException e) {
+            log.warn("copied itinerary legs not recalculated tripId={}: {}", tripId, e.toString());
+        }
+    }
+
+    private static CopyDay copyDay(SharedDay d) {
+        return new CopyDay(d.destinationId(), d.isIntercityTravelDay(),
+                d.activities().stream().map(TripCopyService::copyActivity).toList());
+    }
+
+    private static CopyActivity copyActivity(SharedActivity a) {
+        return new CopyActivity(a.place().id(), a.startTime(), a.endTime());
+    }
+
+    public record Result(UUID tripId, boolean isNew) {
+    }
+}
