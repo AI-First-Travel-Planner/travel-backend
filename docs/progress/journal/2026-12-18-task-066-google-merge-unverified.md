@@ -41,4 +41,4 @@
 
 - Test đỏ trước: commit `test(TASK-066)` (2 commit), không biên dịch được khi chưa có code.
 - `./gradlew build` xanh: 1195 test, 0 lỗi; `GoogleMergeUnverifiedIT` 10/10 (TC-01 → 09, 12), `FirebaseIdentityProviderMappingTest` 13/13 (TC-10, 13), `CreateAccountIT` 7/7, `FlywayMigrationVersionsTest` xanh (TC-11).
-- Chưa thử với Firebase thật: Bình thử bằng `_ghi-chu/firebase-test/test.html` (nút "Copy ID token") + `GET /api/app/v1/account/me` tới backend local.
+- Thử Firebase thật 18/12/2026 (Bình, backend local nhánh này, `INTEGRATION_IDENTITY=real`, dự án `ai-planner-g14`, trang `_ghi-chu/firebase-test/test.html`): đăng nhập mật khẩu email chưa xác minh (token A) → `POST /me` ra `email_password`, `unverified` → đăng nhập Google cùng email → `GET /me` bằng token Google ra `signInMethods = ["google"]`, `verified` → `GET /me` bằng token A ra `401 AUTH_SESSION_REVOKED`. Đạt.
