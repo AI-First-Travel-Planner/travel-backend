@@ -63,8 +63,9 @@ public class CommunityFeedRepository {
                     + "WHERE f.follower_id = :viewer AND f.followee_id = st.owner_id)");
         }
         if (tripIds != null) {
-            sql.append(" AND st.trip_id IN (:tripIds)");
-            p.addValue("tripIds", tripIds);
+            // Một tham số mảng, không phải một tham số mỗi id: tập id lớn không vượt giới hạn bind của JDBC.
+            sql.append(" AND st.trip_id = ANY (CAST(:tripIds AS uuid[]))");
+            p.addValue("tripIds", tripIds.stream().map(UUID::toString).toArray(String[]::new));
         }
         return sql.toString();
     }
