@@ -16,6 +16,10 @@ final class AccountApiTestSupport {
 
     static final String CONSENT_OK = "{\"consent\":{\"accepted\":true,\"termsVersion\":\"mock-1\"}}";
 
+    /** Token email tạo tài khoản phải có tên ({@code account-api.md} v1.2 §2.2, TASK-067). */
+    static final String CONSENT_WITH_NAME =
+            "{\"displayName\":\"Người Thử\",\"consent\":{\"accepted\":true,\"termsVersion\":\"mock-1\"}}";
+
     private AccountApiTestSupport() {
     }
 

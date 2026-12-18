@@ -33,7 +33,7 @@ public class PhoneAccountController {
     public ResponseEntity<ApiResponse<SignedInAccountResponse>> register(
             @AuthenticationPrincipal AuthenticatedIdentity identity, @RequestBody PhoneRegistrationRequest request) {
         PhoneAccountService.SignedIn result = phoneAccounts.register(identity, request.password(), request.accepted(),
-                request.termsVersion());
+                request.termsVersion(), request.displayNameInput());
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(SignedInAccountResponse.from(result)));
     }
 

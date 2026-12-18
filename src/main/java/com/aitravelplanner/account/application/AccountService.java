@@ -2,13 +2,16 @@ package com.aitravelplanner.account.application;
 
 import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.account.domain.AccountSnapshot;
+import com.aitravelplanner.account.domain.DisplayNames;
 import com.aitravelplanner.account.domain.EmailVerification;
 import com.aitravelplanner.account.persistence.AccountEntity;
 import com.aitravelplanner.account.persistence.AccountRepository;
 import com.aitravelplanner.account.persistence.ConsentEntity;
 import com.aitravelplanner.account.persistence.ConsentRepository;
+import com.aitravelplanner.common.api.ApiError;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
+import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.common.security.AuthenticatedIdentity;
 import com.aitravelplanner.integrations.identity.IdentityProvider;
 import com.aitravelplanner.integrations.identity.IdentityUnavailableException;
@@ -54,8 +57,12 @@ public class AccountService {
         this.identityProvider = identityProvider;
     }
 
-    /** Thứ tự kiểm theo TASK-003 §6: đồng ý → phiên bản điều khoản → đã có tài khoản → tạo mới. */
-    public CreateResult create(AuthenticatedIdentity identity, Boolean consentAccepted, String termsVersion) {
+    /**
+     * Thứ tự kiểm theo TASK-003 §6: đồng ý → phiên bản điều khoản → đã có tài khoản → tên hiển thị (TASK-067, chỉ khi tạo
+     * mới) → tạo mới.
+     */
+    public CreateResult create(AuthenticatedIdentity identity, Boolean consentAccepted, String termsVersion,
+                               DisplayNames.Input displayName) {
         if (!Boolean.TRUE.equals(consentAccepted)) {
             throw new ApiException(ErrorCode.ACCOUNT_CONSENT_REQUIRED);
         }
@@ -70,12 +77,13 @@ public class AccountService {
             // Tài khoản số chỉ tạo qua §2.11 (account-api v1.0, TASK-044); token custom không có tài khoản là bất thường
             throw new ApiException(ErrorCode.AUTH_TOKEN_INVALID);
         }
+        String name = initialName(identity, displayName);
         // Danh tính Google còn mật khẩu (người khác đăng ký email trước, chưa có tài khoản ATP) ⇒ gỡ trước khi tạo
         // (TASK-066 FR-T066-2). Gỡ là chiều an toàn: tạo lỗi sau đó thì lần gọi lại chỉ còn tạo.
         Instant passwordRevokedAt = identity.signInMethod() == SignInMethod.GOOGLE && unlinkPassword(identity.subject())
                 ? Instant.now().truncatedTo(ChronoUnit.SECONDS) : null;
         try {
-            AccountSnapshot created = tx.execute(s -> insert(identity, termsVersion, passwordRevokedAt));
+            AccountSnapshot created = tx.execute(s -> insert(identity, termsVersion, name, passwordRevokedAt));
             log.info("Account created id={}", created.id());
             events.publishEvent(new AccountCreatedEvent(created.id(), created.emailVerification()));
             return new CreateResult(created, true);
@@ -93,6 +101,79 @@ public class AccountService {
             }
             return new CreateResult(findSnapshot(identity.subject()).orElseThrow(() -> concurrentCreate), false);
         }
+    }
+
+    /**
+     * Tên lúc tạo tài khoản ({@code account-api.md} v1.2 §2.2, FR-T067-2): email bắt buộc gửi; Google gửi thì dùng, không
+     * gửi thì lấy claim {@code name}. Không có tên hợp lệ ⇒ {@code 422 COMMON_VALIDATION_FAILED}.
+     */
+    private static String initialName(AuthenticatedIdentity identity, DisplayNames.Input input) {
+        DisplayNames.Input in = input == null ? DisplayNames.Input.ABSENT : input;
+        String name = identity.signInMethod() == SignInMethod.GOOGLE && !in.given()
+                ? DisplayNames.fromClaim(identity.displayName()) : in.normalized();
+        if (name == null) {
+            throw invalidDisplayName();
+        }
+        return name;
+    }
+
+    /** {@code PATCH /me} (§2.16, FR-T067-4). */
+    public AccountSnapshot rename(AccountRef account, DisplayNames.Input input) {
+        String name = input == null ? null : input.normalized();
+        if (name == null) {
+            throw invalidDisplayName();
+        }
+        return tx.execute(s -> {
+            AccountEntity entity = accounts.findById(account.id())
+                    .orElseThrow(() -> new ApiException(ErrorCode.ACCOUNT_NOT_REGISTERED));
+            if (entity.rename(name, Instant.now().truncatedTo(ChronoUnit.SECONDS))) {
+                accounts.save(entity);
+            }
+            return snapshot(entity);
+        });
+    }
+
+    /**
+     * Module {@code community} ghi tên ({@code PUT /community/me/profile}, FR-T067-7): {@code name} đã chuẩn hoá bằng
+     * {@link DisplayNames#normalize}. Gọi trong giao dịch đang mở thì tham gia giao dịch đó.
+     */
+    public void renameAccount(java.util.UUID accountId, String name) {
+        String normalized = DisplayNames.normalize(name);
+        if (normalized == null) {
+            throw invalidDisplayName();
+        }
+        tx.executeWithoutResult(s -> accounts.findById(accountId).ifPresent(a -> {
+            if (a.rename(normalized, Instant.now().truncatedTo(ChronoUnit.SECONDS))) {
+                accounts.save(a);
+            }
+        }));
+    }
+
+    /** Tên hiển thị theo lô cho module khác (rule 03 luật 4); id không có tài khoản thì không có trong kết quả. */
+    public java.util.Map<java.util.UUID, String> displayNames(java.util.Collection<java.util.UUID> accountIds) {
+        java.util.Map<java.util.UUID, String> out = new java.util.HashMap<>();
+        if (accountIds.isEmpty()) {
+            return out;
+        }
+        tx.executeWithoutResult(s -> accounts.findDisplayNames(accountIds)
+                .forEach(row -> out.put((java.util.UUID) row[0], (String) row[1])));
+        return out;
+    }
+
+    /** Một người; {@code null} khi chưa đặt tên hoặc không có tài khoản. */
+    public String displayName(java.util.UUID accountId) {
+        return displayNames(java.util.List.of(accountId)).get(accountId);
+    }
+
+    private static ApiException invalidDisplayName() {
+        return new ApiException(ErrorCode.COMMON_VALIDATION_FAILED, java.util.Map.of(ApiError.DETAIL_FIELD_ERRORS,
+                java.util.List.of(displayNameFieldError())));
+    }
+
+    /** Lỗi trường {@code displayName} (§3.4), dùng chung cho §2.2, §2.11, §2.16. */
+    public static FieldErrorItem displayNameFieldError() {
+        return new FieldErrorItem("displayName", ErrorCode.COMMON_VALIDATION_FAILED.name(),
+                ErrorCode.COMMON_VALIDATION_FAILED.messageVi());
     }
 
     /** {@code GET /me}: đồng bộ trạng thái xác minh và phương thức đăng nhập từ token rồi trả tài khoản. */
@@ -168,10 +249,12 @@ public class AccountService {
         return tx.execute(s -> accounts.findByFirebaseUid(subject).map(this::snapshot));
     }
 
-    private AccountSnapshot insert(AuthenticatedIdentity identity, String termsVersion, Instant passwordRevokedAt) {
+    private AccountSnapshot insert(AuthenticatedIdentity identity, String termsVersion, String name,
+                                   Instant passwordRevokedAt) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         AccountEntity account = AccountEntity.create(null, identity.subject(), identity.email(),
                 initialVerification(identity), identity.signInMethod(), now);
+        account.rename(name, now);
         if (passwordRevokedAt != null) {
             account.revokePasswordSessionsBefore(passwordRevokedAt);
         }
@@ -191,7 +274,7 @@ public class AccountService {
     AccountSnapshot snapshot(AccountEntity account) {
         ConsentEntity consent = consents.findFirstByAccountIdOrderByAcceptedAtDesc(account.getId())
                 .orElseThrow(() -> new IllegalStateException("Account without consent: " + account.getId()));
-        return new AccountSnapshot(account.getId(), account.getEmail(), account.getPhoneNumber(),
+        return new AccountSnapshot(account.getId(), account.getDisplayName(), account.getEmail(), account.getPhoneNumber(),
                 account.getSignInMethods(),
                 account.getEmailVerification(), consent.getTermsVersion(), consent.getAcceptedAt(),
                 account.getContactEmail(), account.getContactEmailVerification(), account.getCreatedAt());

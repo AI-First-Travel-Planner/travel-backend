@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.aitravelplanner.account.api.AccountApiTestSupport.CONSENT_OK;
+import static com.aitravelplanner.account.api.AccountApiTestSupport.CONSENT_WITH_NAME;
 import static com.aitravelplanner.account.api.AccountApiTestSupport.postMe;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -203,10 +204,10 @@ class AccountEmailIT {
     @Test
     void tc13_createEmailAccount_sendsVerificationOnce() throws Exception {
         String key = UUID.randomUUID().toString();
-        mvc.perform(postMe(MockIdentityProvider.TOKEN_EMAIL_NEW, key, CONSENT_OK))
+        mvc.perform(postMe(MockIdentityProvider.TOKEN_EMAIL_NEW, key, CONSENT_WITH_NAME))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.emailVerification").value("unverified"));
-        mvc.perform(postMe(MockIdentityProvider.TOKEN_EMAIL_NEW, key, CONSENT_OK))
+        mvc.perform(postMe(MockIdentityProvider.TOKEN_EMAIL_NEW, key, CONSENT_WITH_NAME))
                 .andExpect(status().isCreated());
 
         assertThat(mockSender().sent()).containsExactly(new MockAccountEmailSender.Sent(
@@ -217,7 +218,7 @@ class AccountEmailIT {
     void tc14_createEmailAccount_sendFails_stillCreated() throws Exception {
         mockSender().failNextWith(new EmailSendFailedException("mock send failure"));
 
-        mvc.perform(postMe(MockIdentityProvider.TOKEN_EMAIL_NEW, CONSENT_OK))
+        mvc.perform(postMe(MockIdentityProvider.TOKEN_EMAIL_NEW, CONSENT_WITH_NAME))
                 .andExpect(status().isCreated());
         assertThat(TestData.countAccounts(jdbc, TestData.EMAIL_NEW_SUB)).isEqualTo(1);
     }

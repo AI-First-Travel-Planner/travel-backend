@@ -122,6 +122,18 @@ class FirebaseIdentityProviderMappingTest {
         assertThat(noAuthTime.authTime()).isNull();
     }
 
+    /** TASK-067 TC-12: claim {@code name} ⇒ {@code displayName}; thiếu ⇒ {@code null}. */
+    @Test
+    void nameClaim_mapsToDisplayName_missingIsNull() {
+        VerifiedIdentity named = FirebaseIdentityProvider.toIdentity("uid-1", "a@gmail.com", true,
+                Map.of("firebase", Map.of("sign_in_provider", "google.com"), "name", "An Nguyễn"));
+        assertThat(named.displayName()).isEqualTo("An Nguyễn");
+
+        VerifiedIdentity unnamed = FirebaseIdentityProvider.toIdentity("uid-1", "a@gmail.com", true,
+                Map.of("firebase", Map.of("sign_in_provider", "google.com")));
+        assertThat(unnamed.displayName()).isNull();
+    }
+
     /** TASK-066 TC-13: chỉ gỡ khi danh tính có nhà cung cấp {@code password}. */
     @Test
     void hasPasswordProvider_onlyWhenPasswordLinked() {

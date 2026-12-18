@@ -218,8 +218,9 @@ public class FirebaseIdentityProvider implements IdentityProvider {
         if (method == SignInMethod.PHONE_PASSWORD && phone == null) {
             throw new IdentityVerificationException(Reason.INVALID);
         }
+        String name = claims == null || !(claims.get("name") instanceof String n) || n.isBlank() ? null : n;
         return new VerifiedIdentity(uid, email, emailVerified, method, phone, otp, epochSecondsOf(claims, "iat"),
-                epochSecondsOf(claims, "auth_time"));
+                epochSecondsOf(claims, "auth_time"), name);
     }
 
     /**

@@ -83,6 +83,8 @@ class CommunityProfileViewIT {
     void privateProfileWithRow_keepsNames_hidesBio() throws Exception {
         jdbc.update("INSERT INTO community_profile (account_id, display_name, username, bio, profile_visibility, "
                 + "created_at, updated_at) VALUES (?, 'An', 'an_a', 'Xin chào', 'private', now(), now())", USER_A);
+        // Tên ở tài khoản từ TASK-067 (V33)
+        jdbc.update("UPDATE account SET display_name = 'An' WHERE id = ?", USER_A);
         view(byUsername("an_a"), TOKEN_USER_B)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.displayName").value("An"))

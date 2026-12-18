@@ -15,13 +15,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Bảng {@code community_profile} (V19, TASK-046). Câu lệnh tham gia giao dịch đang mở. */
+/**
+ * Bảng {@code community_profile} (V19, TASK-046). Câu lệnh tham gia giao dịch đang mở. Từ V33 (TASK-067) không đọc, ghi
+ * cột {@code display_name}: tên ở tài khoản, service ghép qua {@code AccountService}; {@code displayName} trả ra luôn
+ * {@code null}.
+ */
 @Repository
 public class CommunityProfileRepository {
 
     private static final RowMapper<CommunityProfile> ROW = (rs, i) -> new CommunityProfile(
             rs.getObject("account_id", UUID.class),
-            rs.getString("display_name"),
+            null,
             rs.getString("username"),
             rs.getString("bio"),
             ProfileVisibility.parse(rs.getString("profile_visibility")).orElseThrow());
@@ -77,21 +81,21 @@ public class CommunityProfileRepository {
      * {@code uq_community_profile_username}; hai lần chèn đầu song song cùng tài khoản gặp nhau ở {@code ON CONFLICT}.
      */
     public void upsert(CommunityProfile p, Instant now) {
-        jdbc.update("INSERT INTO community_profile (account_id, display_name, username, bio, profile_visibility, "
-                        + "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) "
-                        + "ON CONFLICT (account_id) DO UPDATE SET display_name = EXCLUDED.display_name, "
+        jdbc.update("INSERT INTO community_profile (account_id, username, bio, profile_visibility, "
+                        + "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) "
+                        + "ON CONFLICT (account_id) DO UPDATE SET "
                         + "username = EXCLUDED.username, bio = EXCLUDED.bio, "
                         + "profile_visibility = EXCLUDED.profile_visibility, updated_at = EXCLUDED.updated_at",
-                p.accountId(), p.displayName(), p.username(), p.bio(), p.visibility().value(),
+                p.accountId(), p.username(), p.bio(), p.visibility().value(),
                 Timestamp.from(now), Timestamp.from(now));
     }
 
     /** Dữ liệu mẫu §5: chạy lại không đổi. */
     /** @return {@code true} nếu vừa thêm dòng, {@code false} nếu đã có. */
     public boolean seed(CommunityProfile p, Instant now) {
-        return jdbc.update("INSERT INTO community_profile (account_id, display_name, username, bio, profile_visibility, "
-                        + "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
-                p.accountId(), p.displayName(), p.username(), p.bio(), p.visibility().value(),
+        return jdbc.update("INSERT INTO community_profile (account_id, username, bio, profile_visibility, "
+                        + "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+                p.accountId(), p.username(), p.bio(), p.visibility().value(),
                 Timestamp.from(now), Timestamp.from(now)) == 1;
     }
 }
