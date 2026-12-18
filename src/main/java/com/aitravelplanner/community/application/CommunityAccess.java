@@ -1,5 +1,6 @@
 package com.aitravelplanner.community.application;
 
+import com.aitravelplanner.account.application.AccountService;
 import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileSummary;
 import com.aitravelplanner.community.persistence.CommunityBlockRepository;
@@ -29,15 +30,17 @@ public class CommunityAccess {
     private final CommunityBlockRepository blocks;
     private final CommunityHideRepository hides;
     private final HiddenPostRepository hiddenPosts;
+    private final AccountService accounts;
 
     public CommunityAccess(CommunityProfileRepository profiles, CommunityFollowRepository follows,
                            CommunityBlockRepository blocks, CommunityHideRepository hides,
-                           HiddenPostRepository hiddenPosts) {
+                           HiddenPostRepository hiddenPosts, AccountService accounts) {
         this.profiles = profiles;
         this.follows = follows;
         this.blocks = blocks;
         this.hides = hides;
         this.hiddenPosts = hiddenPosts;
+        this.accounts = accounts;
     }
 
     /** Người đăng {@code viewer} đã ẩn khỏi bảng tin (TASK-049; bảng tin dùng ở TASK-056). */
@@ -69,15 +72,19 @@ public class CommunityAccess {
         return summaries(accountIds.stream().filter(id -> !hidden.contains(id)).toList(), viewer);
     }
 
-    /** {@code ProfileSummary} cho từng id, giữ thứ tự vào; chưa có hồ sơ ⇒ tên {@code null}. Không lọc chặn. */
+    /**
+     * {@code ProfileSummary} cho từng id, giữ thứ tự vào; tên lấy từ tài khoản (TASK-067), có cả khi chưa có hồ sơ;
+     * chưa có hồ sơ ⇒ {@code username} {@code null}. Không lọc chặn.
+     */
     public Map<UUID, ProfileSummary> summaries(Collection<UUID> accountIds, UUID viewer) {
         Map<UUID, CommunityProfile> rows = profiles.findAll(accountIds).stream()
                 .collect(Collectors.toMap(CommunityProfile::accountId, Function.identity()));
         Set<UUID> following = follows.followedBy(viewer, accountIds);
+        Map<UUID, String> names = accounts.displayNames(accountIds);
         Map<UUID, ProfileSummary> out = new LinkedHashMap<>();
         for (UUID id : accountIds) {
             CommunityProfile p = rows.get(id);
-            out.put(id, new ProfileSummary(id, p == null ? null : p.displayName(), p == null ? null : p.username(),
+            out.put(id, new ProfileSummary(id, names.get(id), p == null ? null : p.username(),
                     following.contains(id)));
         }
         return out;

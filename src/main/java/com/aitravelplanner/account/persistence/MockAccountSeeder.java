@@ -27,6 +27,8 @@ public class MockAccountSeeder implements ApplicationRunner {
 
     public static final UUID USER_A_ID = UUID.fromString("01900000-0000-7000-8000-0000000a0001");
     public static final UUID USER_B_ID = UUID.fromString("01900000-0000-7000-8000-0000000a0002");
+    /** Tên mẫu của {@code mock:user-b} (account-api §5 v1.2). */
+    public static final String USER_B_NAME = "Mock User 2";
     public static final UUID USER_UNVERIFIED_ID = UUID.fromString("01900000-0000-7000-8000-0000000a0003");
     public static final UUID MAIL_DOWN_ID = UUID.fromString("01900000-0000-7000-8000-0000000a0004");
     /** {@code mock:phone-user} ({@code account-api.md} v1.0.1 §5, TASK-044). */
@@ -83,8 +85,12 @@ public class MockAccountSeeder implements ApplicationRunner {
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         EmailVerification verification = identity.emailVerified()
                 ? EmailVerification.VERIFIED : EmailVerification.UNVERIFIED;
-        accounts.save(AccountEntity.create(id, identity.subject(), identity.email(), verification,
-                identity.signInMethod(), now));
+        AccountEntity account = AccountEntity.create(id, identity.subject(), identity.email(), verification,
+                identity.signInMethod(), now);
+        if (USER_B_ID.equals(id)) {
+            account.rename(USER_B_NAME, now); // account-api §5 (TASK-067): tên mẫu của mock:user-b
+        }
+        accounts.save(account);
         consents.save(ConsentEntity.create(id, legal.termsVersion(), now));
         return 1;
     }

@@ -2,6 +2,7 @@ package com.aitravelplanner.community.application;
 
 import com.aitravelplanner.account.application.AccountService;
 import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.account.domain.DisplayNames;
 import com.aitravelplanner.common.api.ApiError;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
@@ -28,7 +29,7 @@ import java.util.UUID;
 @Service
 public class CommunityProfileService {
 
-    static final int DISPLAY_NAME_MAX = 50;
+    static final int DISPLAY_NAME_MAX = DisplayNames.MAX;
     static final int BIO_MAX = 280;
 
     private final CommunityProfileRepository repository;
@@ -48,8 +49,8 @@ public class CommunityProfileService {
 
     /** Hồ sơ của mình kèm số đếm; chưa có dòng ⇒ hồ sơ trống, {@code private}. */
     public MyProfile get(AccountRef account) {
-        return tx.execute(s -> withCounts(repository.find(account.id())
-                .orElseGet(() -> CommunityProfile.empty(account.id()))));
+        return tx.execute(s -> withCounts(named(repository.find(account.id())
+                .orElseGet(() -> CommunityProfile.empty(account.id())))));
     }
 
     /**
@@ -60,8 +61,8 @@ public class CommunityProfileService {
     public MyProfile replace(AccountRef account, String displayName, String username, String bio,
                              String profileVisibility) {
         List<FieldErrorItem> errors = new ArrayList<>();
-        String name = displayName == null ? null : displayName.strip();
-        if (name == null || name.isEmpty() || characters(name) > DISPLAY_NAME_MAX) {
+        String name = DisplayNames.normalize(displayName);
+        if (name == null) {
             errors.add(fieldError("displayName"));
         }
         String handle = Usernames.normalize(username);
@@ -93,6 +94,8 @@ public class CommunityProfileService {
                         .map(CommunityProfile::visibility).orElse(ProfileVisibility.PRIVATE);
                 CommunityProfile next = new CommunityProfile(account.id(), name, handle, about, requested.orElse(keep));
                 repository.upsert(next, now);
+                // Tên ghi vào tài khoản, cùng giao dịch với hồ sơ (TASK-067 FR-T067-7)
+                accounts.renameAccount(account.id(), name);
                 return next;
             });
             return withCounts(saved);
@@ -135,7 +138,7 @@ public class CommunityProfileService {
     }
 
     private ProfileView viewOf(AccountRef caller, UUID target) {
-        CommunityProfile profile = repository.find(target).orElseGet(() -> CommunityProfile.empty(target));
+        CommunityProfile profile = named(repository.find(target).orElseGet(() -> CommunityProfile.empty(target)));
         if (caller.id().equals(target)) {
             MyProfile mine = withCounts(profile);
             return new ProfileView(profile, mine.followerCount(), mine.followingCount(), mine.likeCount(), true,
@@ -155,6 +158,11 @@ public class CommunityProfileService {
         MyProfile counted = withCounts(profile);
         return new ProfileView(profile, counted.followerCount(), counted.followingCount(), counted.likeCount(), false,
                 r.isFollowing(), r.isFollowedBy(), false, r.isAuthorHidden(), true);
+    }
+
+    /** Ghép tên của tài khoản (TASK-067): bảng hồ sơ không còn giữ tên. */
+    private CommunityProfile named(CommunityProfile profile) {
+        return profile.withDisplayName(accounts.displayName(profile.accountId()));
     }
 
     // Số đếm tính khi đọc: theo dõi (TASK-047), tổng lượt thích trên chuyến public (TASK-059).

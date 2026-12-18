@@ -79,7 +79,7 @@ public class PhoneAccountService {
 
     /** §2.11 — thứ tự kiểm theo FR-T044-5. */
     public SignedIn register(AuthenticatedIdentity identity, String password, Boolean consentAccepted,
-                             String termsVersion) {
+                             String termsVersion, com.aitravelplanner.account.domain.DisplayNames.Input displayName) {
         if (!identity.otp()) {
             throw new ApiException(ErrorCode.AUTH_TOKEN_INVALID);
         }
@@ -90,6 +90,11 @@ public class PhoneAccountService {
         List<FieldErrorItem> errors = new ArrayList<>();
         if (!validLength(password)) {
             errors.add(passwordLength("password"));
+        }
+        // Tên hiển thị bắt buộc (v1.2, TASK-067 FR-T067-3), gom chung lỗi trường của form
+        String name = displayName == null ? null : displayName.normalized();
+        if (name == null) {
+            errors.add(AccountService.displayNameFieldError());
         }
         if (!Boolean.TRUE.equals(consentAccepted)) {
             errors.add(new FieldErrorItem("consent.accepted", ErrorCode.ACCOUNT_CONSENT_REQUIRED.name(),
@@ -112,6 +117,7 @@ public class PhoneAccountService {
             created = tx.execute(s -> {
                 Instant now = clock.instant().truncatedTo(ChronoUnit.SECONDS);
                 AccountEntity account = AccountEntity.createPhone(null, identity.subject(), phone, now);
+                account.rename(name, now);
                 accounts.saveAndFlush(account);
                 consents.saveAndFlush(ConsentEntity.create(account.getId(), termsVersion, now));
                 // Chèn trước, gắn mật khẩu sau: request song song cùng số chờ UNIQUE rồi nhận 409, không đổi mật khẩu

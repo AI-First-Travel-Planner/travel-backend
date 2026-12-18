@@ -50,7 +50,7 @@ public class AccountController {
                                                                @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization,
                                                                @Valid @RequestBody CreateAccountRequest request) {
         AccountService.CreateResult result = accountService.create(identity, request.consent().accepted(),
-                request.consent().termsVersion());
+                request.consent().termsVersion(), request.displayNameInput());
         if (result.created()) {
             emails.sendAfterSignUp(result.account(), BearerTokenAuthenticationFilter.bearerToken(authorization));
         }
@@ -61,6 +61,15 @@ public class AccountController {
     @GetMapping(ApiPaths.ACCOUNT_ME)
     public ApiResponse<AccountResponse> me(@AuthenticationPrincipal AuthenticatedIdentity identity) {
         return ApiResponse.ok(AccountResponse.from(accountService.getAndSync(identity)));
+    }
+
+    /** {@code account-api.md} v1.2 §2.16 (TASK-067): đổi tên hiển thị. Không cần {@code Idempotency-Key}. */
+    @org.springframework.web.bind.annotation.PatchMapping(ApiPaths.ACCOUNT_ME)
+    public ApiResponse<AccountResponse> rename(@CurrentAccount com.aitravelplanner.account.domain.AccountRef account,
+                                               @RequestBody(required = false) com.aitravelplanner.account.api.dto.UpdateAccountRequest request) {
+        // Không có body ⇒ thiếu tên ⇒ 422 như §2.16
+        return ApiResponse.ok(AccountResponse.from(accountService.rename(account,
+                request == null ? null : request.displayNameInput())));
     }
 
     /** {@code account-api.md} v0.3 §2.4 (TASK-034). */

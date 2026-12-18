@@ -22,6 +22,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Bảng {@code account} (V2, V17). Không có cột mật khẩu (AC-F01.4). {@link #toString()} không in PII. */
+// Chỉ UPDATE cột đổi: PATCH /me đổi tên không bị GET /me lưu bản cũ ghi đè (review TASK-067)
+@org.hibernate.annotations.DynamicUpdate
 @Entity
 @Table(name = "account")
 public class AccountEntity implements Persistable<UUID> {
@@ -61,6 +63,10 @@ public class AccountEntity implements Persistable<UUID> {
     /** TASK-066: token {@code password} có {@code auth_time} không sau mốc này bị thu hồi. */
     @Column(name = "email_sign_in_valid_after", columnDefinition = "timestamptz")
     private Instant passwordSessionsValidAfter;
+
+    /** Tên hiển thị, PII (TASK-067). {@code null} = tài khoản tạo trước V33 chưa đặt tên. */
+    @Column(name = "display_name", length = 50)
+    private String displayName;
 
     @Column(name = "created_at", nullable = false, columnDefinition = "timestamptz")
     private Instant createdAt;
@@ -169,6 +175,20 @@ public class AccountEntity implements Persistable<UUID> {
 
     public String getContactEmail() {
         return contactEmail;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    /** Đặt tên đã chuẩn hoá ({@code DisplayNames}). @return true nếu có thay đổi cần lưu */
+    public boolean rename(String name, Instant now) {
+        if (java.util.Objects.equals(displayName, name)) {
+            return false;
+        }
+        this.displayName = name;
+        this.updatedAt = now;
+        return true;
     }
 
     /** {@code null} khi chưa có email liên hệ. */

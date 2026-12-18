@@ -22,6 +22,8 @@ public class MockIdentityProvider implements IdentityProvider {
     public static final String TOKEN_EMAIL_NEW = PREFIX + "email-new";
     /** Token Google của danh tính {@code mock:user-unverified} — gộp Google vào email chưa xác minh (v1.1 §5, TASK-066). */
     public static final String TOKEN_USER_UNVERIFIED_GOOGLE = PREFIX + "user-unverified-google";
+    /** Danh tính Google không có claim {@code name}, chưa có tài khoản ATP (v1.2 §5, TASK-067). */
+    public static final String TOKEN_GOOGLE_NO_NAME = PREFIX + "google-no-name";
 
     // --- Số điện thoại (account-api.md v1.0.1 §5, TASK-044 FR-T044-12) ---
     public static final String PHONE_NEW_SUB = "mock-phone-new";
@@ -78,7 +80,10 @@ public class MockIdentityProvider implements IdentityProvider {
             TOKEN_USER_B, new VerifiedIdentity("mock-user-b", "user-b@example.com", true, SignInMethod.EMAIL_PASSWORD),
             TOKEN_USER_UNVERIFIED, new VerifiedIdentity("mock-user-unverified", "user-unverified@example.com", false,
                     SignInMethod.EMAIL_PASSWORD),
-            TOKEN_GOOGLE_NEW, new VerifiedIdentity("mock-google-new", "google-new@example.com", true, SignInMethod.GOOGLE),
+            TOKEN_GOOGLE_NEW, new VerifiedIdentity("mock-google-new", "google-new@example.com", true, SignInMethod.GOOGLE)
+                    .withDisplayName("Google New"),
+            TOKEN_GOOGLE_NO_NAME, new VerifiedIdentity("mock-google-no-name", "google-no-name@example.com", true,
+                    SignInMethod.GOOGLE),
             TOKEN_MAIL_DOWN, new VerifiedIdentity("mock-mail-down", "mail-down@example.com", false,
                     SignInMethod.EMAIL_PASSWORD),
             TOKEN_EMAIL_NEW, new VerifiedIdentity("mock-email-new", "email-new@example.com", false,

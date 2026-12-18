@@ -9,6 +9,10 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
 
     Optional<AccountEntity> findByFirebaseUid(String firebaseUid);
 
+    /** Cặp {@code [id, displayName]} cho các id có tài khoản (TASK-067, cộng đồng đọc tên theo lô). */
+    @org.springframework.data.jpa.repository.Query("select a.id, a.displayName from AccountEntity a where a.id in :ids")
+    java.util.List<Object[]> findDisplayNames(@org.springframework.data.repository.query.Param("ids") java.util.Collection<UUID> ids);
+
     /** Số điện thoại đã chuẩn hoá {@code +84…} (TASK-044). */
     Optional<AccountEntity> findByPhoneNumber(String phoneNumber);
 

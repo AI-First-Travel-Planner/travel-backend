@@ -193,7 +193,7 @@
             "description": "201 khi tạo mới, 200 khi token đã có tài khoản (mock:user-a được seed sẵn). Đổi token thành mock:google-new để thử tạo mới.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"consent\": {\n    \"accepted\": true,\n    \"termsVersion\": \"{{termsVersion}}\"\n  }\n}",
+              "raw": "{\n  \"displayName\": \"Người Thử\",\n  \"consent\": {\n    \"accepted\": true,\n    \"termsVersion\": \"{{termsVersion}}\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
