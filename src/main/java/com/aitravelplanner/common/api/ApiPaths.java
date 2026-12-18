@@ -70,6 +70,8 @@ public final class ApiPaths {
     public static final String COMMUNITY_HIDDEN_POST = COMMUNITY + "/hidden-posts/{postId}";
     public static final String COMMUNITY_REPORTS = COMMUNITY + "/reports";
     public static final String COMMUNITY_FEED = COMMUNITY + "/feed";
+    public static final String COMMUNITY_POST_COMMENTS = COMMUNITY + "/posts/{postId}/comments";
+    public static final String COMMUNITY_POST_COMMENT = COMMUNITY_POST_COMMENTS + "/{commentId}";
 
     private ApiPaths() {
     }
