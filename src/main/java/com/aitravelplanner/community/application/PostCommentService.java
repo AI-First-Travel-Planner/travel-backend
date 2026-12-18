@@ -14,6 +14,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -78,7 +79,9 @@ public class PostCommentService {
     public Comment create(AccountRef viewer, String rawPostId, String rawContent, String rawReplyTo) {
         List<FieldErrorItem> errors = new ArrayList<>();
         String content = rawContent == null ? null : rawContent.strip();
-        if (content == null || content.isEmpty() || content.codePointCount(0, content.length()) > MAX_CONTENT) {
+        // NUL: Postgres không lưu được trong văn bản ⇒ lỗi dữ liệu vào, không để tới lúc ghi.
+        if (content == null || content.isEmpty() || content.codePointCount(0, content.length()) > MAX_CONTENT
+                || content.indexOf('\u0000') >= 0) {
             errors.add(fieldError("content"));
         }
         UUID replyTo = null;
@@ -98,7 +101,8 @@ public class PostCommentService {
                 UUID owner = visiblePostOwner(postId, viewer.id());
                 UUID root = null;
                 if (parentArg != null) {
-                    Row parent = comments.find(parentArg, postId)
+                    // Bình luận người gọi không thấy (chặn hai chiều, đã báo cáo) coi như không có.
+                    Row parent = comments.findVisible(parentArg, postId, viewer.id())
                             .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_COMMENT_PARENT_INVALID));
                     root = parent.parentCommentId() == null ? parent.id() : parent.parentCommentId();
                 }
@@ -108,7 +112,10 @@ public class PostCommentService {
                 ProfileSummary author = access.summaries(List.of(viewer.id()), viewer.id()).get(viewer.id());
                 return toComment(row, author, viewer.id(), owner, root == null ? List.of() : null);
             });
-        } catch (DataIntegrityViolationException removedMeanwhile) {
+        } catch (DataIntegrityViolationException e) {
+            if (!isForeignKeyViolation(e)) {
+                throw e;
+            }
             // Bài bỏ chia sẻ hoặc bình luận gốc bị xoá giữa lúc kiểm và lúc ghi: khoá ngoại chặn.
             throw new ApiException(parentArg == null ? ErrorCode.COMMUNITY_POST_NOT_FOUND
                     : ErrorCode.COMMUNITY_COMMENT_PARENT_INVALID);
@@ -128,6 +135,16 @@ public class PostCommentService {
             comments.delete(row.id());
             return Instant.now().truncatedTo(ChronoUnit.MILLIS);
         });
+    }
+
+    /** SQLState {@code 23503} (foreign_key_violation). */
+    private static boolean isForeignKeyViolation(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof SQLException sql && "23503".equals(sql.getSQLState())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private UUID visiblePostOwner(UUID postId, UUID viewer) {

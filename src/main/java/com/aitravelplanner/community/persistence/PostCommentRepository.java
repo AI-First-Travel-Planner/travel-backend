@@ -68,6 +68,14 @@ public class PostCommentRepository {
                 new MapSqlParameterSource("id", id).addValue("post", postId), ROW).stream().findFirst();
     }
 
+    /** Như {@link #find} nhưng chỉ khi {@code viewer} thấy bình luận (không chặn hai chiều, chưa báo cáo). */
+    public Optional<Row> findVisible(UUID id, UUID postId, UUID viewer) {
+        return named.query("SELECT * FROM community_comment c WHERE c.id = :id AND c.shared_trip_id = :post AND "
+                        + visibleToViewer("c"),
+                new MapSqlParameterSource("id", id).addValue("post", postId).addValue("viewer", viewer), ROW)
+                .stream().findFirst();
+    }
+
     /** Xoá cứng; câu trả lời xoá theo khoá ngoại. */
     public void delete(UUID id) {
         named.update("DELETE FROM community_comment WHERE id = :id", new MapSqlParameterSource("id", id));
