@@ -130,6 +130,30 @@ class TripCopyIT {
                 .andExpect(jsonPath("$.data.days[*].legs[*].scope", hasItem("intracity")));
     }
 
+    // Review PR #97: chặng liên tỉnh của chuyến gốc đi theo bản chép (bộ tính lại chỉ dựng chặng nội thành).
+    @Test
+    void copy_carriesIntercityLegs() throws Exception {
+        UUID day2 = jdbc.queryForObject("SELECT d.id FROM itinerary_day d JOIN itinerary i ON i.id = d.itinerary_id "
+                + "WHERE i.trip_id = ? AND d.day_index = 2", UUID.class, TripMockSeeder.TRIP_1);
+        jdbc.update("UPDATE itinerary_day SET is_intercity_travel_day = true WHERE id = ?", day2);
+        jdbc.update("INSERT INTO itinerary_leg (id, day_id, scope, from_destination_id, to_destination_id, "
+                + "transport_mode, duration_minutes, distance_meters, cost_vnd, source, is_estimate, route_status) "
+                + "VALUES (?, ?, 'intercity', ?::uuid, ?::uuid, 'car', 180, 170000, 450000, 'intercity_table', "
+                + "true, 'available')", UUID.randomUUID(), day2, "01900000-0000-7000-8000-000000000002",
+                "01900000-0000-7000-8000-000000000001");
+
+        UUID tripId = copied(SHARED_1, TOKEN_USER_B);
+
+        mvc.perform(authed(get(ApiPaths.ITINERARY_TRIP_ITINERARY.replace("{tripId}", tripId.toString())),
+                        TOKEN_USER_B))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.days[1].isIntercityTravelDay").value(true))
+                .andExpect(jsonPath("$.data.days[1].legs[?(@.scope == 'intercity')].cost.amountVnd",
+                        hasItem(450000)))
+                .andExpect(jsonPath("$.data.days[1].legs[?(@.scope == 'intercity')].transportMode", hasItem("car")))
+                .andExpect(jsonPath("$.data.days[0].legs[?(@.scope == 'intercity')]").isEmpty());
+    }
+
     // TC-03
     @Test
     void copyAgain_otherKey_returnsSameTrip() throws Exception {
