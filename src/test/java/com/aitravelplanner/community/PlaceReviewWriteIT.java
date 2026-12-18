@@ -139,6 +139,19 @@ class PlaceReviewWriteIT {
                 .andExpect(jsonPath("$.error.code").value("COMMUNITY_PLACE_NOT_FOUND"));
     }
 
+    // §2.11: nơi đã ngừng dùng ⇒ 404 của nơi, kể cả khi xoá đánh giá cũ.
+    @Test
+    void retiredPlace_delete404_reviewKept() throws Exception {
+        UUID gone = UUID.fromString("01900000-0000-7000-8000-0000000e01ff");
+        loadPlace(jdbc, gone, HA_NOI, "manual:it-review-gone");
+        jdbc.update("INSERT INTO community_review (id, account_id, place_id, stars, content, created_at, updated_at) "
+                + "VALUES (?, ?, ?, 4, NULL, now(), now())", UUID.randomUUID(), USER_B, gone);
+        unreview(gone, TOKEN_USER_B)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("COMMUNITY_PLACE_NOT_FOUND"));
+        assertThat(count("SELECT count(*) FROM community_review WHERE place_id = ?", gone)).isEqualTo(1);
+    }
+
     // TC-05
     @Test
     void placeRatingUnchanged() throws Exception {
