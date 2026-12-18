@@ -27,3 +27,9 @@
 - Test đỏ trước: 97289dc; code xanh: 9dd9d45.
 - /code-review medium: 1 điểm (xoá đánh giá ở nơi đã ngừng dùng trả `200`, contract §2.11 đòi `404`). Test fda582d (đỏ), sửa f9deac3.
 - `./gradlew build` xanh: 1174 test, 0 lỗi; `PlaceReviewWriteIT` 9/9 (TC-01 → TC-07, dữ liệu mẫu, nơi ngừng dùng). TC-05 so `rating`, `ratingCount` qua `GET /place/destinations/{id}/places` vì `place-api.md` không có `GET /places/{id}`.
+
+## Review cả PR #97 (18/12/2026)
+
+- Ghi nhận: Bình chốt 18/12/2026 ("oke làm đi"): chạy /code-review high trên toàn bộ PR #97, sửa trên nhánh đó, mỗi lỗi một test tái hiện.
+- Nạp lại dữ liệu địa điểm xoá vĩnh viễn đánh giá, mục đã lưu (cũng đúng với TASK-061): lệnh `load` chỉ ẩn nơi bị bỏ khi một `PlaceUsagePort` báo đang dùng, mà chưa cổng nào đọc bảng cộng đồng ⇒ `DELETE FROM place` kéo theo `ON DELETE CASCADE`. Sửa: `CommunityPlaceUsage` (module `community`) báo nơi có trong `community_review`, `community_saved_place` ⇒ nơi bị ẩn, dòng của người dùng còn. Khoá ngoại cascade giữ nguyên (§5b). Test e92a9fd (`PlaceLoadIT.placeReviewedOrSaved_retired_communityRowsKept`, đỏ), sửa 38eac91.
+- `./gradlew build` xanh: 1183 test, 0 lỗi.

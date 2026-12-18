@@ -29,3 +29,10 @@
 - Test đỏ trước: 361e916; code xanh sau: commit `feat(TASK-060)` đầu.
 - /code-review medium: 2 điểm quan trọng cùng gốc (tính chặng trong giao dịch chép: lỗi CSDL trong bộ tính chặng đánh dấu rollback cả lần chép; gọi dịch vụ tuyến khi đang giữ khoá). Test fa5461a (đỏ: `500`), sửa ở commit `feat(TASK-060)` thứ hai.
 - `./gradlew build` xanh: 1151 test, 0 lỗi; `TripCopyIT` 9/9 (TC-01 → TC-10, TC-01 và TC-02 chung một ca), `TripCopyLegFailureIT` 1/1.
+
+## Review cả PR #97 (18/12/2026)
+
+- Ghi nhận: Bình chốt 18/12/2026 ("oke làm đi"): chạy /code-review high trên toàn bộ PR #97, sửa trên nhánh đó, mỗi lỗi một test tái hiện.
+- Chặng liên tỉnh không theo bản chép: bộ tính lại chỉ dựng chặng nội thành ⇒ chuyến nhiều thành phố chép xong thiếu chặng liên tỉnh, chi phí thiếu mà không báo chưa đủ. Sửa: `ItineraryCopier` chép chặng liên tỉnh của chuyến gốc theo thứ tự ngày (id mới, giữ phương tiện, thời gian, chi phí, nguồn). Test 12446ec (`TripCopyIT.copy_carriesIntercityLegs`, đỏ), sửa a6f123d.
+- Nơi đã ngừng dùng đi theo bản chép: bài chia sẻ đọc cả nơi ngừng dùng ⇒ sửa tay lịch đã chép bị `PLACE_NOT_ALLOWED`. Sửa: bỏ hoạt động ở nơi không còn trong dữ liệu đang dùng (`PlaceService.activePlaces`), giữ các hoạt động khác, giữ số ngày. Chọn bỏ hoạt động thay vì từ chối cả lần chép; nêu trong PR để Sang xác nhận. Test 12446ec (`TripCopyRetiredPlaceIT`, đỏ), sửa a6f123d.
+- `./gradlew build` xanh: 1183 test, 0 lỗi.
