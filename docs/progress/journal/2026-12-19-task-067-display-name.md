@@ -44,7 +44,7 @@
 - RED: `compileTestJava` báo thiếu `DisplayNames`, `TOKEN_GOOGLE_NO_NAME`, `displayName()` trước khi có code (`8447760`).
 - `./gradlew build` xanh sau feat: 1209 test, 0 lỗi; sau sửa review chạy lại: 1211 test, 0 lỗi.
 - `DisplayNameIT` 12/12 (TC-01 → 09, TC-13 chép tên V33, `PATCH /me` không body, chưa đăng ký); `DisplayNamesTest` (TC-11); `PhoneAccountIT` thêm TC-10; `FirebaseIdentityProviderMappingTest` thêm TC-12.
-- Chưa thử Firebase thật (claim `name` của Google thật).
+- Thử Firebase thật 19/12/2026 (Bình, backend local nhánh này, `INTEGRATION_IDENTITY=real`, trang `_ghi-chu/firebase-test/test.html`): Gmail chưa có tài khoản, `POST /me` chỉ gửi `consent` ⇒ `success: true`, `displayName` lấy đúng từ claim `name` (CSDL lưu đủ 11 ký tự có dấu), `signInMethods = ["google"]`. Đạt. PowerShell 5.1 `Invoke-RestMethod` hiển thị sai dấu do đọc JSON không có `charset` như Latin-1; dữ liệu đúng.
 
 ## Review
 
