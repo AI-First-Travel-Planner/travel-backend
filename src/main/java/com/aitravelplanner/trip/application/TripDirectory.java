@@ -8,8 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -44,5 +46,10 @@ public class TripDirectory {
             }
             return out;
         });
+    }
+
+    /** Id chuyến có điểm đến {@code destinationId} (lọc bảng tin, TASK-056); điểm đến không có ⇒ rỗng. */
+    public Set<UUID> tripIdsWithDestination(UUID destinationId) {
+        return tx.execute(s -> new HashSet<>(trips.findIdsByDestinationId(destinationId)));
     }
 }

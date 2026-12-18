@@ -45,4 +45,8 @@ public interface TripRepository extends JpaRepository<TripEntity, UUID> {
     @Query(value = "UPDATE trip SET itinerary_mismatch = false, itinerary_mismatch_reasons = '{}' WHERE id = :id",
             nativeQuery = true)
     int clearItineraryMismatch(@Param("id") UUID id);
+
+    /** Id chuyến có điểm đến {@code destinationId} ở bất kỳ vị trí nào ({@code trip_destination}). */
+    @Query(value = "select trip_id from trip_destination where destination_id = :destinationId", nativeQuery = true)
+    List<UUID> findIdsByDestinationId(@Param("destinationId") UUID destinationId);
 }
