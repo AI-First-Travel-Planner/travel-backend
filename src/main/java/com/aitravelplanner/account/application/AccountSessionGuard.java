@@ -11,7 +11,8 @@ import java.time.Clock;
 
 /**
  * {@code account} implement {@link SessionGuard} (TASK-017, TASK-044): một truy vấn mỗi request — token đã đăng xuất,
- * danh tính đã xoá tài khoản, phiên bị thu hồi, tài khoản số trình sai loại token.
+ * danh tính đã xoá tài khoản, phiên bị thu hồi, phiên mật khẩu bị thu hồi khi gộp Google (TASK-066), tài khoản số trình
+ * sai loại token.
  */
 @Component
 public class AccountSessionGuard implements SessionGuard {
@@ -37,6 +38,13 @@ public class AccountSessionGuard implements SessionGuard {
         // Đặt lại mật khẩu (§2.13) thu hồi mọi token phát trước mốc (TASK-044 FR-T044-4)
         if (f.sessionsValidAfter() != null && identity.issuedAt() != null
                 && identity.issuedAt().isBefore(f.sessionsValidAfter())) {
+            return Status.TOKEN_REVOKED;
+        }
+        // Google gộp vào email chưa xác minh (TASK-066 FR-T066-3): phiên mật khẩu đăng nhập không sau mốc bị thu hồi.
+        // So auth_time, không so iat: token làm mới từ phiên cũ có iat mới nhưng giữ auth_time.
+        if (identity.signInMethod() == SignInMethod.EMAIL_PASSWORD && identity.authTime() != null
+                && f.passwordSessionsValidAfter() != null
+                && !identity.authTime().isAfter(f.passwordSessionsValidAfter())) {
             return Status.TOKEN_REVOKED;
         }
         // Tài khoản số chỉ nhận token phone/custom — chặn đăng nhập thẳng IdP né bộ đếm (TASK-044 FR-T044-3)

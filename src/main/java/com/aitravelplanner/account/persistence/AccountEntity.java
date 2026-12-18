@@ -58,6 +58,10 @@ public class AccountEntity implements Persistable<UUID> {
     @Column(name = "sessions_valid_after", columnDefinition = "timestamptz")
     private Instant sessionsValidAfter;
 
+    /** TASK-066: token {@code password} có {@code auth_time} không sau mốc này bị thu hồi. */
+    @Column(name = "email_sign_in_valid_after", columnDefinition = "timestamptz")
+    private Instant passwordSessionsValidAfter;
+
     @Column(name = "created_at", nullable = false, columnDefinition = "timestamptz")
     private Instant createdAt;
 
@@ -110,6 +114,23 @@ public class AccountEntity implements Persistable<UUID> {
         AccountEntity a = create(id, firebaseUid, null, EmailVerification.NOT_REQUIRED, SignInMethod.PHONE_PASSWORD, now);
         a.phoneNumber = phoneNumber;
         return a;
+    }
+
+    /** @return true nếu có thay đổi cần lưu (TASK-066) */
+    public boolean removeSignInMethod(SignInMethod method, Instant now) {
+        Set<String> methods = new LinkedHashSet<>(Arrays.asList(signInMethods));
+        if (!methods.remove(method.value())) {
+            return false;
+        }
+        this.signInMethods = methods.toArray(String[]::new);
+        this.updatedAt = now;
+        return true;
+    }
+
+    /** Thu hồi phiên mật khẩu đăng nhập không sau {@code at} — Google gộp vào email chưa xác minh (TASK-066). */
+    public void revokePasswordSessionsBefore(Instant at) {
+        this.passwordSessionsValidAfter = at;
+        this.updatedAt = at;
     }
 
     /** Thu hồi mọi phiên phát trước {@code at} (§2.13). */
@@ -189,6 +210,10 @@ public class AccountEntity implements Persistable<UUID> {
 
     public Instant getSessionsValidAfter() {
         return sessionsValidAfter;
+    }
+
+    public Instant getPasswordSessionsValidAfter() {
+        return passwordSessionsValidAfter;
     }
 
     public Instant getCreatedAt() {

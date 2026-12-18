@@ -10,6 +10,8 @@ import com.aitravelplanner.account.persistence.ConsentRepository;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.security.AuthenticatedIdentity;
+import com.aitravelplanner.integrations.identity.IdentityProvider;
+import com.aitravelplanner.integrations.identity.IdentityUnavailableException;
 import com.aitravelplanner.integrations.identity.SignInMethod;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,14 +42,16 @@ public class AccountService {
     private final LegalProperties legal;
     private final TransactionTemplate tx;
     private final ApplicationEventPublisher events;
+    private final IdentityProvider identityProvider;
 
     public AccountService(AccountRepository accounts, ConsentRepository consents, LegalProperties legal,
-                          TransactionTemplate tx, ApplicationEventPublisher events) {
+                          TransactionTemplate tx, ApplicationEventPublisher events, IdentityProvider identityProvider) {
         this.accounts = accounts;
         this.consents = consents;
         this.legal = legal;
         this.tx = tx;
         this.events = events;
+        this.identityProvider = identityProvider;
     }
 
     /** Thứ tự kiểm theo TASK-003 §6: đồng ý → phiên bản điều khoản → đã có tài khoản → tạo mới. */
@@ -66,13 +70,27 @@ public class AccountService {
             // Tài khoản số chỉ tạo qua §2.11 (account-api v1.0, TASK-044); token custom không có tài khoản là bất thường
             throw new ApiException(ErrorCode.AUTH_TOKEN_INVALID);
         }
+        // Danh tính Google còn mật khẩu (người khác đăng ký email trước, chưa có tài khoản ATP) ⇒ gỡ trước khi tạo
+        // (TASK-066 FR-T066-2). Gỡ là chiều an toàn: tạo lỗi sau đó thì lần gọi lại chỉ còn tạo.
+        Instant passwordRevokedAt = identity.signInMethod() == SignInMethod.GOOGLE && unlinkPassword(identity.subject())
+                ? Instant.now().truncatedTo(ChronoUnit.SECONDS) : null;
         try {
-            AccountSnapshot created = tx.execute(s -> insert(identity, termsVersion));
+            AccountSnapshot created = tx.execute(s -> insert(identity, termsVersion, passwordRevokedAt));
             log.info("Account created id={}", created.id());
             events.publishEvent(new AccountCreatedEvent(created.id(), created.emailVerification()));
             return new CreateResult(created, true);
         } catch (DataIntegrityViolationException concurrentCreate) {
-            // Request khác cùng sub vừa tạo trước (AC-F01.6) ⇒ trả tài khoản đó.
+            // Request khác cùng sub vừa tạo trước (AC-F01.6) ⇒ trả tài khoản đó. Request này đã gỡ mật khẩu mà request
+            // kia thì không (gỡ sau nên nhận false) ⇒ ghi mốc vào tài khoản đó (review TASK-066).
+            if (passwordRevokedAt != null) {
+                tx.executeWithoutResult(s -> accounts.findByFirebaseUid(identity.subject()).ifPresent(a -> {
+                    if (a.getPasswordSessionsValidAfter() == null
+                            || a.getPasswordSessionsValidAfter().isBefore(passwordRevokedAt)) {
+                        a.revokePasswordSessionsBefore(passwordRevokedAt);
+                        accounts.save(a);
+                    }
+                }));
+            }
             return new CreateResult(findSnapshot(identity.subject()).orElseThrow(() -> concurrentCreate), false);
         }
     }
@@ -83,8 +101,11 @@ public class AccountService {
             AccountEntity account = accounts.findByFirebaseUid(identity.subject())
                     .orElseThrow(() -> new ApiException(ErrorCode.ACCOUNT_NOT_REGISTERED));
             Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-            boolean changed = identity.emailVerified() && account.markEmailVerified(now);
-            changed |= account.addSignInMethod(identity.signInMethod(), now);
+            boolean changed = mergeGoogleIntoUnverified(identity, account, now);
+            changed |= identity.emailVerified() && account.markEmailVerified(now);
+            if (signInMethodAllowed(identity, account)) {
+                changed |= account.addSignInMethod(identity.signInMethod(), now);
+            }
             // Email liên hệ đã xác minh: token mang email đó với email_verified (TASK-045 FR-T045-5)
             if (identity.emailVerified() && account.getContactEmail() != null && identity.email() != null
                     && account.getContactEmail().equalsIgnoreCase(identity.email())) {
@@ -95,6 +116,43 @@ public class AccountService {
             }
             return snapshot(account);
         });
+    }
+
+    /**
+     * Google gộp vào tài khoản email chưa xác minh (TASK-066 FR-T066-1, AC-F04.5 sửa 18/12/2026): gỡ mật khẩu ở IdP, bỏ
+     * {@code email_password}, thu hồi phiên mật khẩu mở trước lúc gỡ. Điều kiện đọc từ CSDL, không từ kết quả gỡ: lần
+     * thử lại sau commit lỗi vẫn ghi được dù IdP đã gỡ. IdP lỗi ⇒ 503, giao dịch rollback.
+     */
+    private boolean mergeGoogleIntoUnverified(AuthenticatedIdentity identity, AccountEntity account, Instant now) {
+        if (identity.signInMethod() != SignInMethod.GOOGLE
+                || account.getEmailVerification() != EmailVerification.UNVERIFIED
+                || !account.getSignInMethods().contains(SignInMethod.EMAIL_PASSWORD)) {
+            return false;
+        }
+        unlinkPassword(identity.subject());
+        account.removeSignInMethod(SignInMethod.EMAIL_PASSWORD, now);
+        account.revokePasswordSessionsBefore(now);
+        log.info("Google merged into unverified email account id={}: password unlinked", account.getId());
+        return true;
+    }
+
+    /**
+     * Token mật khẩu chỉ thêm lại {@code email_password} khi đăng nhập sau mốc gỡ (TASK-066): request mang phiên cũ đã qua
+     * kiểm phiên ngay trước khi giao dịch gộp commit không được thêm lại (review TASK-066).
+     */
+    private static boolean signInMethodAllowed(AuthenticatedIdentity identity, AccountEntity account) {
+        Instant mark = account.getPasswordSessionsValidAfter();
+        return identity.signInMethod() != SignInMethod.EMAIL_PASSWORD || mark == null
+                || (identity.authTime() != null && identity.authTime().isAfter(mark));
+    }
+
+    private boolean unlinkPassword(String subject) {
+        try {
+            return identityProvider.unlinkPassword(subject);
+        } catch (IdentityUnavailableException e) {
+            log.warn("IdP unlink password failed ({})", e.getMessage());
+            throw new ApiException(ErrorCode.COMMON_SERVICE_UNAVAILABLE);
+        }
     }
 
     /** Tài khoản ATP có tồn tại không — module khác gọi thay vì đọc bảng {@code account} (rule 03 luật 4). */
@@ -110,10 +168,13 @@ public class AccountService {
         return tx.execute(s -> accounts.findByFirebaseUid(subject).map(this::snapshot));
     }
 
-    private AccountSnapshot insert(AuthenticatedIdentity identity, String termsVersion) {
+    private AccountSnapshot insert(AuthenticatedIdentity identity, String termsVersion, Instant passwordRevokedAt) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         AccountEntity account = AccountEntity.create(null, identity.subject(), identity.email(),
                 initialVerification(identity), identity.signInMethod(), now);
+        if (passwordRevokedAt != null) {
+            account.revokePasswordSessionsBefore(passwordRevokedAt);
+        }
         accounts.saveAndFlush(account);
         consents.saveAndFlush(ConsentEntity.create(account.getId(), termsVersion, now));
         return snapshot(account);
