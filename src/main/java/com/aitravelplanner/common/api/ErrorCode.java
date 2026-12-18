@@ -302,7 +302,11 @@ public enum ErrorCode {
     // --- community-api.md v0.1.2 §4 (TASK-054) ---
     COMMUNITY_SHARED_TRIP_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Không tìm thấy chuyến đi được chia sẻ.",
-            "Shared trip not found.");
+            "Shared trip not found."),
+    // --- community-api.md v0.1.2 §4 (TASK-055) ---
+    COMMUNITY_POST_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy bài đăng.",
+            "Post not found.");
 
     private final HttpStatus status;
     private final String messageVi;
