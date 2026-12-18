@@ -74,6 +74,78 @@
     {
       "key": "planPolls",
       "value": ""
+    },
+    {
+      "key": "otherAccountId",
+      "value": "01900000-0000-7000-8000-0000000a0002"
+    },
+    {
+      "key": "myAccountId",
+      "value": ""
+    },
+    {
+      "key": "username",
+      "value": "nguoi_thu_a"
+    },
+    {
+      "key": "sharedTripId",
+      "value": ""
+    },
+    {
+      "key": "linkToken",
+      "value": ""
+    },
+    {
+      "key": "commentId",
+      "value": ""
+    },
+    {
+      "key": "placeId",
+      "value": ""
+    },
+    {
+      "key": "copiedTripId",
+      "value": ""
+    },
+    {
+      "key": "itineraryVersion",
+      "value": ""
+    },
+    {
+      "key": "activityId",
+      "value": ""
+    },
+    {
+      "key": "itineraryDays",
+      "value": ""
+    },
+    {
+      "key": "phoneOtpToken",
+      "value": "mock:phone-new"
+    },
+    {
+      "key": "phoneResetToken",
+      "value": "mock:phone-user"
+    },
+    {
+      "key": "phoneNumber",
+      "value": "+84900000002"
+    },
+    {
+      "key": "phonePassword",
+      "value": "mock-password-1"
+    },
+    {
+      "key": "disposableToken",
+      "value": "mock:google-new"
+    },
+    {
+      "key": "disposableBearer",
+      "value": ""
+    },
+    {
+      "key": "otherToken",
+      "value": "mock:user-b"
     }
   ],
   "item": [
@@ -316,6 +388,503 @@
                 }
               }
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Đổi tên hiển thị",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Người Thử\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "account-api §2.16 (TASK-067). Body `{}` hoặc tên rỗng ⇒ 422 COMMON_VALIDATION_FAILED."
+          },
+          "response": []
+        },
+        {
+          "name": "Gửi lại thư xác minh email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202 hoặc 200 hoặc 409\", () => pm.expect(pm.response.code).to.be.oneOf([202, 200, 409]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me/email-verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me",
+                "email-verification"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "mock:user-unverified",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "account-api §2.4. Tài khoản email chưa xác minh; đã xác minh ⇒ 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Quên mật khẩu (gửi thư đặt lại)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202 hoặc 200 hoặc 409\", () => pm.expect(pm.response.code).to.be.oneOf([202, 200, 409]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/password-reset-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "password-reset-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user-a@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "account-api §2.6. Không cần đăng nhập. Email không có cách đăng nhập bằng mật khẩu ⇒ 409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE."
+          },
+          "response": []
+        },
+        {
+          "name": "Đặt email liên hệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 hoặc 409\", () => pm.expect(pm.response.code).to.be.oneOf([200, 409]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me/contact-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me",
+                "contact-email"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lien-he@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "mock:phone-user-session",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "account-api §2.14. Dành cho tài khoản số điện thoại."
+          },
+          "response": []
+        },
+        {
+          "name": "Gửi lại thư xác minh email liên hệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202 hoặc 200 hoặc 409\", () => pm.expect(pm.response.code).to.be.oneOf([202, 200, 409]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me/contact-email/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me",
+                "contact-email",
+                "verification"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "mock:phone-user-session",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "account-api §2.15."
+          },
+          "response": []
+        },
+        {
+          "name": "Xoá email liên hệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me/contact-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me",
+                "contact-email"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "mock:phone-user-session",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "account-api §2.14."
+          },
+          "response": []
+        },
+        {
+          "name": "Đăng ký bằng số điện thoại (sau OTP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201 hoặc 409\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/phone-registrations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "phone-registrations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Người Dùng Số\",\n  \"password\": \"mat-khau-thu-1\",\n  \"consent\": {\n    \"accepted\": true,\n    \"termsVersion\": \"{{termsVersion}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{phoneOtpToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "account-api §2.11. Token `phone` vừa OTP (mock: `mock:phone-new`). Số đã có tài khoản ⇒ 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Đăng nhập bằng số + mật khẩu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "sessions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"password\": \"{{phonePassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "account-api §2.12. Không cần đăng nhập; trả `customToken` để App đổi lấy ID token."
+          },
+          "response": []
+        },
+        {
+          "name": "Đặt lại mật khẩu sau OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/phone-password-resets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "phone-password-resets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newPassword\": \"{{phonePassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{phoneResetToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "account-api §2.13. Token `phone` của số đã có tài khoản (mock: `mock:phone-user`). Mẫu đặt lại đúng mật khẩu cũ để chạy lại không hỏng request đăng nhập."
           },
           "response": []
         }
@@ -880,6 +1449,75 @@
           "response": []
         },
         {
+          "name": "SP-01 · Báo phương án không phù hợp",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planJobId}} (chạy request tạo nó trước)",
+                  "// Bỏ qua khi chưa có {{planOptionId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"planJobId\") || !pm.variables.get(\"planOptionId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201 hoặc 200\", () => pm.expect(pm.response.code).to.be.oneOf([201, 200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/planner/plan-jobs/{{planJobId}}/options/{{planOptionId}}/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "planner",
+                "plan-jobs",
+                "{{planJobId}}",
+                "options",
+                "{{planOptionId}}",
+                "report"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Ngày 2 lịch quá dày.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "itinerary-api §2.5."
+          },
+          "response": []
+        },
+        {
           "name": "SP-01 · Chọn phương án",
           "event": [
             {
@@ -966,7 +1604,2570 @@
             }
           },
           "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lịch trình",
+      "item": [
+        {
+          "name": "Mở lịch trình (lưu version, activityId)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"planTripId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "try { const v = pm.response.json().data.version; if (v !== undefined && v !== null) pm.collectionVariables.set(\"itineraryVersion\", v); } catch (e) {}",
+                  "try { const v = pm.response.json().data.days[0].activities[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"activityId\", v); } catch (e) {}",
+                  "try { const v = JSON.stringify(pm.response.json().data.days.map(d => ({ date: d.date, activities: d.activities.map(a => ({ id: a.id, placeId: a.place.id, startTime: a.startTime, endTime: a.endTime, isPinned: a.isPinned })) }))); if (v !== undefined && v !== null) pm.collectionVariables.set(\"itineraryDays\", v); } catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary"
+              ]
+            },
+            "description": "itinerary-api §2.2. Lưu biến cho hai request sửa bên dưới."
+          },
+          "response": []
         },
+        {
+          "name": "Ghim hoạt động",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} (chạy request tạo nó trước)",
+                  "// Bỏ qua khi chưa có {{activityId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"planTripId\") || !pm.variables.get(\"activityId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "try { const v = pm.response.json().data.version; if (v !== undefined && v !== null) pm.collectionVariables.set(\"itineraryVersion\", v); } catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/activities/{{activityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "activities",
+                "{{activityId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{itineraryVersion}},\n  \"isPinned\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "itinerary-api §2.4. `version` sai ⇒ 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Sửa hoạt động (gửi lại cả lịch)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} (chạy request tạo nó trước)",
+                  "// Bỏ qua khi chưa có {{activityId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"planTripId\") || !pm.variables.get(\"activityId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "try { const v = pm.response.json().data.version; if (v !== undefined && v !== null) pm.collectionVariables.set(\"itineraryVersion\", v); } catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "activities"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{itineraryVersion}},\n  \"days\": {{itineraryDays}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "itinerary-api §2.3. Phải gửi đủ mọi ngày của lịch trình (thiếu ⇒ 422 ITINERARY_DAYS_MISMATCH). `{{itineraryDays}}` do request \"Mở lịch trình\" lưu; sửa giờ, xoá hoạt động, hoặc thêm `{\"id\": null, ...}` để thử."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tuyến, bản đồ",
+      "item": [
+        {
+          "name": "Bản đồ lịch trình",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"planTripId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/routing/trips/{{planTripId}}/itinerary/map",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "routing",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "map"
+              ]
+            },
+            "description": "route-api. Query `date` (YYYY-MM-DD, tuỳ chọn) chỉ lấy một ngày."
+          },
+          "response": []
+        },
+        {
+          "name": "Thứ tự điểm đến",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/routing/destination-order?destinationIds={{destHaNoi}},{{destDaNang}},{{destHoiAn}}&intercityTransport=plane",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "routing",
+                "destination-order"
+              ],
+              "query": [
+                {
+                  "key": "destinationIds",
+                  "value": "{{destHaNoi}},{{destDaNang}},{{destHoiAn}}"
+                },
+                {
+                  "key": "intercityTransport",
+                  "value": "plane"
+                }
+              ]
+            },
+            "description": "route-api. Gợi ý thứ tự đi qua nhiều điểm đến."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cộng đồng",
+      "description": "community-api v0.1.3. Chạy \"Lập lịch (SP-01)\" trước để có chuyến có lịch trình.",
+      "item": [
+        {
+          "name": "Hồ sơ",
+          "item": [
+            {
+              "name": "Hồ sơ cộng đồng của tôi",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/me/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "me",
+                    "profile"
+                  ]
+                },
+                "description": "community-api §2.1."
+              },
+              "response": []
+            },
+            {
+              "name": "Lưu hồ sơ cộng đồng",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                      "try { const v = pm.response.json().data.username; if (v !== undefined && v !== null) pm.collectionVariables.set(\"username\", v); } catch (e) {}",
+                      "try { const v = pm.response.json().data.accountId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"myAccountId\", v); } catch (e) {}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/me/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "me",
+                    "profile"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"displayName\": \"Người Thử\",\n  \"username\": \"{{username}}\",\n  \"bio\": \"Thích đi biển.\",\n  \"profileVisibility\": \"public\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "community-api §2.1. `displayName` ghi vào tên tài khoản (v0.1.3)."
+              },
+              "response": []
+            },
+            {
+              "name": "Kiểm tra username còn trống",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/usernames/{{username}}/availability",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "usernames",
+                    "{{username}}",
+                    "availability"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Xem hồ sơ người khác",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/profiles/{{otherAccountId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "profiles",
+                    "{{otherAccountId}}"
+                  ]
+                },
+                "description": "Mặc định `otherAccountId` là tài khoản mock:user-b; staging thay bằng id thật."
+              },
+              "response": []
+            },
+            {
+              "name": "Xem hồ sơ theo username",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/profiles/by-username/{{username}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "profiles",
+                    "by-username",
+                    "{{username}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Theo dõi",
+          "item": [
+            {
+              "name": "Theo dõi",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/profiles/{{otherAccountId}}/follow",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "profiles",
+                    "{{otherAccountId}}",
+                    "follow"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Người theo dõi",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/profiles/{{otherAccountId}}/followers?limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "profiles",
+                    "{{otherAccountId}}",
+                    "followers"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Đang theo dõi",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{myAccountId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"myAccountId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/profiles/{{myAccountId}}/following?limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "profiles",
+                    "{{myAccountId}}",
+                    "following"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Bỏ theo dõi",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/profiles/{{otherAccountId}}/follow",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "profiles",
+                    "{{otherAccountId}}",
+                    "follow"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Chia sẻ, chép chuyến",
+          "item": [
+            {
+              "name": "Xem trạng thái chia sẻ chuyến",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{planTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"planTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/trips/{{planTripId}}/share",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "trips",
+                    "{{planTripId}}",
+                    "share"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Chia sẻ chuyến công khai",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{planTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"planTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                      "try { const v = pm.response.json().data.sharedTripId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"sharedTripId\", v); } catch (e) {}",
+                      "try { const v = pm.response.json().data.linkToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"linkToken\", v); } catch (e) {}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/trips/{{planTripId}}/share",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "trips",
+                    "{{planTripId}}",
+                    "share"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"level\": \"public\",\n  \"showDates\": true,\n  \"showCost\": false,\n  \"caption\": \"Ba ngày ở Đà Nẵng.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "community-api §2.5. Chuyến phải có lịch trình (chạy SP-01 trước), không thì 409."
+              },
+              "response": []
+            },
+            {
+              "name": "Đổi link chia sẻ",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{planTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"planTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                      "try { const v = pm.response.json().data.linkToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"linkToken\", v); } catch (e) {}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/trips/{{planTripId}}/share/link-rotation",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "trips",
+                    "{{planTripId}}",
+                    "share",
+                    "link-rotation"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Chuyến tôi đã chia sẻ",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/me/shares?limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "me",
+                    "shares"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Xem chuyến được chia sẻ",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/shared-trips/{{sharedTripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "shared-trips",
+                    "{{sharedTripId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Xem chuyến qua link",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{linkToken}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"linkToken\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/shared-trips/by-link/{{linkToken}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "shared-trips",
+                    "by-link",
+                    "{{linkToken}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Chuyến đã chia sẻ của một người",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{myAccountId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"myAccountId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/profiles/{{myAccountId}}/shared-trips?limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "profiles",
+                    "{{myAccountId}}",
+                    "shared-trips"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Chép chuyến về",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "// Bỏ qua khi chưa có {{tripStartDate}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\") || !pm.variables.get(\"tripStartDate\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201 hoặc 200\", () => pm.expect(pm.response.code).to.be.oneOf([201, 200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                      "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"copiedTripId\", v); } catch (e) {}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/shared-trips/{{sharedTripId}}/copies",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "shared-trips",
+                    "{{sharedTripId}}",
+                    "copies"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"startDate\": \"{{tripStartDate}}\",\n  \"budgetVnd\": 5000000,\n  \"travelerCount\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{otherToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": "community-api §2.9. Chép chuyến của người khác (chép chuyến của mình ⇒ 422 COMMUNITY_COPY_OWN_TRIP), nên request dùng `{{otherToken}}` (mặc định mock:user-b). Chuyến mới xoá ở \"Dọn dẹp\"."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Bảng tin, thích, bình luận",
+          "item": [
+            {
+              "name": "Bảng tin (Dành cho bạn)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/feed?tab=for_you&limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "feed"
+                  ],
+                  "query": [
+                    {
+                      "key": "tab",
+                      "value": "for_you"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                },
+                "description": "community-api §2.7. `tab` ∈ for_you · following; `destinationId` tuỳ chọn."
+              },
+              "response": []
+            },
+            {
+              "name": "Bảng tin (Đang theo dõi)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/feed?tab=following&limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "feed"
+                  ],
+                  "query": [
+                    {
+                      "key": "tab",
+                      "value": "following"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Thích bài",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/posts/{{sharedTripId}}/like",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "posts",
+                    "{{sharedTripId}}",
+                    "like"
+                  ]
+                },
+                "description": "`postId` là `sharedTripId` (community-api §2.8)."
+              },
+              "response": []
+            },
+            {
+              "name": "Bỏ thích bài",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/posts/{{sharedTripId}}/like",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "posts",
+                    "{{sharedTripId}}",
+                    "like"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Viết bình luận",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201 hoặc 200\", () => pm.expect(pm.response.code).to.be.oneOf([201, 200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                      "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"commentId\", v); } catch (e) {}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/posts/{{sharedTripId}}/comments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "posts",
+                    "{{sharedTripId}}",
+                    "comments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"Lịch trình hay quá!\",\n  \"replyToCommentId\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Danh sách bình luận",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/posts/{{sharedTripId}}/comments?limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "posts",
+                    "{{sharedTripId}}",
+                    "comments"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Thích bình luận",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "// Bỏ qua khi chưa có {{commentId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\") || !pm.variables.get(\"commentId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/posts/{{sharedTripId}}/comments/{{commentId}}/like",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "posts",
+                    "{{sharedTripId}}",
+                    "comments",
+                    "{{commentId}}",
+                    "like"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Bỏ thích bình luận",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "// Bỏ qua khi chưa có {{commentId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\") || !pm.variables.get(\"commentId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/posts/{{sharedTripId}}/comments/{{commentId}}/like",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "posts",
+                    "{{sharedTripId}}",
+                    "comments",
+                    "{{commentId}}",
+                    "like"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Xoá bình luận",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "// Bỏ qua khi chưa có {{commentId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\") || !pm.variables.get(\"commentId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/posts/{{sharedTripId}}/comments/{{commentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "posts",
+                    "{{sharedTripId}}",
+                    "comments",
+                    "{{commentId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Đã lưu",
+          "item": [
+            {
+              "name": "Lấy một địa điểm (lưu placeId)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                      "try { const v = pm.response.json().data[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"placeId\", v); } catch (e) {}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/place/destinations/{{destDaNang}}/places?limit=1&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "place",
+                    "destinations",
+                    "{{destDaNang}}",
+                    "places"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "1"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                },
+                "description": "Lưu `placeId` cho các request đánh giá, lưu địa điểm."
+              },
+              "response": []
+            },
+            {
+              "name": "Lưu chuyến (người khác lưu)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/me/saved/shared-trips/{{sharedTripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "me",
+                    "saved",
+                    "shared-trips",
+                    "{{sharedTripId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{otherToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": "Lưu chuyến của mình ⇒ 422 COMMUNITY_SAVE_OWN_TRIP, nên dùng `{{otherToken}}`."
+              },
+              "response": []
+            },
+            {
+              "name": "Lưu địa điểm (kèm ghi chú)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{placeId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"placeId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 404\", () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/me/saved/places/{{placeId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "me",
+                    "saved",
+                    "places",
+                    "{{placeId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"Đi buổi sáng.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Danh sách đã lưu (địa điểm)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/me/saved?kind=place&limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "me",
+                    "saved"
+                  ],
+                  "query": [
+                    {
+                      "key": "kind",
+                      "value": "place"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                },
+                "description": "`kind` ∈ place · shared_trip (bắt buộc)."
+              },
+              "response": []
+            },
+            {
+              "name": "Danh sách đã lưu (chuyến)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/me/saved?kind=shared_trip&limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "me",
+                    "saved"
+                  ],
+                  "query": [
+                    {
+                      "key": "kind",
+                      "value": "shared_trip"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{otherToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Bỏ lưu địa điểm",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{placeId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"placeId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 204 hoặc 404\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/me/saved/places/{{placeId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "me",
+                    "saved",
+                    "places",
+                    "{{placeId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Bỏ lưu chuyến",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/me/saved/shared-trips/{{sharedTripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "me",
+                    "saved",
+                    "shared-trips",
+                    "{{sharedTripId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{otherToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Đánh giá địa điểm",
+          "item": [
+            {
+              "name": "Chấm sao địa điểm",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{placeId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"placeId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 404\", () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/places/{{placeId}}/reviews/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "places",
+                    "{{placeId}}",
+                    "reviews",
+                    "me"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"stars\": 5,\n  \"content\": \"Cảnh đẹp, nên đi sớm.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Đánh giá của địa điểm",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{placeId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"placeId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 404\", () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/places/{{placeId}}/reviews?limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "places",
+                    "{{placeId}}",
+                    "reviews"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Tổng hợp sao của địa điểm",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{placeId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"placeId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 404\", () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/places/{{placeId}}/review-summary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "places",
+                    "{{placeId}}",
+                    "review-summary"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Chuyến chia sẻ có địa điểm này",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{placeId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"placeId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 404\", () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/places/{{placeId}}/shared-trips?limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "places",
+                    "{{placeId}}",
+                    "shared-trips"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Xoá đánh giá của tôi",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{placeId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"placeId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 204 hoặc 404\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/places/{{placeId}}/reviews/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "places",
+                    "{{placeId}}",
+                    "reviews",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Ẩn, chặn, báo cáo",
+          "item": [
+            {
+              "name": "Báo cáo tài khoản",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201 hoặc 200 hoặc 202\", () => pm.expect(pm.response.code).to.be.oneOf([201, 200, 202]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/reports",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "reports"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"targetType\": \"account\",\n  \"targetId\": \"{{otherAccountId}}\",\n  \"reason\": \"spam\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "community-api §2.4. `targetType` ∈ account · post · comment; `reason` theo §3.7."
+              },
+              "response": []
+            },
+            {
+              "name": "Ẩn bài",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/hidden-posts/{{sharedTripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "hidden-posts",
+                    "{{sharedTripId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Bỏ ẩn bài",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Bỏ qua khi chưa có {{sharedTripId}} (chạy request tạo nó trước)",
+                      "if (!pm.variables.get(\"sharedTripId\")) pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/hidden-posts/{{sharedTripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "hidden-posts",
+                    "{{sharedTripId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Ẩn tác giả",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/hidden-authors/{{otherAccountId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "hidden-authors",
+                    "{{otherAccountId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Bỏ ẩn tác giả",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/hidden-authors/{{otherAccountId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "hidden-authors",
+                    "{{otherAccountId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Chặn",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/blocks/{{otherAccountId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "blocks",
+                    "{{otherAccountId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Danh sách đã chặn",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/me/blocks?limit=20&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "me",
+                    "blocks"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Bỏ chặn",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                      "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/app/v1/community/blocks/{{otherAccountId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "app",
+                    "v1",
+                    "community",
+                    "blocks",
+                    "{{otherAccountId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dọn dẹp",
+      "description": "Chạy cuối. Xoá dữ liệu thử; hai request tài khoản dùng `{{disposableToken}}`, KHÔNG dùng tài khoản chính.",
+      "item": [
         {
           "name": "SP-01 · Xoá chuyến đi",
           "event": [
@@ -997,6 +4198,266 @@
                 "{{planTripId}}"
               ]
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Xoá chuyến đã chép",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{copiedTripId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"copiedTripId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/trip/trips/{{copiedTripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "trip",
+                "trips",
+                "{{copiedTripId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tạo tài khoản dùng một lần",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{disposableToken}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"disposableToken\")) pm.execution.skipRequest();",
+                  "if (pm.info.requestName === \"Xoá tài khoản\") { const end = Date.now() + 1500; while (Date.now() < end) {} } // qua giây đăng xuất",
+                  "// Token mock có hậu tố @<epoch giây> làm auth_time; không có ⇒ đăng xuất lần trước chặn mãi (AUTH_SESSION_REVOKED)",
+                  "const t = pm.variables.get(\"disposableToken\");",
+                  "pm.collectionVariables.set(\"disposableBearer\", t && t.startsWith(\"mock:\") ? t + \"@\" + Math.floor(Date.now() / 1000) : t);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401 (đã xoá ở lần chạy trước) hoặc 201 hoặc 200\", () => pm.expect(pm.response.code).to.be.oneOf([401, 201, 200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code === 401) pm.test(\"401 là AUTH_SESSION_REVOKED\", () => pm.expect(pm.response.json().error.code).to.eql(\"AUTH_SESSION_REVOKED\"));",
+                  "else pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Dùng Một Lần\",\n  \"consent\": {\n    \"accepted\": true,\n    \"termsVersion\": \"{{termsVersion}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{disposableBearer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "account-api §2.2. Danh tính mock đã xoá không dùng lại được (deletion_log) ⇒ chạy lại trên cùng CSDL nhận 401; muốn thử lại thật thì đổi `disposableToken` sang danh tính mock khác hoặc dựng lại CSDL."
+          },
+          "response": []
+        },
+        {
+          "name": "Đăng xuất mọi máy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{disposableToken}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"disposableToken\")) pm.execution.skipRequest();",
+                  "if (pm.info.requestName === \"Xoá tài khoản\") { const end = Date.now() + 1500; while (Date.now() < end) {} } // qua giây đăng xuất",
+                  "// Token mock có hậu tố @<epoch giây> làm auth_time; không có ⇒ đăng xuất lần trước chặn mãi (AUTH_SESSION_REVOKED)",
+                  "const t = pm.variables.get(\"disposableToken\");",
+                  "pm.collectionVariables.set(\"disposableBearer\", t && t.startsWith(\"mock:\") ? t + \"@\" + Math.floor(Date.now() / 1000) : t);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401 (đã xoá ở lần chạy trước) hoặc 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([401, 200, 204]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code === 401) pm.test(\"401 là AUTH_SESSION_REVOKED\", () => pm.expect(pm.response.json().error.code).to.eql(\"AUTH_SESSION_REVOKED\"));",
+                  "else pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/sign-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "sign-out"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{disposableBearer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "account-api §2.7. Danh tính mock đã xoá không dùng lại được (deletion_log) ⇒ chạy lại trên cùng CSDL nhận 401; muốn thử lại thật thì đổi `disposableToken` sang danh tính mock khác hoặc dựng lại CSDL."
+          },
+          "response": []
+        },
+        {
+          "name": "Xoá tài khoản",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{disposableToken}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"disposableToken\")) pm.execution.skipRequest();",
+                  "if (pm.info.requestName === \"Xoá tài khoản\") { const end = Date.now() + 1500; while (Date.now() < end) {} } // qua giây đăng xuất",
+                  "// Token mock có hậu tố @<epoch giây> làm auth_time; không có ⇒ đăng xuất lần trước chặn mãi (AUTH_SESSION_REVOKED)",
+                  "const t = pm.variables.get(\"disposableToken\");",
+                  "pm.collectionVariables.set(\"disposableBearer\", t && t.startsWith(\"mock:\") ? t + \"@\" + Math.floor(Date.now() / 1000) : t);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401 (đã xoá ở lần chạy trước) hoặc 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([401, 200, 204]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code === 401) pm.test(\"401 là AUTH_SESSION_REVOKED\", () => pm.expect(pm.response.json().error.code).to.eql(\"AUTH_SESSION_REVOKED\"));",
+                  "else pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/account/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "account",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{disposableBearer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "account-api §2.9. Xoá thật, không lấy lại được. Mặc định token mock:google-new. Token mock tạo phiên mới mỗi lần kiểm; đợi qua giây đăng xuất để không bị AUTH_SESSION_REVOKED. Danh tính mock đã xoá không dùng lại được (deletion_log) ⇒ chạy lại trên cùng CSDL nhận 401; muốn thử lại thật thì đổi `disposableToken` sang danh tính mock khác hoặc dựng lại CSDL."
           },
           "response": []
         }
