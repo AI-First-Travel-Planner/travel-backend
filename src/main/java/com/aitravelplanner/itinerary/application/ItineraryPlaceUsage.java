@@ -4,6 +4,7 @@ import com.aitravelplanner.itinerary.persistence.ItineraryActivityRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
 import com.aitravelplanner.place.application.PlaceUsagePort;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -34,5 +35,11 @@ public class ItineraryPlaceUsage implements PlaceUsagePort {
         String[] ids = placeIds.stream().map(UUID::toString).toArray(String[]::new);
         itineraries.findJsonPlaceIdsIn(ids).forEach(s -> out.add(UUID.fromString(s)));
         return out;
+    }
+
+    /** Id chuyến có hoạt động ở {@code placeId} trong lịch hiện tại (TASK-065 FR-T065-4). */
+    @Transactional(readOnly = true)
+    public Set<UUID> tripIdsWithPlace(UUID placeId) {
+        return new HashSet<>(activities.findTripIdsByPlaceId(placeId));
     }
 }

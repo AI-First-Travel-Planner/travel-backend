@@ -7,6 +7,8 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Bảng {@code community_review} (TASK-064, {@code V31}). */
@@ -21,6 +23,10 @@ public class PlaceReviewRepository {
             rs.getString("content"),
             rs.getTimestamp("created_at").toInstant(),
             rs.getTimestamp("updated_at").toInstant());
+
+    private static final String VISIBLE = "WHERE r.place_id = :place AND NOT EXISTS (SELECT 1 FROM community_block b "
+            + "WHERE (b.blocker_id = :viewer AND b.blocked_id = r.account_id) "
+            + "OR (b.blocker_id = r.account_id AND b.blocked_id = :viewer))";
 
     private final NamedParameterJdbcTemplate named;
 
@@ -47,6 +53,41 @@ public class PlaceReviewRepository {
     public boolean delete(UUID account, UUID placeId) {
         return named.update("DELETE FROM community_review WHERE account_id = :account AND place_id = :place",
                 new MapSqlParameterSource("account", account).addValue("place", placeId)) > 0;
+    }
+
+    /**
+     * Đánh giá nơi {@code placeId}, mới trước ({@code created_at DESC, id DESC}), bỏ tác giả chặn hai chiều với
+     * {@code viewer} (TASK-065 FR-T065-2). {@code total} cùng bộ lọc.
+     */
+    public SharedTripRepository.Page<Row> page(UUID placeId, UUID viewer, int limit, int offset) {
+        MapSqlParameterSource p = new MapSqlParameterSource("place", placeId).addValue("viewer", viewer)
+                .addValue("limit", limit).addValue("offset", offset);
+        List<Object[]> rows = named.query("SELECT r.*, count(*) OVER () AS total FROM community_review r "
+                        + VISIBLE + " ORDER BY r.created_at DESC, r.id DESC LIMIT :limit OFFSET :offset", p,
+                (rs, i) -> new Object[]{ROW.mapRow(rs, i), rs.getLong("total")});
+        long total;
+        if (rows.isEmpty()) {
+            Long n = named.queryForObject("SELECT count(*) FROM community_review r " + VISIBLE, p, Long.class);
+            total = n == null ? 0 : n;
+        } else {
+            total = (long) rows.get(0)[1];
+        }
+        return new SharedTripRepository.Page<>(rows.stream().map(r -> (Row) r[0]).toList(), total);
+    }
+
+    /** Số đánh giá, tổng sao của nơi, cùng bộ lọc chặn như {@link #page} (FR-T065-3). */
+    public Totals totals(UUID placeId, UUID viewer) {
+        return named.queryForObject("SELECT count(*) AS n, coalesce(sum(r.stars), 0) AS s FROM community_review r "
+                        + VISIBLE, new MapSqlParameterSource("place", placeId).addValue("viewer", viewer),
+                (rs, i) -> new Totals(rs.getLong("n"), rs.getLong("s")));
+    }
+
+    public Optional<Row> find(UUID account, UUID placeId) {
+        return named.query("SELECT * FROM community_review WHERE account_id = :account AND place_id = :place",
+                new MapSqlParameterSource("account", account).addValue("place", placeId), ROW).stream().findFirst();
+    }
+
+    public record Totals(long count, long starSum) {
     }
 
     /** Dữ liệu mẫu §5: chỉ chèn khi nơi đã nạp vào bảng {@code place} và tài khoản còn; có rồi ⇒ bỏ qua. */

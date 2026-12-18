@@ -70,6 +70,8 @@ public final class ApiPaths {
     public static final String COMMUNITY_SAVED_SHARED_TRIP = COMMUNITY + "/me/saved/shared-trips/{sharedTripId}";
     public static final String COMMUNITY_PLACE_REVIEWS = COMMUNITY + "/places/{placeId}/reviews";
     public static final String COMMUNITY_PLACE_MY_REVIEW = COMMUNITY_PLACE_REVIEWS + "/me";
+    public static final String COMMUNITY_PLACE_REVIEW_SUMMARY = COMMUNITY + "/places/{placeId}/review-summary";
+    public static final String COMMUNITY_PLACE_SHARED_TRIPS = COMMUNITY + "/places/{placeId}/shared-trips";
     public static final String COMMUNITY_SHARED_TRIP_BY_LINK = COMMUNITY + "/shared-trips/by-link/{linkToken}";
     public static final String COMMUNITY_PROFILE_SHARED_TRIPS = COMMUNITY + "/profiles/{accountId}/shared-trips";
     public static final String COMMUNITY_HIDDEN_AUTHOR = COMMUNITY + "/hidden-authors/{accountId}";
