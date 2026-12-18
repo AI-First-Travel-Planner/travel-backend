@@ -12,6 +12,7 @@ public final class TestData {
     public static final String USER_A_SUB = "mock-user-a";
     public static final String EMAIL_NEW_SUB = "mock-email-new";
     public static final String PHONE_NEW_SUB = "mock-phone-new";
+    public static final String GOOGLE_NO_NAME_SUB = "mock-google-no-name";
 
     private TestData() {
     }
@@ -27,6 +28,11 @@ public final class TestData {
         jdbc.update("DELETE FROM account WHERE firebase_uid = ?", GOOGLE_NEW_SUB);
         jdbc.update("DELETE FROM account WHERE firebase_uid = ?", EMAIL_NEW_SUB);
         jdbc.update("DELETE FROM account WHERE firebase_uid = ?", PHONE_NEW_SUB);
+        jdbc.update("DELETE FROM account WHERE firebase_uid = ?", GOOGLE_NO_NAME_SUB);
+        // TASK-067: tên mẫu của tài khoản seed (account-api §5)
+        jdbc.update("UPDATE account SET display_name = CASE WHEN id = ? THEN 'Mock User 2' END WHERE id IN (?, ?, ?, ?, ?)",
+                MockAccountSeeder.USER_B_ID, MockAccountSeeder.USER_A_ID, MockAccountSeeder.USER_B_ID,
+                MockAccountSeeder.USER_UNVERIFIED_ID, MockAccountSeeder.MAIL_DOWN_ID, MockAccountSeeder.PHONE_USER_ID);
         // Giữ khoá seed của +84900000009 (khoá tới năm 2100, account-api §5)
         jdbc.update("DELETE FROM sign_in_attempt WHERE locked_until IS NULL OR locked_until < TIMESTAMPTZ '2099-01-01Z'");
         jdbc.update("UPDATE account SET sessions_valid_after = NULL, contact_email = NULL, contact_email_verification = NULL "

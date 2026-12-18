@@ -63,7 +63,7 @@ class PhoneAccountIT {
 
     static String registration(String password, Boolean accepted, String termsVersion) {
         String pw = password == null ? "" : "\"password\":\"" + password + "\",";
-        return "{" + pw + "\"consent\":{\"accepted\":" + accepted + ",\"termsVersion\":\"" + termsVersion + "\"}}";
+        return "{" + pw + "\"displayName\":\"Số Mới\",\"consent\":{\"accepted\":" + accepted + ",\"termsVersion\":\"" + termsVersion + "\"}}";
     }
 
     static MockHttpServletRequestBuilder register(String token, String key, String body) {
@@ -108,6 +108,26 @@ class PhoneAccountIT {
     }
 
     // --- §2.11 đăng ký ---
+
+    /** TASK-067 TC-10: tên hiển thị bắt buộc, lỗi gom vào {@code ACCOUNT_REGISTRATION_INVALID}. */
+    @Test
+    void tc067_register_displayNameRequired_storedOnAccount() throws Exception {
+        String consent = "\"consent\":{\"accepted\":true,\"termsVersion\":\"mock-1\"}";
+        mvc.perform(register(MockIdentityProvider.TOKEN_PHONE_NEW,
+                        "{\"password\":\"" + PASSWORD_OK + "\"," + consent + "}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.code").value("ACCOUNT_REGISTRATION_INVALID"))
+                .andExpect(jsonPath("$.error.details.fieldErrors[0].field").value("displayName"))
+                .andExpect(jsonPath("$.error.details.fieldErrors[0].code").value("COMMON_VALIDATION_FAILED"));
+        mvc.perform(register(MockIdentityProvider.TOKEN_PHONE_NEW,
+                        "{\"password\":\"short\",\"displayName\":\"  \"," + consent + "}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.details.fieldErrors.length()").value(2));
+        assertThat(accountsWithPhone(PHONE_NEW)).isZero();
+        mvc.perform(register(MockIdentityProvider.TOKEN_PHONE_NEW, registration(PASSWORD_OK, true, "mock-1")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.account.displayName").value("Số Mới"));
+    }
 
     @Test
     void tc01_register_newPhone_201_customToken_accountWithoutEmail() throws Exception {
