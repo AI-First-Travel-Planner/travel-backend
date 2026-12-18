@@ -328,7 +328,11 @@ public enum ErrorCode {
     /** TASK-062: lưu chuyến của chính mình ({@code community-api.md} §2.10). */
     COMMUNITY_SAVE_OWN_TRIP(HttpStatus.UNPROCESSABLE_ENTITY,
             "Đây là chuyến của bạn.",
-            "This is your own trip.");
+            "This is your own trip."),
+    /** TASK-064: xoá đánh giá chưa có ({@code community-api.md} §2.11). */
+    COMMUNITY_REVIEW_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Bạn chưa đánh giá địa điểm này.",
+            "You have not reviewed this place.");
 
     private final HttpStatus status;
     private final String messageVi;

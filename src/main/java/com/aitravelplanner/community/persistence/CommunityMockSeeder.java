@@ -40,6 +40,15 @@ public class CommunityMockSeeder {
     /** {@code public} nhưng chuyến đã bỏ lịch trình ⇒ {@code itinerary = null}. */
     public static final UUID SHARED_TRIP_3 = UUID.fromString("01900000-0000-7000-8000-0000000c0003");
 
+    /** Địa điểm mẫu có đánh giá §5 ({@code place-api.md} §5). */
+    public static final UUID REVIEW_PLACE = UUID.fromString("01900000-0000-7000-8000-0000000e0101");
+    /** Đánh giá mẫu §5 trên {@code …e0101}: 4 sao của {@code mock:user-a}, 5 của {@code mock:user-b}, 3 của số điện thoại. */
+    public static final UUID REVIEW_1 = UUID.fromString("01900000-0000-7000-8000-0000000f0101");
+    public static final UUID REVIEW_2 = UUID.fromString("01900000-0000-7000-8000-0000000f0102");
+    public static final UUID REVIEW_3 = UUID.fromString("01900000-0000-7000-8000-0000000f0103");
+    /** Tài khoản mock đăng nhập bằng số điện thoại ({@code account-api.md} §5). */
+    static final UUID MOCK_PHONE_USER_ID = UUID.fromString("01900000-0000-7000-8000-0000000a0005");
+
     /** Bình luận mẫu §5 trên {@code …c0001}: gốc của {@code mock:user-b}. */
     public static final UUID COMMENT_1 = UUID.fromString("01900000-0000-7000-8000-0000000f0001");
     /** Gốc thứ hai, của chủ bài {@code mock:user-a}. */
@@ -56,10 +65,12 @@ public class CommunityMockSeeder {
     private final ItineraryMockSeeder itineraries;
     private final SharedTripRepository shares;
     private final PostCommentRepository comments;
+    private final PlaceReviewRepository reviews;
 
     public CommunityMockSeeder(CommunityProfileRepository profiles, CommunityFollowRepository follows,
                                AccountService accounts, TripMockSeeder trips, ItineraryMockSeeder itineraries,
-                               SharedTripRepository shares, PostCommentRepository comments) {
+                               SharedTripRepository shares, PostCommentRepository comments,
+                               PlaceReviewRepository reviews) {
         this.profiles = profiles;
         this.follows = follows;
         this.accounts = accounts;
@@ -67,6 +78,7 @@ public class CommunityMockSeeder {
         this.itineraries = itineraries;
         this.shares = shares;
         this.comments = comments;
+        this.reviews = reviews;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -81,6 +93,20 @@ public class CommunityMockSeeder {
             follows.insert(MOCK_USER_2_ID, MOCK_USER_A_ID, now);
         }
         seedSharedTrips();
+        seedReviews();
+    }
+
+    /**
+     * §5: {@code …e0101} có 3 đánh giá (4, 5, 3 sao) của ba tài khoản mock (TASK-064). Chạy mock bảng {@code place}
+     * trống ⇒ chỉ chèn khi nơi đã nạp; tài khoản không còn ⇒ bỏ dòng đó; có rồi ⇒ không đụng.
+     */
+    private void seedReviews() {
+        reviews.seed(new PlaceReviewRepository.Row(REVIEW_1, MOCK_USER_A_ID, REVIEW_PLACE, 4,
+                "Đáng ghé buổi sáng (mẫu).", SAMPLE_AT.plusSeconds(240), SAMPLE_AT.plusSeconds(240)));
+        reviews.seed(new PlaceReviewRepository.Row(REVIEW_2, MOCK_USER_2_ID, REVIEW_PLACE, 5,
+                "Rất thích (mẫu).", SAMPLE_AT.plusSeconds(300), SAMPLE_AT.plusSeconds(300)));
+        reviews.seed(new PlaceReviewRepository.Row(REVIEW_3, MOCK_PHONE_USER_ID, REVIEW_PLACE, 3, null,
+                SAMPLE_AT.plusSeconds(360), SAMPLE_AT.plusSeconds(360)));
     }
 
     /**
