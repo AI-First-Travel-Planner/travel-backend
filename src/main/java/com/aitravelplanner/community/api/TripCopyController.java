@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** {@code community-api.md} v0.1.2 §2.9: chép chuyến được chia sẻ. */
 @RestController
@@ -34,13 +35,19 @@ public class TripCopyController {
     public ResponseEntity<ApiResponse<Copied>> copy(@CurrentAccount AccountRef account,
                                                     @PathVariable String sharedTripId,
                                                     @RequestBody TripCopyRequest request) {
-        // Tạo chuyến, chép lịch, ghi nhận và chốt bản ghi idempotency trong một giao dịch.
-        return idempotent.runEntity(() -> {
+        // Tạo chuyến, chép lịch, ghi nhận và chốt bản ghi idempotency trong một giao dịch; chặng tính sau khi commit.
+        AtomicReference<TripCopyService.Result> copied = new AtomicReference<>();
+        ResponseEntity<ApiResponse<Copied>> response = idempotent.runEntity(() -> {
             TripCopyService.Result r = service.copy(account, sharedTripId, request.startDate(), request.budgetVnd(),
                     request.travelerCount());
+            copied.set(r);
             return ResponseEntity.status(r.isNew() ? HttpStatus.CREATED : HttpStatus.OK)
                     .body(ApiResponse.ok(new Copied(r.tripId(), r.isNew())));
         });
+        if (copied.get() != null) {
+            service.routeLegs(account, copied.get());
+        }
+        return response;
     }
 
     /** {@code { tripId, isNew }}. */

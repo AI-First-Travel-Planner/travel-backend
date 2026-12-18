@@ -59,8 +59,8 @@ public class TripCopyService {
     /**
      * Một giao dịch (tham gia giao dịch idempotency): xem được (FR-T060-1, không ⇒ {@code 404}) → không phải chuyến
      * của mình ({@code 422 COMMUNITY_COPY_OWN_TRIP}) → khoá theo cặp người chép, chuyến chia sẻ → đã chép ⇒ trả chuyến
-     * cũ, bỏ qua body → nguồn còn lịch ({@code 409}) → tạo chuyến (lỗi như tạo chuyến) → chép lịch → ghi nhận →
-     * tính lại chặng.
+     * cũ, bỏ qua body → nguồn còn lịch ({@code 409}) → tạo chuyến (lỗi như tạo chuyến) → chép lịch → ghi nhận. Chặng
+     * tính sau khi giao dịch xong: {@link #routeLegs}.
      */
     public Result copy(AccountRef viewer, String rawSharedTripId, String startDate, Long budgetVnd,
                        Integer travelerCount) {
@@ -72,7 +72,7 @@ public class TripCopyService {
             copies.lock(viewer.id(), shared.id());
             Optional<UUID> existing = copies.find(viewer.id(), shared.id());
             if (existing.isPresent()) {
-                return new Result(existing.get(), false);
+                return new Result(existing.get(), false, Set.of());
             }
             if (shared.itinerary() == null || shared.itinerary().days().isEmpty()) {
                 throw new ApiException(ErrorCode.COMMUNITY_COPY_NO_ITINERARY);
@@ -82,9 +82,8 @@ public class TripCopyService {
             Set<UUID> dayIds = copier.copy(trip.id(), shared.id(), shared.itinerary().timezone(), trip.startDate(),
                     days.stream().map(TripCopyService::copyDay).toList());
             copies.insert(viewer.id(), shared.id(), trip.id(), Instant.now().truncatedTo(ChronoUnit.MILLIS));
-            recalculateLegs(viewer, trip.id(), dayIds);
             log.info("shared trip copied sharedTripId={} tripId={}", shared.id(), trip.id());
-            return new Result(trip.id(), true);
+            return new Result(trip.id(), true, dayIds);
         });
     }
 
@@ -122,12 +121,19 @@ public class TripCopyService {
         }
     }
 
-    /** Lỗi tuyến không làm hỏng lần chép: chặng thiếu như khi sửa tay (TASK-033). */
-    private void recalculateLegs(AccountRef viewer, UUID tripId, Set<UUID> dayIds) {
+    /**
+     * Tính chặng nội thành cho chuyến vừa chép (FR-T060-3). Gọi <b>sau</b> khi giao dịch chép đã commit, ngoài mọi giao
+     * dịch: không giữ khoá trong lúc gọi dịch vụ tuyến, lỗi ở đây không rollback chuyến đã chép — chặng thiếu như khi
+     * sửa tay (TASK-033). Lần chép trả chuyến cũ ⇒ không làm gì.
+     */
+    public void routeLegs(AccountRef viewer, Result copied) {
+        if (!copied.isNew()) {
+            return;
+        }
         try {
-            legs.recalculate(viewer, tripId.toString(), 1, dayIds);
+            legs.recalculate(viewer, copied.tripId().toString(), 1, copied.dayIds());
         } catch (RuntimeException e) {
-            log.warn("copied itinerary legs not recalculated tripId={}: {}", tripId, e.toString());
+            log.warn("copied itinerary legs not recalculated tripId={}: {}", copied.tripId(), e.toString());
         }
     }
 
@@ -140,6 +146,6 @@ public class TripCopyService {
         return new CopyActivity(a.place().id(), a.startTime(), a.endTime());
     }
 
-    public record Result(UUID tripId, boolean isNew) {
+    public record Result(UUID tripId, boolean isNew, Set<UUID> dayIds) {
     }
 }
