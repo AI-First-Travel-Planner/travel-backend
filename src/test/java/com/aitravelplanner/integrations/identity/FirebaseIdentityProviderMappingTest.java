@@ -122,6 +122,21 @@ class FirebaseIdentityProviderMappingTest {
         assertThat(noAuthTime.authTime()).isNull();
     }
 
+    /** TASK-066 TC-13: chỉ gỡ khi danh tính có nhà cung cấp {@code password}. */
+    @Test
+    void hasPasswordProvider_onlyWhenPasswordLinked() {
+        com.google.firebase.auth.UserInfo google = org.mockito.Mockito.mock(com.google.firebase.auth.UserInfo.class);
+        org.mockito.Mockito.when(google.getProviderId()).thenReturn("google.com");
+        com.google.firebase.auth.UserInfo password = org.mockito.Mockito.mock(com.google.firebase.auth.UserInfo.class);
+        org.mockito.Mockito.when(password.getProviderId()).thenReturn("password");
+
+        assertThat(FirebaseIdentityProvider.hasPasswordProvider(null)).isFalse();
+        assertThat(FirebaseIdentityProvider.hasPasswordProvider(new com.google.firebase.auth.UserInfo[0])).isFalse();
+        assertThat(FirebaseIdentityProvider.hasPasswordProvider(new com.google.firebase.auth.UserInfo[]{google})).isFalse();
+        assertThat(FirebaseIdentityProvider.hasPasswordProvider(
+                new com.google.firebase.auth.UserInfo[]{google, password})).isTrue();
+    }
+
     // TASK-045 TC-19
     @Test
     void emailUpdateFailure_emailExists_inUse_otherwiseUnavailable() {

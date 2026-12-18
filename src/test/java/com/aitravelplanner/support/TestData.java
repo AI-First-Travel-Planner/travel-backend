@@ -32,10 +32,10 @@ public final class TestData {
         jdbc.update("UPDATE account SET sessions_valid_after = NULL, contact_email = NULL, contact_email_verification = NULL "
                 + "WHERE id = ?", MockAccountSeeder.PHONE_USER_ID);
         jdbc.update("UPDATE account SET email_verification = 'verified', sign_in_methods = ARRAY['email_password']::varchar(32)[], "
-                + "password_sessions_valid_after = NULL WHERE id = ?", MockAccountSeeder.USER_A_ID);
+                + "email_sign_in_valid_after = NULL WHERE id = ?", MockAccountSeeder.USER_A_ID);
         // TASK-066: gộp Google đổi tài khoản user-unverified
         jdbc.update("UPDATE account SET email_verification = 'unverified', sign_in_methods = ARRAY['email_password']::varchar(32)[], "
-                + "password_sessions_valid_after = NULL WHERE id = ?", MockAccountSeeder.USER_UNVERIFIED_ID);
+                + "email_sign_in_valid_after = NULL WHERE id = ?", MockAccountSeeder.USER_UNVERIFIED_ID);
     }
 
     public static int countAccounts(JdbcTemplate jdbc, String firebaseUid) {

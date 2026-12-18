@@ -67,7 +67,7 @@ class GoogleMergeUnverifiedIT {
     }
 
     Instant mark(String firebaseUid) {
-        Timestamp t = jdbc.queryForObject("SELECT password_sessions_valid_after FROM account WHERE firebase_uid = ?",
+        Timestamp t = jdbc.queryForObject("SELECT email_sign_in_valid_after FROM account WHERE firebase_uid = ?",
                 Timestamp.class, firebaseUid);
         return t == null ? null : t.toInstant();
     }
@@ -198,10 +198,26 @@ class GoogleMergeUnverifiedIT {
         assertThat(mark(TestData.GOOGLE_NEW_SUB)).isNull();
     }
 
+    /**
+     * TC-12 (review): request mang phiên mật khẩu cũ đã qua kiểm phiên ngay trước khi gộp commit (giả lập bằng token không
+     * auth_time) ⇒ không thêm lại email_password.
+     */
+    @Test
+    void stalePasswordSessionAfterMerge_doesNotAddPasswordBack() throws Exception {
+        jdbc.update("UPDATE account SET email_verification = 'verified', sign_in_methods = ARRAY['google']::varchar(32)[], "
+                + "email_sign_in_valid_after = now() WHERE id = ?", MockAccountSeeder.USER_UNVERIFIED_ID);
+
+        MockHttpServletResponse r = send(getMe(TOKEN_USER_UNVERIFIED));
+
+        assertThat(r.getStatus()).isEqualTo(200);
+        assertThat(methods(r)).containsExactly("google");
+        assertThat(storedMethods(UNVERIFIED_SUB)).isEqualTo("google");
+    }
+
     /** TC-09: token mật khẩu không có auth_time (chỉ ở mock) ⇒ không áp mốc. */
     @Test
     void passwordTokenWithoutAuthTime_isNotRevoked() throws Exception {
-        jdbc.update("UPDATE account SET password_sessions_valid_after = now() WHERE id = ?",
+        jdbc.update("UPDATE account SET email_sign_in_valid_after = now() WHERE id = ?",
                 MockAccountSeeder.USER_A_ID);
 
         assertThat(send(getMe(TOKEN_USER_A)).getStatus()).isEqualTo(200);
