@@ -8,6 +8,7 @@ import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.community.domain.ProfileSummary;
 import com.aitravelplanner.community.persistence.PostCommentRepository;
+import com.aitravelplanner.community.persistence.PostCommentRepository.Likes;
 import com.aitravelplanner.community.persistence.PostCommentRepository.Row;
 import com.aitravelplanner.community.persistence.SharedTripRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -59,13 +60,17 @@ public class PostCommentService {
             List<Row> replies = comments.repliesOf(roots.items().stream().map(Row::id).toList(), viewer.id());
             Map<UUID, ProfileSummary> authors = access.summaries(Stream.concat(roots.items().stream(),
                     replies.stream()).map(Row::authorId).distinct().toList(), viewer.id());
+            Map<UUID, Likes> likes = comments.likesOf(Stream.concat(roots.items().stream(), replies.stream())
+                    .map(Row::id).toList(), viewer.id());
             Map<UUID, List<Comment>> repliesByRoot = new LinkedHashMap<>();
             for (Row r : replies) {
                 repliesByRoot.computeIfAbsent(r.parentCommentId(), k -> new ArrayList<>())
-                        .add(toComment(r, authors.get(r.authorId()), viewer.id(), owner, null));
+                        .add(toComment(r, authors.get(r.authorId()), viewer.id(), owner,
+                                likes.getOrDefault(r.id(), Likes.NONE), null));
             }
             List<Comment> items = roots.items().stream()
                     .map(r -> toComment(r, authors.get(r.authorId()), viewer.id(), owner,
+                            likes.getOrDefault(r.id(), Likes.NONE),
                             List.copyOf(repliesByRoot.getOrDefault(r.id(), List.of()))))
                     .toList();
             return new Page(items, limit, offset, roots.total());
@@ -110,7 +115,7 @@ public class PostCommentService {
                         Instant.now().truncatedTo(ChronoUnit.MILLIS));
                 comments.insert(row);
                 ProfileSummary author = access.summaries(List.of(viewer.id()), viewer.id()).get(viewer.id());
-                return toComment(row, author, viewer.id(), owner, root == null ? List.of() : null);
+                return toComment(row, author, viewer.id(), owner, Likes.NONE, root == null ? List.of() : null);
             });
         } catch (DataIntegrityViolationException e) {
             if (!isForeignKeyViolation(e)) {
@@ -147,17 +152,48 @@ public class PostCommentService {
         return false;
     }
 
+    /**
+     * Thích ({@code like = true}) hoặc bỏ thích bình luận (FR-T058-1, 2), tự idempotent. Bài không xem được ⇒
+     * {@code 404 COMMUNITY_POST_NOT_FOUND}; bình luận không có, không thuộc bài, tác giả chặn hai chiều ⇒
+     * {@code 404 COMMUNITY_COMMENT_NOT_FOUND}.
+     */
+    public LikeResult setLiked(AccountRef viewer, String rawPostId, String rawCommentId, boolean like) {
+        UUID postId = parsePost(rawPostId);
+        UUID commentId = parseUuid(rawCommentId);
+        try {
+            return tx.execute(s -> {
+                visiblePostOwner(postId, viewer.id());
+                Row row = commentId == null ? null
+                        : comments.findNotBlocked(commentId, postId, viewer.id()).orElse(null);
+                if (row == null) {
+                    throw new ApiException(ErrorCode.COMMUNITY_COMMENT_NOT_FOUND);
+                }
+                if (like) {
+                    comments.like(row.id(), viewer.id(), Instant.now().truncatedTo(ChronoUnit.MILLIS));
+                } else {
+                    comments.unlike(row.id(), viewer.id());
+                }
+                return new LikeResult(like, comments.likeCount(row.id()));
+            });
+        } catch (DataIntegrityViolationException e) {
+            if (!isForeignKeyViolation(e)) {
+                throw e;
+            }
+            // Bình luận bị xoá giữa lúc kiểm và lúc ghi.
+            throw new ApiException(ErrorCode.COMMUNITY_COMMENT_NOT_FOUND);
+        }
+    }
+
     private UUID visiblePostOwner(UUID postId, UUID viewer) {
         return shares.findVisible(postId, viewer).map(SharedTripRepository.Row::ownerId)
                 .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_POST_NOT_FOUND));
     }
 
-    private static Comment toComment(Row r, ProfileSummary author, UUID viewer, UUID postOwner,
+    private static Comment toComment(Row r, ProfileSummary author, UUID viewer, UUID postOwner, Likes likes,
                                      List<Comment> replies) {
         boolean canDelete = r.authorId().equals(viewer) || postOwner.equals(viewer);
-        // Thích bình luận ở TASK-058.
-        return new Comment(r.id(), r.sharedTripId(), r.parentCommentId(), author, r.content(), 0, false, canDelete,
-                replies, r.createdAt());
+        return new Comment(r.id(), r.sharedTripId(), r.parentCommentId(), author, r.content(), likes.count(),
+                likes.likedByViewer(), canDelete, replies, r.createdAt());
     }
 
     private static UUID parsePost(String raw) {
@@ -185,6 +221,9 @@ public class PostCommentService {
     public record Comment(UUID id, UUID postId, UUID parentCommentId, ProfileSummary author, String content,
                           int likeCount, boolean isLiked, boolean canDelete, List<Comment> replies,
                           Instant createdAt) {
+    }
+
+    public record LikeResult(boolean isLiked, int likeCount) {
     }
 
     public record Page(List<Comment> items, int limit, int offset, long total) {

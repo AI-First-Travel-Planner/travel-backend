@@ -76,6 +76,50 @@ public class PostCommentRepository {
                 .stream().findFirst();
     }
 
+    /** Bình luận {@code id} thuộc bài, tác giả không chặn hai chiều với {@code viewer} (thích, TASK-058). */
+    public Optional<Row> findNotBlocked(UUID id, UUID postId, UUID viewer) {
+        return named.query("SELECT * FROM community_comment c WHERE c.id = :id AND c.shared_trip_id = :post AND "
+                        + "NOT EXISTS (SELECT 1 FROM community_block b WHERE (b.blocker_id = :viewer AND b.blocked_id = "
+                        + "c.author_id) OR (b.blocker_id = c.author_id AND b.blocked_id = :viewer))",
+                new MapSqlParameterSource("id", id).addValue("post", postId).addValue("viewer", viewer), ROW)
+                .stream().findFirst();
+    }
+
+    /** Lượt thích bình luận; lặp lại không thêm dòng (TASK-058). */
+    public void like(UUID commentId, UUID account, Instant now) {
+        named.update("INSERT INTO community_comment_like (comment_id, account_id, created_at) "
+                        + "VALUES (:comment, :account, :at) ON CONFLICT DO NOTHING",
+                new MapSqlParameterSource("comment", commentId).addValue("account", account)
+                        .addValue("at", Timestamp.from(now)));
+    }
+
+    public void unlike(UUID commentId, UUID account) {
+        named.update("DELETE FROM community_comment_like WHERE comment_id = :comment AND account_id = :account",
+                new MapSqlParameterSource("comment", commentId).addValue("account", account));
+    }
+
+    public int likeCount(UUID commentId) {
+        Integer n = named.queryForObject("SELECT count(*) FROM community_comment_like WHERE comment_id = :comment",
+                new MapSqlParameterSource("comment", commentId), Integer.class);
+        return n == null ? 0 : n;
+    }
+
+    /** Số thích và {@code viewer} đã thích chưa, theo lô; bình luận chưa ai thích ⇒ không có khoá. */
+    public Map<UUID, Likes> likesOf(Collection<UUID> commentIds, UUID viewer) {
+        Map<UUID, Likes> out = new HashMap<>();
+        if (commentIds.isEmpty()) {
+            return out;
+        }
+        named.query("SELECT comment_id, count(*) AS n, bool_or(account_id = :viewer) AS mine "
+                        + "FROM community_comment_like WHERE comment_id = ANY (CAST(:ids AS uuid[])) GROUP BY comment_id",
+                new MapSqlParameterSource("viewer", viewer)
+                        .addValue("ids", commentIds.stream().map(UUID::toString).toArray(String[]::new)),
+                rs -> {
+                    out.put(rs.getObject("comment_id", UUID.class), new Likes(rs.getInt("n"), rs.getBoolean("mine")));
+                });
+        return out;
+    }
+
     /** Xoá cứng; câu trả lời xoá theo khoá ngoại. */
     public void delete(UUID id) {
         named.update("DELETE FROM community_comment WHERE id = :id", new MapSqlParameterSource("id", id));
@@ -145,6 +189,10 @@ public class PostCommentRepository {
         return new MapSqlParameterSource("id", r.id()).addValue("post", r.sharedTripId())
                 .addValue("author", r.authorId()).addValue("parent", r.parentCommentId(), java.sql.Types.OTHER)
                 .addValue("content", r.content()).addValue("at", Timestamp.from(r.createdAt()));
+    }
+
+    public record Likes(int count, boolean likedByViewer) {
+        public static final Likes NONE = new Likes(0, false);
     }
 
     public record Row(UUID id, UUID sharedTripId, UUID authorId, UUID parentCommentId, String content,
