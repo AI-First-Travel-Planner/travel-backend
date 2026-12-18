@@ -264,6 +264,35 @@ class PostCommentIT {
         list(SHARED_1, TOKEN_USER_A).andExpect(jsonPath("$.data.length()").value(1));
     }
 
+    // Review: không trả lời được bình luận mình không thấy (chặn hai chiều, đã báo cáo).
+    @Test
+    void replyToHiddenParent_422() throws Exception {
+        UUID userC = register(mvc, TOKEN_GOOGLE_NEW);
+        UUID ofC = id(create(SHARED_1, TOKEN_GOOGLE_NEW, "{\"content\":\"Của C\"}"));
+        UUID ofA = id(create(SHARED_1, TOKEN_USER_A, "{\"content\":\"Của A\"}"));
+        mvc.perform(authed(put(ApiPaths.COMMUNITY_BLOCK.replace("{accountId}", USER_B.toString())), TOKEN_GOOGLE_NEW))
+                .andExpect(status().isOk());
+        report(TOKEN_USER_B, ofA).andExpect(status().isCreated());
+
+        createReq(SHARED_1, TOKEN_USER_B, "{\"content\":\"x\",\"replyToCommentId\":\"" + ofC + "\"}")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.code").value("COMMUNITY_COMMENT_PARENT_INVALID"));
+        createReq(SHARED_1, TOKEN_USER_B, "{\"content\":\"x\",\"replyToCommentId\":\"" + ofA + "\"}")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.code").value("COMMUNITY_COMMENT_PARENT_INVALID"));
+        assertThat(count("SELECT count(*) FROM community_comment WHERE author_id = ?", USER_B)).isZero();
+        assertThat(userC).isNotNull();
+    }
+
+    // Review: ký tự NUL trong nội dung là lỗi dữ liệu vào, không phải bài không có.
+    @Test
+    void nulCharacterInContent_422() throws Exception {
+        createReq(SHARED_1, TOKEN_USER_B, "{\"content\":\"abc\\u0000\"}")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.code").value("COMMON_VALIDATION_FAILED"));
+        assertThat(count("SELECT count(*) FROM community_comment")).isZero();
+    }
+
     // TC-05
     @Test
     void reportOwnComment_422() throws Exception {
