@@ -320,7 +320,11 @@ public enum ErrorCode {
             "This trip has no itinerary to copy."),
     COMMUNITY_COPY_OWN_TRIP(HttpStatus.UNPROCESSABLE_ENTITY,
             "Đây là chuyến của bạn.",
-            "This is your own trip.");
+            "This is your own trip."),
+    /** TASK-061: địa điểm không có hoặc ngừng dùng ({@code community-api.md} §2.10). */
+    COMMUNITY_PLACE_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy địa điểm.",
+            "Place not found.");
 
     private final HttpStatus status;
     private final String messageVi;

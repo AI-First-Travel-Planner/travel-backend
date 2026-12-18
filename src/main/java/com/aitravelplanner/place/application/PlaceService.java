@@ -8,6 +8,7 @@ import com.aitravelplanner.integrations.places.PlaceSource;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.trip.application.DestinationService;
+import com.aitravelplanner.trip.domain.Destination;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -78,6 +79,17 @@ public class PlaceService {
             source.placesOf(destinationId).forEach(p -> out.put(p.id(), p));
         }
         return out;
+    }
+
+    /** Địa điểm đang dùng theo id, ở mọi điểm đến; không có hoặc đã ẩn ⇒ rỗng (TASK-061, TASK-064). */
+    public Optional<Place> activePlace(UUID placeId) {
+        for (Destination d : destinations.all()) {
+            Optional<Place> found = source.placesOf(d.id()).stream().filter(p -> p.id().equals(placeId)).findFirst();
+            if (found.isPresent()) {
+                return found;
+            }
+        }
+        return Optional.empty();
     }
 
     /**
