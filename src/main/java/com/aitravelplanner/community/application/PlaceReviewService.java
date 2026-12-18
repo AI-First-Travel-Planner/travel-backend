@@ -96,13 +96,18 @@ public class PlaceReviewService {
         return new Written(toReview(saved.row(), viewer.id()), saved.created());
     }
 
-    /** FR-T064-3: chưa có ⇒ {@code 404 COMMUNITY_REVIEW_NOT_FOUND}; nơi không có ⇒ {@code 404} của nơi. */
+    /**
+     * FR-T064-3: nơi không có hoặc ngừng dùng ⇒ {@code 404 COMMUNITY_PLACE_NOT_FOUND} (mọi endpoint §2.11), kiểm trước
+     * khi xoá; chưa có đánh giá ⇒ {@code 404 COMMUNITY_REVIEW_NOT_FOUND}.
+     */
     public Instant delete(AccountRef viewer, String rawPlaceId) {
         UUID placeId = parse(rawPlaceId);
+        if (places.activePlace(placeId).isEmpty()) {
+            throw new ApiException(ErrorCode.COMMUNITY_PLACE_NOT_FOUND);
+        }
         boolean removed = Boolean.TRUE.equals(tx.execute(s -> reviews.delete(viewer.id(), placeId)));
         if (!removed) {
-            throw new ApiException(places.activePlace(placeId).isEmpty()
-                    ? ErrorCode.COMMUNITY_PLACE_NOT_FOUND : ErrorCode.COMMUNITY_REVIEW_NOT_FOUND);
+            throw new ApiException(ErrorCode.COMMUNITY_REVIEW_NOT_FOUND);
         }
         return Instant.now().truncatedTo(ChronoUnit.MILLIS);
     }
