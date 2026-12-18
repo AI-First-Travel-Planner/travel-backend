@@ -10,6 +10,7 @@ import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileVisibility;
 import com.aitravelplanner.community.domain.Usernames;
 import com.aitravelplanner.community.persistence.CommunityFollowRepository;
+import com.aitravelplanner.community.persistence.PostLikeRepository;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -32,13 +33,15 @@ public class CommunityProfileService {
 
     private final CommunityProfileRepository repository;
     private final CommunityFollowRepository follows;
+    private final PostLikeRepository likes;
     private final AccountService accounts;
     private final TransactionTemplate tx;
 
     public CommunityProfileService(CommunityProfileRepository repository, CommunityFollowRepository follows,
-                                   AccountService accounts, TransactionTemplate tx) {
+                                   PostLikeRepository likes, AccountService accounts, TransactionTemplate tx) {
         this.repository = repository;
         this.follows = follows;
+        this.likes = likes;
         this.accounts = accounts;
         this.tx = tx;
     }
@@ -154,10 +157,10 @@ public class CommunityProfileService {
                 r.isFollowing(), r.isFollowedBy(), false, r.isAuthorHidden(), true);
     }
 
-    // Số theo dõi đếm khi đọc (TASK-047); lượt thích = 0 tới TASK-059.
+    // Số đếm tính khi đọc: theo dõi (TASK-047), tổng lượt thích trên chuyến public (TASK-059).
     private MyProfile withCounts(CommunityProfile profile) {
         return new MyProfile(profile, follows.followerCount(profile.accountId()),
-                follows.followingCount(profile.accountId()), 0);
+                follows.followingCount(profile.accountId()), likes.publicTotal(profile.accountId()));
     }
 
     /** Độ dài theo ký tự (code point), như {@code varchar(n)} của Postgres; emoji tính một. */

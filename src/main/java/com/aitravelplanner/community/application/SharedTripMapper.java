@@ -29,10 +29,10 @@ public final class SharedTripMapper {
 
     /**
      * {@code itinerary} {@code null} ⇒ chuyến không còn lịch trình. {@code commentCount}: gốc + trả lời, đếm theo lô
-     * (TASK-057). Thích, lưu, chép điền ở TASK-059, 060, 062.
+     * (TASK-057). {@code likeCount}, {@code isLiked} theo lô (TASK-059). Lưu, chép điền ở TASK-060, 062.
      */
     public static SharedTrip map(Row row, Trip trip, ItineraryView itinerary, ProfileSummary author, UUID viewer,
-                                 int commentCount) {
+                                 int commentCount, int likeCount, boolean isLiked) {
         boolean dates = row.showDates();
         boolean cost = row.showCost();
         SharedItinerary shared = null;
@@ -63,7 +63,7 @@ public final class SharedTripMapper {
         return new SharedTrip(row.id(), author, row.ownerId().equals(viewer), row.level(), row.caption(),
                 trip.destinations().stream().map(s -> new DestinationRef(s.destinationId(), s.name())).toList(),
                 trip.calendarDays(), activityCount, trip.travelerCount(), dates ? trip.startDate() : null,
-                dates ? trip.endDate() : null, costSummary, shared, stopCounts, 0, commentCount, 0, false, false, null,
+                dates ? trip.endDate() : null, costSummary, shared, stopCounts, likeCount, commentCount, 0, isLiked, false, null,
                 row.publishedAt(), updatedAt);
     }
 
