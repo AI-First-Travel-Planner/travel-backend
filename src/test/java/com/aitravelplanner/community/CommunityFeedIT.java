@@ -251,9 +251,8 @@ class CommunityFeedIT {
                 + "is_intercity_travel_day, dining_options) VALUES (?, ?, DATE '2027-04-01', 1, ?::uuid, false, "
                 + "'[]'::jsonb)", day, itinerary, destination);
         jdbc.update("INSERT INTO itinerary_activity (id, day_id, place_id, start_time, end_time, is_pinned, "
-                + "is_manually_edited, created_at, updated_at) VALUES (?, ?, "
-                + "'01900000-0000-7000-8000-0000000e0201', '09:00', '09:45', false, false, now(), now())",
-                UUID.randomUUID(), day);
+                + "is_manually_edited, created_at, updated_at) VALUES (?, ?, ?::uuid, '09:00', '09:45', false, false, "
+                + "now(), now())", UUID.randomUUID(), day, placeOf(destination));
         return trip;
     }
 
@@ -263,13 +262,18 @@ class CommunityFeedIT {
         jdbc.update("INSERT INTO community_shared_trip (id, trip_id, owner_id, level, link_token, show_dates, "
                         + "show_cost, caption, published_at, content_updated_at, created_at, updated_at) "
                         + "VALUES (?, ?, ?, ?, ?, true, true, NULL, ?, ?, ?, ?)",
-                id, trip, owner, level, "feed-it-" + id, "public".equals(level) ? t : null, t, t, t);
+                id, trip, owner, level, "f" + id.toString().replace("-", ""), "public".equals(level) ? t : null, t, t, t);
         return id;
     }
 
     private void follow(UUID follower, UUID followee) {
         jdbc.update("INSERT INTO community_follow (follower_id, followee_id, created_at) VALUES (?, ?, now())",
                 follower, followee);
+    }
+
+    /** Địa điểm mock đầu tiên của điểm đến ({@code MockPlaceSource}: {@code …e{DD}01}). */
+    private static String placeOf(String destination) {
+        return "01900000-0000-7000-8000-0000000e" + destination.substring(destination.length() - 2) + "01";
     }
 
     private static Instant at(String iso) {
