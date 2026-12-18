@@ -1,6 +1,7 @@
 package com.aitravelplanner.community;
 
 import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.community.persistence.CommunityFeedRepository;
 import com.aitravelplanner.community.persistence.CommunityMockSeeder;
 import com.aitravelplanner.support.TestData;
 import com.aitravelplanner.support.WebLayerTest;
@@ -53,6 +54,9 @@ class CommunityFeedIT {
 
     @Autowired
     CommunityMockSeeder seeder;
+
+    @Autowired
+    CommunityFeedRepository feedRepository;
 
     UUID userC;
     UUID userD;
@@ -202,6 +206,20 @@ class CommunityFeedIT {
                         TOKEN_USER_B))
                 .andExpect(jsonPath("$.data.length()").value(0))
                 .andExpect(jsonPath("$.pagination.total").value(3));
+    }
+
+    // Review: lọc điểm đến với tập id rất lớn (vượt giới hạn tham số bind của JDBC) không được lỗi.
+    @Test
+    void destinationFilter_hugeTripIdSet_doesNotFail() {
+        java.util.Set<UUID> tripIds = new java.util.HashSet<>();
+        UUID tripC = jdbc.queryForObject("SELECT trip_id FROM community_shared_trip WHERE id = ?", UUID.class, postC);
+        tripIds.add(tripC);
+        for (int i = 0; i < 70_000; i++) {
+            tripIds.add(UUID.randomUUID());
+        }
+        var page = feedRepository.page(USER_B, com.aitravelplanner.community.domain.FeedTab.FOR_YOU, tripIds, 20, 0);
+        assertThat(page.items()).extracting(r -> r.id()).containsExactly(postC);
+        assertThat(page.total()).isEqualTo(1);
     }
 
     // Chưa đăng nhập
