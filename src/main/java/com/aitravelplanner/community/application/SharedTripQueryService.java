@@ -9,6 +9,7 @@ import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileSummary;
 import com.aitravelplanner.community.domain.ProfileVisibility;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
+import com.aitravelplanner.community.persistence.PostCommentRepository;
 import com.aitravelplanner.community.persistence.SharedTripRepository;
 import com.aitravelplanner.community.persistence.SharedTripRepository.Row;
 import com.aitravelplanner.itinerary.application.SharedItineraryReader;
@@ -37,18 +38,20 @@ public class SharedTripQueryService {
     private final CommunityAccess access;
     private final CommunityProfileRepository profiles;
     private final AccountService accounts;
+    private final PostCommentRepository comments;
     private final TransactionTemplate tx;
 
     public SharedTripQueryService(SharedTripRepository shares, TripDirectory trips,
                                   SharedItineraryReader itineraries, CommunityAccess access,
                                   CommunityProfileRepository profiles, AccountService accounts,
-                                  TransactionTemplate tx) {
+                                  PostCommentRepository comments, TransactionTemplate tx) {
         this.shares = shares;
         this.trips = trips;
         this.itineraries = itineraries;
         this.access = access;
         this.profiles = profiles;
         this.accounts = accounts;
+        this.comments = comments;
         this.tx = tx;
     }
 
@@ -109,6 +112,7 @@ public class SharedTripQueryService {
         SharedItineraryReader.Result read = itineraries.readAll(List.copyOf(tripById.values()));
         Map<UUID, ProfileSummary> authors = access.summaries(rows.stream().map(Row::ownerId).distinct().toList(),
                 viewer);
+        Map<UUID, Integer> commentCounts = comments.countByPosts(rows.stream().map(Row::id).toList());
         List<SharedTrip> out = new ArrayList<>();
         for (Row row : rows) {
             Trip trip = tripById.get(row.tripId());
@@ -122,7 +126,7 @@ public class SharedTripQueryService {
                 throw new IllegalStateException("shared trip itinerary unreadable sharedTripId=" + row.id());
             }
             out.add(SharedTripMapper.map(row, trip, read.views().get(trip.id()), authors.get(row.ownerId()),
-                    viewer));
+                    viewer, commentCounts.getOrDefault(row.id(), 0)));
         }
         return out;
     }

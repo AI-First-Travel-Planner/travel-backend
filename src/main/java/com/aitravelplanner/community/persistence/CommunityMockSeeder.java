@@ -40,6 +40,13 @@ public class CommunityMockSeeder {
     /** {@code public} nhưng chuyến đã bỏ lịch trình ⇒ {@code itinerary = null}. */
     public static final UUID SHARED_TRIP_3 = UUID.fromString("01900000-0000-7000-8000-0000000c0003");
 
+    /** Bình luận mẫu §5 trên {@code …c0001}: gốc của {@code mock:user-b}. */
+    public static final UUID COMMENT_1 = UUID.fromString("01900000-0000-7000-8000-0000000f0001");
+    /** Gốc thứ hai, của chủ bài {@code mock:user-a}. */
+    public static final UUID COMMENT_2 = UUID.fromString("01900000-0000-7000-8000-0000000f0002");
+    /** Câu trả lời của {@code mock:user-a} cho {@link #COMMENT_1}. */
+    public static final UUID COMMENT_3 = UUID.fromString("01900000-0000-7000-8000-0000000f0003");
+
     private static final Instant SAMPLE_AT = Instant.parse("2026-12-01T00:00:00Z");
 
     private final CommunityProfileRepository profiles;
@@ -48,16 +55,18 @@ public class CommunityMockSeeder {
     private final TripMockSeeder trips;
     private final ItineraryMockSeeder itineraries;
     private final SharedTripRepository shares;
+    private final PostCommentRepository comments;
 
     public CommunityMockSeeder(CommunityProfileRepository profiles, CommunityFollowRepository follows,
                                AccountService accounts, TripMockSeeder trips, ItineraryMockSeeder itineraries,
-                               SharedTripRepository shares) {
+                               SharedTripRepository shares, PostCommentRepository comments) {
         this.profiles = profiles;
         this.follows = follows;
         this.accounts = accounts;
         this.trips = trips;
         this.itineraries = itineraries;
         this.shares = shares;
+        this.comments = comments;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -91,6 +100,7 @@ public class CommunityMockSeeder {
             shares.seed(new SharedTripRepository.Row(SHARED_TRIP_1, TripMockSeeder.TRIP_1, MOCK_USER_A_ID,
                     ShareLevel.PUBLIC, "mock-link-0001", true, true, "Hai ngày Hà Nội (mẫu)", SAMPLE_AT, SAMPLE_AT,
                     SAMPLE_AT), SAMPLE_AT);
+            seedComments(owners);
         }
         if (present.contains(TripMockSeeder.TRIP_2) && itineraries.seedDaNangOneDay(TripMockSeeder.TRIP_2)) {
             shares.seed(new SharedTripRepository.Row(SHARED_TRIP_2, TripMockSeeder.TRIP_2, MOCK_USER_2_ID,
@@ -101,5 +111,19 @@ public class CommunityMockSeeder {
                     ShareLevel.PUBLIC, "mock-link-0003", false, false, null, SAMPLE_AT, SAMPLE_AT, SAMPLE_AT),
                     SAMPLE_AT);
         }
+    }
+
+    /** §5: {@code …c0001} có 2 bình luận gốc, 1 câu trả lời (TASK-057). Tác giả không còn ⇒ bỏ qua. */
+    private void seedComments(Set<UUID> owners) {
+        if (!owners.contains(MOCK_USER_A_ID) || !owners.contains(MOCK_USER_2_ID)
+                || shares.findByTrip(TripMockSeeder.TRIP_1).filter(r -> r.id().equals(SHARED_TRIP_1)).isEmpty()) {
+            return;
+        }
+        comments.seed(new PostCommentRepository.Row(COMMENT_1, SHARED_TRIP_1, MOCK_USER_2_ID, null,
+                "Lịch hợp lý quá, mình sẽ thử (mẫu).", SAMPLE_AT.plusSeconds(60)));
+        comments.seed(new PostCommentRepository.Row(COMMENT_2, SHARED_TRIP_1, MOCK_USER_A_ID, null,
+                "Nhớ mang áo ấm buổi tối (mẫu).", SAMPLE_AT.plusSeconds(120)));
+        comments.seed(new PostCommentRepository.Row(COMMENT_3, SHARED_TRIP_1, MOCK_USER_A_ID, COMMENT_1,
+                "Cảm ơn bạn (mẫu).", SAMPLE_AT.plusSeconds(180)));
     }
 }

@@ -87,7 +87,7 @@ class SharedTripViewIT {
                 .andExpect(jsonPath("$.data.stopCountsByType[1].type").value("dining"))
                 .andExpect(jsonPath("$.data.stopCountsByType[1].count").value(1))
                 .andExpect(jsonPath("$.data.likeCount").value(0))
-                .andExpect(jsonPath("$.data.commentCount").value(0))
+                .andExpect(jsonPath("$.data.commentCount").value(3))
                 .andExpect(jsonPath("$.data.saveCount").value(0))
                 .andExpect(jsonPath("$.data.isLiked").value(false))
                 .andExpect(jsonPath("$.data.isSaved").value(false))

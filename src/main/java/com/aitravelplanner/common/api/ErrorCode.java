@@ -306,7 +306,14 @@ public enum ErrorCode {
     // --- community-api.md v0.1.2 §4 (TASK-055) ---
     COMMUNITY_POST_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Không tìm thấy bài đăng.",
-            "Post not found.");
+            "Post not found."),
+    // --- community-api.md v0.1.2 §4 (TASK-057) ---
+    COMMUNITY_COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy bình luận.",
+            "Comment not found."),
+    COMMUNITY_COMMENT_PARENT_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Không trả lời được bình luận này.",
+            "Cannot reply to this comment.");
 
     private final HttpStatus status;
     private final String messageVi;
