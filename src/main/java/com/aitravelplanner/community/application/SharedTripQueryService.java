@@ -10,6 +10,11 @@ import com.aitravelplanner.community.domain.ProfileSummary;
 import com.aitravelplanner.community.domain.ProfileVisibility;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
 import com.aitravelplanner.community.persistence.PostCommentRepository;
+import com.aitravelplanner.community.persistence.PostLikeRepository;
+import com.aitravelplanner.community.persistence.PostLikeRepository.Likes;
+import com.aitravelplanner.community.persistence.SavedTripRepository;
+import com.aitravelplanner.community.persistence.SavedTripRepository.Saves;
+import com.aitravelplanner.community.persistence.TripCopyRepository;
 import com.aitravelplanner.community.persistence.SharedTripRepository;
 import com.aitravelplanner.community.persistence.SharedTripRepository.Row;
 import com.aitravelplanner.itinerary.application.SharedItineraryReader;
@@ -39,12 +44,17 @@ public class SharedTripQueryService {
     private final CommunityProfileRepository profiles;
     private final AccountService accounts;
     private final PostCommentRepository comments;
+    private final PostLikeRepository postLikes;
+    private final TripCopyRepository copies;
+    private final SavedTripRepository saves;
     private final TransactionTemplate tx;
 
     public SharedTripQueryService(SharedTripRepository shares, TripDirectory trips,
                                   SharedItineraryReader itineraries, CommunityAccess access,
                                   CommunityProfileRepository profiles, AccountService accounts,
-                                  PostCommentRepository comments, TransactionTemplate tx) {
+                                  PostCommentRepository comments, PostLikeRepository postLikes,
+                                  TripCopyRepository copies, SavedTripRepository saves,
+                                  TransactionTemplate tx) {
         this.shares = shares;
         this.trips = trips;
         this.itineraries = itineraries;
@@ -52,6 +62,9 @@ public class SharedTripQueryService {
         this.profiles = profiles;
         this.accounts = accounts;
         this.comments = comments;
+        this.postLikes = postLikes;
+        this.copies = copies;
+        this.saves = saves;
         this.tx = tx;
     }
 
@@ -113,6 +126,9 @@ public class SharedTripQueryService {
         Map<UUID, ProfileSummary> authors = access.summaries(rows.stream().map(Row::ownerId).distinct().toList(),
                 viewer);
         Map<UUID, Integer> commentCounts = comments.countByPosts(rows.stream().map(Row::id).toList());
+        Map<UUID, Likes> likeCounts = postLikes.likesOf(rows.stream().map(Row::id).toList(), viewer);
+        Map<UUID, UUID> copied = copies.copiedTrips(viewer, rows.stream().map(Row::id).toList());
+        Map<UUID, Saves> saveCounts = saves.savesOf(rows.stream().map(Row::id).toList(), viewer);
         List<SharedTrip> out = new ArrayList<>();
         for (Row row : rows) {
             Trip trip = tripById.get(row.tripId());
@@ -125,8 +141,11 @@ public class SharedTripQueryService {
                 }
                 throw new IllegalStateException("shared trip itinerary unreadable sharedTripId=" + row.id());
             }
+            Likes liked = likeCounts.getOrDefault(row.id(), Likes.NONE);
+            Saves saved = saveCounts.getOrDefault(row.id(), Saves.NONE);
             out.add(SharedTripMapper.map(row, trip, read.views().get(trip.id()), authors.get(row.ownerId()),
-                    viewer, commentCounts.getOrDefault(row.id(), 0)));
+                    viewer, commentCounts.getOrDefault(row.id(), 0), liked.count(), liked.likedByViewer(),
+                    copied.get(row.id()), saved.count(), saved.savedByViewer()));
         }
         return out;
     }

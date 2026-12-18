@@ -190,6 +190,31 @@ class PlaceLoadIT {
         assertThat(count("SELECT count(*) FROM place_opening_period WHERE place_id = ?", taHien)).isEqualTo(8);
     }
 
+    /** Review PR #97 (TASK-061, 064): nơi có đánh giá hoặc được lưu bị ẩn, không xoá (giữ đánh giá, mục đã lưu). */
+    @Test
+    void placeReviewedOrSaved_retired_communityRowsKept() throws Exception {
+        service.load(haNoi());
+        UUID hoGuom = ids(HA_NOI).get("osm:node/1001");
+        UUID taHien = ids(HA_NOI).get("manual:bia-hoi-ta-hien");
+        UUID userB = com.aitravelplanner.account.persistence.MockAccountSeeder.USER_B_ID;
+        jdbc.update("INSERT INTO community_review (id, account_id, place_id, stars, content, created_at, updated_at) "
+                + "VALUES (?, ?, ?, 4, NULL, now(), now())", UUID.randomUUID(), userB, hoGuom);
+        jdbc.update("INSERT INTO community_saved_place (account_id, place_id, note, saved_at) VALUES (?, ?, NULL, "
+                + "now())", userB, taHien);
+        ObjectNode n = PlaceFileValidatorTest.sample();
+        ((ArrayNode) n.get("places")).remove(2);
+        ((ArrayNode) n.get("places")).remove(1);
+
+        PlaceLoadService.LoadResult r = service.load(PlaceFileValidatorTest.parse(n));
+
+        assertThat(r.retired()).isEqualTo(2);
+        assertThat(r.deleted()).isZero();
+        assertThat(retiredAt(hoGuom)).isNotNull();
+        assertThat(retiredAt(taHien)).isNotNull();
+        assertThat(count("SELECT count(*) FROM community_review WHERE place_id = ?", hoGuom)).isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM community_saved_place WHERE place_id = ?", taHien)).isEqualTo(1);
+    }
+
     /** TASK-029 TC-02 — địa điểm trong gợi ý chưa xếp của phương án chờ chọn. */
     @Test
     void tc02_placeInPendingOption_retired() throws Exception {

@@ -313,7 +313,26 @@ public enum ErrorCode {
             "Comment not found."),
     COMMUNITY_COMMENT_PARENT_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
             "Không trả lời được bình luận này.",
-            "Cannot reply to this comment.");
+            "Cannot reply to this comment."),
+    /** TASK-060: chuyến nguồn không còn lịch trình, người gọi chưa chép ({@code community-api.md} §2.9). */
+    COMMUNITY_COPY_NO_ITINERARY(HttpStatus.CONFLICT,
+            "Chuyến này chưa có lịch trình để chép.",
+            "This trip has no itinerary to copy."),
+    COMMUNITY_COPY_OWN_TRIP(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Đây là chuyến của bạn.",
+            "This is your own trip."),
+    /** TASK-061: địa điểm không có hoặc ngừng dùng ({@code community-api.md} §2.10). */
+    COMMUNITY_PLACE_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy địa điểm.",
+            "Place not found."),
+    /** TASK-062: lưu chuyến của chính mình ({@code community-api.md} §2.10). */
+    COMMUNITY_SAVE_OWN_TRIP(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Đây là chuyến của bạn.",
+            "This is your own trip."),
+    /** TASK-064: xoá đánh giá chưa có ({@code community-api.md} §2.11). */
+    COMMUNITY_REVIEW_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Bạn chưa đánh giá địa điểm này.",
+            "You have not reviewed this place.");
 
     private final HttpStatus status;
     private final String messageVi;
