@@ -1,0 +1,135 @@
+{
+  "ngay": "2026-12-19",
+  "nguon": "nhánh backend/chore/places-dot-3-dataset-expansion (PR #75), hoàn tác ở d2c5ffd",
+  "cachLam": "thêm địa điểm Hà Nội mới của đợt 3; sourceRef manual:ha_noi-… đổi thành manual:ha-noi-…; nội dung giữ nguyên bản đợt 3; quán thiếu toạ độ lấy toạ độ từ node OSM cùng tên và địa chỉ",
+  "them": [
+    {
+      "sourceRef": "osm:way/1582902098",
+      "type": "attraction",
+      "name": "Bảo tàng Mỹ thuật Việt Nam"
+    },
+    {
+      "sourceRef": "osm:way/207178320",
+      "type": "attraction",
+      "name": "Đền Quán Thánh"
+    },
+    {
+      "sourceRef": "manual:ha-noi-pho-thin-13-lo-duc",
+      "type": "dining",
+      "name": "Phở Thìn – 13 Lò Đúc"
+    },
+    {
+      "sourceRef": "manual:ha-noi-bun-cha-ta",
+      "type": "dining",
+      "name": "Bún Chả Ta – 21 Nguyễn Hữu Huân"
+    },
+    {
+      "sourceRef": "manual:ha-noi-banh-mi-25",
+      "type": "dining",
+      "name": "Bánh Mì 25 – 25 Hàng Cá"
+    },
+    {
+      "sourceRef": "manual:ha-noi-banh-cuon-thanh-van",
+      "type": "dining",
+      "name": "Bánh cuốn Thanh Vân – 14 Hàng Gà"
+    },
+    {
+      "sourceRef": "manual:ha-noi-bun-cha-huong-lien",
+      "type": "dining",
+      "name": "Bún chả Hương Liên – 24 Lê Văn Hưu"
+    },
+    {
+      "sourceRef": "manual:ha-noi-1a-tang-bat-ho",
+      "type": "lodging",
+      "name": "Khách sạn 1A Tăng Bạt Hổ"
+    },
+    {
+      "sourceRef": "manual:ha-noi-la-palm-hotel",
+      "type": "lodging",
+      "name": "La Palm Hotel – 45 Hàng Bồ"
+    },
+    {
+      "sourceRef": "manual:ha-noi-vietnam-trade-union-hotel",
+      "type": "lodging",
+      "name": "Khách sạn Công đoàn Việt Nam – 14 Trần Bình Trọng"
+    }
+  ],
+  "doiMaVaToaDo": [
+    {
+      "sourceRefDot3": "manual:ha_noi-pho-thin-13-lo-duc",
+      "sourceRef": "manual:ha-noi-pho-thin-13-lo-duc"
+    },
+    {
+      "sourceRefDot3": "manual:ha_noi-bun-cha-ta",
+      "sourceRef": "manual:ha-noi-bun-cha-ta"
+    },
+    {
+      "sourceRef": "manual:ha-noi-banh-mi-25",
+      "coordinates": {
+        "lat": 21.0360802,
+        "lng": 105.8486929
+      },
+      "coordinatesSource": "https://www.openstreetmap.org/node/3514125539",
+      "osmLabel": "Bánh Mì 25, 25 Hàng Cá"
+    },
+    {
+      "sourceRefDot3": "manual:ha_noi-banh-mi-25",
+      "sourceRef": "manual:ha-noi-banh-mi-25"
+    },
+    {
+      "sourceRef": "manual:ha-noi-banh-cuon-thanh-van",
+      "coordinates": {
+        "lat": 21.0360528,
+        "lng": 105.8471707
+      },
+      "coordinatesSource": "https://www.openstreetmap.org/node/4504646891",
+      "osmLabel": "Bánh Cuốn Gia Truyền Thanh Vân, 14 Hàng Gà"
+    },
+    {
+      "sourceRefDot3": "manual:ha_noi-banh-cuon-thanh-van",
+      "sourceRef": "manual:ha-noi-banh-cuon-thanh-van"
+    },
+    {
+      "sourceRef": "manual:ha-noi-bun-cha-huong-lien",
+      "coordinates": {
+        "lat": 21.0180504,
+        "lng": 105.8538843
+      },
+      "coordinatesSource": "https://www.openstreetmap.org/node/4272727197",
+      "osmLabel": "Cửa Hàng Bún Chả Hương Liên, 24 Phố Lê Văn Hưu"
+    },
+    {
+      "sourceRefDot3": "manual:ha_noi-bun-cha-huong-lien",
+      "sourceRef": "manual:ha-noi-bun-cha-huong-lien"
+    },
+    {
+      "sourceRefDot3": "manual:ha_noi-1a-tang-bat-ho",
+      "sourceRef": "manual:ha-noi-1a-tang-bat-ho"
+    },
+    {
+      "sourceRefDot3": "manual:ha_noi-la-palm-hotel",
+      "sourceRef": "manual:ha-noi-la-palm-hotel"
+    },
+    {
+      "sourceRefDot3": "manual:ha_noi-vietnam-trade-union-hotel",
+      "sourceRef": "manual:ha-noi-vietnam-trade-union-hotel"
+    }
+  ],
+  "chuaThem": [
+    {
+      "sourceRefDot3": "manual:ha_noi-co-vietnamese-restaurant",
+      "name": "Cọ Vietnamese Restaurant – 21 Hàng Cân",
+      "lyDo": "chưa có toạ độ xác minh được"
+    },
+    {
+      "sourceRefDot3": "manual:ha_noi-tuyet-bun-cha-34",
+      "name": "Tuyết Bún Chả – 34 Hàng Than",
+      "lyDo": "chưa có toạ độ xác minh được"
+    },
+    {
+      "sourceRefDot3": "manual:ha_noi-pizza-4ps-trang-tien",
+      "name": "Pizza 4P’s – 43 Tràng Tiền",
+      "lyDo": "chưa có toạ độ xác minh được"
+    }
+  ]
+}
