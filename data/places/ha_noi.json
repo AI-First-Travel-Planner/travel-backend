@@ -96,6 +96,13 @@
           "name": "nhập tay",
           "url": "https://banqldtdthanoi.vn/lien-he/lien-he-danh-thang/"
         }
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://myhanoi.vn/vi/toanha48hangngan"
+        }
       }
     },
     {
@@ -128,6 +135,99 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://myhanoi.vn/vi/denbakieu"
+        }
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://myhanoi.vn/vi/denbakieu",
+          "updatedAt": "2026-12-13T08:57:15Z"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://myhanoi.vn/vi/denbakieu"
+        }
       }
     },
     {
@@ -329,6 +429,13 @@
           "url": "https://www.holidify.com/places/hanoi/thu-le-park-sightseeing-121970.html",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/cuoi-tuan-den-cong-vien-thu-le-tim-ve-ky-uc-tuoi-tho-2792"
+        }
       }
     },
     {
@@ -412,6 +519,13 @@
         "source": {
           "name": "OpenStreetMap",
           "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/destination/ho-chi-minh-mausoleum-complex-mausoleum-presidential-palace-stilt-house-one-pillar-pagoda/"
         }
       }
     },
@@ -522,6 +636,13 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://myhanoi.vn/vi/phuchutich"
+        }
       }
     },
     {
@@ -538,6 +659,13 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://myhanoi.vn/vi/nhahatlonhanoi"
+        }
       }
     },
     {
@@ -1289,6 +1417,91 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "price": {
+        "amountVnd": 52500,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietcetera.com/amp/vn/5-quan-ca-phe-ben-ho-tay"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietcetera.com/amp/vn/5-quan-ca-phe-ben-ho-tay"
+        }
       }
     },
     {
@@ -1305,6 +1518,13 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "price": {
+        "amountVnd": 42889,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://menu.ahacafe.vn/"
+        }
       }
     },
     {
@@ -1531,6 +1751,13 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "price": {
+        "amountVnd": 45667,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://order.highlandscoffee.com.vn/best-seller"
+        }
       }
     },
     {
@@ -1691,7 +1918,14 @@
         "Sashimi cá hồi",
         "Súp miso",
         "Cơm cá hồi ngâm tương"
-      ]
+      ],
+      "price": {
+        "amountVnd": 161857,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://sushila.vn/menu"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/1331658942",
@@ -2104,6 +2338,13 @@
           "name": "nhập tay",
           "url": "https://www.vietnamtourism.com/en/hoan-kiem-lake-in-hanoi-what-to-see-the-walking-street-and-the-best-time-to-go",
           "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://myhanoi.vn/vi/hoguom"
         }
       }
     },

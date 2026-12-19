@@ -167,6 +167,13 @@
           "url": "https://www.rehahnphotographer.com/precious-heritage-museum/",
           "updatedAt": "2026-12-10T00:00:00Z"
         }
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.rehahnphotographer.com/precious-heritage-museum/"
+        }
       }
     },
     {
@@ -396,6 +403,13 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.momo.vn/du-lich-di-lai/diem-den/hoi-an/cho-dem-hoi-an-89"
+        }
       }
     },
     {
@@ -587,6 +601,14 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://daivietourist.vn/bao-tang-nghe-y-truyen-thong-hoi-an/",
+          "updatedAt": "2026-12-13T08:57:15Z"
         }
       }
     },
@@ -846,6 +868,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dltm.vnptit3.vn/vi/chuaong"
+        }
       }
     },
     {
@@ -863,6 +892,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 35,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hoiannow.com/hoi-an-guide/discover-hoi-an/ancient-town/museums/"
+        }
       }
     },
     {
@@ -1219,6 +1255,91 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "price": {
+        "amountVnd": 35000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://danangfantasticity.com/tin-tuc/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "17:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://danangfantasticity.com/tin-tuc/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich"
+        }
       }
     },
     {
@@ -2106,7 +2227,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.nourisheatery.com/"
+      "providerUrl": "https://www.nourisheatery.com/",
+      "price": {
+        "amountVnd": 111667,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://nourisheatery.com/menu/"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/1245731730",
@@ -3630,7 +3758,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.ancienthouseresort.com/"
+      "providerUrl": "https://www.ancienthouseresort.com/",
+      "price": {
+        "amountVnd": 1100000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.traveloka.com/vi-vn/explore/destination/hoi-an-ancient-house-resort-spa/59104"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/13537125069",
@@ -3736,6 +3871,91 @@
           "url": "https://danangtours.com/an-bang-beach-hoi-an",
           "updatedAt": "2026-12-12T00:00:00Z"
         }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/sg/vi/plan-book/travel/travel-guide/da-nang-co-gi-choi"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/sg/vi/plan-book/travel/travel-guide/da-nang-co-gi-choi"
+        }
       }
     },
     {
@@ -3761,6 +3981,13 @@
           "name": "nhập tay",
           "url": "https://travelshelper.com/vietnam/hoi-an/ha-my-beach/",
           "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://localtrips.org/en/products/ha-my-beach-da-nang"
         }
       }
     }

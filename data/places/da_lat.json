@@ -30,6 +30,91 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/thacdatanla"
         }
+      },
+      "price": {
+        "amountVnd": 30000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/thacdatanla"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/thacdatanla"
+        }
       }
     },
     {
@@ -264,6 +349,21 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "price": {
+        "amountVnd": 20000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/xqsuquan"
+        }
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://pcit.edu.vn/tranh-theu-xq-da-lat",
+          "updatedAt": "2026-12-13T08:57:15Z"
+        }
       }
     },
     {
@@ -391,6 +491,13 @@
       },
       "visitDuration": {
         "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/baotangld"
+        }
+      },
+      "price": {
+        "amountVnd": 15000,
         "source": {
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/baotangld"
@@ -1020,6 +1127,13 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/dinh1dalat"
         }
+      },
+      "price": {
+        "amountVnd": 90000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://lamdongtours.com/ve/"
+        }
       }
     },
     {
@@ -1119,6 +1233,13 @@
       },
       "visitDuration": {
         "minutes": 180,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/thunglungtinhyeu"
+        }
+      },
+      "price": {
+        "amountVnd": 250000,
         "source": {
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/thunglungtinhyeu"
@@ -1269,6 +1390,20 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://lamdongtours.com/ve/"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/nhagadalat"
+        }
       }
     },
     {
@@ -1487,6 +1622,13 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/duonghamdieukhacdl"
         }
+      },
+      "price": {
+        "amountVnd": 90000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinwonders.com/vi/wonderpedia/news/duong-ham-dieu-khac/"
+        }
       }
     },
     {
@@ -1681,7 +1823,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://dlartgarden.com/"
+      "providerUrl": "https://dlartgarden.com/",
+      "price": {
+        "amountVnd": 339444,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dlartgarden.com/menus/dining/"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/7054523085",
@@ -1875,7 +2024,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://fb.highlandscoffee.com.vn/"
+      "providerUrl": "https://fb.highlandscoffee.com.vn/",
+      "price": {
+        "amountVnd": 45667,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://order.highlandscoffee.com.vn/best-seller"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/6253492986",
@@ -2547,6 +2703,13 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "price": {
+        "amountVnd": 125000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/en/brewandbreakfast"
         }
       }
     },
@@ -3220,6 +3383,13 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "price": {
+        "amountVnd": 115000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/carrotrestaurant"
+        }
       }
     },
     {
@@ -3755,7 +3925,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://holidaydalat.muongthanh.com/"
+      "providerUrl": "https://holidaydalat.muongthanh.com/",
+      "price": {
+        "amountVnd": 1728000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://booking.muongthanh.com/index.php?code=muong-thanh-holiday-da-lat&id=21&module=hotels&view=hotels"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/13452791401",
@@ -3847,6 +4024,91 @@
       },
       "visitDuration": {
         "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/vuonhoathanhpho"
+        }
+      },
+      "price": {
+        "amountVnd": 30000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dalat.vn/vi/vuonhoathanhpho"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
         "source": {
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/vuonhoathanhpho"
@@ -3952,6 +4214,13 @@
         "source": {
           "name": "nhập tay",
           "url": "https://dalat.vn/iv/nhathodomainedem"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://thedalat.com/gia-ve-tham-quan-da-lat/"
         }
       }
     },
@@ -4358,6 +4627,13 @@
           "url": "https://dalat.vn/vi/hoxuanhuong",
           "updatedAt": "2026-12-12T00:00:00Z"
         }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://thedalat.com/gia-ve-tham-quan-da-lat/"
+        }
       }
     },
     {
@@ -4383,6 +4659,13 @@
           "name": "nhập tay",
           "url": "https://visitlamdong.vn/vi/hotuyenlam",
           "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://lamdongtours.com/ve/"
         }
       }
     }

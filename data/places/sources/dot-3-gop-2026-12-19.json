@@ -1,0 +1,785 @@
+{
+  "ngay": "2026-12-19",
+  "nguon": "nhánh backend/chore/places-dot-3-dataset-expansion (PR #75, a8da10b), hoàn tác ở d2c5ffd",
+  "cach_gop": "chỉ điền price, visitDuration, openingHours cho địa điểm đã có (khớp sourceRef) mà trường đang trống; giữ tên, toạ độ, nhãn; không thêm địa điểm, không thêm tỉnh",
+  "kiem": "6/6 tệp đạt validate",
+  "so_gia_tri": 87,
+  "gia_tri": [
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/445345255",
+      "name": "Nhà 48 phố Hàng Ngang",
+      "field": "visitDuration",
+      "value": "120 phút",
+      "url": "https://myhanoi.vn/vi/toanha48hangngan"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:relation/16640104",
+      "name": "Đền Bà Kiệu",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://myhanoi.vn/vi/denbakieu"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:relation/16640104",
+      "name": "Đền Bà Kiệu",
+      "field": "visitDuration",
+      "value": "120 phút",
+      "url": "https://myhanoi.vn/vi/denbakieu"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:relation/16640104",
+      "name": "Đền Bà Kiệu",
+      "field": "openingHours",
+      "value": "08:00-18:00",
+      "url": "https://myhanoi.vn/vi/denbakieu"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/28945667",
+      "name": "Công viên Thủ Lệ",
+      "field": "price",
+      "value": "50.000 VND",
+      "url": "https://mia.vn/cam-nang-du-lich/cuoi-tuan-den-cong-vien-thu-le-tim-ve-ky-uc-tuoi-tho-2792"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/37625751",
+      "name": "Lăng Chủ tịch Hồ Chí Minh",
+      "field": "visitDuration",
+      "value": "90 phút",
+      "url": "https://govietnam.travel/destination/ho-chi-minh-mausoleum-complex-mausoleum-presidential-palace-stilt-house-one-pillar-pagoda/"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/37629570",
+      "name": "Phủ Chủ tịch",
+      "field": "visitDuration",
+      "value": "120 phút",
+      "url": "https://myhanoi.vn/vi/phuchutich"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/37933050",
+      "name": "Nhà hát Lớn Hà Nội",
+      "field": "visitDuration",
+      "value": "120 phút",
+      "url": "https://myhanoi.vn/vi/nhahatlonhanoi"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/8939472327",
+      "name": "TAYTA Coffee",
+      "field": "price",
+      "value": "52.500 VND",
+      "url": "https://vietcetera.com/amp/vn/5-quan-ca-phe-ben-ho-tay"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/8939472327",
+      "name": "TAYTA Coffee",
+      "field": "openingHours",
+      "value": "06:00-23:00",
+      "url": "https://vietcetera.com/amp/vn/5-quan-ca-phe-ben-ho-tay"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11521920518",
+      "name": "AHA Cafe",
+      "field": "price",
+      "value": "42.889 VND",
+      "url": "https://menu.ahacafe.vn/"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/13884420696",
+      "name": "Highlands Coffee",
+      "field": "price",
+      "value": "45.667 VND",
+      "url": "https://order.highlandscoffee.com.vn/best-seller"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11591740420",
+      "name": "Sushila",
+      "field": "price",
+      "value": "161.857 VND",
+      "url": "https://sushila.vn/menu"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:relation/198437",
+      "name": "Hồ Hoàn Kiếm (Hồ Gươm)",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://myhanoi.vn/vi/hoguom"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1474583779",
+      "name": "Nhà Trưng bày Hoàng Sa",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://danangfantasticity.com/en/kham-pha/nha-trung-bay-hoang-sa"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1474583779",
+      "name": "Nhà Trưng bày Hoàng Sa",
+      "field": "openingHours",
+      "value": "08:00-11:30,13:30-17:00",
+      "url": "https://danangfantasticity.com/en/kham-pha/nha-trung-bay-hoang-sa"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5817580453",
+      "name": "Art in Paradise Da Nang 3D Museum",
+      "field": "price",
+      "value": "140.000 VND",
+      "url": "https://www.vietnamairlines.com/vn/vi/plan-book/travel/travel-guide/bao-tang-3d-art-in-paradise"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7276380289",
+      "name": "Cầu Sông Hàn",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://thanhphodanang.com/da-nang-mien-phi-di-dau/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12433230010",
+      "name": "Luk Lak",
+      "field": "price",
+      "value": "300.000 VND",
+      "url": "https://autoreserve.com/en/restaurants/vaks8714r6qTgjb3a2zj"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14104855301",
+      "name": "Highlands Coffee",
+      "field": "price",
+      "value": "45.667 VND",
+      "url": "https://order.highlandscoffee.com.vn/best-seller"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12357498701",
+      "name": "Danasol - Eatery Cafe Workspace",
+      "field": "price",
+      "value": "150.000 VND",
+      "url": "https://restaurantguru.com/Je-maime-cafe-and-eatery-Da-Nang"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1331399604",
+      "name": "Khách sạn G8 Luxury",
+      "field": "price",
+      "value": "286.596 VND",
+      "url": "https://www.expedia.com.vn/Da-Nang-Khach-San-GIC-LAND-LUXURY-HOTEL-AND-SPA.h39032150.Thong-tin-khach-san?equalTargetTab=tab-4"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/2985700733",
+      "name": "Sanouva Danang Hotel",
+      "field": "price",
+      "value": "2.908.499 VND",
+      "url": "https://viethotels.com/st_hotel/sanouva-da-nang-hotel-daily-afternoon-tea-inclusive-1077611/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/2987525036",
+      "name": "Avora Hotel",
+      "field": "price",
+      "value": "879.629 VND",
+      "url": "https://www.expedia.com.vn/Da-Nang-Khach-San-Avora-Hotel.h17804096.Thong-tin-khach-san?rfrr=HOT.HIS.question.link.click"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/2987527833",
+      "name": "Brilliant Hotel",
+      "field": "price",
+      "value": "1.305.228 VND",
+      "url": "https://triphunter.vn/places/da-nang/items/brilliant-hotel"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:relation/19000664",
+      "name": "Bãi biển Mỹ Khê",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://heritagevietnamairlines.com/dia-diem-du-lich-noi-tieng-da-nang-phan-1/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1204900824",
+      "name": "Bãi biển Non Nước",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://www.vietnamairlines.com/ca/vi/plan-book/travel/travel-guide/dia-diem-check-in-da-nang"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1204900824",
+      "name": "Bãi biển Non Nước",
+      "field": "openingHours",
+      "value": "00:00-23:59",
+      "url": "https://www.vietnamairlines.com/ca/vi/plan-book/travel/travel-guide/dia-diem-check-in-da-nang"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/12344125229",
+      "name": "Di San Vô Giá",
+      "field": "visitDuration",
+      "value": "60 phút",
+      "url": "https://www.rehahnphotographer.com/precious-heritage-museum/"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6099308589",
+      "name": "Chợ đêm Nguyễn Hoàng",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://www.momo.vn/du-lich-di-lai/diem-den/hoi-an/cho-dem-hoi-an-89"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/7127464285",
+      "name": "Bảo tàng Nghề y truyền thống Hội An",
+      "field": "visitDuration",
+      "value": "30 phút",
+      "url": "https://daivietourist.vn/bao-tang-nghe-y-truyen-thong-hoi-an/"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/631064893",
+      "name": "Quan Công Miếu",
+      "field": "visitDuration",
+      "value": "30 phút",
+      "url": "https://dltm.vnptit3.vn/vi/chuaong"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/2076856032",
+      "name": "Bảo tàng Gốm sứ Mậu dịch",
+      "field": "visitDuration",
+      "value": "35 phút",
+      "url": "https://hoiannow.com/hoi-an-guide/discover-hoi-an/ancient-town/museums/"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4171971589",
+      "name": "Làng gốm Thanh Hà",
+      "field": "price",
+      "value": "35.000 VND",
+      "url": "https://danangfantasticity.com/tin-tuc/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4171971589",
+      "name": "Làng gốm Thanh Hà",
+      "field": "openingHours",
+      "value": "08:00-17:30",
+      "url": "https://danangfantasticity.com/tin-tuc/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6251697585",
+      "name": "NOURISH eatery",
+      "field": "price",
+      "value": "111.667 VND",
+      "url": "https://nourisheatery.com/menu/"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5447310430",
+      "name": "Hoi An Ancient House Resort & Spa",
+      "field": "price",
+      "value": "1.100.000 VND",
+      "url": "https://www.traveloka.com/vi-vn/explore/destination/hoi-an-ancient-house-resort-spa/59104"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-bai-bien-an-bang",
+      "name": "Bãi biển An Bàng",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://www.vietnamairlines.com/sg/vi/plan-book/travel/travel-guide/da-nang-co-gi-choi"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-bai-bien-an-bang",
+      "name": "Bãi biển An Bàng",
+      "field": "openingHours",
+      "value": "00:00-23:59",
+      "url": "https://www.vietnamairlines.com/sg/vi/plan-book/travel/travel-guide/da-nang-co-gi-choi"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-bai-bien-ha-my",
+      "name": "Bãi biển Hà My",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://localtrips.org/en/products/ha-my-beach-da-nang"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1164597191",
+      "name": "Thác Datanla",
+      "field": "price",
+      "value": "30.000 VND",
+      "url": "https://dalat.vn/vi/thacdatanla"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1164597191",
+      "name": "Thác Datanla",
+      "field": "openingHours",
+      "value": "07:00-17:00",
+      "url": "https://dalat.vn/vi/thacdatanla"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4135863789",
+      "name": "XQ Sử Quán Đà Lạt",
+      "field": "price",
+      "value": "20.000 VND",
+      "url": "https://dalat.vn/vi/xqsuquan"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4135863789",
+      "name": "XQ Sử Quán Đà Lạt",
+      "field": "visitDuration",
+      "value": "60 phút",
+      "url": "https://pcit.edu.vn/tranh-theu-xq-da-lat"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1152350875",
+      "name": "Bảo tàng Lâm Đồng",
+      "field": "price",
+      "value": "15.000 VND",
+      "url": "https://dalat.vn/vi/baotangld"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1152345096",
+      "name": "Dinh I Bảo Đại",
+      "field": "price",
+      "value": "90.000 VND",
+      "url": "https://lamdongtours.com/ve/"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/473771564",
+      "name": "Khu du lịch Thung Lũng Tình Yêu",
+      "field": "price",
+      "value": "250.000 VND",
+      "url": "https://dalat.vn/vi/thunglungtinhyeu"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/5661470624",
+      "name": "Ga Đà Lạt",
+      "field": "price",
+      "value": "50.000 VND",
+      "url": "https://lamdongtours.com/ve/"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/5661470624",
+      "name": "Ga Đà Lạt",
+      "field": "visitDuration",
+      "value": "90 phút",
+      "url": "https://dalat.vn/vi/nhagadalat"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4368051989",
+      "name": "Đường hầm điêu khắc",
+      "field": "price",
+      "value": "90.000 VND",
+      "url": "https://vinwonders.com/vi/wonderpedia/news/duong-ham-dieu-khac/"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13420491001",
+      "name": "D'Lart Garden Drinking & Dining",
+      "field": "price",
+      "value": "339.444 VND",
+      "url": "https://dlartgarden.com/menus/dining/"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/1304439984",
+      "name": "Highlands Coffee",
+      "field": "price",
+      "value": "45.667 VND",
+      "url": "https://order.highlandscoffee.com.vn/best-seller"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/5470270058",
+      "name": "Brew and Breakfast",
+      "field": "price",
+      "value": "125.000 VND",
+      "url": "https://dalat.vn/en/brewandbreakfast"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/14124211072",
+      "name": "Carrot",
+      "field": "price",
+      "value": "115.000 VND",
+      "url": "https://dalat.vn/vi/carrotrestaurant"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1152347479",
+      "name": "Khách sạn Mường Thanh Holiday Đà Lạt",
+      "field": "price",
+      "value": "1.728.000 VND",
+      "url": "https://booking.muongthanh.com/index.php?code=muong-thanh-holiday-da-lat&id=21&module=hotels&view=hotels"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/473547263",
+      "name": "Vườn hoa Thành phố Đà Lạt",
+      "field": "price",
+      "value": "30.000 VND",
+      "url": "https://dalat.vn/vi/vuonhoathanhpho"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/473547263",
+      "name": "Vườn hoa Thành phố Đà Lạt",
+      "field": "openingHours",
+      "value": "07:00-18:00",
+      "url": "https://dalat.vn/vi/vuonhoathanhpho"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/361692265",
+      "name": "Nhà thờ Domaine de Marie",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://thedalat.com/gia-ve-tham-quan-da-lat/"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:relation/2390139",
+      "name": "Hồ Xuân Hương",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://thedalat.com/gia-ve-tham-quan-da-lat/"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/125165263",
+      "name": "Hồ Tuyền Lâm",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://lamdongtours.com/ve/"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/39514795",
+      "name": "Chợ Bến Thành",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://hello.hochiminhcity.gov.vn/vi/discover/cho-ben-thanh"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/39514793",
+      "name": "Bưu điện Trung tâm Sài Gòn",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://hello.hochiminhcity.gov.vn/vi/discover/buu-dien-thanh-pho"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13336584701",
+      "name": "Bảo tàng Nghệ thuật Quang San",
+      "field": "visitDuration",
+      "value": "120 phút",
+      "url": "https://enter.vn/vi/discover/bao-tang-nghe-thuat-quang-san"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/801710792",
+      "name": "Nhà hát Thành phố",
+      "field": "visitDuration",
+      "value": "90 phút",
+      "url": "https://enter.vn/vi/discover/nha-hat-lon-thanh-pho"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/377308558",
+      "name": "Công viên Nước Đầm Sen",
+      "field": "visitDuration",
+      "value": "240 phút",
+      "url": "https://enter.vn/vi/discover/cong-vien-nuoc-dam-sen"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/669863010",
+      "name": "Hội quán Phước An",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://enter.vn/vi/discover/hoi-quan-phuoc-an"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/669863010",
+      "name": "Hội quán Phước An",
+      "field": "visitDuration",
+      "value": "45 phút",
+      "url": "https://enter.vn/vi/discover/hoi-quan-phuoc-an"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/165887838",
+      "name": "Bảo tàng Chiến dịch Hồ Chí Minh",
+      "field": "visitDuration",
+      "value": "60 phút",
+      "url": "https://enter.vn/vi/discover/bao-tang-chien-dich-ho-chi-minh"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/165887838",
+      "name": "Bảo tàng Chiến dịch Hồ Chí Minh",
+      "field": "openingHours",
+      "value": "T1:07:30-11:00,13:30-16:30 | T2:07:30-11:00,13:30-16:30 | T3:07:30-11:00,13:30-16:30 | T4:07:30-11:00,13:30-16:30 | T5:07:30-11:00,13:30-16:30 | T6:đóng | T7:đóng",
+      "url": "https://enter.vn/vi/discover/bao-tang-chien-dich-ho-chi-minh"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11915761969",
+      "name": "Bánh Mì Xanh – Trần Hưng Đạo",
+      "field": "price",
+      "value": "54.200 VND",
+      "url": "https://banhmixanh.com/our-menu/"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13255356828",
+      "name": "iVegan Supershop",
+      "field": "price",
+      "value": "183.600 VND",
+      "url": "https://ivegansupershop.com/menu/tp-hcm/"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/801950748",
+      "name": "Highlands Bưu Điện Thành Phố",
+      "field": "price",
+      "value": "45.667 VND",
+      "url": "https://order.highlandscoffee.com.vn/best-seller"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/802105003",
+      "name": "Cochin Sang Hotel",
+      "field": "price",
+      "value": "3.827.160 VND",
+      "url": "https://www.expedia.com.vn/Ho-Chi-Minh-City-Khach-San-COCHIN-SANG-HOTEL.h78123803.Thong-tin-khach-san"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/32735038",
+      "name": "Thảo Cầm Viên Sài Gòn",
+      "field": "price",
+      "value": "60.000 VND",
+      "url": "https://hello.hochiminhcity.gov.vn/vi/discover/thao-cam-vien-sai-gon"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11775511388",
+      "name": "Phố đi bộ Nguyễn Huệ",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://hello.hochiminhcity.gov.vn/vi/discover/pho-di-bo-nguyen-hue"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/472074784",
+      "name": "Công viên Bến Bạch Đằng",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/791795169",
+      "name": "Nhà thờ Vũng Tàu",
+      "field": "visitDuration",
+      "value": "45 phút",
+      "url": "https://enter.vn/vi/discover/nha-tho-vung-tau"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/1276258153",
+      "name": "Thích Ca Phật Đài",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://enter.vn/vi/discover/thich-ca-phat-dai"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/1276258153",
+      "name": "Thích Ca Phật Đài",
+      "field": "visitDuration",
+      "value": "90 phút",
+      "url": "https://enter.vn/vi/discover/thich-ca-phat-dai"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7409782792",
+      "name": "Đường Sách Vũng Tàu",
+      "field": "visitDuration",
+      "value": "90 phút",
+      "url": "https://dulichvungtau.net/duong-sach-vung-tau/"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4892992723",
+      "name": "Bún Bò Huế Hương Giang",
+      "field": "price",
+      "value": "37.500 VND",
+      "url": "https://anchoivungtau.vn/20-quan-bun-bo-vung-tau-ai-cung-nen-biet/"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4455286890",
+      "name": "Highlands Coffee",
+      "field": "price",
+      "value": "45.667 VND",
+      "url": "https://order.highlandscoffee.com.vn/best-seller"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4247661690",
+      "name": "Highlands Coffee",
+      "field": "price",
+      "value": "45.667 VND",
+      "url": "https://order.highlandscoffee.com.vn/best-seller"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/585596034",
+      "name": "The Coffee House",
+      "field": "price",
+      "value": "40.500 VND",
+      "url": "https://info.thecoffeehouse.com/collections/ca-phe-viet-nam"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/612283146",
+      "name": "Green hotel",
+      "field": "price",
+      "value": "700.000 VND",
+      "url": "https://dulichyenviet.com/san-pham/gia-phong-khach-san-green-vung-tau-3-sao/"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/1082236685",
+      "name": "Annata Beach Hotel",
+      "field": "price",
+      "value": "850.000 VND",
+      "url": "https://annatabeachhotel.vn/en/hang-phong/phong/superior/"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/895756059",
+      "name": "Bãi Dâu",
+      "field": "price",
+      "value": "0 VND",
+      "url": "https://enter.vn/vi/discover/bai-dau-vung-tau"
+    }
+  ],
+  "chua_gop": [
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/1582902098",
+      "name": "Bảo tàng Mỹ thuật Việt Nam",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/207178320",
+      "name": "Đền Quán Thánh",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-pho-thin-13-lo-duc",
+      "name": "Phở Thìn – 13 Lò Đúc",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-bun-cha-ta",
+      "name": "Bún Chả Ta – 21 Nguyễn Hữu Huân",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-co-vietnamese-restaurant",
+      "name": "Cọ Vietnamese Restaurant – 21 Hàng Cân",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-banh-mi-25",
+      "name": "Bánh Mì 25 – 25 Hàng Cá",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-tuyet-bun-cha-34",
+      "name": "Tuyết Bún Chả – 34 Hàng Than",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-banh-cuon-thanh-van",
+      "name": "Bánh cuốn Thanh Vân – 14 Hàng Gà",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-pizza-4ps-trang-tien",
+      "name": "Pizza 4P’s – 43 Tràng Tiền",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-bun-cha-huong-lien",
+      "name": "Bún chả Hương Liên – 24 Lê Văn Hưu",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-1a-tang-bat-ho",
+      "name": "Khách sạn 1A Tăng Bạt Hổ",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-la-palm-hotel",
+      "name": "La Palm Hotel – 45 Hàng Bồ",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha_noi-vietnam-trade-union-hotel",
+      "name": "Khách sạn Công đoàn Việt Nam – 14 Trần Bình Trọng",
+      "ly_do": "địa điểm mới, chưa có trong repo"
+    }
+  ]
+}

@@ -614,6 +614,13 @@
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/cho-ben-thanh"
         }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/cho-ben-thanh"
+        }
       }
     },
     {
@@ -717,6 +724,13 @@
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/buu-dien-thanh-pho"
         }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/buu-dien-thanh-pho"
+        }
       }
     },
     {
@@ -816,6 +830,14 @@
           "name": "nhập tay",
           "url": "https://quangsan.museum/tham-quan-bao-tang/",
           "updatedAt": "2026-12-10T00:00:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/bao-tang-nghe-thuat-quang-san",
+          "updatedAt": "2026-12-13T08:57:15Z"
         }
       }
     },
@@ -952,7 +974,15 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://saigonconcert.com/"
+      "providerUrl": "https://saigonconcert.com/",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/nha-hat-lon-thanh-pho",
+          "updatedAt": "2026-12-13T08:57:15Z"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/377308558",
@@ -1051,6 +1081,14 @@
           "name": "nhập tay",
           "url": "https://damsenwaterpark.com.vn/gia-ve-khach-le-dam-sen-nuoc-2026/",
           "updatedAt": "2026-12-10T00:00:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 240,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/cong-vien-nuoc-dam-sen",
+          "updatedAt": "2026-12-13T08:57:15Z"
         }
       }
     },
@@ -1358,6 +1396,22 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/hoi-quan-phuoc-an",
+          "updatedAt": "2026-12-13T08:57:15Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/hoi-quan-phuoc-an",
+          "updatedAt": "2026-12-13T08:57:15Z"
+        }
       }
     },
     {
@@ -1660,6 +1714,103 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/bao-tang-chien-dich-ho-chi-minh",
+          "updatedAt": "2026-12-13T08:57:15Z"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "11:00"
+              },
+              {
+                "open": "13:30",
+                "close": "16:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": true,
+            "periods": []
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/bao-tang-chien-dich-ho-chi-minh",
+          "updatedAt": "2026-12-13T08:57:15Z"
+        }
       }
     },
     {
@@ -2560,7 +2711,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://bangmixanh.com"
+      "providerUrl": "https://bangmixanh.com",
+      "price": {
+        "amountVnd": 54200,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://banhmixanh.com/our-menu/"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/12759088201",
@@ -2948,7 +3106,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://ivegansupershop.com/"
+      "providerUrl": "https://ivegansupershop.com/",
+      "price": {
+        "amountVnd": 183600,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ivegansupershop.com/menu/tp-hcm/"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/4151538489",
@@ -3433,7 +3598,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.highlandscoffee.com.vn/"
+      "providerUrl": "https://www.highlandscoffee.com.vn/",
+      "price": {
+        "amountVnd": 45667,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://order.highlandscoffee.com.vn/best-seller"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/13319722322",
@@ -4263,7 +4435,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://cochinsaigonhotels.com/"
+      "providerUrl": "https://cochinsaigonhotels.com/",
+      "price": {
+        "amountVnd": 3827160,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.expedia.com.vn/Ho-Chi-Minh-City-Khach-San-COCHIN-SANG-HOTEL.h78123803.Thong-tin-khach-san"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/4530261654",
@@ -4631,6 +4810,14 @@
           "name": "nhập tay",
           "url": "https://ticket.saigonzoo.net/"
         }
+      },
+      "price": {
+        "amountVnd": 60000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/thao-cam-vien-sai-gon",
+          "updatedAt": "2026-12-13T00:00:00Z"
+        }
       }
     },
     {
@@ -4651,6 +4838,13 @@
       },
       "visitDuration": {
         "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/pho-di-bo-nguyen-hue"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
         "source": {
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/pho-di-bo-nguyen-hue"
@@ -4785,6 +4979,13 @@
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang",
           "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang"
         }
       }
     }
