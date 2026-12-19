@@ -316,6 +316,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/nha-tho-vung-tau"
+        }
       }
     },
     {
@@ -556,6 +563,20 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/thich-ca-phat-dai"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/thich-ca-phat-dai"
+        }
       }
     },
     {
@@ -683,6 +704,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichvungtau.net/duong-sach-vung-tau/"
+        }
       }
     },
     {
@@ -1766,6 +1794,13 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "price": {
+        "amountVnd": 37500,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://anchoivungtau.vn/20-quan-bun-bo-vung-tau-ai-cung-nen-biet/"
+        }
       }
     },
     {
@@ -1861,6 +1896,13 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "price": {
+        "amountVnd": 45667,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
       }
     },
@@ -2337,6 +2379,13 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "price": {
+        "amountVnd": 45667,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://order.highlandscoffee.com.vn/best-seller"
+        }
       }
     },
     {
@@ -2427,6 +2476,13 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "price": {
+        "amountVnd": 40500,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://info.thecoffeehouse.com/collections/ca-phe-viet-nam"
         }
       }
     },
@@ -3076,7 +3132,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.booking.com/hotel/vn/green.html"
+      "providerUrl": "https://www.booking.com/hotel/vn/green.html",
+      "price": {
+        "amountVnd": 700000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dulichyenviet.com/san-pham/gia-phong-khach-san-green-vung-tau-3-sao/"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/796932653",
@@ -3168,6 +3231,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "price": {
+        "amountVnd": 850000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://annatabeachhotel.vn/en/hang-phong/phong/superior/"
+        }
       }
     },
     {
@@ -3556,6 +3626,14 @@
           "name": "nhập tay",
           "url": "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-vung-tau.aspx",
           "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://enter.vn/vi/discover/bai-dau-vung-tau",
+          "updatedAt": "2026-12-13T00:00:00Z"
         }
       }
     }

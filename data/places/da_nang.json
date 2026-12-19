@@ -646,6 +646,121 @@
           "name": "nhập tay",
           "url": "https://visitdanang.org/best-museums-in-da-nang/"
         }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://danangfantasticity.com/en/kham-pha/nha-trung-bay-hoang-sa",
+          "updatedAt": "2026-12-13T08:57:15Z"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:30",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://danangfantasticity.com/en/kham-pha/nha-trung-bay-hoang-sa",
+          "updatedAt": "2026-12-13T08:57:15Z"
+        }
       }
     },
     {
@@ -798,6 +913,13 @@
         "source": {
           "name": "nhập tay",
           "url": "https://danangfantasticity.com/art-paradise-danang-nghe-thuat-danh-lua-thi-giac"
+        }
+      },
+      "price": {
+        "amountVnd": 140000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/vn/vi/plan-book/travel/travel-guide/bao-tang-3d-art-in-paradise"
         }
       }
     },
@@ -1020,6 +1142,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://thanhphodanang.com/da-nang-mien-phi-di-dau/"
+        }
       }
     },
     {
@@ -1284,7 +1413,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://luklak.vn/"
+      "providerUrl": "https://luklak.vn/",
+      "price": {
+        "amountVnd": 300000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://autoreserve.com/en/restaurants/vaks8714r6qTgjb3a2zj"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/12032859170",
@@ -1777,7 +1913,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.highlandscoffee.com.vn/"
+      "providerUrl": "https://www.highlandscoffee.com.vn/",
+      "price": {
+        "amountVnd": 45667,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://order.highlandscoffee.com.vn/best-seller"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/11276780187",
@@ -2358,7 +2501,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://danasol-dn.com/"
+      "providerUrl": "https://danasol-dn.com/",
+      "price": {
+        "amountVnd": 150000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://restaurantguru.com/Je-maime-cafe-and-eatery-Da-Nang"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/10768346405",
@@ -3157,7 +3307,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://g8luxury.com/"
+      "providerUrl": "https://g8luxury.com/",
+      "price": {
+        "amountVnd": 286596,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.expedia.com.vn/Da-Nang-Khach-San-GIC-LAND-LUXURY-HOTEL-AND-SPA.h39032150.Thong-tin-khach-san?equalTargetTab=tab-4"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/2985700733",
@@ -3173,7 +3330,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.sanouvadanang.com"
+      "providerUrl": "https://www.sanouvadanang.com",
+      "price": {
+        "amountVnd": 2908499,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://viethotels.com/st_hotel/sanouva-da-nang-hotel-daily-afternoon-tea-inclusive-1077611/"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/316236720",
@@ -3237,7 +3401,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://avorahotel.vn"
+      "providerUrl": "https://avorahotel.vn",
+      "price": {
+        "amountVnd": 879629,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.expedia.com.vn/Da-Nang-Khach-San-Avora-Hotel.h17804096.Thong-tin-khach-san?rfrr=HOT.HIS.question.link.click"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/2987527833",
@@ -3253,7 +3424,14 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://brillianthotel.vn"
+      "providerUrl": "https://brillianthotel.vn",
+      "price": {
+        "amountVnd": 1305228,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://triphunter.vn/places/da-nang/items/brilliant-hotel"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/404714309",
@@ -3735,6 +3913,13 @@
           "url": "https://welcome.vn/destinations/central-vietnam/da-nang/my-khe-beach?lang=en_us",
           "updatedAt": "2026-12-12T00:00:00Z"
         }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://heritagevietnamairlines.com/dia-diem-du-lich-noi-tieng-da-nang-phan-1/"
+        }
       }
     },
     {
@@ -3760,6 +3945,91 @@
           "name": "nhập tay",
           "url": "https://vnguide.vn/entertainment/non-nuoc-beach-2014928",
           "updatedAt": "2026-12-12T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 0,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/ca/vi/plan-book/travel/travel-guide/dia-diem-check-in-da-nang"
+        }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/ca/vi/plan-book/travel/travel-guide/dia-diem-check-in-da-nang"
         }
       }
     }
