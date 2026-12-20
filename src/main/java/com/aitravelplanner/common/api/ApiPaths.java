@@ -92,6 +92,16 @@ public final class ApiPaths {
     public static final String NOTIFICATION_SETTINGS = NOTIFICATION + "/settings";
     public static final String NOTIFICATION_DEVICE = NOTIFICATION + "/devices/{deviceId}";
 
+    // media-api.md v0.1.1 (CR-008, TASK-070)
+    public static final String MEDIA = APP_V1 + "/media";
+    public static final String MEDIA_UPLOADS = MEDIA + "/uploads";
+    public static final String MEDIA_UPLOAD_COMPLETE = MEDIA_UPLOADS + "/{mediaId}/complete";
+    public static final String MEDIA_BY_ID = MEDIA + "/{mediaId}";
+    /** Kho ảnh giả ({@code media-api.md} §5): chỉ có khi {@code INTEGRATION_MEDIA=mock}, ngoài surface {@code app}. */
+    public static final String MOCK_MEDIA = "/mock/media";
+    public static final String MOCK_MEDIA_UPLOAD = MOCK_MEDIA + "/upload";
+    public static final String MOCK_MEDIA_FILE = MOCK_MEDIA + "/files/{token}";
+
     private ApiPaths() {
     }
 }

@@ -20,6 +20,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,11 +45,13 @@ public class AccountDeletionService {
     private final TransactionTemplate tx;
     private final Clock clock;
     private final SignInAttempts attempts;
+    private final List<AccountDeletionParticipant> participants;
 
     public AccountDeletionService(AccountRepository accounts, AccountSessionStore store, IdempotencyService idempotency,
                                   IdentityProvider identityProvider, TransactionTemplate tx, Clock clock,
-                                  SignInAttempts attempts) {
+                                  SignInAttempts attempts, List<AccountDeletionParticipant> participants) {
         this.attempts = attempts;
+        this.participants = List.copyOf(participants);
         this.accounts = accounts;
         this.store = store;
         this.idempotency = idempotency;
@@ -78,6 +81,8 @@ public class AccountDeletionService {
                 // Bộ đếm sai mật khẩu của số xoá cùng tài khoản (account-api v1.0 §2.9, TASK-044 FR-T044-11)
                 attempts.reset(account.get().getPhoneNumber());
             }
+            // Module khác chép việc cần làm sau (vd xoá ảnh ở kho — TASK-070) trước khi FK cascade xoá dữ liệu của họ
+            participants.forEach(p -> p.beforeAccountRowDeleted(account.get().getId()));
             accounts.deleteNow(account.get().getId());
             log.info("account data deleted deletionLogId={} idempotencyKeys={}", logId, keys);
             return Optional.of(new AccountSessionStore.Deletion(logId, now, null));

@@ -23,6 +23,7 @@
 | Email | **Firebase Authentication** gửi thư xác minh, đặt lại mật khẩu (`accounts:sendOobCode`, ADR-E06 sửa 09/12/2026, TASK-034) | REST bằng `RestClient` của Spring, không thêm thư viện; khoá `FIREBASE_WEB_API_KEY` | ✅ | E06 |
 | Đăng nhập Google | **Firebase Authentication** | `com.google.firebase:firebase-admin:9.2.0`; local dùng Firebase Auth Emulator | — | E06 |
 | Đẩy thông báo | **Firebase Cloud Messaging** (ADR-E12 `Proposed`, TASK-069) | `FirebaseMessaging.sendEach` của `firebase-admin` 9.2.0 có sẵn, không thêm thư viện; `INTEGRATION_PUSH=mock\|fcm`, mặc định `mock` tới khi ADR-E12 `Accepted` | ✅ | E12 |
+| Kho ảnh | **Cloudinary** (gói Free cho staging; ADR-E11 `Proposed`, TASK-070); kiểm nội dung: add-on có phí, demo dùng bản giả | REST bằng `RestClient` của Spring, tự ký SHA-256, không thêm thư viện; `INTEGRATION_MEDIA=mock\|cloudinary`, `INTEGRATION_MEDIA_MODERATION=mock\|cloudinary`, khoá `CLOUDINARY_URL`, thư mục `MEDIA_FOLDER`; prod không chạy bản giả | ✅ | E11 |
 
 ## Test
 - Unit + integration: **JUnit 5 + Spring Boot Test + Testcontainers (PostgreSQL/PostGIS)**; ArchUnit và JaCoCo thêm khi có TASK cần · coverage dòng tối thiểu: **≥70% toàn hệ · ≥85% cho bộ kiểm ràng buộc, bộ xếp giờ, tính chi phí** (DECISIONS 25/10), đo ở CI

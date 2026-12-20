@@ -339,7 +339,32 @@ public enum ErrorCode {
             "This notification is no longer available."),
     NOTIFICATION_DEVICE_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Máy này chưa đăng ký nhận thông báo.",
-            "This device isn't registered for notifications.");
+            "This device isn't registered for notifications."),
+    // --- media-api.md v0.1.1 §4 (TASK-070) ---
+    MEDIA_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy ảnh này. Hãy chọn lại ảnh.",
+            "Photo not found."),
+    MEDIA_TOO_LARGE(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Ảnh quá 10 MB. Hãy chọn ảnh nhỏ hơn.",
+            "The photo is over 10 MB."),
+    MEDIA_TYPE_UNSUPPORTED(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Định dạng ảnh này chưa được hỗ trợ.",
+            "This photo format isn't supported."),
+    MEDIA_UPLOAD_MISSING(HttpStatus.CONFLICT,
+            "Chưa nhận được ảnh. Hãy tải lại.",
+            "We haven't received the photo yet."),
+    MEDIA_IN_USE(HttpStatus.CONFLICT,
+            "Ảnh đang được dùng, không thể xoá ở đây.",
+            "This photo is in use."),
+    MEDIA_NOT_READY(HttpStatus.CONFLICT,
+            "Ảnh chưa xử lý xong. Hãy đợi một chút rồi thử lại.",
+            "The photo isn't ready yet."),
+    MEDIA_KIND_MISMATCH(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Ảnh này không dùng được ở đây. Hãy chọn lại ảnh.",
+            "This photo can't be used here."),
+    MEDIA_REJECTED(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Ảnh này không phù hợp quy tắc cộng đồng.",
+            "This photo doesn't meet our community guidelines.");
 
     private final HttpStatus status;
     private final String messageVi;

@@ -53,7 +53,7 @@ public class IdempotentExecution {
                 throw new ApiException(ErrorCode.COMMON_IDEMPOTENCY_IN_PROGRESS);
             }
             T value = action.get();
-            service.completeInTransaction(recordId, ownerToken, status.value(), serialize(value));
+            service.completeInTransaction(recordId, ownerToken, status.value(), forStorage(attrs, serialize(value)));
             faults.beforeCommit();
             return value;
         });
@@ -81,12 +81,17 @@ public class IdempotentExecution {
             }
             ResponseEntity<T> value = action.get();
             service.completeInTransaction(recordId, ownerToken, value.getStatusCode().value(),
-                    serialize(value.getBody()));
+                    forStorage(attrs, serialize(value.getBody())));
             faults.beforeCommit();
             return value;
         });
         faults.afterCommit();
         return result;
+    }
+
+    private static String forStorage(RequestAttributes attrs, String body) {
+        Object codec = attrs.getAttribute(IdempotencyInterceptor.CODEC_ATTRIBUTE, RequestAttributes.SCOPE_REQUEST);
+        return codec instanceof IdempotentBodyCodec c ? c.forStorage(body) : body;
     }
 
     private String serialize(Object value) {
