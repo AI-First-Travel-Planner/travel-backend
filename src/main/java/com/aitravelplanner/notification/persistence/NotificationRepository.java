@@ -1,0 +1,174 @@
+package com.aitravelplanner.notification.persistence;
+
+import com.aitravelplanner.notification.domain.NotificationType;
+import com.aitravelplanner.notification.domain.TargetKind;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Bảng {@code notification}, {@code notification_actor} ({@code V34}, TASK-068). Đọc luôn bỏ người làm trong
+ * {@code hidden} (chặn hai chiều): thông báo cộng đồng không còn người làm nào thấy được thì không hiện, không tính
+ * chưa đọc; bỏ chặn ⇒ hiện lại.
+ */
+@Repository
+public class NotificationRepository {
+
+    /** Người làm thấy được, người gần nhất trước; thông báo hệ thống luôn thấy. */
+    private static final String VISIBLE_FROM = "FROM notification n "
+            + "LEFT JOIN LATERAL (SELECT count(*) AS cnt, "
+            + "(array_agg(a.actor_id ORDER BY a.acted_at DESC, a.actor_id))[1] AS latest_actor "
+            + "FROM notification_actor a WHERE a.notification_id = n.id "
+            + "AND a.actor_id <> ALL (CAST(:hidden AS uuid[]))) va ON true "
+            + "WHERE n.recipient_id = :recipient AND n.created_at >= :since "
+            + "AND (n.type = 'plan.job.completed' OR va.cnt > 0) ";
+
+    private static final RowMapper<Row> ROW = (rs, i) -> new Row(
+            rs.getObject("id", UUID.class),
+            rs.getObject("recipient_id", UUID.class),
+            NotificationType.fromValue(rs.getString("type")),
+            TargetKind.fromValue(rs.getString("target_kind")),
+            rs.getObject("trip_id", UUID.class),
+            rs.getObject("job_id", UUID.class),
+            rs.getObject("post_id", UUID.class),
+            rs.getObject("comment_id", UUID.class),
+            rs.getObject("target_account_id", UUID.class),
+            (Integer) rs.getObject("option_count", Integer.class),
+            rs.getString("destination_label"),
+            rs.getObject("latest_actor", UUID.class),
+            rs.getInt("cnt"),
+            rs.getTimestamp("created_at").toInstant(),
+            rs.getTimestamp("read_at") == null ? null : rs.getTimestamp("read_at").toInstant());
+
+    private final NamedParameterJdbcTemplate named;
+
+    public NotificationRepository(NamedParameterJdbcTemplate named) {
+        this.named = named;
+    }
+
+    /** Khoá theo người nhận trong giao dịch: ghi thông báo của một người chạy lần lượt (gộp, chống lặp, cắt 200). */
+    public void lockRecipient(UUID recipient) {
+        named.query("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))",
+                new MapSqlParameterSource("key", "notification:" + recipient), rs -> { });
+    }
+
+    /** {@code actor} đã có trong thông báo cùng loại, cùng đối tượng của {@code recipient} từ {@code since}. */
+    public boolean actedSince(UUID recipient, NotificationType type, UUID postId, UUID targetAccountId, UUID actor,
+                              Instant since) {
+        Boolean found = named.queryForObject("SELECT EXISTS (SELECT 1 FROM notification n "
+                        + "JOIN notification_actor a ON a.notification_id = n.id "
+                        + "WHERE n.recipient_id = :recipient AND n.type = :type "
+                        + "AND n.post_id IS NOT DISTINCT FROM :post "
+                        + "AND n.target_account_id IS NOT DISTINCT FROM :account "
+                        + "AND a.actor_id = :actor AND a.acted_at >= :since)",
+                new MapSqlParameterSource("recipient", recipient).addValue("type", type.value())
+                        .addValue("post", postId).addValue("account", targetAccountId).addValue("actor", actor)
+                        .addValue("since", Timestamp.from(since)), Boolean.class);
+        return Boolean.TRUE.equals(found);
+    }
+
+    /**
+     * Thông báo thích bài {@code postId} chưa đọc, tạo từ {@code since}, mới nhất; để gộp lượt thích. Không lọc chặn:
+     * nhóm đang ẩn vì mọi người làm bị chặn mà có người mới thích thì hiện lại với {@code created_at} cũ (hiếm, chấp
+     * nhận).
+     */
+    public Optional<UUID> findLikeGroup(UUID recipient, UUID postId, Instant since) {
+        return named.queryForList("SELECT id FROM notification WHERE recipient_id = :recipient "
+                        + "AND type = 'feed.like.received' AND post_id = :post AND read_at IS NULL "
+                        + "AND created_at >= :since ORDER BY created_at DESC LIMIT 1",
+                new MapSqlParameterSource("recipient", recipient).addValue("post", postId)
+                        .addValue("since", Timestamp.from(since)), UUID.class).stream().findFirst();
+    }
+
+    public void insert(New n) {
+        named.update("INSERT INTO notification (id, recipient_id, type, target_kind, trip_id, job_id, post_id, "
+                        + "comment_id, target_account_id, option_count, destination_label, created_at) VALUES "
+                        + "(:id, :recipient, :type, :kind, :trip, :job, :post, :comment, :account, :options, "
+                        + ":destination, :at)",
+                new MapSqlParameterSource("id", n.id()).addValue("recipient", n.recipientId())
+                        .addValue("type", n.type().value()).addValue("kind", n.type().targetKind().value())
+                        .addValue("trip", n.tripId()).addValue("job", n.jobId()).addValue("post", n.postId())
+                        .addValue("comment", n.commentId()).addValue("account", n.targetAccountId())
+                        .addValue("options", n.optionCount()).addValue("destination", n.destinationLabel())
+                        .addValue("at", Timestamp.from(n.createdAt())));
+    }
+
+    /** Thêm người làm; đã có ⇒ cập nhật lúc làm. */
+    public void addActor(UUID notificationId, UUID actor, Instant at) {
+        named.update("INSERT INTO notification_actor (notification_id, actor_id, acted_at) VALUES (:id, :actor, :at) "
+                        + "ON CONFLICT (notification_id, actor_id) DO UPDATE SET acted_at = EXCLUDED.acted_at",
+                new MapSqlParameterSource("id", notificationId).addValue("actor", actor)
+                        .addValue("at", Timestamp.from(at)));
+    }
+
+    /** Giữ {@code keep} thông báo mới nhất của {@code recipient}. */
+    public int trim(UUID recipient, int keep) {
+        return named.update("DELETE FROM notification WHERE id IN (SELECT id FROM notification "
+                        + "WHERE recipient_id = :recipient ORDER BY created_at DESC, id DESC OFFSET :keep)",
+                new MapSqlParameterSource("recipient", recipient).addValue("keep", keep));
+    }
+
+    public int deleteCreatedBefore(Instant cutoff) {
+        return named.update("DELETE FROM notification WHERE created_at < :cutoff",
+                new MapSqlParameterSource("cutoff", Timestamp.from(cutoff)));
+    }
+
+    public List<Row> page(UUID recipient, Collection<UUID> hidden, Instant since, boolean unreadOnly, int limit,
+                          int offset) {
+        return named.query("SELECT n.*, va.cnt, va.latest_actor " + VISIBLE_FROM
+                        + (unreadOnly ? "AND n.read_at IS NULL " : "")
+                        + "ORDER BY n.created_at DESC, n.id DESC LIMIT :limit OFFSET :offset",
+                params(recipient, hidden, since).addValue("limit", limit).addValue("offset", offset), ROW);
+    }
+
+    public long count(UUID recipient, Collection<UUID> hidden, Instant since, boolean unreadOnly) {
+        Long n = named.queryForObject("SELECT count(*) " + VISIBLE_FROM + (unreadOnly ? "AND n.read_at IS NULL" : ""),
+                params(recipient, hidden, since), Long.class);
+        return n == null ? 0 : n;
+    }
+
+    public Optional<Row> findVisible(UUID recipient, UUID id, Collection<UUID> hidden, Instant since) {
+        return named.query("SELECT n.*, va.cnt, va.latest_actor " + VISIBLE_FROM + "AND n.id = :id",
+                params(recipient, hidden, since).addValue("id", id), ROW).stream().findFirst();
+    }
+
+    /** Đánh dấu đã đọc nếu chưa; giữ {@code read_at} cũ. */
+    public void markRead(UUID id, Instant at) {
+        named.update("UPDATE notification SET read_at = :at WHERE id = :id AND read_at IS NULL",
+                new MapSqlParameterSource("id", id).addValue("at", Timestamp.from(at)));
+    }
+
+    /** Đánh dấu mọi thông báo thấy được, chưa đọc, tạo tới {@code at}. @return số đã đánh dấu. */
+    public int markAllRead(UUID recipient, Collection<UUID> hidden, Instant since, Instant at) {
+        return named.update("UPDATE notification SET read_at = :at WHERE id IN (SELECT n.id " + VISIBLE_FROM
+                        + "AND n.read_at IS NULL AND n.created_at <= :at)",
+                params(recipient, hidden, since).addValue("at", Timestamp.from(at)));
+    }
+
+    private static MapSqlParameterSource params(UUID recipient, Collection<UUID> hidden, Instant since) {
+        return new MapSqlParameterSource("recipient", recipient)
+                .addValue("hidden", hidden.stream().map(UUID::toString).toArray(String[]::new))
+                .addValue("since", Timestamp.from(since));
+    }
+
+    /** Thông báo mới; người làm thêm bằng {@link #addActor}. */
+    public record New(UUID id, UUID recipientId, NotificationType type, UUID tripId, UUID jobId, UUID postId,
+                      UUID commentId, UUID targetAccountId, Integer optionCount, String destinationLabel,
+                      Instant createdAt) {
+    }
+
+    /** Một thông báo thấy được: {@code latestActorId} và {@code actorCount} chỉ tính người không bị chặn. */
+    public record Row(UUID id, UUID recipientId, NotificationType type, TargetKind targetKind, UUID tripId,
+                      UUID jobId, UUID postId, UUID commentId, UUID targetAccountId, Integer optionCount,
+                      String destinationLabel, UUID latestActorId, int actorCount, Instant createdAt,
+                      Instant readAt) {
+    }
+}

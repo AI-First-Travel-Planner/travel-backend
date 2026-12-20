@@ -4,12 +4,14 @@ import com.aitravelplanner.account.application.AccountService;
 import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
+import com.aitravelplanner.community.domain.CommunityEvents;
 import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileSummary;
 import com.aitravelplanner.community.domain.ProfileVisibility;
 import com.aitravelplanner.community.persistence.CommunityBlockRepository;
 import com.aitravelplanner.community.persistence.CommunityFollowRepository;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -30,10 +32,12 @@ public class CommunityFollowService {
     private final PairLock pairLock;
     private final CommunityAccess access;
     private final TransactionTemplate tx;
+    private final ApplicationEventPublisher events;
 
     public CommunityFollowService(CommunityFollowRepository follows, CommunityProfileRepository profiles,
                                   CommunityBlockRepository blocks, AccountService accounts, PairLock pairLock,
-                                  CommunityAccess access, TransactionTemplate tx) {
+                                  CommunityAccess access, TransactionTemplate tx, ApplicationEventPublisher events) {
+        this.events = events;
         this.access = access;
         this.follows = follows;
         this.profiles = profiles;
@@ -55,7 +59,10 @@ public class CommunityFollowService {
                 if (blocks.exists(target, caller.id())) {
                     throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
                 }
-                follows.insert(caller.id(), target, Instant.now().truncatedTo(ChronoUnit.MILLIS));
+                Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+                if (follows.insert(caller.id(), target, now) > 0) {
+                    events.publishEvent(new CommunityEvents.FollowCreated(caller.id(), target, now));
+                }
                 return result(true, target);
             });
         } catch (DataIntegrityViolationException accountDeletedMeanwhile) {

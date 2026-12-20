@@ -13,6 +13,12 @@ public interface PlanOptionRepository extends JpaRepository<PlanOptionEntity, UU
     /** Phương án của một job theo {@code rank} tăng dần (TASK-012). */
     java.util.List<PlanOptionEntity> findByJobIdOrderByRankAsc(UUID jobId);
 
+    /** Job trong {@code jobIds} còn phương án chờ chọn (TASK-068). */
+    @org.springframework.data.jpa.repository.Query(
+            "SELECT DISTINCT o.jobId FROM PlanOptionEntity o WHERE o.jobId IN :jobIds")
+    java.util.Set<UUID> jobsWithOptions(
+            @org.springframework.data.repository.query.Param("jobIds") java.util.Collection<UUID> jobIds);
+
     /** Bỏ phương án chờ chọn của mọi job trước của chuyến đi (AC-BE-21.7 / AC-F16.5). */
     @Modifying
     @Query("delete from PlanOptionEntity o where o.jobId in "

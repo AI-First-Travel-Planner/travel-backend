@@ -21,9 +21,9 @@ public class PostLikeRepository {
         this.named = named;
     }
 
-    /** Lặp lại không thêm dòng. */
-    public void like(UUID postId, UUID account, Instant now) {
-        named.update("INSERT INTO community_post_like (shared_trip_id, account_id, created_at) "
+    /** Lặp lại không thêm dòng. @return 1 khi thêm dòng mới, 0 khi đã thích. */
+    public int like(UUID postId, UUID account, Instant now) {
+        return named.update("INSERT INTO community_post_like (shared_trip_id, account_id, created_at) "
                         + "VALUES (:post, :account, :at) ON CONFLICT DO NOTHING",
                 new MapSqlParameterSource("post", postId).addValue("account", account)
                         .addValue("at", Timestamp.from(now)));

@@ -7,6 +7,7 @@ import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.domain.PlanJob;
+import com.aitravelplanner.planner.domain.PlanJobSucceeded;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.planner.persistence.GenerationRunStore;
@@ -18,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -58,6 +60,7 @@ public class PlanJobRunner {
     private final ThreadPoolTaskExecutor executor;
     private final TransactionTemplate tx;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
     /** Bản ghi chạy AI (TASK-037); không có bean (test lát cắt) ⇒ không lưu. */
     private GenerationRunStore generationRuns;
     /** Ngưỡng toàn job (⏳ OQ-22), tính từ lúc giao job, gồm thời gian chờ. Không final để IT đặt ngắn lại. */
@@ -67,7 +70,9 @@ public class PlanJobRunner {
                          TravelProfileService profiles, PlaceService places, PlanOptionSnapshotFactory snapshots,
                          @Qualifier(PlannerExecutorConfig.PLAN_JOB_EXECUTOR) ThreadPoolTaskExecutor executor,
                          TransactionTemplate tx, Clock clock,
-                         @Value("${app.planner.job-timeout-seconds:55}") long timeoutSeconds) {
+                         @Value("${app.planner.job-timeout-seconds:55}") long timeoutSeconds,
+                         ApplicationEventPublisher events) {
+        this.events = events;
         this.jobs = jobs;
         this.options = options;
         this.pipeline = pipeline;
@@ -199,6 +204,9 @@ public class PlanJobRunner {
                                     now))
                             .toList());
                     options.flush();
+                    // Hộp thông báo ghi sau khi giao dịch này commit (TASK-068).
+                    jobs.findById(jobId).ifPresent(j -> events.publishEvent(
+                            new PlanJobSucceeded(jobId, j.getTripId(), result.size(), now)));
                     return true;
                 });
             } catch (RuntimeException saveFailed) {
