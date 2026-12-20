@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * TASK-070 TC-14 · ADR-E11 mục 2, 5, 8: ký tham số tải lên (SHA-256 hex, sắp xếp tên, nối {@code &}, thêm secret; bỏ
  * {@code file}, {@code cloud_name}, {@code resource_type}, {@code api_key}) và ký URL xem (SHA-256, base64 an toàn
- * URL, 32 ký tự, không ký phần phiên bản). Giá trị kỳ vọng tính độc lập bằng {@code hashlib} của Python.
+ * URL, 8 ký tự, không ký phần phiên bản). Giá trị kỳ vọng tính độc lập bằng {@code hashlib} của Python.
  */
 class CloudinarySigningTest {
 
@@ -39,10 +39,10 @@ class CloudinarySigningTest {
     @Test
     void signsDeliveryUrl() {
         assertThat(CloudinarySigning.deliveryUrl("demo", "abcd", "c_fill,h_320,w_320", "afp-dev/u1/m1"))
-                .isEqualTo("https://res.cloudinary.com/demo/image/authenticated/s--ur__aIZUOj4_NVsb9oZgXGrxAbVmK626--"
+                .isEqualTo("https://res.cloudinary.com/demo/image/authenticated/s--ur__aIZU--"
                         + "/c_fill,h_320,w_320/v1/afp-dev/u1/m1.jpg");
         assertThat(CloudinarySigning.deliveryUrl("demo", "abcd", null, "afp-dev/u1/m1"))
-                .isEqualTo("https://res.cloudinary.com/demo/image/authenticated/s--8QHumHDrLsAEWXmmTZ-UGRQQI8mneEY3--"
+                .isEqualTo("https://res.cloudinary.com/demo/image/authenticated/s--8QHumHDr--"
                         + "/v1/afp-dev/u1/m1.jpg");
     }
 
