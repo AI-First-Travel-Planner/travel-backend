@@ -11,6 +11,9 @@ public final class ApiPaths {
     public static final String APP_V1 = "/api/app/v1";
     public static final String WEB_V1 = "/api/web/v1";
 
+    /** Trang tĩnh điều khoản sử dụng và chính sách quyền riêng tư ({@code static/legal/}), link trả qua GET /account/legal. */
+    public static final String LEGAL_PAGES = "/legal";
+
     public static final String ACCOUNT = APP_V1 + "/account";
     public static final String ACCOUNT_LEGAL = ACCOUNT + "/legal";
     public static final String ACCOUNT_ME = ACCOUNT + "/me";
