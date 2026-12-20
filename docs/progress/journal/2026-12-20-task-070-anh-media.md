@@ -10,7 +10,7 @@
 
 ## Làm
 - `V36__media.sql`: `media` (CHECK theo enum §3.3, `store_public_id` tách khỏi `id`), `media_store_deletion` (không FK, có `final_sweep_at`).
-- `integrations/media`: `MediaStorage`; `CloudinaryMediaStorage` (ký SHA-256, Admin API đọc tài nguyên + `image_metadata`, `destroy` kèm `invalidate=true`, URL ký 32 ký tự); `MockMediaStorage` + đường nhận tệp giả `/mock/media/upload` (kiểm chữ ký, 1 giờ, 10 MB, tổng 200 MB, không ghi đè) và `/mock/media/files/{token}`; `MediaModeration` `mock|cloudinary`; `MediaIntegrationConfig` (prod không chạy bản giả).
+- `integrations/media`: `MediaStorage`; `CloudinaryMediaStorage` (ký SHA-256, Admin API đọc tài nguyên + `image_metadata`, `destroy` kèm `invalidate=true`, URL ký 8 ký tự); `MockMediaStorage` + đường nhận tệp giả `/mock/media/upload` (kiểm chữ ký, 1 giờ, 10 MB, tổng 200 MB, không ghi đè) và `/mock/media/files/{token}`; `MediaModeration` `mock|cloudinary`; `MediaIntegrationConfig` (prod không chạy bản giả).
 - Module `media`: §2.1–2.4; kiểm kho ngoài giao dịch, đổi trạng thái có điều kiện; tối đa 60 lượt §2.1/giờ (khoá giao dịch theo tài khoản); `MediaModerationPoller` (mỗi giây, quá 60 giây ⇒ `moderation_timeout`); `MediaStoreDeleter` (mỗi phút, lùi 1, 5, 30 phút, 6 giờ, bỏ sau 7 ngày); `MediaCleanupJob` (mỗi giờ, 24 giờ).
 - Idempotency: `IdempotencyInterceptor.doNotStoreResult()` cho `409 MEDIA_UPLOAD_MISSING` (§2.2 quy tắc 6); `IdempotentBodyCodec`.
 - Xoá tài khoản: `AccountDeletionParticipant`; media chép mã ảnh vào hàng chờ xoá trước khi FK cascade xoá bản ghi.
@@ -18,5 +18,6 @@
 
 ## Kết quả
 - `MediaIT` 15/15, `CloudinarySigningTest` 3/3. `./gradlew test` xanh: 1254 test, 0 lỗi.
-- Review: REQUEST CHANGES ⇒ đã sửa: xoá lại ở kho sau 65 phút (ảnh tải lại bằng chữ ký cũ), khoá đếm 60 lượt/giờ, `forStorage` lỗi thì không lưu, tệp quá cỡ multipart ⇒ 400, `Clock` cho `destroy`. Còn mở: kiểm với tài khoản Cloudinary thật rằng chữ ký SHA-256 (tải lên và URL xem) được nhận mà không phải đổi cài đặt.
+- Review: REQUEST CHANGES ⇒ đã sửa: xoá lại ở kho sau 65 phút (ảnh tải lại bằng chữ ký cũ), khoá đếm 60 lượt/giờ, `forStorage` lỗi thì không lưu, tệp quá cỡ multipart ⇒ 400, `Clock` cho `destroy`.
+- Thử với Cloudinary thật (backend local, kiểm nội dung giả): chữ ký tải lên SHA-256 được nhận; URL xem ký SHA-256 32 ký tự bị `401` ⇒ đổi sang 8 ký tự, `url` và `thumbUrl` trả `200`. Không đổi cài đặt tài khoản. GPS không còn trong ảnh tải về; ảnh 7 × 7 px `moderation_failed`; `complete` khi chưa có tệp `409`, tải lên rồi gọi lại cùng khoá `200`; xoá ảnh ⇒ URL cũ `404` sau khoảng 43 giây.
 - Chưa kiểm: ảnh HEIC thật (CQ-ME-01), kiểm nội dung thật (CQ-ME-05).
