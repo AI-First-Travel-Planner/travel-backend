@@ -83,6 +83,14 @@ public final class ApiPaths {
     public static final String COMMUNITY_POST_COMMENT = COMMUNITY_POST_COMMENTS + "/{commentId}";
     public static final String COMMUNITY_POST_COMMENT_LIKE = COMMUNITY_POST_COMMENT + "/like";
 
+    // notification-api.md v0.1 (CR-009, TASK-068)
+    public static final String NOTIFICATION = APP_V1 + "/notification";
+    public static final String NOTIFICATION_NOTIFICATIONS = NOTIFICATION + "/notifications";
+    public static final String NOTIFICATION_READ = NOTIFICATION_NOTIFICATIONS + "/{notificationId}/read";
+    public static final String NOTIFICATION_READ_ALL = NOTIFICATION_NOTIFICATIONS + "/read-all";
+    public static final String NOTIFICATION_UNREAD_COUNT = NOTIFICATION + "/unread-count";
+    public static final String NOTIFICATION_SETTINGS = NOTIFICATION + "/settings";
+
     private ApiPaths() {
     }
 }

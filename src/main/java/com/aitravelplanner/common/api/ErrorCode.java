@@ -332,7 +332,11 @@ public enum ErrorCode {
     /** TASK-064: xoá đánh giá chưa có ({@code community-api.md} §2.11). */
     COMMUNITY_REVIEW_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Bạn chưa đánh giá địa điểm này.",
-            "You have not reviewed this place.");
+            "You have not reviewed this place."),
+    // --- notification-api.md v0.1 §4 (TASK-068) ---
+    NOTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Thông báo này không còn.",
+            "This notification is no longer available.");
 
     private final HttpStatus status;
     private final String messageVi;

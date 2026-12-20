@@ -62,6 +62,18 @@ public class PlanOptionService {
         return new Page(page, all.size());
     }
 
+    /**
+     * Job trong {@code jobIds} còn dòng {@code plan_option} (TASK-068, đích {@code plan_options} của thông báo). Chọn
+     * phương án ({@link #takeForSelection}), tạo lại và xoá chuyến đều xoá các dòng này. Không kiểm chủ: người gọi đã
+     * giới hạn theo người nhận.
+     */
+    public java.util.Set<UUID> jobsWithPendingOptions(java.util.Collection<UUID> jobIds) {
+        if (jobIds.isEmpty()) {
+            return java.util.Set.of();
+        }
+        return tx.execute(s -> options.jobsWithOptions(jobIds));
+    }
+
     /** Phương án được chọn: {@code kind} ({@code valid}/{@code alternative}) + bản chụp {@code PlanOption} dạng JSON. */
     public record PickedOption(UUID optionId, String kind, String snapshotJson) {
     }

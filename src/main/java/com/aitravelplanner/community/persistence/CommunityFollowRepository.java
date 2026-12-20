@@ -25,8 +25,9 @@ public class CommunityFollowRepository {
         this.named = new NamedParameterJdbcTemplate(jdbc);
     }
 
-    public void insert(UUID follower, UUID followee, Instant now) {
-        jdbc.update("INSERT INTO community_follow (follower_id, followee_id, created_at) VALUES (?, ?, ?) "
+    /** @return 1 khi thêm dòng mới, 0 khi đã theo dõi. */
+    public int insert(UUID follower, UUID followee, Instant now) {
+        return jdbc.update("INSERT INTO community_follow (follower_id, followee_id, created_at) VALUES (?, ?, ?) "
                 + "ON CONFLICT DO NOTHING", follower, followee, Timestamp.from(now));
     }
 

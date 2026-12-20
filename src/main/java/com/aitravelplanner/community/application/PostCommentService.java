@@ -6,11 +6,13 @@ import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.community.domain.CommunityEvents;
 import com.aitravelplanner.community.domain.ProfileSummary;
 import com.aitravelplanner.community.persistence.PostCommentRepository;
 import com.aitravelplanner.community.persistence.PostCommentRepository.Likes;
 import com.aitravelplanner.community.persistence.PostCommentRepository.Row;
 import com.aitravelplanner.community.persistence.SharedTripRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -39,9 +41,11 @@ public class PostCommentService {
     private final PostCommentRepository comments;
     private final CommunityAccess access;
     private final TransactionTemplate tx;
+    private final ApplicationEventPublisher events;
 
     public PostCommentService(SharedTripRepository shares, PostCommentRepository comments, CommunityAccess access,
-                              TransactionTemplate tx) {
+                              TransactionTemplate tx, ApplicationEventPublisher events) {
+        this.events = events;
         this.shares = shares;
         this.comments = comments;
         this.access = access;
@@ -105,15 +109,19 @@ public class PostCommentService {
             return tx.execute(s -> {
                 UUID owner = visiblePostOwner(postId, viewer.id());
                 UUID root = null;
+                UUID repliedTo = null;
                 if (parentArg != null) {
                     // Bình luận người gọi không thấy (chặn hai chiều, đã báo cáo) coi như không có.
                     Row parent = comments.findVisible(parentArg, postId, viewer.id())
                             .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_COMMENT_PARENT_INVALID));
                     root = parent.parentCommentId() == null ? parent.id() : parent.parentCommentId();
+                    repliedTo = parent.authorId();
                 }
                 Row row = new Row(UuidV7.next(), postId, viewer.id(), root, content,
                         Instant.now().truncatedTo(ChronoUnit.MILLIS));
                 comments.insert(row);
+                events.publishEvent(new CommunityEvents.CommentCreated(postId, owner, row.id(), viewer.id(),
+                        repliedTo, row.createdAt()));
                 ProfileSummary author = access.summaries(List.of(viewer.id()), viewer.id()).get(viewer.id());
                 return toComment(row, author, viewer.id(), owner, Likes.NONE, root == null ? List.of() : null);
             });
