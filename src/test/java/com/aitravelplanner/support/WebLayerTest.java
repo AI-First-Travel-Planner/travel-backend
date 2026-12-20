@@ -27,7 +27,13 @@ import java.lang.annotation.Target;
         "app.legal.terms-version=mock-1",
         // TASK-069: đẩy giả; bộ gửi chạy một lần lúc khởi động rồi nghỉ, test gọi PushDispatcher.dispatch() trực tiếp
         "app.integration.push.mode=mock",
-        "app.notification.push-dispatch-delay-ms=3600000"
+        "app.notification.push-dispatch-delay-ms=3600000",
+        // TASK-070: kho ảnh và kiểm nội dung giả; bộ hỏi, bộ xoá, bộ dọn nghỉ, test gọi trực tiếp với mốc thời gian
+        "app.integration.media.mode=mock",
+        "app.integration.media.moderation=mock",
+        "app.media.moderation-poll-delay-ms=3600000",
+        "app.media.store-deletion-delay-ms=3600000",
+        "app.media.cleanup-delay-ms=3600000"
 })
 public @interface WebLayerTest {
 }
