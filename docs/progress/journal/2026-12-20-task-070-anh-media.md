@@ -20,4 +20,5 @@
 - `MediaIT` 15/15, `CloudinarySigningTest` 3/3. `./gradlew test` xanh: 1254 test, 0 lỗi.
 - Review: REQUEST CHANGES ⇒ đã sửa: xoá lại ở kho sau 65 phút (ảnh tải lại bằng chữ ký cũ), khoá đếm 60 lượt/giờ, `forStorage` lỗi thì không lưu, tệp quá cỡ multipart ⇒ 400, `Clock` cho `destroy`.
 - Thử với Cloudinary thật (backend local, kiểm nội dung giả): chữ ký tải lên SHA-256 được nhận; URL xem ký SHA-256 32 ký tự bị `401` ⇒ đổi sang 8 ký tự, `url` và `thumbUrl` trả `200`. Không đổi cài đặt tài khoản. GPS không còn trong ảnh tải về; ảnh 7 × 7 px `moderation_failed`; `complete` khi chưa có tệp `409`, tải lên rồi gọi lại cùng khoá `200`; xoá ảnh ⇒ URL cũ `404` sau khoảng 43 giây.
-- Chưa kiểm: ảnh HEIC thật (CQ-ME-01), kiểm nội dung thật (CQ-ME-05).
+- Thử ảnh HEIC thật (CQ-ME-01): 1 ảnh HEIC chụp từ iPhone, có GPS ⇒ lưu JPEG, không còn GPS/EXIF, `url`, `thumbUrl` trả `200`; xoá ⇒ `404` sau khoảng 1 phút.
+- Chưa kiểm: kiểm nội dung thật (CQ-ME-05).
