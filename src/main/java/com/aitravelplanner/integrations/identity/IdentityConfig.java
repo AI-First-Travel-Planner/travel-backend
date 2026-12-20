@@ -119,7 +119,9 @@ public class IdentityConfig {
         return new FirebasePasswordChecker(FirebaseAccountEmailSender.httpClient(baseUrl), key);
     }
 
-    private static FirebaseApp firebaseApp(IdentityProperties.Firebase firebase, ResourceLoader resourceLoader)
+    /** App Firebase dùng chung cho đăng nhập và đẩy FCM (TASK-069); tạo một lần. */
+    public static synchronized FirebaseApp firebaseApp(IdentityProperties.Firebase firebase,
+                                                       ResourceLoader resourceLoader)
             throws IOException {
         for (FirebaseApp existing : FirebaseApp.getApps()) {
             if (FIREBASE_APP_NAME.equals(existing.getName())) {

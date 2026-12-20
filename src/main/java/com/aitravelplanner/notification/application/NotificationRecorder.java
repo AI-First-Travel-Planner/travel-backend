@@ -36,10 +36,12 @@ public class NotificationRecorder {
     private final NotificationRepository notifications;
     private final CommunityNotificationQueries community;
     private final TripDirectory trips;
+    private final PushEnqueuer push;
     private final TransactionTemplate tx;
 
     public NotificationRecorder(NotificationRepository notifications, CommunityNotificationQueries community,
-                                TripDirectory trips, PlatformTransactionManager txManager) {
+                                TripDirectory trips, PushEnqueuer push, PlatformTransactionManager txManager) {
+        this.push = push;
         this.notifications = notifications;
         this.community = community;
         this.trips = trips;
@@ -118,10 +120,12 @@ public class NotificationRecorder {
                     .map(Trip.Stop::name).collect(Collectors.joining(", "));
             tx.executeWithoutResult(s -> {
                 notifications.lockRecipient(trip.accountId());
-                notifications.insert(new NotificationRepository.New(UuidV7.next(), trip.accountId(),
+                UUID id = UuidV7.next();
+                notifications.insert(new NotificationRepository.New(id, trip.accountId(),
                         NotificationType.PLAN_JOB_COMPLETED, e.tripId(), e.jobId(), null, null, null,
                         e.optionCount(), destination.length() > 300 ? destination.substring(0, 300) : destination,
                         e.at()));
+                push.enqueue(id, trip.accountId(), NotificationType.PLAN_JOB_COMPLETED, e.at());
                 notifications.trim(trip.accountId(), NotificationRules.MAX_PER_RECIPIENT);
             });
         });
@@ -150,6 +154,8 @@ public class NotificationRecorder {
         notifications.insert(new NotificationRepository.New(id, recipient, type, null, null, postId, commentId,
                 targetAccountId, null, null, at));
         notifications.addActor(id, actor, at);
+        // Lượt thích gộp vào thông báo có sẵn không đẩy lại: chỉ đẩy lần đầu (§1.3).
+        push.enqueue(id, recipient, type, at);
         notifications.trim(recipient, NotificationRules.MAX_PER_RECIPIENT);
     }
 

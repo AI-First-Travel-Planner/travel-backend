@@ -116,6 +116,20 @@ public class NotificationRepository {
                 new MapSqlParameterSource("recipient", recipient).addValue("keep", keep));
     }
 
+    /** Số thông báo của {@code recipient} đã xếp đẩy từ {@code since} (giới hạn 60 lần mỗi giờ). */
+    public int countPushedSince(UUID recipient, Instant since) {
+        Integer n = named.queryForObject("SELECT count(*) FROM notification WHERE recipient_id = :recipient "
+                        + "AND pushed_at >= :since",
+                new MapSqlParameterSource("recipient", recipient).addValue("since", Timestamp.from(since)),
+                Integer.class);
+        return n == null ? 0 : n;
+    }
+
+    public void markPushed(UUID id, Instant at) {
+        named.update("UPDATE notification SET pushed_at = :at WHERE id = :id",
+                new MapSqlParameterSource("id", id).addValue("at", Timestamp.from(at)));
+    }
+
     public int deleteCreatedBefore(Instant cutoff) {
         return named.update("DELETE FROM notification WHERE created_at < :cutoff",
                 new MapSqlParameterSource("cutoff", Timestamp.from(cutoff)));
