@@ -6,7 +6,7 @@ Ghi nhận: Bình chốt (20/12, thread chạy thử staging) cho backend tự p
 - Khi trình duyệt gọi `GET /legal/terms.html`, hệ thống trả 200 `text/html` có tiêu đề "Điều khoản sử dụng", không cần token.
 - Khi trình duyệt gọi `GET /legal/privacy.html`, hệ thống trả 200 `text/html` có tiêu đề "Chính sách quyền riêng tư", không cần token.
 - Hệ thống chỉ mở công khai `/legal/**`; mọi đường dẫn `/api/app/v1/**` khác vẫn cần token như cũ.
-- Chính sách quyền riêng tư nêu đúng các bên nhận dữ liệu đang dùng: Firebase Authentication, Gemini (chỉ dữ liệu chuyến đi), Vietmap, Railway.
+- Chính sách quyền riêng tư nêu đúng các bên nhận dữ liệu đang dùng: Firebase Authentication, Gemini (chỉ dữ liệu chuyến đi), Vietmap, Cloudinary (ảnh), Firebase Cloud Messaging (thông báo đẩy), Railway.
 - Khi staging đặt `APP_LEGAL_TERMS_URL`, `APP_LEGAL_PRIVACY_URL` trỏ tới hai trang này và `APP_LEGAL_TERMS_VERSION=v1`, `GET /api/app/v1/account/legal` trả đúng các giá trị đó.
 
 ## Việc đã làm
