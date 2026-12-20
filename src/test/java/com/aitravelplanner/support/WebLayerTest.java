@@ -24,7 +24,10 @@ import java.lang.annotation.Target;
 @TestPropertySource(properties = {
         "app.integration.identity.mode=mock",
         "app.integration.ai.mode=mock",
-        "app.legal.terms-version=mock-1"
+        "app.legal.terms-version=mock-1",
+        // TASK-069: đẩy giả; bộ gửi chạy một lần lúc khởi động rồi nghỉ, test gọi PushDispatcher.dispatch() trực tiếp
+        "app.integration.push.mode=mock",
+        "app.notification.push-dispatch-delay-ms=3600000"
 })
 public @interface WebLayerTest {
 }

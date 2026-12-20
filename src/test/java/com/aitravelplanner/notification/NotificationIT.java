@@ -68,6 +68,7 @@ class NotificationIT {
     @AfterEach
     void reset() {
         jdbc.update("DELETE FROM notification");
+        jdbc.update("DELETE FROM notification_device");
         jdbc.update("DELETE FROM notification_settings");
         jdbc.update("DELETE FROM community_post_like");
         jdbc.update("DELETE FROM community_comment_like");

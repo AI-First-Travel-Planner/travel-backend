@@ -29,5 +29,6 @@
 | V15 | `V15__intercity_leg.sql` | TASK-035 | routing, trip | Bình | PR TASK-035 |
 | V16 | `V16__generation_run.sql` | TASK-037 | planner | Bình | PR TASK-037 |
 | V34 | `V34__notification.sql` | TASK-068 | notification | Bình | PR TASK-068 |
+| V35 | `V35__notification_push.sql` | TASK-069 | notification | Bình | PR TASK-069 |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.

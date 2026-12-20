@@ -86,6 +86,9 @@ app:
         api-key: ${VIETMAP_API_KEY:}
         data-version: ${VIETMAP_DATA_VERSION:vietmap-route-v4}
         daily-limit: ${VIETMAP_DAILY_LIMIT:450}
+    # Đẩy thông báo: fcm = Firebase Cloud Messaging bằng khoá dịch vụ Firebase ở trên (ADR-E12, TASK-069); mock = không gửi
+    push:
+      mode: ${INTEGRATION_PUSH:mock}
     firebase:
       config-path: ${FIREBASE_CONFIG_PATH:}
       project-id: ${FIREBASE_PROJECT_ID:demo-travel}

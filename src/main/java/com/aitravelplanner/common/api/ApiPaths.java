@@ -90,6 +90,7 @@ public final class ApiPaths {
     public static final String NOTIFICATION_READ_ALL = NOTIFICATION_NOTIFICATIONS + "/read-all";
     public static final String NOTIFICATION_UNREAD_COUNT = NOTIFICATION + "/unread-count";
     public static final String NOTIFICATION_SETTINGS = NOTIFICATION + "/settings";
+    public static final String NOTIFICATION_DEVICE = NOTIFICATION + "/devices/{deviceId}";
 
     private ApiPaths() {
     }

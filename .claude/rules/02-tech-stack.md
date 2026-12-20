@@ -22,6 +22,7 @@
 | Bản đồ / tuyến | Tuyến xe máy, ô tô: **Vietmap Route v4** (gói Trial, ADR-E05 sửa 09/12/2026); đi bộ: **Valhalla tự dựng** trên OSM hoặc ước lượng; bản đồ hiển thị trên App: Mapbox | `GET /api/route/v4`, `POST /route` bằng `RestClient` của Spring, không thêm thư viện; tự ngừng ở `VIETMAP_DAILY_LIMIT` (450) lượt/ngày (TASK-031); Valhalla ảnh ghim digest + bản trích OSM ghi mốc (`VALHALLA_DATA_VERSION`); `route_cache` không hạn (TASK-030) | ✅ | E05 |
 | Email | **Firebase Authentication** gửi thư xác minh, đặt lại mật khẩu (`accounts:sendOobCode`, ADR-E06 sửa 09/12/2026, TASK-034) | REST bằng `RestClient` của Spring, không thêm thư viện; khoá `FIREBASE_WEB_API_KEY` | ✅ | E06 |
 | Đăng nhập Google | **Firebase Authentication** | `com.google.firebase:firebase-admin:9.2.0`; local dùng Firebase Auth Emulator | — | E06 |
+| Đẩy thông báo | **Firebase Cloud Messaging** (ADR-E12 `Proposed`, TASK-069) | `FirebaseMessaging.sendEach` của `firebase-admin` 9.2.0 có sẵn, không thêm thư viện; `INTEGRATION_PUSH=mock\|fcm`, mặc định `mock` tới khi ADR-E12 `Accepted` | ✅ | E12 |
 
 ## Test
 - Unit + integration: **JUnit 5 + Spring Boot Test + Testcontainers (PostgreSQL/PostGIS)**; ArchUnit và JaCoCo thêm khi có TASK cần · coverage dòng tối thiểu: **≥70% toàn hệ · ≥85% cho bộ kiểm ràng buộc, bộ xếp giờ, tính chi phí** (DECISIONS 25/10), đo ở CI
@@ -34,4 +35,4 @@
 | `org.flywaydb:flyway-core`, `flyway-database-postgresql` | theo Spring Boot BOM 3.5.6 | Migration forward-only (ADR-E02 Decision 2) | Apache-2.0 (bản Community) | Sang · 26/10/2026 |
 | `org.hibernate.orm:hibernate-spatial` | theo Spring Boot BOM 3.5.6 | Kiểu `geometry`/`geography` cho PostGIS (ADR-E02 Decision 2) | LGPL-2.1 | Sang · 26/10/2026 |
 | `spring-boot-testcontainers`, `org.testcontainers:junit-jupiter`, `org.testcontainers:postgresql` | theo Spring Boot BOM 3.5.6 | Test tích hợp với Postgres/PostGIS thật (ADR-E02 Decision 8) | MIT | Sang · 26/10/2026 |
-| `com.google.firebase:firebase-admin` | 9.2.0 | Kiểm ID token, quản lý user (ADR-E06; không dùng FCM tới GĐ2) | Apache-2.0 | giữ từ khung có sẵn · ADR-E02 Decision 8 |
+| `com.google.firebase:firebase-admin` | 9.2.0 | Kiểm ID token, quản lý user (ADR-E06); gửi FCM (ADR-E12, TASK-069) | Apache-2.0 | giữ từ khung có sẵn · ADR-E02 Decision 8 |

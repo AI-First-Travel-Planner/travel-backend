@@ -336,7 +336,10 @@ public enum ErrorCode {
     // --- notification-api.md v0.1 §4 (TASK-068) ---
     NOTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Thông báo này không còn.",
-            "This notification is no longer available.");
+            "This notification is no longer available."),
+    NOTIFICATION_DEVICE_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Máy này chưa đăng ký nhận thông báo.",
+            "This device isn't registered for notifications.");
 
     private final HttpStatus status;
     private final String messageVi;
