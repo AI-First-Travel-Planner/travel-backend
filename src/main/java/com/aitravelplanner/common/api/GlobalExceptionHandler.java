@@ -61,7 +61,9 @@ public class GlobalExceptionHandler {
             MissingServletRequestParameterException.class,
             MethodArgumentTypeMismatchException.class,
             HttpMediaTypeNotSupportedException.class,
-            HttpRequestMethodNotSupportedException.class
+            HttpRequestMethodNotSupportedException.class,
+            // Tệp quá cỡ multipart (đường nhận tệp giả, TASK-070): 400 như kho thật
+            org.springframework.web.multipart.MaxUploadSizeExceededException.class
     })
     public ResponseEntity<ApiResponse<Void>> handleBadRequest(Exception ex) {
         return respond(ErrorCode.COMMON_BAD_REQUEST, ApiError.of(ErrorCode.COMMON_BAD_REQUEST));

@@ -26,7 +26,9 @@ public class SecurityConfig {
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
-            ApiPaths.WEB_V1 + "/**"
+            ApiPaths.WEB_V1 + "/**",
+            // Kho ảnh giả nhận tệp như Cloudinary: không có Bearer, kiểm bằng chữ ký (TASK-070)
+            ApiPaths.MOCK_MEDIA + "/**"
     };
 
     @Bean

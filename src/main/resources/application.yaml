@@ -22,6 +22,12 @@ spring:
     show-sql: false
 
   # Schema do Flyway quản lý, chỉ đi tiến (ADR-E02 Decision 2); Hibernate chỉ validate
+  # Kho ảnh giả nhận tệp tới 10 MB, tự trả 400 khi quá (media-api.md §5); kho thật không đi qua Backend
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -89,11 +95,23 @@ app:
     # Đẩy thông báo: fcm = Firebase Cloud Messaging bằng khoá dịch vụ Firebase ở trên (ADR-E12, TASK-069); mock = không gửi
     push:
       mode: ${INTEGRATION_PUSH:mock}
+    # Kho ảnh (ADR-E11, TASK-070): cloudinary = REST Cloudinary bằng CLOUDINARY_URL (cloudinary://<key>:<secret>@<cloud>);
+    # mock = kho trong bộ nhớ, đường nhận tệp giả /mock/media/upload. Kiểm nội dung tách riêng; prod không chạy mock
+    media:
+      mode: ${INTEGRATION_MEDIA:mock}
+      moderation: ${INTEGRATION_MEDIA_MODERATION:mock}
+      cloudinary-url: ${CLOUDINARY_URL:}
     firebase:
       config-path: ${FIREBASE_CONFIG_PATH:}
       project-id: ${FIREBASE_PROJECT_ID:demo-travel}
       # Khoá web API (Project settings → General) để gửi thư xác minh, đặt lại mật khẩu; bắt buộc khi real không emulator (TASK-034)
       web-api-key: ${FIREBASE_WEB_API_KEY:}
+  # Ảnh (media-api.md v0.1.1, TASK-070): thư mục gốc ở kho, tách theo môi trường (vd afp-staging)
+  media:
+    folder: ${MEDIA_FOLDER:afp-dev}
+    mock:
+      # Gốc URL công khai cho upload.url, URL xem khi dùng kho giả; trống ⇒ lấy từ request
+      base-url: ${MEDIA_MOCK_BASE_URL:}
   planner:
     # Khoảng đệm giữa hai hoạt động khi chưa biết thời gian chặng (⏳ OQ-BE-03, TASK-011)
     unknown-leg-buffer-minutes: 15

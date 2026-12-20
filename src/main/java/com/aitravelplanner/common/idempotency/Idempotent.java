@@ -12,4 +12,7 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Idempotent {
+
+    /** Bean đổi body khi lưu và khi phát lại; mặc định nguyên văn. */
+    Class<? extends IdempotentBodyCodec> codec() default IdempotentBodyCodec.Identity.class;
 }
