@@ -15,7 +15,7 @@ import java.util.TreeMap;
  *   <li>Tham số API: bỏ {@code file}, {@code cloud_name}, {@code resource_type}, {@code api_key}, {@code signature};
  *       sắp xếp theo tên, nối {@code name=value} bằng {@code &}, thêm {@code api_secret} ở cuối, SHA-256 hex.</li>
  *   <li>URL xem: chuỗi ký = {@code <biến đổi>/<public_id>.jpg} (không có phiên bản) + secret, SHA-256, base64 an toàn
- *       URL, 32 ký tự đầu, đặt dạng {@code s--…--} sau kiểu phát.</li>
+ *       URL, 8 ký tự đầu (32 ký tự bị kho trả 401), đặt dạng {@code s--…--} sau kiểu phát.</li>
  * </ul>
  */
 public final class CloudinarySigning {
@@ -43,7 +43,7 @@ public final class CloudinarySigning {
     public static String deliveryUrl(String cloudName, String apiSecret, String transformation, String publicId) {
         String source = publicId + ".jpg";
         String toSign = transformation == null || transformation.isEmpty() ? source : transformation + "/" + source;
-        String sig = Base64.getUrlEncoder().encodeToString(sha256(toSign + apiSecret)).substring(0, 32);
+        String sig = Base64.getUrlEncoder().encodeToString(sha256(toSign + apiSecret)).substring(0, 8);
         String t = transformation == null || transformation.isEmpty() ? "" : transformation + "/";
         return "https://res.cloudinary.com/" + cloudName + "/image/authenticated/s--" + sig + "--/" + t + "v1/" + source;
     }
