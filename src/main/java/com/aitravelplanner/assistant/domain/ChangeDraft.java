@@ -86,6 +86,8 @@ public final class ChangeDraft {
     }
 
     /** Một hoạt động trong lúc áp thao tác; {@code original} null là hoạt động mới. */
+    private static final int MAX_KEPT_GAP = 30;
+
     private static final class Item {
         final Activity original;
         final Slot before;
@@ -167,6 +169,8 @@ public final class ChangeDraft {
         for (Op op : ops) {
             applyOne(op, items, days, allowed);
         }
+        ops.stream().filter(op -> op.operation() == Operation.SET_TIME)
+                .forEach(op -> pushLater(find(items, op.activityId()), items));
         List<Item> kept = items.stream().filter(i -> !i.removed).toList();
         for (Item i : kept) {
             if (!i.touched || i.before != null && i.before.equals(i.after())) {
@@ -249,6 +253,32 @@ public final class ChangeDraft {
         }
         if (op.operation() != Operation.REMOVE) {
             setTime(item, op);
+        }
+    }
+
+    /**
+     * Lùi một hoạt động làm nó chồng lên hoạt động sau ⇒ lùi tiếp hoạt động sau, giữ thời lượng và khoảng trống cũ (tối
+     * đa {@link #MAX_KEPT_GAP} phút, đủ để di chuyển). Mô hình hay bỏ sót bước này khi lịch dày. Gặp hoạt động đã cố
+     * định thì dừng, phần kiểm chồng giờ sẽ từ chối.
+     */
+    private static void pushLater(Item moved, List<Item> items) {
+        if (moved.removed || !moved.day.date().equals(moved.before.date()) || !moved.start.isAfter(moved.before.start())) {
+            return;
+        }
+        List<Item> after = items.stream().filter(i -> !i.removed && i.day == moved.day && i.before != null
+                        && i.day.date().equals(i.before.date()) && !i.before.start().isBefore(moved.before.end()))
+                .sorted(Comparator.comparing((Item i) -> i.before.start())).toList();
+        Item previous = moved;
+        for (Item next : after) {
+            if (!next.start.isBefore(previous.end) || next.original.pinned()) {
+                return;
+            }
+            int gap = Math.clamp(minuteOf(next.before.start()) - minuteOf(previous.before.end()), 0, MAX_KEPT_GAP);
+            int minutes = minuteOf(next.end) - minuteOf(next.start);
+            next.start = plus(previous.end, gap);
+            next.end = plus(next.start, minutes);
+            next.touched = true;
+            previous = next;
         }
     }
 

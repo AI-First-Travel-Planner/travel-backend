@@ -1,43 +1,134 @@
 package com.aitravelplanner.assistant.domain;
 
 import java.text.Normalizer;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chọn ngày của lịch trình cần gửi AI (TASK-074 FR-T074-3) — hàm thuần. Chỉ bớt ngày khi câu nêu rõ "ngày N"; còn
- * nghi ngờ thì gửi đủ, vì thiếu ngày làm AI hiểu sai câu.
+ * Chọn ngày của lịch trình cần gửi AI (TASK-074 FR-T074-3) — hàm thuần: ngày được nêu trong câu và ngày có nơi được
+ * nhắc tên. Không nhận ra ngày nào ⇒ rỗng: không gửi lịch, nhờ sửa thì hỏi lại ngày.
  */
 public final class RelevantDays {
 
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
-    private static final Pattern DAY_WORD = Pattern.compile("\\bngay\\b");
-    private static final Pattern DAY_NUMBER = Pattern.compile("\\bngay (\\d{1,2})\\b(?! ?[/.-] ?\\d| thang)");
-    private static final Pattern RANGE = Pattern.compile("\\b(?:den|toi) ngay\\b|\\b(?:cac|moi|tat ca) ngay\\b|ngay \\d{1,2} ?-");
-    /** Có thể kéo theo ngày không nêu, vd "Dời bảo tàng sang ngày 2". */
-    private static final Pattern ACROSS_DAYS = Pattern.compile(
-            "\\b(?:tu|den|toi|sang|qua|doi|chuyen|dua|ca)\\b");
+    private static final Pattern WHOLE = Pattern.compile(
+            "\\b(?:ca chuyen|ca lich|toan bo|moi ngay|cac ngay|tat ca ngay|ca \\d{1,2} ngay)\\b");
+    private static final Pattern RANGE = Pattern.compile(
+            "\\bngay (\\d{1,2})(?: den | toi | ?- ?)(?:ngay )?(\\d{1,2})\\b(?! ?/| thang)");
+    /** "ngày 2", "ngày 1 và 3", "ngày 1, 2"; không phải ngày tháng. */
+    private static final Pattern NUMBERS = Pattern.compile(
+            "\\bngay (\\d{1,2}(?:(?: ?, ?| va )\\d{1,2})*)\\b(?! ?[/.-] ?\\d| thang)");
+    private static final Pattern DATE = Pattern.compile("\\b(\\d{1,2})(?: ?[/-] ?| thang )(\\d{1,2})\\b");
+    private static final Pattern WEEKDAY = Pattern.compile("\\bngay thu (?:([2-7])|(hai|ba|tu|nam|sau|bay))\\b");
+    private static final List<String> WEEKDAYS = List.of("hai", "ba", "tu", "nam", "sau", "bay");
+
+    private static final Pattern ITINERARY = Pattern.compile(
+            "\\blich(?: trinh)? (?:nay|hien tai|minh|cua (?:minh|toi|em|chung minh))\\b"
+                    + "|\\bchuyen(?: di)? nay\\b.*\\b(?:day qua|kin qua|thua qua|hop ly|on khong|trung gio)\\b");
 
     private RelevantDays() {
     }
 
-    /** @param days số thứ tự mọi ngày của lịch trình */
-    public static Set<Integer> select(String question, Set<Integer> days) {
-        String text = MARKS.matcher(Normalizer.normalize(question.toLowerCase(Locale.ROOT).replace('đ', 'd'),
-                Normalizer.Form.NFD)).replaceAll("").replaceAll("\\s+", " ");
-        Set<Integer> named = new TreeSet<>();
-        int numbered = 0;
-        Matcher m = DAY_NUMBER.matcher(text);
-        while (m.find()) {
-            numbered++;
-            named.add(Integer.parseInt(m.group(1)));
+    /** @param placeNames tên nơi của các hoạt động trong ngày */
+    public record Day(int index, LocalDate date, List<String> placeNames) {
+    }
+
+    /**
+     * @param earlier câu người dùng hỏi trước đó, mới trước; dùng khi câu này không nêu ngày ("muộn hơn 15 phút nữa")
+     * @return số thứ tự ngày; rỗng khi không rõ
+     */
+    public static Set<Integer> select(String question, List<String> earlier, List<Day> days, LocalDate today) {
+        if (days.size() == 1) {
+            return Set.of(days.get(0).index());
         }
-        long mentions = DAY_WORD.matcher(text).results().count();
-        boolean sure = numbered > 0 && numbered == mentions && days.containsAll(named)
-                && !RANGE.matcher(text).find() && (named.size() == 2 || !ACROSS_DAYS.matcher(text).find());
-        return sure ? named : Set.copyOf(days);
+        Set<Integer> found = named(question, days, today);
+        for (int i = 0; found.isEmpty() && i < earlier.size(); i++) {
+            found = named(earlier.get(i), days, today);
+        }
+        return found;
+    }
+
+    /** Câu nói về lịch đang có, nên không trả lời được khi chưa rõ ngày. */
+    public static boolean asksAboutItinerary(String question) {
+        return ITINERARY.matcher(plain(question)).find();
+    }
+
+    private static Set<Integer> named(String question, List<Day> days, LocalDate today) {
+        String text = plain(question);
+        Set<Integer> out = new TreeSet<>();
+        if (WHOLE.matcher(text).find()) {
+            add(out, days, d -> true);
+            return out;
+        }
+        Matcher range = RANGE.matcher(text);
+        while (range.find()) {
+            int from = Integer.parseInt(range.group(1));
+            int to = Integer.parseInt(range.group(2));
+            add(out, days, d -> d.index() >= from && d.index() <= to);
+        }
+        Matcher numbers = NUMBERS.matcher(text);
+        while (numbers.find()) {
+            for (String n : numbers.group(1).split(" ?, ?| va ")) {
+                int number = Integer.parseInt(n);
+                // Lớn hơn số ngày của chuyến ⇒ người dùng nói ngày trong tháng
+                add(out, days, d -> number <= days.size() ? d.index() == number
+                        : d.date().getDayOfMonth() == number);
+            }
+        }
+        Matcher date = DATE.matcher(text);
+        while (date.find()) {
+            int day = Integer.parseInt(date.group(1));
+            int month = Integer.parseInt(date.group(2));
+            add(out, days, d -> d.date().getDayOfMonth() == day && d.date().getMonthValue() == month);
+        }
+        Matcher weekday = WEEKDAY.matcher(text);
+        while (weekday.find()) {
+            int n = weekday.group(1) != null ? Integer.parseInt(weekday.group(1))
+                    : WEEKDAYS.indexOf(weekday.group(2)) + 2;
+            add(out, days, d -> d.date().getDayOfWeek() == DayOfWeek.of(n - 1));
+        }
+        if (has(text, "chu nhat")) {
+            add(out, days, d -> d.date().getDayOfWeek() == DayOfWeek.SUNDAY);
+        }
+        if (has(text, "hom nay") || has(text, "(?:sang|trua|chieu|toi) nay")) {
+            add(out, days, d -> d.date().equals(today));
+        }
+        if (has(text, "(?:ngay|sang|trua|chieu|toi) mai")) {
+            add(out, days, d -> d.date().equals(today.plusDays(1)));
+        }
+        if (has(text, "ngay dau")) {
+            add(out, days, d -> d == days.get(0));
+        }
+        if (has(text, "ngay cuoi(?! tuan)")) {
+            add(out, days, d -> d == days.get(days.size() - 1));
+        }
+        add(out, days, d -> d.placeNames().stream().anyMatch(n -> mentions(text, plain(n))));
+        return out;
+    }
+
+    /** Cả tên, hoặc hai từ đầu ("bảo tàng", "bãi biển") vì người dùng hay gọi tắt. */
+    private static boolean mentions(String text, String name) {
+        String[] words = name.split(" ");
+        return has(text, Pattern.quote(words.length < 3 ? name : words[0] + " " + words[1]));
+    }
+
+    private static boolean has(String text, String regex) {
+        return Pattern.compile("(?<![a-z0-9])" + regex + "(?![a-z0-9])").matcher(text).find();
+    }
+
+    private static void add(Set<Integer> out, List<Day> days, Predicate<Day> matches) {
+        days.stream().filter(matches).map(Day::index).forEach(out::add);
+    }
+
+    private static String plain(String text) {
+        return MARKS.matcher(Normalizer.normalize(text.toLowerCase(Locale.ROOT).replace('đ', 'd').replace('–', '-'),
+                Normalizer.Form.NFD)).replaceAll("").replaceAll("\\s+", " ").strip();
     }
 }

@@ -159,17 +159,25 @@ class GeminiAssistantModel implements AssistantModel {
     }
 
     private record TripWire(List<String> destinations, String startDate, String endDate, String departureTime,
-                            String returnTime, List<DayWire> days) {
+                            String returnTime, List<DayWire> days, String daysNote) {
 
         static TripWire from(Trip t, Aliases ids) {
             return new TripWire(t.destinations(), t.startDate().toString(), t.endDate().toString(),
                     t.departureTime() == null ? null : t.departureTime().format(HH_MM),
                     t.returnTime() == null ? null : t.returnTime().format(HH_MM),
-                    t.days().stream().map(d -> new DayWire(d.dayIndex(), d.date().toString(), d.destination(),
+                    t.days().stream().filter(d -> d.activities() != null).map(d -> new DayWire(d.dayIndex(), d.date().toString(), d.destination(),
                             d.activities().stream().map(a -> new ActivityWire(ids.addActivity(a.id()), a.name(),
                                     a.startTime().format(HH_MM), a.endTime().format(HH_MM), a.isPinned())).toList()))
-                            .toList());
+                            .toList(),
+                    noteOf(t.days().stream().filter(d -> d.activities() == null)
+                            .map(d -> "ngày " + d.dayIndex()).toList()));
         }
+    }
+
+    /** Viết thành câu: mô hình đọc danh sách số vẫn trả lời là lịch đang trống. */
+    private static String noteOf(List<String> notSent) {
+        return notSent.isEmpty() ? null : "Đã có lịch trình ở " + String.join(", ", notSent)
+                + " nhưng không gửi ở đây; không được nói các ngày này trống.";
     }
 
     private record DayWire(int dayIndex, String date, String destination, List<ActivityWire> activities) {

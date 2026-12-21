@@ -39,7 +39,7 @@ class MockAssistantModel implements AssistantModel {
         Matcher m = DAY.matcher(q);
         int index = m.find() ? Integer.parseInt(m.group(1)) : 1;
         List<Activity> day = r.trip() == null ? List.of() : r.trip().days().stream()
-                .filter(d -> d.dayIndex() == index).flatMap(d -> d.activities().stream()).toList();
+                .filter(d -> d.dayIndex() == index && d.activities() != null).flatMap(d -> d.activities().stream()).toList();
         if (day.isEmpty()) {
             return List.of();
         }
@@ -55,7 +55,7 @@ class MockAssistantModel implements AssistantModel {
         if (q.contains("đi nhẹ hơn")) {
             return List.of(new Change(Operation.REMOVE, last.id(), null, null, null, null));
         }
-        Set<String> used = r.trip().days().stream().flatMap(d -> d.activities().stream()).map(Activity::name)
+        Set<String> used = r.trip().days().stream().filter(d -> d.activities() != null).flatMap(d -> d.activities().stream()).map(Activity::name)
                 .collect(Collectors.toSet());
         PlaceInfo free = r.places().stream().filter(p -> "attraction".equals(p.type()) && !used.contains(p.name()))
                 .findFirst().orElse(null);

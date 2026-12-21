@@ -32,3 +32,10 @@
 - Test hàng đợi đầy đỏ trên CI vì lấp hàng đợi trước khi thread nhận việc ⇒ chờ thread nhận hết việc.
 - Đổi kỳ vọng test cũ theo quyết định trên: thêm chỗ ở từ `no_valid_schedule` thành `not_supported`; ca đổi nơi dùng điểm tham quan thay quán ăn; câu mock "Đổi quán ăn ngày 1" thành "Đổi điểm đầu ngày 1".
 - Thử Gemini thật (CSDL chép riêng, đã xoá): câu đổi quán, đổi khách sạn 4/4 lần `not_supported`; "Ngày 2 bắt đầu muộn hơn" 8/8 lần ra đề xuất sau khi sửa prompt chỉ lùi hoạt động đầu (trước đó lùi cả ngày nên có lúc quá giờ về).
+
+## Sửa sau review lần 2 của PR spec #109
+- `PUT …/activities` nhận `validUntil`, kiểm sau khi giữ khoá lịch trình ⇒ `409 ITINERARY_PROPOSAL_EXPIRED`. Đọc đề xuất lúc còn hạn rồi lưu lúc hết hạn không còn lọt. Sửa tay không gửi field này.
+- Không gửi cả lịch cho Gemini khi không rõ ngày: `RelevantDays` nhận ngày theo số, khoảng, ngày tháng, "ngày mai", tên nơi, câu trước đó. Vẫn không rõ ⇒ `day_unclear`, hoàn lượt.
+- Lịch dày: lùi một hoạt động làm chồng hoạt động sau thì `ChangeDraft` lùi tiếp hoạt động sau, giữ khoảng trống cũ tối đa 30 phút, gặp hoạt động cố định thì từ chối. Trước đó để mô hình tự tính, Gemini thật sai 4/4 lần. Vì vậy ca chồng giờ trong `ChangeDraftTest` đổi sang dời sớm lên.
+- Gemini thật nói lịch đang trống khi ngày không được gửi ⇒ hỏi về lịch mà không rõ ngày thì hỏi lại, không gọi AI.
+- Phạm vi (đổi quán, khách sạn; thời tiết; lưu cuộc trò chuyện) chờ Bình chốt lại.

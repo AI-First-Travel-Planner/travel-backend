@@ -48,6 +48,7 @@ public interface AssistantModel {
                 LocalTime returnTime, List<Day> days) {
     }
 
+    /** @param activities {@code null} ⇒ không gửi lịch của ngày này */
     record Day(int dayIndex, LocalDate date, String destination, List<Activity> activities) {
     }
 

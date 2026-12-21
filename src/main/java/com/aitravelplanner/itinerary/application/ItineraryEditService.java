@@ -85,10 +85,12 @@ public class ItineraryEditService {
     /**
      * Lưu trong một giao dịch, rồi tính lại chặng nội thành của ngày bị sửa ngoài giao dịch (TASK-033). Tính chặng lỗi
      * ⇒ lần sửa vẫn thành công, ngày đó không có chặng.
+     *
+     * @param validUntil hạn của đề xuất đang áp dụng, {@code null} khi sửa tay
      */
     public ItineraryView saveActivities(AccountRef account, String tripId, int version,
-                                        List<ActivityEdits.InDay> request) {
-        Saved saved = save(account, tripId, version, request);
+                                        List<ActivityEdits.InDay> request, Instant validUntil) {
+        Saved saved = save(account, tripId, version, request, validUntil);
         if (saved.touchedDays().isEmpty()) {
             return saved.view();
         }
@@ -102,7 +104,8 @@ public class ItineraryEditService {
         return itineraryViews.get(account, tripId);
     }
 
-    private Saved save(AccountRef account, String tripId, int version, List<ActivityEdits.InDay> request) {
+    private Saved save(AccountRef account, String tripId, int version, List<ActivityEdits.InDay> request,
+                       Instant validUntil) {
         return tx.execute(s -> {
             Trip trip = trips.lockForPlanning(account, tripId);
             ItineraryEntity itinerary = itineraries.findByTripId(trip.id())
@@ -110,6 +113,10 @@ public class ItineraryEditService {
             if (itinerary.getVersion() != version) {
                 throw new ApiException(ErrorCode.ITINERARY_VERSION_CONFLICT,
                         Map.of(DETAIL_CURRENT_VERSION, itinerary.getVersion()));
+            }
+            // Kiểm sau khi giữ khoá: chờ khoá cũng có thể làm đề xuất quá giờ (TASK-075 FR-T075-3)
+            if (validUntil != null && !clock.instant().isBefore(validUntil)) {
+                throw new ApiException(ErrorCode.ITINERARY_PROPOSAL_EXPIRED);
             }
 
             List<ItineraryDayEntity> dayRows = days.findByItineraryIdOrderByDayIndexAsc(itinerary.getId());

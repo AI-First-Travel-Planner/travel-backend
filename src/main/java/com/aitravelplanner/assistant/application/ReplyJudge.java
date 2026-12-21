@@ -26,8 +26,12 @@ final class ReplyJudge {
     private ReplyJudge() {
     }
 
-    /** @param version {@code null} khi chuyến chưa có lịch trình */
-    record Itinerary(Integer version, List<ChangeDraft.Day> days, ChangeDraft.Bounds bounds, ZoneId zone) {
+    /**
+     * @param version  {@code null} khi chuyến chưa có lịch trình
+     * @param sentDays ngày đã gửi hoạt động cho AI
+     */
+    record Itinerary(Integer version, List<ChangeDraft.Day> days, ChangeDraft.Bounds bounds, ZoneId zone,
+                     Set<Integer> sentDays) {
     }
 
     /**
@@ -68,6 +72,12 @@ final class ReplyJudge {
         }
         if (itinerary.version() == null) {
             return ReplyContent.unsupported(UnsupportedReason.NO_ITINERARY, true, null);
+        }
+        // AI chưa thấy lịch của ngày cần sửa ⇒ hỏi lại ngày thay vì đoán
+        boolean everyDaySent = itinerary.days().stream().allMatch(d -> itinerary.sentDays().contains(d.dayIndex()));
+        if (!everyDaySent && (reply.changes().isEmpty() || itinerary.sentDays().isEmpty() || reply.changes().stream()
+                .anyMatch(c -> c.dayIndex() != null && !itinerary.sentDays().contains(c.dayIndex())))) {
+            return ReplyContent.unsupported(UnsupportedReason.DAY_UNCLEAR, true, null);
         }
         ChangeDraft.Result result = ChangeDraft.evaluate(itinerary.days(), places, itinerary.bounds(), now,
                 reply.changes().stream()

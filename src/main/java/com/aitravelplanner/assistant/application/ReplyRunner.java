@@ -5,6 +5,7 @@ import com.aitravelplanner.assistant.domain.ChangeDraft;
 import com.aitravelplanner.assistant.domain.PersonalData;
 import com.aitravelplanner.assistant.domain.PlaceRetrieval;
 import com.aitravelplanner.assistant.domain.RelevantDays;
+import com.aitravelplanner.assistant.domain.UnsupportedReason;
 import com.aitravelplanner.assistant.persistence.AssistantRepository;
 import com.aitravelplanner.assistant.persistence.AssistantRepository.Conversation;
 import com.aitravelplanner.assistant.persistence.AssistantRepository.Message;
@@ -137,7 +138,12 @@ public class ReplyRunner {
 
         Map<UUID, String> names = destinationNames(trip);
         Set<Integer> sentDays = view == null ? Set.of() : RelevantDays.select(question.content(),
-                view.days().stream().map(ItineraryView.Day::dayIndex).collect(Collectors.toSet()));
+                history.reversed().stream().filter(Message::isFromUser).map(Message::content).toList(),
+                view.days().stream().map(d -> new RelevantDays.Day(d.dayIndex(), d.date(),
+                        d.activities().stream().map(a -> a.place().name()).toList())).toList(), now.toLocalDate());
+        if (view != null && sentDays.isEmpty() && RelevantDays.asksAboutItinerary(question.content())) {
+            return ReplyContent.unsupported(UnsupportedReason.DAY_UNCLEAR, true, null);
+        }
         PastTurns past = PastTurns.of(history, json, places);
         List<Place> chosen = PlaceRetrieval.select(question.content(),
                 history.stream().filter(Message::isFromUser).map(Message::content).toList(),
@@ -151,9 +157,9 @@ public class ReplyRunner {
                 trip == null ? null : tripInput(trip, view, names, sentDays),
                 chosen.stream().map(p -> placeInput(p, names)).toList());
         ReplyJudge.Itinerary current = trip == null ? null : view == null
-                ? new ReplyJudge.Itinerary(null, List.of(), ChangeDraft.Bounds.NONE, AssistantRules.ZONE)
+                ? new ReplyJudge.Itinerary(null, List.of(), ChangeDraft.Bounds.NONE, AssistantRules.ZONE, Set.of())
                 : new ReplyJudge.Itinerary(view.version(), view.days().stream().map(ReplyRunner::draftDay).toList(),
-                        bounds(trip), ZoneId.of(trip.timezone()));
+                        bounds(trip), ZoneId.of(trip.timezone()), sentDays);
         Map<UUID, Place> allowed = chosen.stream().collect(Collectors.toMap(Place::id, Function.identity()));
 
         requireTime(reply, 0);
@@ -213,15 +219,14 @@ public class ReplyRunner {
                                                  Set<Integer> sentDays) {
         return new AssistantModel.Trip(trip.destinations().stream().map(Trip.Stop::name).toList(), trip.startDate(),
                 trip.endDate(), trip.departureTime(), trip.returnTime(), view == null ? List.of() : view.days().stream()
-                .filter(d -> sentDays.contains(d.dayIndex()))
                 .map(d -> new AssistantModel.Day(d.dayIndex(), d.date(), names.get(d.destinationId()),
-                        d.activities().stream().map(a -> new AssistantModel.Activity(a.id(), a.place().name(),
+                        !sentDays.contains(d.dayIndex()) ? null : d.activities().stream().map(a -> new AssistantModel.Activity(a.id(), a.place().name(),
                                 a.startTime(), a.endTime(), a.isPinned())).toList())).toList());
     }
 
-    /** Nơi đã có ở ngày không gửi: AI không thấy nó trong lịch nên có thể thêm trùng ⇒ cũng không gửi. */
+    /** Nơi đã có ở ngày không gửi: AI không thấy nó trong lịch nên có thể thêm trùng ⇒ không gửi. */
     private static boolean scheduledOutside(ItineraryView view, Set<Integer> sentDays, UUID placeId) {
-        return view != null && view.days().stream().filter(d -> !sentDays.contains(d.dayIndex()))
+        return view != null && !sentDays.isEmpty() && view.days().stream().filter(d -> !sentDays.contains(d.dayIndex()))
                 .flatMap(d -> d.activities().stream()).anyMatch(a -> a.place().id().equals(placeId));
     }
 
