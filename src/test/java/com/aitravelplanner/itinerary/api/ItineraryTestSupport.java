@@ -169,6 +169,12 @@ final class ItineraryTestSupport {
         return json.substring(0, json.length() - 1) + ",\"isPinned\":" + pinned + "}";
     }
 
+    /** Như {@link #activity(Object, String, String, String)}, kèm {@code isManuallyEdited} nguyên văn JSON. */
+    static String activityEdited(Object id, String placeId, String start, String end, String manuallyEdited) {
+        String json = activity(id, placeId, start, end);
+        return json.substring(0, json.length() - 1) + ",\"isManuallyEdited\":" + manuallyEdited + "}";
+    }
+
     /** Body {@code PUT …/activities} cho chuyến đi 2 ngày: mỗi tham số là danh sách hoạt động JSON của một ngày. */
     static String activitiesBody(int version, List<String> day1, List<String> day2) {
         return "{\"version\":" + version + ",\"days\":["

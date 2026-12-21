@@ -2,6 +2,8 @@ package com.aitravelplanner.itinerary.api;
 
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.itinerary.api.ItineraryTestSupport.Act;
+import com.aitravelplanner.planner.application.PlannerItineraryPort;
+import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.support.TestData;
 import com.aitravelplanner.support.WebLayerTest;
 import com.jayway.jsonpath.DocumentContext;
@@ -32,6 +34,7 @@ import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P02;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P04;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.activitiesBody;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.activity;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.activityEdited;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.authed;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.createTrip;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.getItinerary;
@@ -43,7 +46,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * TASK-071 §10 TC-09 → TC-11 — xem trước sắp lại cho bớt thời gian đi đường. Địa điểm mock nằm trên một đường chéo
+ * TASK-071 §10 TC-09 → TC-13 — xem trước sắp lại cho bớt thời gian đi đường. Địa điểm mock nằm trên một đường chéo
  * theo số thứ tự (P01, P02, P04), nên ngày 2 đi P01 → P04 → P02 là đi vòng.
  */
 @WebLayerTest
@@ -54,6 +57,9 @@ class ItineraryOptimizationIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    PlannerItineraryPort plannerItinerary;
 
     @BeforeEach
     @AfterEach
@@ -222,5 +228,80 @@ class ItineraryOptimizationIT {
         List<String> order = saved.read("$.data.days[1].activities[*].id");
         assertThat(order).containsExactly(s.b1().id().toString(), s.b3().id().toString(), s.b2().id().toString());
         assertThat(saved.read("$.data.days[1].activities[1].startTime", String.class)).isEqualTo(b3Start);
+    }
+
+    /** Hoạt động được giữ khi tạo lại lịch trình, theo địa điểm. */
+    List<UUID> retainedPlaces(Saved s) {
+        return plannerItinerary.retainedFor(UUID.fromString(s.tripId())).orElseThrow().stream()
+                .map(RetainedActivity::placeId).toList();
+    }
+
+    /** Lưu lịch với ngày 2 theo kết quả xem trước; {@code version} 1 → 2. */
+    void apply(Saved s) throws Exception {
+        DocumentContext preview = JsonPath.parse(send(optimize(s.tripId(), TOKEN_USER_A, body(1)))
+                .getContentAsString());
+        MockHttpServletResponse r = send(putActivities(s.tripId(), TOKEN_USER_A, activitiesBody(1, day1(s),
+                List.of(activity(s.b1().id(), P01, "09:00", "10:00"),
+                        activity(s.b3().id(), P02, preview.read("$.data.days[1].activities[1].startTime"),
+                                preview.read("$.data.days[1].activities[1].endTime")),
+                        activity(s.b2().id(), P04, preview.read("$.data.days[1].activities[2].startTime"),
+                                preview.read("$.data.days[1].activities[2].endTime"))))));
+        assertThat(r.getStatus()).isEqualTo(200);
+    }
+
+    static List<String> day1(Saved s) {
+        return List.of(activity(s.a1().id(), P01, "09:00", "10:00"), activity(s.a2().id(), P02, "11:00", "12:00"));
+    }
+
+    @Test
+    void tc12_applyThenUndo_restoresTimesAndFlags_notRetainedOnRegenerate() throws Exception {
+        Saved s = saved();
+        List<Map<String, Object>> original = rows();
+        apply(s);
+        assertThat(retainedPlaces(s)).containsExactlyInAnyOrder(UUID.fromString(P02), UUID.fromString(P04));
+
+        MockHttpServletResponse undo = send(putActivities(s.tripId(), TOKEN_USER_A, activitiesBody(2, day1(s),
+                List.of(activityEdited(s.b1().id(), P01, "09:00", "10:00", "false"),
+                        activityEdited(s.b2().id(), P04, "10:30", "12:00", "false"),
+                        activityEdited(s.b3().id(), P02, "13:00", "14:00", "false")))));
+
+        assertThat(undo.getStatus()).isEqualTo(200);
+        assertThat(rows()).isEqualTo(original);
+        DocumentContext json = JsonPath.parse(send(getItinerary(s.tripId(), TOKEN_USER_A)).getContentAsString());
+        assertThat(json.read("$.data.version", Integer.class)).isEqualTo(3);
+        assertThat(json.read("$.data.days[1].activities[*].startTime", List.class))
+                .isEqualTo(List.of("09:00", "10:30", "13:00"));
+        assertThat(json.read("$.data.days[1].activities[*].isManuallyEdited", List.class)).containsOnly(false);
+        assertThat(retainedPlaces(s)).isEmpty();
+    }
+
+    @Test
+    void tc12_undoWithoutFlag_keepsManuallyEdited() throws Exception {
+        Saved s = saved();
+        apply(s);
+
+        MockHttpServletResponse undo = send(putActivities(s.tripId(), TOKEN_USER_A, activitiesBody(2, day1(s),
+                List.of(activity(s.b1().id(), P01, "09:00", "10:00"), activity(s.b2().id(), P04, "10:30", "12:00"),
+                        activity(s.b3().id(), P02, "13:00", "14:00")))));
+
+        assertThat(undo.getStatus()).isEqualTo(200);
+        assertThat(retainedPlaces(s)).containsExactlyInAnyOrder(UUID.fromString(P02), UUID.fromString(P04));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"abc\"", "\"false\"", "0", "{}"})
+    void tc13_manuallyEditedWrongType_400_nothingSaved(String value) throws Exception {
+        Saved s = saved();
+        List<Map<String, Object>> before = rows();
+
+        MockHttpServletResponse r = send(putActivities(s.tripId(), TOKEN_USER_A, activitiesBody(1, day1(s),
+                List.of(activityEdited(s.b1().id(), P01, "09:00", "10:00", value),
+                        activity(s.b2().id(), P04, "10:30", "12:00"),
+                        activity(s.b3().id(), P02, "13:00", "14:00")))));
+
+        assertThat(r.getStatus()).isEqualTo(400);
+        assertThat((String) JsonPath.read(r.getContentAsString(), "$.error.code"))
+                .isEqualTo("COMMON_BAD_REQUEST");
+        assertThat(rows()).isEqualTo(before);
     }
 }

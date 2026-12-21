@@ -44,11 +44,15 @@ class ActivityEditsTest {
     }
 
     static InActivity act(UUID id, UUID place, String start, String end) {
-        return new InActivity(id, place, start, end, null);
+        return new InActivity(id, place, start, end, null, null);
     }
 
     static InActivity act(UUID id, UUID place, String start, String end, Boolean pinned) {
-        return new InActivity(id, place, start, end, pinned);
+        return new InActivity(id, place, start, end, pinned, null);
+    }
+
+    static InActivity actFlag(UUID id, UUID place, String start, String end, Boolean manuallyEdited) {
+        return new InActivity(id, place, start, end, null, manuallyEdited);
     }
 
     static InActivity sameA() {
@@ -273,5 +277,49 @@ class ActivityEditsTest {
         assertThat(p.updates()).isEmpty();
         assertThat(p.creates()).isEmpty();
         assertThat(p.deletes()).isEmpty();
+    }
+
+    /** A đã dời sang 14:00 và mang cờ sửa tay. */
+    static List<Current> movedA() {
+        return List.of(new Current(A, D1, P1, LocalTime.of(14, 0), LocalTime.of(15, 0), false, true),
+                current().get(1));
+    }
+
+    // TASK-071 TC-12
+    @Test
+    void explicitManuallyEditedFalse_winsOverComputed_restoresTimeAndFlag() {
+        Plan p = plan(run(movedA(), days(List.of(actFlag(A, P1, "09:00", "10:00", false)), List.of(sameB()))));
+
+        assertThat(p.updates()).containsExactly(
+                new Update(A, D1, P1, LocalTime.of(9, 0), LocalTime.of(10, 0), false, false));
+    }
+
+    // TASK-071 TC-12
+    @Test
+    void manuallyEditedAbsent_timeRestored_flagStaysTrue() {
+        Plan p = plan(run(movedA(), days(List.of(sameA()), List.of(sameB()))));
+
+        assertThat(p.updates()).containsExactly(
+                new Update(A, D1, P1, LocalTime.of(9, 0), LocalTime.of(10, 0), false, true));
+    }
+
+    // TASK-071 TC-12
+    @Test
+    void onlyManuallyEditedChanges_isUpdated_sameValueIsNot() {
+        Plan changed = plan(run(movedA(), days(List.of(actFlag(A, P1, "14:00", "15:00", false)), List.of(sameB()))));
+        Plan same = plan(run(movedA(), days(List.of(actFlag(A, P1, "14:00", "15:00", true)), List.of(sameB()))));
+
+        assertThat(changed.updates()).containsExactly(
+                new Update(A, D1, P1, LocalTime.of(14, 0), LocalTime.of(15, 0), false, false));
+        assertThat(same.updates()).isEmpty();
+    }
+
+    // TASK-071 TC-12
+    @Test
+    void newActivity_manuallyEditedFalse_ignored_stillCreated() {
+        Plan p = plan(run(current(), days(List.of(sameA(), actFlag(null, P4, "10:30", "11:30", false)),
+                List.of(sameB()))));
+
+        assertThat(p.creates()).containsExactly(new Create(D1, P4, LocalTime.of(10, 30), LocalTime.of(11, 30), false));
     }
 }
