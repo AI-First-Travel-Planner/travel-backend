@@ -20,12 +20,12 @@ class MockAssistantModel implements AssistantModel {
         if (q.contains("lỗi hệ thống")) {
             throw new AssistantModelException("mock failure", false);
         }
-        if (q.contains("đặt vé")) {
+        if (q.contains("đặt vé") || q.contains("đổi quán ăn") || q.contains("đổi khách sạn")) {
             return new Reply(Outcome.UNSUPPORTED, "", List.of(), List.of());
         }
         Matcher move = MOVE.matcher(q);
         boolean moves = move.find();
-        if (moves || q.contains("bắt đầu muộn hơn") || q.contains("đi nhẹ hơn") || q.contains("đổi quán ăn")
+        if (moves || q.contains("bắt đầu muộn hơn") || q.contains("đi nhẹ hơn") || q.contains("đổi điểm đầu ngày")
                 || q.contains("thêm ngày")) {
             int target = moves ? Integer.parseInt(move.group(2)) : 0;
             return new Reply(Outcome.CHANGE, "", List.of(), changes(r, q, target));
@@ -57,12 +57,12 @@ class MockAssistantModel implements AssistantModel {
         }
         Set<String> used = r.trip().days().stream().flatMap(d -> d.activities().stream()).map(Activity::name)
                 .collect(Collectors.toSet());
-        PlaceInfo free = r.places().stream().filter(p -> "dining".equals(p.type()) && !used.contains(p.name()))
+        PlaceInfo free = r.places().stream().filter(p -> "attraction".equals(p.type()) && !used.contains(p.name()))
                 .findFirst().orElse(null);
         if (free == null) {
             return List.of();
         }
-        if (q.contains("đổi quán ăn")) {
+        if (q.contains("đổi điểm đầu ngày")) {
             return List.of(new Change(Operation.REPLACE_PLACE, first.id(), free.id(), null, null, null));
         }
         LocalTime start = last.endTime().plusMinutes(60);

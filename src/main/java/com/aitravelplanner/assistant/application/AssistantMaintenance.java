@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.IntSupplier;
 
-/** Trả lời quá hạn hoặc bị ngắt ⇒ {@code failed}, hoàn lượt; dọn cuộc đã xoá và lượt cũ (TASK-073 FR-T073-7, 8). */
+/** Trả lời quá hạn hoặc bị ngắt ⇒ {@code failed}, hoàn lượt; dọn cuộc đã xoá và lượt cũ (TASK-073 FR-T073-6, TASK-077). */
 @Component
 public class AssistantMaintenance {
 

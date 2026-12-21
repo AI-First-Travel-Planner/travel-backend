@@ -16,7 +16,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Áp thao tác AI đề xuất lên lịch trình và kiểm hợp lệ (TASK-073 FR-T073-5, §6) — hàm thuần. Một thao tác không hợp lệ
+ * Áp thao tác AI đề xuất lên lịch trình và kiểm hợp lệ (TASK-075 FR-T075-1, §6) — hàm thuần. Một thao tác không hợp lệ
  * ⇒ bỏ cả đề xuất, không áp một phần.
  */
 public final class ChangeDraft {
@@ -160,6 +160,10 @@ public final class ChangeDraft {
                 throw new Refusal(UnsupportedReason.PINNED, find(items, op.activityId()).place.name());
             }
         }
+        // Quán ăn, chỗ ở nằm trong lựa chọn của ngày và của điểm đến; xếp thành hoạt động thì tiền ăn bị cộng hai lần
+        if (ops.stream().anyMatch(op -> bringsPlace(op) && !isVisit(allowed.get(op.placeId())))) {
+            throw new Refusal(UnsupportedReason.NOT_SUPPORTED, null);
+        }
         for (Op op : ops) {
             applyOne(op, items, days, allowed);
         }
@@ -198,6 +202,14 @@ public final class ChangeDraft {
         if (!known) {
             throw invalid();
         }
+    }
+
+    private static boolean bringsPlace(Op op) {
+        return op.operation() == Operation.ADD || op.operation() == Operation.REPLACE_PLACE;
+    }
+
+    private static boolean isVisit(Place place) {
+        return place.type() != PlaceType.DINING && place.type() != PlaceType.LODGING;
     }
 
     private static boolean needsActivity(Op op) {
@@ -256,8 +268,6 @@ public final class ChangeDraft {
                 || !i.place.id().equals(i.before.place().id());
         if (!i.start.isBefore(i.end)
                 || placeMoved && !i.day.destinationId().equals(i.place.destinationId())
-                || (i.before == null || !i.place.id().equals(i.before.place().id()))
-                    && i.place.type() == PlaceType.LODGING
                 || kept.stream().anyMatch(o -> o != i && o.day == i.day && o.start.isBefore(i.end)
                     && i.start.isBefore(o.end))
                 || opening(i, ActivityWarnings.Type.OUTSIDE_OPENING_HOURS)

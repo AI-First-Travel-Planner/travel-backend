@@ -2,7 +2,9 @@ package com.aitravelplanner.assistant.application;
 
 import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.assistant.domain.ChangeDraft;
+import com.aitravelplanner.assistant.domain.PersonalData;
 import com.aitravelplanner.assistant.domain.PlaceRetrieval;
+import com.aitravelplanner.assistant.domain.RelevantDays;
 import com.aitravelplanner.assistant.persistence.AssistantRepository;
 import com.aitravelplanner.assistant.persistence.AssistantRepository.Conversation;
 import com.aitravelplanner.assistant.persistence.AssistantRepository.Message;
@@ -41,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.RejectedExecutionException;
@@ -69,12 +72,14 @@ public class ReplyRunner {
     private final ObjectMapper json;
     private final Clock clock;
     private final long retryDelayMs;
+    private final int dailyCallLimit;
 
     public ReplyRunner(AssistantRepository repository, AssistantModel model, TripService trips,
                        ItineraryService itineraries, PlaceService places, DestinationService destinations,
                        @Qualifier(AssistantExecutorConfig.ASSISTANT_EXECUTOR) ThreadPoolTaskExecutor executor,
                        TransactionTemplate tx, ObjectMapper json, Clock clock,
-                       @Value("${app.assistant.ai-retry-delay-ms:1000}") long retryDelayMs) {
+                       @Value("${app.assistant.ai-retry-delay-ms:1000}") long retryDelayMs,
+                       @Value("${app.assistant.daily-call-limit:60}") int dailyCallLimit) {
         this.repository = repository;
         this.model = model;
         this.trips = trips;
@@ -88,6 +93,7 @@ public class ReplyRunner {
         this.json = json;
         this.clock = clock;
         this.retryDelayMs = retryDelayMs;
+        this.dailyCallLimit = dailyCallLimit;
     }
 
     /** Gọi sau khi giao dịch gửi câu đã commit. */
@@ -130,25 +136,28 @@ public class ReplyRunner {
                 trip == null ? AssistantRules.ZONE : ZoneId.of(trip.timezone()));
 
         Map<UUID, String> names = destinationNames(trip);
+        Set<Integer> sentDays = view == null ? Set.of() : RelevantDays.select(question.content(),
+                view.days().stream().map(ItineraryView.Day::dayIndex).collect(Collectors.toSet()));
         PastTurns past = PastTurns.of(history, json, places);
         List<Place> chosen = PlaceRetrieval.select(question.content(),
                 history.stream().filter(Message::isFromUser).map(Message::content).toList(),
                 names.entrySet().stream().map(e -> new PlaceRetrieval.DestinationPlaces(e.getValue(),
                         places.placesOf(e.getKey()))).toList(),
                 past.shownPlaces(),
-                AssistantRules.MAX_PLACES);
+                AssistantRules.MAX_PLACES).stream().filter(p -> !scheduledOutside(view, sentDays, p.id())).toList();
 
         AssistantModel.Request request = new AssistantModel.Request(now.toLocalDate(), now.toLocalTime(),
-                question.content(), past.turns(),
-                trip == null ? null : tripInput(trip, view, names),
+                PersonalData.mask(question.content()), past.turns(),
+                trip == null ? null : tripInput(trip, view, names, sentDays),
                 chosen.stream().map(p -> placeInput(p, names)).toList());
         ReplyJudge.Itinerary current = trip == null ? null : view == null
-                ? new ReplyJudge.Itinerary(null, List.of(), ChangeDraft.Bounds.NONE)
+                ? new ReplyJudge.Itinerary(null, List.of(), ChangeDraft.Bounds.NONE, AssistantRules.ZONE)
                 : new ReplyJudge.Itinerary(view.version(), view.days().stream().map(ReplyRunner::draftDay).toList(),
-                        bounds(trip));
+                        bounds(trip), ZoneId.of(trip.timezone()));
         Map<UUID, Place> allowed = chosen.stream().collect(Collectors.toMap(Place::id, Function.identity()));
 
         requireTime(reply, 0);
+        requireCall(conversation);
         try {
             return ReplyJudge.judge(model.reply(request), current, allowed, now);
         } catch (AssistantModelException e) {
@@ -158,6 +167,7 @@ public class ReplyRunner {
         }
         requireTime(reply, retryDelayMs);
         pause();
+        requireCall(conversation);
         return ReplyJudge.judge(model.reply(request), current, allowed, now);
     }
 
@@ -166,6 +176,14 @@ public class ReplyRunner {
         if (clock.instant().plusMillis(delayMs).plus(CALL_NEEDS)
                 .isAfter(reply.createdAt().plus(AssistantRules.REPLY_TIMEOUT))) {
             throw new AssistantModelException("no time left", false);
+        }
+    }
+
+    /** Trần số lần gọi AI mỗi ngày, tính cả lần lỗi và lần của câu được hoàn lượt; không hoàn. */
+    private void requireCall(Conversation conversation) {
+        if (!repository.takeCall(conversation.accountId(), AssistantRules.quotaDay(clock.instant()), dailyCallLimit)) {
+            log.warn("assistant call limit reached conversationId={}", conversation.id());
+            throw new AssistantModelException("daily call limit", false);
         }
     }
 
@@ -191,12 +209,20 @@ public class ReplyRunner {
         return out;
     }
 
-    private static AssistantModel.Trip tripInput(Trip trip, ItineraryView view, Map<UUID, String> names) {
+    private static AssistantModel.Trip tripInput(Trip trip, ItineraryView view, Map<UUID, String> names,
+                                                 Set<Integer> sentDays) {
         return new AssistantModel.Trip(trip.destinations().stream().map(Trip.Stop::name).toList(), trip.startDate(),
                 trip.endDate(), trip.departureTime(), trip.returnTime(), view == null ? List.of() : view.days().stream()
+                .filter(d -> sentDays.contains(d.dayIndex()))
                 .map(d -> new AssistantModel.Day(d.dayIndex(), d.date(), names.get(d.destinationId()),
                         d.activities().stream().map(a -> new AssistantModel.Activity(a.id(), a.place().name(),
                                 a.startTime(), a.endTime(), a.isPinned())).toList())).toList());
+    }
+
+    /** Nơi đã có ở ngày không gửi: AI không thấy nó trong lịch nên có thể thêm trùng ⇒ cũng không gửi. */
+    private static boolean scheduledOutside(ItineraryView view, Set<Integer> sentDays, UUID placeId) {
+        return view != null && view.days().stream().filter(d -> !sentDays.contains(d.dayIndex()))
+                .flatMap(d -> d.activities().stream()).anyMatch(a -> a.place().id().equals(placeId));
     }
 
     private static AssistantModel.PlaceInfo placeInput(Place p, Map<UUID, String> names) {

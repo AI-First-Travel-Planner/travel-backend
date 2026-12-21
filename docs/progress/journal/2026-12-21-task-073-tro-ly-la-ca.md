@@ -20,3 +20,15 @@
 - Review trước PR ra 8 lỗi, đã sửa và có test: điểm đến ở câu trước che mất điểm đến của câu này; "Sài Gòn", "HCM" không nhận ra; "an toàn" bị hiểu là "ăn", "chưa" là "chùa"; giờ `9:00` bị coi là thiếu; câu nối tiếp không biết nơi đã gợi ý, thay đổi đã đề xuất; giá thiếu đơn vị; đề xuất trước giờ đi, sau giờ về; hàng đợi đầy thì ghi thất bại cần kết nối CSDL thứ hai ngay trong `afterCommit`.
 - Lần thử thật cuối: 27 lượt gọi Gemini, không lượt nào lỗi. `gradlew test` toàn bộ 1343 test xanh.
 - Chưa đo: chất lượng trả lời trên bộ câu hỏi lớn; trần token mỗi ngày khi nhiều người dùng.
+
+## Sửa sau review PR spec #109
+- Ghi nhận: Bình chốt 21/12/2026: đổi quán ăn, khách sạn để TASK sau; vẫn lưu cuộc trò chuyện trên máy chủ; chưa có dự báo thời tiết, La Cà nói rõ là không có.
+- Phiếu tách thành TASK-073 → 077. Code và commit giữ nhãn TASK-073.
+- Thao tác đưa quán ăn, chỗ ở vào lịch ⇒ `not_supported`, chặn ở `ChangeDraft` chứ không chỉ ở prompt: tiền ăn đã tính theo `diningOptions`, xếp thêm thành hoạt động là cộng hai lần.
+- Đề xuất có `expiresAt`, `isExpired`; App đọc lại trước khi áp dụng vì `PUT …/activities` không kiểm giờ đã qua.
+- Hoàn tác một lần xoá: gửi hoạt động cũ không kèm `id` (ID cũ ⇒ `422`); có test cả trường hợp thiết bị khác đã sửa (`409`).
+- Trần 60 lần gọi AI mỗi ngày mỗi người (`ASSISTANT_DAILY_CALL_LIMIT`), không hoàn.
+- Chỉ gửi Gemini những ngày được nêu trong câu; che email và số điện thoại.
+- Test hàng đợi đầy đỏ trên CI vì lấp hàng đợi trước khi thread nhận việc ⇒ chờ thread nhận hết việc.
+- Đổi kỳ vọng test cũ theo quyết định trên: thêm chỗ ở từ `no_valid_schedule` thành `not_supported`; ca đổi nơi dùng điểm tham quan thay quán ăn; câu mock "Đổi quán ăn ngày 1" thành "Đổi điểm đầu ngày 1".
+- Thử Gemini thật (CSDL chép riêng, đã xoá): câu đổi quán, đổi khách sạn 4/4 lần `not_supported`; "Ngày 2 bắt đầu muộn hơn" 8/8 lần ra đề xuất sau khi sửa prompt chỉ lùi hoạt động đầu (trước đó lùi cả ngày nên có lúc quá giờ về).

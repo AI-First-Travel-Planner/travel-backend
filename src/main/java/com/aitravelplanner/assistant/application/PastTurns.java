@@ -1,6 +1,7 @@
 package com.aitravelplanner.assistant.application;
 
 import com.aitravelplanner.assistant.application.ReplyContent.Proposal;
+import com.aitravelplanner.assistant.domain.PersonalData;
 import com.aitravelplanner.assistant.persistence.AssistantRepository.Message;
 import com.aitravelplanner.integrations.ai.AssistantModel;
 import com.aitravelplanner.place.application.PlaceService;
@@ -35,7 +36,7 @@ record PastTurns(List<AssistantModel.Turn> turns, Set<UUID> shownPlaces) {
         List<AssistantModel.Turn> turns = new ArrayList<>();
         for (int i = 0; i < history.size(); i++) {
             Message m = history.get(i);
-            StringBuilder text = new StringBuilder(m.content());
+            StringBuilder text = new StringBuilder(m.isFromUser() ? PersonalData.mask(m.content()) : m.content());
             String names = suggested.get(i).stream().filter(found::containsKey).map(id -> found.get(id).name())
                     .collect(Collectors.joining("; "));
             if (!names.isEmpty()) {

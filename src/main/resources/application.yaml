@@ -130,6 +130,8 @@ app:
   # Trợ lý La Cà (assistant-api.md, TASK-073): lượt hỏi mỗi ngày mỗi người; hạn trả lời 60 giây, quét mỗi 10 giây
   assistant:
     daily-limit: ${ASSISTANT_DAILY_LIMIT:30}
+    # Trần số lần gọi AI mỗi ngày mỗi người, tính cả lần lỗi và câu được hoàn lượt
+    daily-call-limit: ${ASSISTANT_DAILY_CALL_LIMIT:60}
     ai-retry-delay-ms: 1000
     sweep-delay-ms: 10000
     cleanup-delay-ms: 3600000

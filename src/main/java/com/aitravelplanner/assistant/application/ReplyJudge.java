@@ -7,6 +7,7 @@ import com.aitravelplanner.integrations.ai.AssistantModel.AssistantModelExceptio
 import com.aitravelplanner.place.domain.Place;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -26,7 +27,7 @@ final class ReplyJudge {
     }
 
     /** @param version {@code null} khi chuyến chưa có lịch trình */
-    record Itinerary(Integer version, List<ChangeDraft.Day> days, ChangeDraft.Bounds bounds) {
+    record Itinerary(Integer version, List<ChangeDraft.Day> days, ChangeDraft.Bounds bounds, ZoneId zone) {
     }
 
     /**
@@ -77,7 +78,7 @@ final class ReplyJudge {
         return switch (result) {
             case ChangeDraft.Refused r -> ReplyContent.unsupported(r.reason(), true, r.pinnedPlace());
             case ChangeDraft.Ready r -> new ReplyContent(null, PROPOSAL_TEXT, List.of(),
-                    ReplyContent.Proposal.from(itinerary.version(), r));
+                    ReplyContent.Proposal.from(itinerary.version(), itinerary.zone(), r));
         };
     }
 }

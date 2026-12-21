@@ -20,6 +20,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -34,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -53,11 +55,13 @@ public class AssistantService {
     private final ObjectMapper json;
     private final Clock clock;
     private final int dailyLimit;
+    private final int dailyCallLimit;
 
     public AssistantService(AssistantRepository repository, ReplyRunner runner, TripService trips,
                             TripDirectory tripDirectory, PlaceService places, DestinationService destinations,
                             TransactionTemplate tx, ObjectMapper json, Clock clock,
-                            @Value("${app.assistant.daily-limit:30}") int dailyLimit) {
+                            @Value("${app.assistant.daily-limit:30}") int dailyLimit,
+                            @Value("${app.assistant.daily-call-limit:60}") int dailyCallLimit) {
         this.repository = repository;
         this.runner = runner;
         this.trips = trips;
@@ -68,6 +72,7 @@ public class AssistantService {
         this.json = json;
         this.clock = clock;
         this.dailyLimit = dailyLimit;
+        this.dailyCallLimit = dailyCallLimit;
     }
 
     public record Quota(int dailyLimit, int used, int remaining, Instant resetsAt) {
@@ -115,7 +120,8 @@ public class AssistantService {
                 }
             }
             LocalDate day = AssistantRules.quotaDay(now);
-            int used = repository.charge(account.id(), day, dailyLimit).orElseThrow(() -> new ApiException(
+            int used = (repository.calls(account.id(), day) >= dailyCallLimit ? Optional.<Integer>empty()
+                    : repository.charge(account.id(), day, dailyLimit)).orElseThrow(() -> new ApiException(
                     ErrorCode.ASSISTANT_QUOTA_EXCEEDED, Map.of("resetsAt", AssistantRules.resetsAt(day))));
             UUID question = UuidV7.next();
             UUID reply = UuidV7.next();
@@ -128,7 +134,7 @@ public class AssistantService {
                     runner.submit(reply);
                 }
             });
-            return new Sent(conversation, question, reply, quota(day, used));
+            return new Sent(conversation, question, reply, quota(account, day, used));
         });
     }
 
@@ -174,7 +180,7 @@ public class AssistantService {
 
     public Quota quota(AccountRef account) {
         LocalDate day = AssistantRules.quotaDay(clock.instant());
-        return quota(day, repository.used(account.id(), day));
+        return quota(account, day, repository.used(account.id(), day));
     }
 
     public static ApiException invalid(String field) {
@@ -183,8 +189,10 @@ public class AssistantService {
                         ErrorCode.COMMON_VALIDATION_FAILED.messageVi()))));
     }
 
-    private Quota quota(LocalDate day, int used) {
-        return new Quota(dailyLimit, used, Math.max(0, dailyLimit - used), AssistantRules.resetsAt(day));
+    /** Chạm trần số lần gọi AI ⇒ hết lượt dù {@code used} chưa đầy. */
+    private Quota quota(AccountRef account, LocalDate day, int used) {
+        int remaining = repository.calls(account.id(), day) >= dailyCallLimit ? 0 : Math.max(0, dailyLimit - used);
+        return new Quota(dailyLimit, used, remaining, AssistantRules.resetsAt(day));
     }
 
     private Conversation find(AccountRef account, String conversationId) {
@@ -214,14 +222,23 @@ public class AssistantService {
                 .collect(Collectors.toMap(Destination::id, Destination::name));
         List<MessageView> out = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {
-            String proposal = rows.get(i).proposal();
+            JsonNode proposal = proposal(rows.get(i).proposal());
             out.add(new MessageView(rows.get(i),
                     stored.get(i).stream().filter(s -> found.containsKey(s.placeId()))
                             .map(s -> new PlaceSuggestion(found.get(s.placeId()),
                                     names.get(found.get(s.placeId()).destinationId()), s.reason())).toList(),
-                    proposal == null ? null : read(proposal, new TypeReference<JsonNode>() { })));
+                    proposal));
         }
         return out;
+    }
+
+    /** Thêm {@code isExpired} theo đồng hồ máy chủ: App đọc lại ngay trước khi áp dụng (§3.4). */
+    private JsonNode proposal(String stored) {
+        if (stored == null) {
+            return null;
+        }
+        ObjectNode node = read(stored, new TypeReference<>() { });
+        return node.put("isExpired", !clock.instant().isBefore(Instant.parse(node.path("expiresAt").asText())));
     }
 
     private <T> T read(String value, TypeReference<T> type) {

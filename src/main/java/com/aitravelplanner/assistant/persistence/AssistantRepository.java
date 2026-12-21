@@ -220,6 +220,20 @@ public class AssistantRepository {
                 + "AND used > 0", new MapSqlParameterSource("account", accountId).addValue("day", day));
     }
 
+    /** Đếm một lần gọi AI nếu chưa chạm trần, trong một câu lệnh. */
+    public boolean takeCall(UUID accountId, LocalDate day, int limit) {
+        return limit > 0 && named.update("INSERT INTO assistant_quota (account_id, day, used, calls) "
+                        + "VALUES (:account, :day, 0, 1) ON CONFLICT (account_id, day) "
+                        + "DO UPDATE SET calls = assistant_quota.calls + 1 WHERE assistant_quota.calls < :limit",
+                new MapSqlParameterSource("account", accountId).addValue("day", day).addValue("limit", limit)) > 0;
+    }
+
+    public int calls(UUID accountId, LocalDate day) {
+        return named.queryForList("SELECT calls FROM assistant_quota WHERE account_id = :account AND day = :day",
+                new MapSqlParameterSource("account", accountId).addValue("day", day), Integer.class).stream()
+                .findFirst().orElse(0);
+    }
+
     public int used(UUID accountId, LocalDate day) {
         return named.queryForList("SELECT used FROM assistant_quota WHERE account_id = :account AND day = :day",
                 new MapSqlParameterSource("account", accountId).addValue("day", day), Integer.class).stream()

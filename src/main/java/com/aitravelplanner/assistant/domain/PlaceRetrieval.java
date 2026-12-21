@@ -18,7 +18,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Chọn địa điểm liên quan để gửi AI (TASK-073 FR-T073-4) — hàm thuần, theo chữ trong câu và đánh giá, không dùng vector.
+ * Chọn địa điểm liên quan để gửi AI (TASK-074 FR-T074-2) — hàm thuần, theo chữ trong câu và đánh giá, không dùng vector.
  */
 public final class PlaceRetrieval {
 

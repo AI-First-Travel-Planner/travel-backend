@@ -47,6 +47,8 @@ CREATE TABLE assistant_quota (
     account_id uuid    NOT NULL REFERENCES account (id) ON DELETE CASCADE,
     day        date    NOT NULL,
     used       integer NOT NULL,
+    -- Số lần gọi AI, không hoàn: chặn chi phí khi câu được hoàn lượt
+    calls      integer NOT NULL DEFAULT 0,
     PRIMARY KEY (account_id, day),
-    CONSTRAINT ck_assistant_quota_used CHECK (used >= 0)
+    CONSTRAINT ck_assistant_quota_used CHECK (used >= 0 AND calls >= 0)
 );
