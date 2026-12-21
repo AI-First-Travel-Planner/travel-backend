@@ -14,14 +14,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Bảng {@code assistant_*} ({@code V37}, TASK-073). Mọi đọc của người dùng lọc theo tài khoản và bỏ cuộc đã xoá. */
+/** Bảng {@code assistant_*} ({@code V37}, TASK-073). Mọi đọc của người dùng lọc theo tài khoản và bỏ cuộc đã hết phiên. */
 @Repository
 public class AssistantRepository {
 
     private static final RowMapper<Conversation> CONVERSATION = (rs, i) -> new Conversation(
             rs.getObject("id", UUID.class), rs.getObject("account_id", UUID.class),
-            rs.getObject("trip_id", UUID.class), rs.getString("title"), rs.getTimestamp("created_at").toInstant(),
-            rs.getTimestamp("last_message_at").toInstant());
+            rs.getObject("trip_id", UUID.class));
 
     private static final RowMapper<Message> MESSAGE = (rs, i) -> new Message(
             rs.getObject("id", UUID.class), rs.getObject("conversation_id", UUID.class), rs.getLong("seq"),
@@ -36,14 +35,7 @@ public class AssistantRepository {
         this.named = named;
     }
 
-    public record Conversation(UUID id, UUID accountId, UUID tripId, String title, Instant createdAt,
-                               Instant lastMessageAt) {
-
-        /** {@code title} là chữ người dùng gõ: không đưa vào log. */
-        @Override
-        public String toString() {
-            return "Conversation[id=" + id + "]";
-        }
+    public record Conversation(UUID id, UUID accountId, UUID tripId) {
     }
 
     public record Message(UUID id, UUID conversationId, long seq, String role, String status,
@@ -67,27 +59,22 @@ public class AssistantRepository {
 
     // --- Cuộc trò chuyện ---
 
-    public void insertConversation(UUID id, UUID accountId, UUID tripId, String title, Instant at) {
-        named.update("INSERT INTO assistant_conversation (id, account_id, trip_id, title, created_at, last_message_at) "
-                        + "VALUES (:id, :account, :trip, :title, :at, :at)",
+    public void insertConversation(UUID id, UUID accountId, UUID tripId, Instant at) {
+        named.update("INSERT INTO assistant_conversation (id, account_id, trip_id, created_at, last_message_at) "
+                        + "VALUES (:id, :account, :trip, :at, :at)",
                 new MapSqlParameterSource("id", id).addValue("account", accountId).addValue("trip", tripId)
-                        .addValue("title", title).addValue("at", Timestamp.from(at)));
+                        .addValue("at", Timestamp.from(at)));
     }
 
     /** Khoá cuộc để các câu gửi vào cùng một cuộc chạy lần lượt. */
-    public Optional<Conversation> lockConversation(UUID accountId, UUID id) {
+    public Optional<Conversation> lockConversation(UUID accountId, UUID id, Instant liveSince) {
         return named.query("SELECT * FROM assistant_conversation WHERE id = :id AND account_id = :account "
-                        + "AND deleted_at IS NULL FOR UPDATE",
-                new MapSqlParameterSource("id", id).addValue("account", accountId), CONVERSATION).stream().findFirst();
+                        + "AND last_message_at > :since FOR UPDATE",
+                new MapSqlParameterSource("id", id).addValue("account", accountId)
+                        .addValue("since", Timestamp.from(liveSince)), CONVERSATION).stream().findFirst();
     }
 
-    public Optional<Conversation> findConversation(UUID accountId, UUID id) {
-        return named.query("SELECT * FROM assistant_conversation WHERE id = :id AND account_id = :account "
-                        + "AND deleted_at IS NULL",
-                new MapSqlParameterSource("id", id).addValue("account", accountId), CONVERSATION).stream().findFirst();
-    }
-
-    /** Cho bộ trả lời chạy nền: kể cả cuộc vừa xoá mềm. */
+    /** Cho bộ trả lời chạy nền, không kiểm chủ. */
     public Optional<Conversation> findConversationOfReply(UUID replyId) {
         return named.query("SELECT c.* FROM assistant_conversation c JOIN assistant_message m "
                         + "ON m.conversation_id = c.id WHERE m.id = :id",
@@ -99,37 +86,8 @@ public class AssistantRepository {
                 new MapSqlParameterSource("id", conversationId).addValue("at", Timestamp.from(at)));
     }
 
-    public List<Conversation> page(UUID accountId, UUID tripId, int limit, int offset) {
-        return named.query("SELECT * FROM assistant_conversation WHERE account_id = :account AND deleted_at IS NULL "
-                        + (tripId == null ? "" : "AND trip_id = :trip ")
-                        + "ORDER BY last_message_at DESC, id DESC LIMIT :limit OFFSET :offset",
-                new MapSqlParameterSource("account", accountId).addValue("trip", tripId).addValue("limit", limit)
-                        .addValue("offset", offset), CONVERSATION);
-    }
-
-    public long count(UUID accountId, UUID tripId) {
-        Long n = named.queryForObject("SELECT count(*) FROM assistant_conversation WHERE account_id = :account "
-                        + "AND deleted_at IS NULL" + (tripId == null ? "" : " AND trip_id = :trip"),
-                new MapSqlParameterSource("account", accountId).addValue("trip", tripId), Long.class);
-        return n == null ? 0 : n;
-    }
-
-    public int softDelete(UUID accountId, UUID id, Instant at) {
-        return named.update("UPDATE assistant_conversation SET deleted_at = :at WHERE id = :id "
-                        + "AND account_id = :account AND deleted_at IS NULL",
-                new MapSqlParameterSource("id", id).addValue("account", accountId).addValue("at", Timestamp.from(at)));
-    }
-
-    /** Bỏ dấu xoá nếu xoá sau {@code since}. */
-    public void restore(UUID accountId, UUID id, Instant since) {
-        named.update("UPDATE assistant_conversation SET deleted_at = NULL WHERE id = :id AND account_id = :account "
-                        + "AND deleted_at > :since",
-                new MapSqlParameterSource("id", id).addValue("account", accountId)
-                        .addValue("since", Timestamp.from(since)));
-    }
-
-    public int purgeDeletedBefore(Instant cutoff) {
-        return named.update("DELETE FROM assistant_conversation WHERE deleted_at < :cutoff",
+    public int purgeIdleBefore(Instant cutoff) {
+        return named.update("DELETE FROM assistant_conversation WHERE last_message_at < :cutoff",
                 new MapSqlParameterSource("cutoff", Timestamp.from(cutoff)));
     }
 
@@ -161,11 +119,12 @@ public class AssistantRepository {
                 MESSAGE).stream().findFirst();
     }
 
-    public Optional<Message> findMessage(UUID accountId, UUID id) {
+    public Optional<Message> findMessage(UUID accountId, UUID id, Instant liveSince) {
         return named.query("SELECT m.* FROM assistant_message m JOIN assistant_conversation c "
                         + "ON c.id = m.conversation_id WHERE m.id = :id AND c.account_id = :account "
-                        + "AND c.deleted_at IS NULL",
-                new MapSqlParameterSource("id", id).addValue("account", accountId), MESSAGE).stream().findFirst();
+                        + "AND c.last_message_at > :since",
+                new MapSqlParameterSource("id", id).addValue("account", accountId)
+                        .addValue("since", Timestamp.from(liveSince)), MESSAGE).stream().findFirst();
     }
 
     /** {@code limit} tin mới nhất cũ hơn {@code beforeSeq}, trả theo thứ tự cũ → mới. */

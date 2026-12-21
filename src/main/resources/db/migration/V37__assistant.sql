@@ -6,16 +6,14 @@ CREATE TABLE assistant_conversation (
     account_id      uuid        NOT NULL REFERENCES account (id) ON DELETE CASCADE,
     -- Trống ⇒ hỏi chung
     trip_id         uuid        REFERENCES trip (id) ON DELETE CASCADE,
-    title           varchar(61) NOT NULL,
     created_at      timestamptz NOT NULL,
-    last_message_at timestamptz NOT NULL,
-    -- Xoá mềm để hoàn tác trong 30 giây, sau đó dọn hẳn
-    deleted_at      timestamptz
+    -- Im 2 giờ ⇒ hết phiên, xoá hẳn
+    last_message_at timestamptz NOT NULL
 );
 
-CREATE INDEX ix_assistant_conversation_account ON assistant_conversation (account_id, last_message_at DESC);
+CREATE INDEX ix_assistant_conversation_account ON assistant_conversation (account_id);
 CREATE INDEX ix_assistant_conversation_trip ON assistant_conversation (trip_id) WHERE trip_id IS NOT NULL;
-CREATE INDEX ix_assistant_conversation_deleted ON assistant_conversation (deleted_at) WHERE deleted_at IS NOT NULL;
+CREATE INDEX ix_assistant_conversation_last_message ON assistant_conversation (last_message_at);
 
 CREATE TABLE assistant_message (
     id                 uuid        PRIMARY KEY,

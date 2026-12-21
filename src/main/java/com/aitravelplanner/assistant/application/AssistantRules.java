@@ -11,7 +11,6 @@ public final class AssistantRules {
     /** Ngày tính lượt theo giờ Việt Nam (§3.5). */
     static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     public static final int MAX_TEXT = 1_000;
-    static final int TITLE_LENGTH = 60;
     static final int HISTORY = 6;
     static final int MAX_PLACES = 120;
     static final int MAX_SUGGESTIONS = 5;
@@ -19,9 +18,8 @@ public final class AssistantRules {
     static final int MAX_ANSWER = 2_000;
     /** Quá hạn này mà chưa có trả lời ⇒ {@code failed} (§2.2). */
     static final Duration REPLY_TIMEOUT = Duration.ofSeconds(60);
-    static final Duration RESTORE_WINDOW = Duration.ofSeconds(30);
-    /** Dọn sau hạn hoàn tác và sau hạn trả lời, để lượt của câu đang chờ kịp hoàn. */
-    static final Duration PURGE_AFTER = Duration.ofMinutes(2);
+    /** Không có câu mới trong khoảng này ⇒ hết phiên, cuộc trò chuyện bị xoá hẳn (§3.7). */
+    static final Duration SESSION_IDLE = Duration.ofHours(2);
     static final int QUOTA_KEPT_DAYS = 7;
 
     private AssistantRules() {

@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.IntSupplier;
 
-/** Trả lời quá hạn hoặc bị ngắt ⇒ {@code failed}, hoàn lượt; dọn cuộc đã xoá và lượt cũ (TASK-073 FR-T073-6, TASK-077). */
+/** Trả lời quá hạn hoặc bị ngắt ⇒ {@code failed}, hoàn lượt; xoá cuộc hết phiên và lượt cũ (TASK-073 FR-T073-6, 7). */
 @Component
 public class AssistantMaintenance {
 
@@ -42,7 +42,7 @@ public class AssistantMaintenance {
         guarded("recovery", () -> failPendingBefore(clock.instant()));
     }
 
-    @Scheduled(fixedDelayString = "${app.assistant.cleanup-delay-ms:3600000}")
+    @Scheduled(fixedDelayString = "${app.assistant.cleanup-delay-ms:600000}")
     public void scheduledCleanup() {
         guarded("cleanup", () -> cleanUp(clock.instant()));
     }
@@ -61,7 +61,7 @@ public class AssistantMaintenance {
     /** @return số cuộc đã xoá hẳn */
     int cleanUp(Instant now) {
         repository.deleteQuotaBefore(AssistantRules.quotaDay(now).minusDays(AssistantRules.QUOTA_KEPT_DAYS));
-        return repository.purgeDeletedBefore(now.minus(AssistantRules.PURGE_AFTER));
+        return repository.purgeIdleBefore(now.minus(AssistantRules.SESSION_IDLE));
     }
 
     private static void guarded(String name, IntSupplier work) {

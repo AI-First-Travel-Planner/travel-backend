@@ -1,6 +1,6 @@
 # Postman cho travel-backend
 
-- `travel-backend.postman_collection.json`: 92 request, gồm 7 request của Trợ lý La Cà (TASK-073) và 85 request phủ 77 endpoint có tới 19/12/2026 (healthz + 76 endpoint `/api/app/v1`), auth Bearer `{{token}}` ở cấp collection. Folder: Account, Trip, Place, Lập lịch (SP-01), Lịch trình, Tuyến/bản đồ, Cộng đồng, Trợ lý La Cà, Dọn dẹp.
+- `travel-backend.postman_collection.json`: 88 request, gồm 3 request của Trợ lý La Cà (TASK-073) và 85 request phủ 77 endpoint có tới 19/12/2026 (healthz + 76 endpoint `/api/app/v1`), auth Bearer `{{token}}` ở cấp collection. Folder: Account, Trip, Place, Lập lịch (SP-01), Lịch trình, Tuyến/bản đồ, Cộng đồng, Trợ lý La Cà, Dọn dẹp.
 - `local.postman_environment.json`: `baseUrl=http://localhost:8080`, `token=mock:user-a`.
 
 ## Import

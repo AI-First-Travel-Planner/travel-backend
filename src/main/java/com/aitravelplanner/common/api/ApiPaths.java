@@ -110,9 +110,6 @@ public final class ApiPaths {
     public static final String ASSISTANT = APP_V1 + "/assistant";
     public static final String ASSISTANT_MESSAGES = ASSISTANT + "/messages";
     public static final String ASSISTANT_MESSAGE = ASSISTANT_MESSAGES + "/{messageId}";
-    public static final String ASSISTANT_CONVERSATIONS = ASSISTANT + "/conversations";
-    public static final String ASSISTANT_CONVERSATION = ASSISTANT_CONVERSATIONS + "/{conversationId}";
-    public static final String ASSISTANT_CONVERSATION_RESTORE = ASSISTANT_CONVERSATION + "/restore";
     public static final String ASSISTANT_QUOTA = ASSISTANT + "/quota";
 
     private ApiPaths() {

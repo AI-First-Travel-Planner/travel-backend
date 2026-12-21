@@ -134,7 +134,8 @@ app:
     daily-call-limit: ${ASSISTANT_DAILY_CALL_LIMIT:60}
     ai-retry-delay-ms: 1000
     sweep-delay-ms: 10000
-    cleanup-delay-ms: 3600000
+    # Xoá cuộc trò chuyện đã im 2 giờ
+    cleanup-delay-ms: 600000
     executor:
       size: 4
       queue-capacity: 20
