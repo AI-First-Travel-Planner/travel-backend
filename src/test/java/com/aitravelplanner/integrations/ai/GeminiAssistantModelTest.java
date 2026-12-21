@@ -78,7 +78,8 @@ class GeminiAssistantModelTest {
                                 LocalTime.of(8, 30), null,
                                 List.of(new Day(1, LocalDate.of(2026, 12, 23), "Đà Nẵng",
                                         List.of(new Activity(ACTIVITY, "Nơi 1", LocalTime.of(9, 0),
-                                                LocalTime.of(10, 0), true))))),
+                                                LocalTime.of(10, 0), true))),
+                                        new Day(2, LocalDate.of(2026, 12, 24), "Đà Nẵng", null))),
                         List.of(place(PLACE_1, "Nơi 1"), place(PLACE_2, "Nơi 2"),
                                 place(UUID.randomUUID(), "Quán chuỗi"), place(UUID.randomUUID(), "Quán chuỗi"))));
     }
@@ -113,6 +114,8 @@ class GeminiAssistantModelTest {
         assertThat(data.at("/history/1/from").asText()).isEqualTo("la_ca");
         assertThat(data.at("/trip/days/0/activities/0/id").asText()).isEqualTo("a1");
         assertThat(data.at("/trip/days/0/activities/0/isPinned").asBoolean()).isTrue();
+        assertThat(data.at("/trip/days")).hasSize(1);
+        assertThat(data.at("/trip/daysNote").asText()).contains("ngày 2").doesNotContain("ngày 1");
         assertThat(data.at("/places/1/id").asText()).isEqualTo("p2");
         assertThat(data.at("/places/1/priceUnit").asText()).isEqualTo("per_person");
         assertThat(data.at("/places/1/rating").isNull()).isTrue();

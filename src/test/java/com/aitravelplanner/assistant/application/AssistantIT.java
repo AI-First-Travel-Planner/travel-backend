@@ -323,6 +323,46 @@ class AssistantIT {
                 TOKEN_USER_A), 200).read("$.data.messages[1].proposal.isExpired", Boolean.class)).isTrue();
     }
 
+    /** Đọc khi còn hạn, tới lúc lưu thì đã quá giờ: máy chủ từ chối dù {@code version} vẫn khớp. */
+    @Test
+    void tc09_expiresBetweenReadAndSave_rejectedByServer() throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        DocumentContext sent = ask(null, trip, "Ngày 1 bắt đầu muộn hơn");
+        awaitReply(sent);
+        Instant expiresAt = Instant.now().plusSeconds(3).truncatedTo(ChronoUnit.MILLIS);
+        jdbc.update("UPDATE assistant_message SET proposal = jsonb_set(proposal, '{expiresAt}', to_jsonb(?::text)) "
+                + "WHERE proposal IS NOT NULL", expiresAt.toString());
+        DocumentContext read = awaitReply(sent);
+        assertThat(read.read("$.data.proposal.isExpired", Boolean.class)).isFalse();
+        String body = "{\"version\":1,\"validUntil\":\"" + read.read("$.data.proposal.expiresAt") + "\",\"days\":"
+                + json.writeValueAsString(read.read("$.data.proposal.days")) + "}";
+        while (Instant.now().isBefore(expiresAt)) {
+            Thread.sleep(50);
+        }
+
+        DocumentContext rejected = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, body), 409);
+
+        assertThat(rejected.read("$.error.code", String.class)).isEqualTo("ITINERARY_PROPOSAL_EXPIRED");
+        DocumentContext still = call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200);
+        assertThat(still.read("$.data.version", Integer.class)).isEqualTo(1);
+        assertThat(still.read("$.data.days[0].activities[0].startTime", String.class)).isEqualTo("09:00");
+        String valid = body.replace(expiresAt.toString(), expiresAt.plusSeconds(3600).toString());
+        call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, valid), 200);
+    }
+
+    /** Không rõ ngày: hỏi lại, hoàn lượt; câu sau nêu ngày thì làm được. */
+    @Test
+    void tc10_dayUnclear_asksAndRefunds() throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        DocumentContext sent = ask(null, trip, "Bắt đầu muộn hơn giúp mình");
+        DocumentContext reply = awaitReply(sent);
+        assertThat(reply.read("$.data.unsupportedReason", String.class)).isEqualTo("day_unclear");
+        assertThat(reply.read("$.data.text", String.class)).contains("ngày nào");
+        assertThat(used()).isZero();
+        assertThat(awaitReply(ask(sent.read("$.data.conversationId"), null, "Ngày 2 bắt đầu muộn hơn"))
+                .read("$.data.proposal.changes", List.class)).hasSize(1);
+    }
+
     /** Tin trước gửi AI kèm nơi đã gợi ý và thay đổi đã đề xuất; các nơi đó được giữ trong danh sách. */
     @Test
     void tc08_followUp_seesEarlierSuggestionsAndProposal() throws Exception {

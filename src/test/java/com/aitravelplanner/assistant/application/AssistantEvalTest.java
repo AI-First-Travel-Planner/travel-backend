@@ -20,6 +20,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -45,13 +46,13 @@ class AssistantEvalTest {
                 LocalTime.parse(end), pinned);
     }
 
-    static ReplyJudge.Itinerary itinerary() {
+    static ReplyJudge.Itinerary itinerary(Integer... sentDays) {
         return new ReplyJudge.Itinerary(4, List.of(
                 new ChangeDraft.Day(1, D1, DA_NANG, List.of(act("a1", "0201", "09:00", "10:00", false),
                         act("a2", "0202", "11:00", "12:00", true))),
                 new ChangeDraft.Day(2, D1.plusDays(1), DA_NANG,
                         List.of(act("b1", "0204", "09:00", "10:30", false)))), ChangeDraft.Bounds.NONE,
-                AssistantRules.ZONE);
+                AssistantRules.ZONE, Set.of(sentDays));
     }
 
     @TestFactory
@@ -63,7 +64,7 @@ class AssistantEvalTest {
     }
 
     private static void check(JsonNode c) {
-        ReplyContent content = ReplyJudge.judge(reply(c.path("reply")), itinerary(), PLACES, NOW);
+        ReplyContent content = ReplyJudge.judge(reply(c.path("reply")), itinerary(1, 2), PLACES, NOW);
         switch (c.path("expect").asText()) {
             case "proposal" -> {
                 assertThat(content.reason()).isNull();
@@ -111,8 +112,26 @@ class AssistantEvalTest {
 
         assertThat(ReplyJudge.judge(change, null, PLACES, NOW).reason()).isEqualTo(UnsupportedReason.NOT_SUPPORTED);
         assertThat(ReplyJudge.judge(change, new ReplyJudge.Itinerary(null, List.of(), ChangeDraft.Bounds.NONE,
-                AssistantRules.ZONE), PLACES, NOW).reason())
+                AssistantRules.ZONE, Set.of()), PLACES, NOW).reason())
                 .isEqualTo(UnsupportedReason.NO_ITINERARY);
+    }
+
+    /** AI chưa thấy lịch của ngày cần sửa thì không có đề xuất nào, dù AI có trả thao tác. */
+    @Test
+    void change_onDayNotSent_asksWhichDay() {
+        AssistantModel.Change add = new AssistantModel.Change(AssistantModel.Operation.ADD, null,
+                UUID.fromString("01900000-0000-7000-8000-0000000e0203"), 2, LocalTime.of(14, 0), null);
+
+        assertThat(judge(itinerary(1), add)).isEqualTo(UnsupportedReason.DAY_UNCLEAR);
+        assertThat(judge(itinerary(), add)).isEqualTo(UnsupportedReason.DAY_UNCLEAR);
+        assertThat(judge(itinerary(1))).isEqualTo(UnsupportedReason.DAY_UNCLEAR);
+        assertThat(judge(itinerary(1, 2), add)).isNull();
+        assertThat(judge(itinerary(1, 2))).isEqualTo(UnsupportedReason.NOT_SUPPORTED);
+    }
+
+    private static UnsupportedReason judge(ReplyJudge.Itinerary itinerary, AssistantModel.Change... changes) {
+        return ReplyJudge.judge(new AssistantModel.Reply(AssistantModel.Outcome.CHANGE, "", List.of(),
+                List.of(changes)), itinerary, PLACES, NOW).reason();
     }
 
     /** Hết hạn theo hoạt động sớm nhất bị chạm, tính cả giờ cũ và giờ mới. */
@@ -129,7 +148,7 @@ class AssistantEvalTest {
 
     private static Instant expiresAt(AssistantModel.Change change) {
         return ReplyJudge.judge(new AssistantModel.Reply(AssistantModel.Outcome.CHANGE, "", List.of(),
-                List.of(change)), itinerary(), PLACES, NOW).proposal().expiresAt();
+                List.of(change)), itinerary(1, 2), PLACES, NOW).proposal().expiresAt();
     }
 
     @Test

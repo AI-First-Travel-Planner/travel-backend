@@ -103,6 +103,30 @@ class ChangeDraftTest {
                 .containsExactly(ChangeKind.CHANGE_TIME, ChangeKind.CHANGE_TIME);
     }
 
+    static final Activity PINNED = new Activity(UUID.randomUUID(), place(2), t("10:15"), t("11:00"), true);
+
+    static ChangeDraft.Result busyDay(Activity second) {
+        Activity first = act(1, "09:00", "10:00");
+        return ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(first, second,
+                act(3, "11:10", "12:00"), act(4, "15:00", "16:00")))), PLACES, Bounds.NONE, BEFORE,
+                List.of(op(Operation.SET_TIME, first, null, null, "10:00", null)));
+    }
+
+    /** Lịch dày: hoạt động sau bị chồng thì lùi theo, giữ khoảng trống; hết chồng thì dừng. */
+    @Test
+    void tc01_laterStart_pushesOverlappingActivities() {
+        Ready r = (Ready) busyDay(act(2, "10:15", "11:00"));
+
+        assertThat(r.days().get(0).activities()).extracting(x -> x.start() + "-" + x.end())
+                .containsExactly("10:00-11:00", "11:15-12:00", "12:10-13:00", "15:00-16:00");
+        assertThat(r.changes()).hasSize(3);
+    }
+
+    @Test
+    void tc01_laterStart_blockedByPinned_refused() {
+        assertThat(((Refused) busyDay(PINNED)).reason()).isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+    }
+
     @Test
     void tc01_moveDay_replace_add_remove() {
         Ready moved = ready(op(Operation.MOVE_DAY, b, null, 2, null, null));
@@ -163,7 +187,7 @@ class ChangeDraftTest {
 
     @Test
     void tc03_overlap_openingHours_midnight() {
-        assertThat(refused(BEFORE, op(Operation.SET_TIME, a, null, null, "10:30", null)))
+        assertThat(refused(BEFORE, op(Operation.SET_TIME, b, null, null, "09:30", null)))
                 .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
         assertThat(refused(BEFORE, op(Operation.SET_TIME, a, null, null, "16:30", null)))
                 .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
