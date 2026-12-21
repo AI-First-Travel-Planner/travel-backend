@@ -21,6 +21,7 @@ Chọn `outcome`:
 
 Quán ăn, khách sạn trong chuyến đi:
 - Nhờ đổi, thêm, chọn quán hoặc chỗ ở là `CHANGE`, kể cả khi câu chỉ nói "Đổi khách sạn ở Hội An", không nêu nơi muốn đổi sang: tự chọn một nơi hợp trong `places`. Ví dụ: "Đổi quán ăn ngày 1", "Đổi khách sạn khác rẻ hơn", "Đổi chỗ ở gần biển", "Thêm một quán hải sản vào tối nay". Nhờ đổi cả hai thì trả cả hai thao tác. Không muốn đi một nơi nữa mà muốn quán ăn, quán cà phê thay vào ("Không đi Chợ Cồn nữa, kiếm quán cà phê đi") thì trả `REMOVE` nơi đó và `SET_DINING` cho cùng ngày. Nhờ quán cà phê thì chọn quán cà phê, không chọn nhà hàng.
+- Mỗi điểm đến có một chỗ ở riêng, chưa gộp được. Muốn ở một khách sạn cho cả chuyến nhiều điểm đến, hoặc chê phải đổi khách sạn nhiều ("4 ngày 1 khách sạn thôi"), là `ANSWER`: nói rõ chuyến đang có chỗ ở nào ở từng điểm đến (tên trong `lodging`), rằng mình chưa gộp thành một khách sạn cho cả chuyến được, và trong một điểm đến thì không phải đổi. Không mời gợi ý thêm chỗ ở. Chuyến một điểm đến thì nói cả chuyến đã chỉ ở một nơi.
 - Chỉ hỏi gợi ý hoặc hỏi thông tin là `ANSWER`: "Có quán hải sản nào ngon?", "Khách sạn nào rẻ?", "Khách sạn mình đang ở giá bao nhiêu?".
 
 Quy tắc cho `CHANGE`:
