@@ -40,8 +40,12 @@ public final class ActivityEdits {
     public record InDay(String date, List<InActivity> activities) {
     }
 
-    /** Một hoạt động của request; {@code id = null} ⇒ hoạt động mới; {@code isPinned = null} ⇒ giữ giá trị cũ. */
-    public record InActivity(UUID id, UUID placeId, String startTime, String endTime, Boolean isPinned) {
+    /**
+     * Một hoạt động của request; {@code id = null} ⇒ hoạt động mới; {@code isPinned = null} ⇒ giữ giá trị cũ;
+     * {@code isManuallyEdited = null} ⇒ tự tính, khác {@code null} ⇒ lấy đúng giá trị đó. Hoạt động mới bỏ qua cờ này.
+     */
+    public record InActivity(UUID id, UUID placeId, String startTime, String endTime, Boolean isPinned,
+                             Boolean isManuallyEdited) {
     }
 
     public sealed interface Result permits Invalid, Plan {
@@ -131,9 +135,10 @@ public final class ActivityEdits {
                 boolean edited = !old.date().equals(date) || placeChanged || !old.start().equals(start)
                         || !old.end().equals(end);
                 boolean pinned = in.isPinned() == null ? old.pinned() : in.isPinned();
-                if (edited || pinned != old.pinned()) {
-                    updates.add(new Update(old.id(), date, in.placeId(), start, end, pinned,
-                            old.manuallyEdited() || edited));
+                boolean manuallyEdited = in.isManuallyEdited() == null ? old.manuallyEdited() || edited
+                        : in.isManuallyEdited();
+                if (edited || pinned != old.pinned() || manuallyEdited != old.manuallyEdited()) {
+                    updates.add(new Update(old.id(), date, in.placeId(), start, end, pinned, manuallyEdited));
                 }
             }
         }

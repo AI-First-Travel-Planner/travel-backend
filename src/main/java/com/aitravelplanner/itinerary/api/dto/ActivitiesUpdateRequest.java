@@ -1,7 +1,9 @@
 package com.aitravelplanner.itinerary.api.dto;
 
+import com.aitravelplanner.common.api.json.StrictBoolean;
 import com.aitravelplanner.itinerary.domain.ActivityEdits;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
@@ -18,16 +20,21 @@ public record ActivitiesUpdateRequest(@NotNull Integer version, @NotNull List<@N
     public record Day(@NotNull String date, @NotNull List<@NotNull @Valid Activity> activities) {
     }
 
-    /** {@code id = null} ⇒ hoạt động mới; {@code isPinned} vắng ⇒ giữ giá trị cũ. */
+    /**
+     * {@code id = null} ⇒ hoạt động mới; {@code isPinned} vắng ⇒ giữ giá trị cũ; {@code isManuallyEdited} vắng ⇒
+     * Backend tự tính, có ⇒ lưu đúng giá trị đó (hoàn tác, TASK-071).
+     */
     public record Activity(UUID id, @NotNull UUID placeId, @NotNull String startTime, @NotNull String endTime,
-                           @JsonProperty("isPinned") Boolean isPinned) {
+                           @JsonProperty("isPinned") Boolean isPinned,
+                           @JsonProperty("isManuallyEdited") @JsonDeserialize(using = StrictBoolean.class)
+                           Boolean isManuallyEdited) {
     }
 
     public List<ActivityEdits.InDay> toEdits() {
         return days.stream()
                 .map(d -> new ActivityEdits.InDay(d.date(), d.activities().stream()
                         .map(a -> new ActivityEdits.InActivity(a.id(), a.placeId(), a.startTime(), a.endTime(),
-                                a.isPinned()))
+                                a.isPinned(), a.isManuallyEdited()))
                         .toList()))
                 .toList();
     }

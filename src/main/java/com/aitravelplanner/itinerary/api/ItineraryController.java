@@ -8,9 +8,12 @@ import com.aitravelplanner.common.idempotency.Idempotent;
 import com.aitravelplanner.common.idempotency.IdempotentExecution;
 import com.aitravelplanner.itinerary.api.dto.ActivitiesUpdateRequest;
 import com.aitravelplanner.itinerary.api.dto.ItineraryResponse;
+import com.aitravelplanner.itinerary.api.dto.OptimizationRequest;
+import com.aitravelplanner.itinerary.api.dto.OptimizationResponse;
 import com.aitravelplanner.itinerary.api.dto.PinRequest;
 import com.aitravelplanner.itinerary.api.dto.SelectionRequest;
 import com.aitravelplanner.itinerary.application.ItineraryEditService;
+import com.aitravelplanner.itinerary.application.ItineraryOptimizationService;
 import com.aitravelplanner.itinerary.application.ItineraryPinService;
 import com.aitravelplanner.itinerary.application.ItineraryService;
 import jakarta.validation.Valid;
@@ -25,20 +28,23 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-/** {@code itinerary-api.md} §2.6–2.9. Mọi endpoint cần tài khoản ATP (guard chung {@code /api/app}). */
+/** {@code itinerary-api.md} §2.6–2.10. Mọi endpoint cần tài khoản ATP (guard chung {@code /api/app}). */
 @RestController
 public class ItineraryController {
 
     private final ItineraryService itineraries;
     private final ItineraryEditService edits;
     private final ItineraryPinService pins;
+    private final ItineraryOptimizationService optimizations;
     private final IdempotentExecution idempotent;
 
     public ItineraryController(ItineraryService itineraries, ItineraryEditService edits,
-                               ItineraryPinService pins, IdempotentExecution idempotent) {
+                               ItineraryPinService pins, ItineraryOptimizationService optimizations,
+                               IdempotentExecution idempotent) {
         this.itineraries = itineraries;
         this.edits = edits;
         this.pins = pins;
+        this.optimizations = optimizations;
         this.idempotent = idempotent;
     }
 
@@ -76,5 +82,14 @@ public class ItineraryController {
                                                      @Valid @RequestBody PinRequest body) {
         return ApiResponse.ok(ItineraryResponse.from(
                 pins.setPinned(account, tripId, activityId, body.version(), body.isPinned())));
+    }
+
+    /** Xem trước sắp lại cho bớt thời gian đi đường; không ghi gì nên không nhận {@code Idempotency-Key} (§2.10). */
+    @PostMapping(ApiPaths.ITINERARY_TRIP_OPTIMIZATIONS)
+    public ApiResponse<OptimizationResponse> previewOptimization(@CurrentAccount AccountRef account,
+                                                                 @PathVariable String tripId,
+                                                                 @Valid @RequestBody OptimizationRequest body) {
+        return ApiResponse.ok(OptimizationResponse.from(body.version(), body.goal(),
+                optimizations.preview(account, tripId, body.version())));
     }
 }
