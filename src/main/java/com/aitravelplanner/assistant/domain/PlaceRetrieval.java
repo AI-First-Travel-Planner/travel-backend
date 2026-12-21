@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Chọn địa điểm liên quan để gửi AI (TASK-074 FR-T074-2) — hàm thuần, theo chữ trong câu và đánh giá, không dùng vector.
@@ -30,6 +31,8 @@ public final class PlaceRetrieval {
     private static final List<String> EATING = List.of("ăn", "quán", "món", "nhà hàng", "cà phê", "cafe", "hải sản",
             "đồ uống", "bữa");
     private static final List<String> STAYING = List.of("khách sạn", "chỗ ở", "lưu trú", "homestay", "resort");
+    private static final List<String> CHEAPER = List.of("rẻ hơn", "tiết kiệm hơn", "đỡ tốn hơn", "giá thấp hơn",
+            "bớt tiền");
     private static final Map<Interest, List<String>> INTERESTS = Map.of(
             Interest.BEACH, List.of("biển"),
             Interest.NATURE, List.of("thiên nhiên", "núi", "thác", "rừng", "suối"),
@@ -58,9 +61,8 @@ public final class PlaceRetrieval {
         List<String> newestFirst = new ArrayList<>();
         newestFirst.add(question);
         earlier.forEach(m -> newestFirst.add(1, m));
-        List<DestinationPlaces> named = newestFirst.stream()
-                .map(m -> destinations.stream().filter(d -> names(m, d.name())).toList())
-                .filter(found -> !found.isEmpty()).findFirst().orElse(List.of());
+        Set<String> latest = latestNamed(newestFirst, destinations.stream().map(DestinationPlaces::name).toList());
+        List<DestinationPlaces> named = destinations.stream().filter(d -> latest.contains(d.name())).toList();
         List<Text> texts = newestFirst.stream().map(m -> Text.of(m, destinations)).toList();
 
         Set<UUID> first = Set.copyOf(shown);
@@ -69,6 +71,19 @@ public final class PlaceRetrieval {
         fill(out, named, texts, limit);
         fill(out, destinations.stream().filter(d -> !named.contains(d)).toList(), texts, limit);
         return List.copyOf(out);
+    }
+
+    /** Điểm đến có tên trong tin gần nhất có nhắc tới điểm đến nào đó; không tin nào nhắc ⇒ rỗng. */
+    public static Set<String> latestNamed(List<String> newestFirst, List<String> destinations) {
+        return newestFirst.stream()
+                .map(m -> destinations.stream().filter(d -> names(m, d)).collect(Collectors.toSet()))
+                .filter(found -> !found.isEmpty()).findFirst().orElse(Set.of());
+    }
+
+    /** Người dùng đòi nơi rẻ hơn nơi đang chọn. */
+    public static boolean asksCheaper(String question) {
+        String text = plain(question);
+        return CHEAPER.stream().anyMatch(w -> text.contains(plain(w)));
     }
 
     /** Thêm lần lượt mỗi điểm đến một nơi, theo hạng, bỏ nơi đã có. */

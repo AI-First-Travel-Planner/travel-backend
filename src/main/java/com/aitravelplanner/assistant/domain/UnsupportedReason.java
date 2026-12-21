@@ -7,7 +7,7 @@ public enum UnsupportedReason {
     PINNED("pinned"),
     NO_VALID_SCHEDULE("no_valid_schedule"),
     NO_ITINERARY("no_itinerary"),
-    DAY_UNCLEAR("day_unclear");
+    DAY_UNCLEAR("day_unclear"), DESTINATION_UNCLEAR("destination_unclear"), NO_ALTERNATIVE("no_alternative");
 
     private final String value;
 
@@ -30,6 +30,8 @@ public enum UnsupportedReason {
                     + " nên mình giữ nguyên. Bỏ cố định trước rồi nhờ mình đổi nhé.";
             case NO_VALID_SCHEDULE -> "Mình chưa tìm được cách xếp hợp giờ. Lịch trình giữ nguyên.";
             case DAY_UNCLEAR -> "Bạn đang nói tới ngày nào? Ví dụ: Ngày 2 bắt đầu muộn hơn. Bạn cũng có thể nói cả chuyến.";
+            case DESTINATION_UNCLEAR -> "Bạn muốn đổi chỗ ở tại điểm đến nào? Ví dụ: Đổi khách sạn ở Hội An rẻ hơn.";
+            case NO_ALTERNATIVE -> "Mình chưa tìm được nơi khác hợp hơn. Lựa chọn hiện tại giữ nguyên.";
             case NO_ITINERARY -> "Chuyến này chưa có lịch trình để sửa. Bạn chọn một lịch trình trước nhé.";
         };
     }

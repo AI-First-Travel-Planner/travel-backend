@@ -56,7 +56,8 @@ record PastTurns(List<AssistantModel.Turn> turns, Set<UUID> shownPlaces) {
     }
 
     private static String slot(Proposal.Slot s) {
-        return s == null ? "không có" : s.placeName() + " " + s.date() + " " + s.startTime() + "-" + s.endTime();
+        return s == null ? "không có" : s.placeName() + (s.date() == null ? "" : " " + s.date())
+                + (s.startTime() == null ? "" : " " + s.startTime() + "-" + s.endTime());
     }
 
     private static <T> T read(ObjectMapper json, String value, TypeReference<T> type) {

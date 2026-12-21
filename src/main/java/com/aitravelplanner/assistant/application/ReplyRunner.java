@@ -12,6 +12,8 @@ import com.aitravelplanner.assistant.persistence.AssistantRepository.Message;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.costing.application.PlanCostInputs;
+import com.aitravelplanner.costing.domain.CostEstimate;
 import com.aitravelplanner.integrations.ai.AssistantModel;
 import com.aitravelplanner.integrations.ai.AssistantModel.AssistantModelException;
 import com.aitravelplanner.itinerary.application.ItineraryService;
@@ -22,6 +24,7 @@ import com.aitravelplanner.trip.application.DestinationService;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +42,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +55,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Trả lời một câu trên thread pool (TASK-073 FR-T073-2, 3). Mọi lần kết thúc chỉ ghi khi trả lời còn {@code pending},
@@ -137,12 +143,16 @@ public class ReplyRunner {
                 trip == null ? AssistantRules.ZONE : ZoneId.of(trip.timezone()));
 
         Map<UUID, String> names = destinationNames(trip);
-        Set<Integer> sentDays = view == null ? Set.of() : RelevantDays.select(question.content(),
-                history.reversed().stream().filter(Message::isFromUser).map(Message::content).toList(),
-                view.days().stream().map(d -> new RelevantDays.Day(d.dayIndex(), d.date(),
-                        d.activities().stream().map(a -> a.place().name()).toList())).toList(), now.toLocalDate());
-        if (view != null && sentDays.isEmpty() && RelevantDays.asksAboutItinerary(question.content())) {
+        List<String> earlier = history.reversed().stream().filter(Message::isFromUser).map(Message::content).toList();
+        Set<Integer> sentDays = view == null ? Set.of() : RelevantDays.select(question.content(), earlier,
+                view.days().stream().map(ReplyRunner::relevantDay).toList(), now.toLocalDate());
+        if (view != null && sentDays.isEmpty() && (RelevantDays.asksAboutItinerary(question.content())
+                || RelevantDays.asksToChangeDining(question.content()))) {
             return ReplyContent.unsupported(UnsupportedReason.DAY_UNCLEAR, true, null);
+        }
+        Set<UUID> stayScope = view == null ? Set.of() : stayScope(question.content(), earlier, view, names, sentDays);
+        if (view != null && stayScope.isEmpty() && RelevantDays.asksToChangeLodging(question.content())) {
+            return ReplyContent.unsupported(UnsupportedReason.DESTINATION_UNCLEAR, true, null);
         }
         PastTurns past = PastTurns.of(history, json, places);
         List<Place> chosen = PlaceRetrieval.select(question.content(),
@@ -154,12 +164,12 @@ public class ReplyRunner {
 
         AssistantModel.Request request = new AssistantModel.Request(now.toLocalDate(), now.toLocalTime(),
                 PersonalData.mask(question.content()), past.turns(),
-                trip == null ? null : tripInput(trip, view, names, sentDays),
+                trip == null ? null : tripInput(trip, view, names, sentDays, stayScope),
                 chosen.stream().map(p -> placeInput(p, names)).toList());
-        ReplyJudge.Itinerary current = trip == null ? null : view == null
-                ? new ReplyJudge.Itinerary(null, List.of(), ChangeDraft.Bounds.NONE, AssistantRules.ZONE, Set.of())
+        ReplyJudge.Itinerary current = trip == null ? null : view == null ? ReplyJudge.Itinerary.NONE
                 : new ReplyJudge.Itinerary(view.version(), view.days().stream().map(ReplyRunner::draftDay).toList(),
-                        bounds(trip), ZoneId.of(trip.timezone()), sentDays);
+                        stays(view), bounds(trip), ZoneId.of(trip.timezone()), sentDays, stayScope,
+                        PlaceRetrieval.asksCheaper(question.content()), ready -> cost(trip, view, ready));
         Map<UUID, Place> allowed = chosen.stream().collect(Collectors.toMap(Place::id, Function.identity()));
 
         requireTime(reply, 0);
@@ -216,12 +226,101 @@ public class ReplyRunner {
     }
 
     private static AssistantModel.Trip tripInput(Trip trip, ItineraryView view, Map<UUID, String> names,
-                                                 Set<Integer> sentDays) {
+                                                 Set<Integer> sentDays, Set<UUID> stayScope) {
+        List<AssistantModel.Day> days = new ArrayList<>();
+        List<AssistantModel.Stay> stays = new ArrayList<>();
+        if (view != null) {
+            for (ItineraryView.Day d : view.days()) {
+                boolean sent = sentDays.contains(d.dayIndex());
+                days.add(new AssistantModel.Day(d.dayIndex(), d.date(), names.get(d.destinationId()), !sent ? null
+                        : d.activities().stream().map(a -> new AssistantModel.Activity(a.id(), a.place().name(),
+                                a.startTime(), a.endTime(), a.isPinned())).toList(),
+                        sent ? firstChoice(d.diningOptions()) : null));
+            }
+            for (JsonNode s : view.lodgingOptions()) {
+                UUID destination = UUID.fromString(s.path("destinationId").asText());
+                if (stayScope.contains(destination)) {
+                    stays.add(new AssistantModel.Stay(names.get(destination), firstChoice(s.path("choices"))));
+                }
+            }
+        }
         return new AssistantModel.Trip(trip.destinations().stream().map(Trip.Stop::name).toList(), trip.startDate(),
-                trip.endDate(), trip.departureTime(), trip.returnTime(), view == null ? List.of() : view.days().stream()
-                .map(d -> new AssistantModel.Day(d.dayIndex(), d.date(), names.get(d.destinationId()),
-                        !sentDays.contains(d.dayIndex()) ? null : d.activities().stream().map(a -> new AssistantModel.Activity(a.id(), a.place().name(),
-                                a.startTime(), a.endTime(), a.isPinned())).toList())).toList());
+                trip.endDate(), trip.departureTime(), trip.returnTime(), days, stays);
+    }
+
+    private static AssistantModel.Choice firstChoice(JsonNode choices) {
+        JsonNode place = choices.path(0).path("place");
+        JsonNode price = place.at("/price/amountVnd");
+        return !place.has("id") ? null : new AssistantModel.Choice(UUID.fromString(place.path("id").asText()),
+                place.path("name").asText(""), price.isNumber() ? price.asLong() : null);
+    }
+
+    private static List<ChangeDraft.Choice> choices(JsonNode stored) {
+        List<ChangeDraft.Choice> out = new ArrayList<>();
+        stored.forEach(c -> out.add(new ChangeDraft.Choice(UUID.fromString(c.at("/place/id").asText()),
+                c.at("/place/name").asText(""))));
+        return out;
+    }
+
+    private static List<ChangeDraft.Stay> stays(ItineraryView view) {
+        List<ChangeDraft.Stay> out = new ArrayList<>();
+        view.lodgingOptions().forEach(s -> out.add(new ChangeDraft.Stay(
+                UUID.fromString(s.path("destinationId").asText()), choices(s.path("choices")))));
+        return out;
+    }
+
+    private static RelevantDays.Day relevantDay(ItineraryView.Day d) {
+        String dining = choices(d.diningOptions()).stream().limit(1).map(ChangeDraft.Choice::name)
+                .filter(n -> !n.isBlank()).findFirst().orElse(null);
+        return new RelevantDays.Day(d.dayIndex(), d.date(), d.activities().stream().map(a -> a.place().name()).toList(),
+                dining);
+    }
+
+    /** Chuyến một điểm đến ⇒ điểm đó; nhiều điểm ⇒ điểm được gọi tên, không có thì điểm của những ngày được nêu. */
+    private static Set<UUID> stayScope(String question, List<String> earlier, ItineraryView view,
+                                       Map<UUID, String> names, Set<Integer> sentDays) {
+        if (names.size() == 1) {
+            return names.keySet();
+        }
+        List<String> newestFirst = new ArrayList<>(List.of(question));
+        newestFirst.addAll(earlier);
+        Set<String> named = PlaceRetrieval.latestNamed(newestFirst, List.copyOf(names.values()));
+        return named.isEmpty() ? view.days().stream().filter(d -> sentDays.contains(d.dayIndex()))
+                .map(ItineraryView.Day::destinationId).collect(Collectors.toSet())
+                : names.entrySet().stream().filter(e -> named.contains(e.getValue())).map(Map.Entry::getKey)
+                        .collect(Collectors.toSet());
+    }
+
+    /** Tiền trước và sau khi đổi, cùng phép tính với lịch trình; nơi bị đổi chưa có giá ⇒ không nêu chênh lệch. */
+    private ReplyContent.Cost cost(Trip trip, ItineraryView view, ChangeDraft.Ready ready) {
+        CostEstimate after = itineraries.previewCost(trip, view, new ItineraryService.Variant(
+                ready.days().stream().collect(Collectors.toMap(ChangeDraft.NewDay::date,
+                        d -> d.activities().stream().map(ChangeDraft.NewActivity::placeId).toList())),
+                ready.dining(), ready.lodging()));
+        Set<UUID> swapped = new HashSet<>();
+        ready.changes().stream().filter(c -> c.before() == null || c.after() == null
+                        || !c.before().place().id().equals(c.after().place().id()))
+                .flatMap(c -> Stream.of(c.before(), c.after())).filter(Objects::nonNull)
+                .forEach(s -> swapped.add(s.place().id()));
+        for (ChangeDraft.ChoiceChange c : ready.choices()) {
+            swapped.add(c.after().id());
+            if (c.before() != null) {
+                swapped.add(c.before().id());
+            }
+        }
+        Map<UUID, Place> found = places.activePlaces(swapped);
+        boolean priced = ready.choices().stream().allMatch(c -> c.before() != null) && swapped.stream()
+                .allMatch(id -> found.containsKey(id) && hasPrice(found.get(id)));
+        long before = view.costEstimate().totalVnd();
+        return new ReplyContent.Cost(before, after.totalVnd(), priced ? after.totalVnd() - before : null);
+    }
+
+    private static boolean hasPrice(Place p) {
+        return switch (p.type()) {
+            case LODGING -> PlanCostInputs.lodgingPrice(p).amountVnd() != null;
+            case DINING -> PlanCostInputs.diningPrice(p).amountVnd() != null;
+            default -> PlanCostInputs.ticketPrice(p).amountVnd() != null;
+        };
     }
 
     /** Nơi đã có ở ngày không gửi: AI không thấy nó trong lịch nên có thể thêm trùng ⇒ không gửi. */
@@ -248,7 +347,7 @@ public class ReplyRunner {
     private static ChangeDraft.Day draftDay(ItineraryView.Day d) {
         return new ChangeDraft.Day(d.dayIndex(), d.date(), d.destinationId(), d.activities().stream()
                 .map(a -> new ChangeDraft.Activity(a.id(), a.place(), a.startTime(), a.endTime(), a.isPinned()))
-                .toList());
+                .toList(), choices(d.diningOptions()));
     }
 
     /** Đã kết thúc trước đó (quá hạn) ⇒ bỏ {@code content}. */

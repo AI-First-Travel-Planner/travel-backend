@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * Quyết đầu ra AI có tới người dùng hay không (rule 07, TASK-073 §6) — hàm thuần. AI chỉ đề xuất; nơi lạ bị bỏ, đề xuất
@@ -27,11 +28,19 @@ final class ReplyJudge {
     }
 
     /**
-     * @param version  {@code null} khi chuyến chưa có lịch trình
-     * @param sentDays ngày đã gửi hoạt động cho AI
+     * @param version   {@code null} khi chuyến chưa có lịch trình
+     * @param sentDays  ngày đã gửi hoạt động cho AI
+     * @param stayScope điểm đến mà câu hỏi nói tới khi đổi nơi ở; rỗng ⇒ chưa rõ
+     * @param cheaper   người dùng đòi rẻ hơn
+     * @param cost      tính tiền trước và sau khi đổi
      */
-    record Itinerary(Integer version, List<ChangeDraft.Day> days, ChangeDraft.Bounds bounds, ZoneId zone,
-                     Set<Integer> sentDays) {
+    record Itinerary(Integer version, List<ChangeDraft.Day> days, List<ChangeDraft.Stay> stays,
+                     ChangeDraft.Bounds bounds, ZoneId zone, Set<Integer> sentDays, Set<UUID> stayScope,
+                     boolean cheaper, Function<ChangeDraft.Ready, ReplyContent.Cost> cost) {
+
+        /** Chuyến chưa có lịch trình. */
+        static final Itinerary NONE = new Itinerary(null, List.of(), List.of(), ChangeDraft.Bounds.NONE,
+                AssistantRules.ZONE, Set.of(), Set.of(), false, r -> null);
     }
 
     /**
@@ -73,22 +82,48 @@ final class ReplyJudge {
         if (itinerary.version() == null) {
             return ReplyContent.unsupported(UnsupportedReason.NO_ITINERARY, true, null);
         }
-        // AI chưa thấy lịch của ngày cần sửa ⇒ hỏi lại ngày thay vì đoán
-        boolean everyDaySent = itinerary.days().stream().allMatch(d -> itinerary.sentDays().contains(d.dayIndex()));
-        if (!everyDaySent && (reply.changes().isEmpty() || itinerary.sentDays().isEmpty() || reply.changes().stream()
-                .anyMatch(c -> c.dayIndex() != null && !itinerary.sentDays().contains(c.dayIndex())))) {
-            return ReplyContent.unsupported(UnsupportedReason.DAY_UNCLEAR, true, null);
+        UnsupportedReason unclear = unclear(reply.changes(), itinerary, places);
+        if (unclear != null) {
+            return ReplyContent.unsupported(unclear, true, null);
         }
-        ChangeDraft.Result result = ChangeDraft.evaluate(itinerary.days(), places, itinerary.bounds(), now,
-                reply.changes().stream()
-                .map(c -> new ChangeDraft.Op(c.operation() == null ? null
-                        : ChangeDraft.Operation.valueOf(c.operation().name()), c.activityId(), c.placeId(),
-                        c.dayIndex(), c.startTime(), c.endTime()))
-                .toList());
+        ChangeDraft.Result result = ChangeDraft.evaluate(itinerary.days(), itinerary.stays(), places,
+                itinerary.bounds(), now, reply.changes().stream()
+                        .map(c -> new ChangeDraft.Op(c.operation() == null ? null
+                                : ChangeDraft.Operation.valueOf(c.operation().name()), c.activityId(), c.placeId(),
+                                c.dayIndex(), c.startTime(), c.endTime()))
+                        .toList());
         return switch (result) {
             case ChangeDraft.Refused r -> ReplyContent.unsupported(r.reason(), true, r.pinnedPlace());
-            case ChangeDraft.Ready r -> new ReplyContent(null, PROPOSAL_TEXT, List.of(),
-                    ReplyContent.Proposal.from(itinerary.version(), itinerary.zone(), r));
+            case ChangeDraft.Ready r -> proposal(itinerary, r);
         };
+    }
+
+    /** AI chưa thấy lịch của ngày cần sửa, hoặc chưa rõ đổi nơi ở tại đâu ⇒ hỏi lại thay vì đoán. */
+    private static UnsupportedReason unclear(List<AssistantModel.Change> changes, Itinerary itinerary,
+                                             Map<UUID, Place> places) {
+        List<AssistantModel.Change> ofDay = changes.stream()
+                .filter(c -> c.operation() != AssistantModel.Operation.SET_LODGING).toList();
+        boolean everyDaySent = itinerary.days().stream().allMatch(d -> itinerary.sentDays().contains(d.dayIndex()));
+        if (!everyDaySent && (changes.isEmpty() || !ofDay.isEmpty() && itinerary.sentDays().isEmpty()
+                || ofDay.stream().anyMatch(c -> c.dayIndex() != null
+                        && !itinerary.sentDays().contains(c.dayIndex())))) {
+            return UnsupportedReason.DAY_UNCLEAR;
+        }
+        boolean stayElsewhere = changes.stream()
+                .filter(c -> c.operation() == AssistantModel.Operation.SET_LODGING && c.placeId() != null
+                        && places.containsKey(c.placeId()))
+                .anyMatch(c -> !itinerary.stayScope().contains(places.get(c.placeId()).destinationId()));
+        return stayElsewhere ? UnsupportedReason.DESTINATION_UNCLEAR : null;
+    }
+
+    private static ReplyContent proposal(Itinerary itinerary, ChangeDraft.Ready ready) {
+        ReplyContent.Cost cost = itinerary.cost().apply(ready);
+        // Đòi rẻ hơn mà không chứng minh được là rẻ hơn ⇒ không đề xuất
+        if (itinerary.cheaper() && !ready.choices().isEmpty()
+                && (cost == null || cost.differenceVnd() == null || cost.differenceVnd() >= 0)) {
+            return ReplyContent.unsupported(UnsupportedReason.NO_ALTERNATIVE, true, null);
+        }
+        return new ReplyContent(null, PROPOSAL_TEXT, List.of(),
+                ReplyContent.Proposal.from(itinerary.version(), itinerary.zone(), ready, cost));
     }
 }

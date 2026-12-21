@@ -38,4 +38,14 @@
 - Không gửi cả lịch cho Gemini khi không rõ ngày: `RelevantDays` nhận ngày theo số, khoảng, ngày tháng, "ngày mai", tên nơi, câu trước đó. Vẫn không rõ ⇒ `day_unclear`, hoàn lượt.
 - Lịch dày: lùi một hoạt động làm chồng hoạt động sau thì `ChangeDraft` lùi tiếp hoạt động sau, giữ khoảng trống cũ tối đa 30 phút, gặp hoạt động cố định thì từ chối. Trước đó để mô hình tự tính, Gemini thật sai 4/4 lần. Vì vậy ca chồng giờ trong `ChangeDraftTest` đổi sang dời sớm lên.
 - Gemini thật nói lịch đang trống khi ngày không được gửi ⇒ hỏi về lịch mà không rõ ngày thì hỏi lại, không gọi AI.
-- Phạm vi (đổi quán, khách sạn; thời tiết; lưu cuộc trò chuyện) chờ Bình chốt lại.
+
+
+## Đổi phạm vi sang "B rút gọn"
+- Ghi nhận: Bình chốt 21/12/2026: cuộc trò chuyện chỉ giữ tạm trong phiên; trong chuyến đổi được quán, khách sạn và xem trước chi phí; Trang chủ hỏi nơi đi và thời tiết. Bỏ TASK-076, 077; thêm TASK-078, 079.
+- Còn 3 endpoint. Cuộc trò chuyện hết phiên sau 2 giờ không có câu mới và bị xoá hẳn. Sửa thẳng `V37__assistant.sql` vì chưa vào `main`.
+- Đổi quán, chỗ ở đi cùng `PUT …/activities` (`diningPlaceIds`, `lodgingOptions`), không thêm endpoint hay migration; hoàn tác là gửi lại danh sách cũ.
+- Tiền xem trước dùng chung phép tính với lịch trình (`ItineraryService.previewCost`). Nơi bị đổi chưa có giá thì không nêu chênh lệch. Nhờ rẻ hơn mà không chắc rẻ hơn thì không đề xuất.
+- Kỳ vọng test đổi theo quyết định: "Đổi quán ăn ngày 1" từ `not_supported` thành có đề xuất.
+- Thời tiết: chưa nối. Nguồn đề xuất là Open-Meteo (ADR-E13, chờ Sang duyệt).
+- Gemini thật (CSDL chép riêng, đã xoá), chuyến Đà Nẵng + Hội An 4 ngày: lần đầu câu đổi khách sạn hay bị trả `UNSUPPORTED` vì prompt còn dòng cũ; sửa prompt xong thì đổi quán, đổi khách sạn, đổi cả hai trong một câu đều 4/4 lần ra đề xuất. Không rõ ngày hoặc điểm đến ⇒ hỏi lại ngay, không gọi AI.
+- Dữ liệu giá còn thiếu (24/117 quán, 13/54 chỗ ở có giá), nên nhờ "rẻ hơn" thường nhận câu chưa tìm được nơi hợp hơn.

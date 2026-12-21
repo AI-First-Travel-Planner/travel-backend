@@ -72,7 +72,8 @@ public class ItineraryController {
                                                          @PathVariable String tripId,
                                                          @Valid @RequestBody ActivitiesUpdateRequest body) {
         return ApiResponse.ok(ItineraryResponse.from(
-                edits.saveActivities(account, tripId, body.version(), body.toEdits(), body.validUntil())));
+                edits.saveActivities(account, tripId, body.version(),
+                new ItineraryEditService.Edits(body.toEdits(), body.toDining(), body.toLodging(), body.validUntil()))));
     }
 
     @PatchMapping(value = ApiPaths.ITINERARY_TRIP_ACTIVITY, consumes = MediaType.APPLICATION_JSON_VALUE)

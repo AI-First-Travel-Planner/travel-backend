@@ -23,6 +23,7 @@ import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.application.PlanOptionService;
+import com.aitravelplanner.planner.domain.DiningChoices;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -35,6 +36,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -42,6 +44,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -272,25 +275,66 @@ public class ItineraryService {
                     .map(a -> PlanCostInputs.ticketPrice(placeOfActivity.get(a.getId()))).toList()));
         }
 
-        TransportMode mode = trip.preferredTransport() != null ? trip.preferredTransport()
-                : profile == null ? null : profile.preferredTransport();
         JsonNode lodgingOptions = read(itinerary.getLodgingOptions());
         Map<UUID, Price> lodgingPrices = new HashMap<>();
         for (JsonNode o : lodgingOptions) {
             lodgingPrices.put(UUID.fromString(o.path("destinationId").asText()),
                     PlanCostInputs.lodgingPrice(topChoice(o.path("choices"), placeById, trip)));
         }
-        CostEstimate cost = CostCalculator.calculate(PlanCostInputs.of(costDays, lodgingPrices, diningPrices,
-                trip.travelerCount(), trip.budgetVnd(), mode == null ? Set.of() : Set.of(mode)),
-                clock.instant().truncatedTo(ChronoUnit.MILLIS));
-        if (hasUnpricedIntercityLeg(outDays)) {
-            cost = cost.excludingIntercityTransport(); // AC-BE-31.6, TASK-038
-        }
+        CostEstimate cost = estimate(trip, profile, costDays, lodgingPrices, diningPrices,
+                hasUnpricedIntercityLeg(outDays));
 
         return new ItineraryView(trip.id(), itinerary.getVersion(), itinerary.getSourceOptionKind(),
                 itinerary.getTimezone(), trip.itineraryMismatch(), trip.itineraryMismatchReasons(), outDays,
                 read(itinerary.getUnscheduledSuggestions()), lodgingOptions, cost,
                 itinerary.getSelectedAt(), itinerary.getUpdatedAt());
+    }
+
+    private CostEstimate estimate(Trip trip, TravelProfile profile, List<PlanCostInputs.DayCost> days,
+                                  Map<UUID, Price> lodging, List<Price> dining, boolean unpricedIntercity) {
+        TransportMode mode = trip.preferredTransport() != null ? trip.preferredTransport()
+                : profile == null ? null : profile.preferredTransport();
+        CostEstimate cost = CostCalculator.calculate(PlanCostInputs.of(days, lodging, dining, trip.travelerCount(),
+                trip.budgetVnd(), mode == null ? Set.of() : Set.of(mode)), clock.instant().truncatedTo(ChronoUnit.MILLIS));
+        return unpricedIntercity ? cost.excludingIntercityTransport() : cost; // AC-BE-31.6, TASK-038
+    }
+
+    /**
+     * Lịch trình nếu đổi như {@code variant}, chỉ để tính tiền, không lưu (TASK-079).
+     *
+     * @param activityPlaces địa điểm của các hoạt động theo từng ngày, đủ mọi ngày
+     * @param dining         danh sách quán mới, chỉ ngày có đổi
+     * @param lodging        danh sách nơi ở mới, chỉ điểm đến có đổi
+     */
+    public record Variant(Map<LocalDate, List<UUID>> activityPlaces, Map<LocalDate, List<UUID>> dining,
+                          Map<UUID, List<UUID>> lodging) {
+    }
+
+    /** Cùng phép tính với {@code view.costEstimate()}. */
+    public CostEstimate previewCost(Trip trip, ItineraryView view, Variant variant) {
+        Set<UUID> destinationIds = new java.util.LinkedHashSet<>();
+        view.days().forEach(d -> destinationIds.add(d.destinationId()));
+        trip.destinations().forEach(st -> destinationIds.add(st.destinationId()));
+        Map<UUID, Place> placeById = places.placesById(destinationIds);
+        List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
+        List<Price> dining = new ArrayList<>();
+        for (ItineraryView.Day d : view.days()) {
+            costDays.add(new PlanCostInputs.DayCost(d.destinationId(), variant.activityPlaces().get(d.date()).stream()
+                    .map(id -> PlanCostInputs.ticketPrice(placeById.get(id))).toList()));
+            List<UUID> changed = variant.dining().get(d.date());
+            dining.add(PlanCostInputs.diningPrice(changed == null ? costedChoice(d.diningOptions(), placeById, trip)
+                    : DiningChoices.costChoice(changed.stream().map(placeById::get).filter(Objects::nonNull).toList())));
+        }
+        Map<UUID, Price> lodging = new HashMap<>();
+        for (JsonNode o : view.lodgingOptions()) {
+            UUID destination = UUID.fromString(o.path("destinationId").asText());
+            List<UUID> changed = variant.lodging().get(destination);
+            lodging.put(destination, PlanCostInputs.lodgingPrice(changed == null
+                    ? topChoice(o.path("choices"), placeById, trip)
+                    : changed.isEmpty() ? null : placeById.get(changed.get(0))));
+        }
+        return estimate(trip, profiles.get(new AccountRef(trip.accountId())), costDays, lodging, dining,
+                hasUnpricedIntercityLeg(view.days()));
     }
 
     /**

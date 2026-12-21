@@ -159,18 +159,21 @@ class GeminiAssistantModel implements AssistantModel {
     }
 
     private record TripWire(List<String> destinations, String startDate, String endDate, String departureTime,
-                            String returnTime, List<DayWire> days, String daysNote) {
+                            String returnTime, List<DayWire> days, String daysNote,
+                            List<StayWire> lodging) {
 
         static TripWire from(Trip t, Aliases ids) {
             return new TripWire(t.destinations(), t.startDate().toString(), t.endDate().toString(),
                     t.departureTime() == null ? null : t.departureTime().format(HH_MM),
                     t.returnTime() == null ? null : t.returnTime().format(HH_MM),
-                    t.days().stream().filter(d -> d.activities() != null).map(d -> new DayWire(d.dayIndex(), d.date().toString(), d.destination(),
+                    t.days().stream().filter(d -> d.activities() != null).map(d -> new DayWire(d.dayIndex(),
+                            d.date().toString(), d.destination(), ChoiceWire.from(d.dining()),
                             d.activities().stream().map(a -> new ActivityWire(ids.addActivity(a.id()), a.name(),
                                     a.startTime().format(HH_MM), a.endTime().format(HH_MM), a.isPinned())).toList()))
                             .toList(),
                     noteOf(t.days().stream().filter(d -> d.activities() == null)
-                            .map(d -> "ngày " + d.dayIndex()).toList()));
+                            .map(d -> "ngày " + d.dayIndex()).toList()),
+                    t.lodging().stream().map(s -> new StayWire(s.destination(), ChoiceWire.from(s.choice()))).toList());
         }
     }
 
@@ -180,7 +183,18 @@ class GeminiAssistantModel implements AssistantModel {
                 + " nhưng không gửi ở đây; không được nói các ngày này trống.";
     }
 
-    private record DayWire(int dayIndex, String date, String destination, List<ActivityWire> activities) {
+    private record DayWire(int dayIndex, String date, String destination, ChoiceWire dining,
+                           List<ActivityWire> activities) {
+    }
+
+    private record StayWire(String destination, ChoiceWire selected) {
+    }
+
+    private record ChoiceWire(String name, Long priceVnd) {
+
+        static ChoiceWire from(Choice c) {
+            return c == null ? null : new ChoiceWire(c.name(), c.priceVnd());
+        }
     }
 
     private record ActivityWire(String id, String name, String startTime, String endTime,

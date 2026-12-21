@@ -14,6 +14,7 @@ import com.aitravelplanner.itinerary.persistence.ItineraryEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryLegRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
 import com.aitravelplanner.place.application.PlaceService;
+import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -59,6 +60,18 @@ public class ItineraryEditService {
     private final ObjectMapper json;
     private final Clock clock;
     private final ItineraryLegRecalculator legRecalculator;
+    private final ItineraryChoiceWriter choices;
+
+    /**
+     * Một lần lưu.
+     *
+     * @param dining     danh sách quán mới theo ngày, ngày vắng mặt ⇒ giữ nguyên (TASK-078)
+     * @param lodging    danh sách nơi ở mới theo điểm đến
+     * @param validUntil hạn của đề xuất đang áp dụng, {@code null} khi sửa tay
+     */
+    public record Edits(List<ActivityEdits.InDay> days, Map<String, List<UUID>> dining,
+                        Map<UUID, List<UUID>> lodging, Instant validUntil) {
+    }
 
     /** Kết quả giao dịch lưu: lịch trình sau khi lưu và các ngày phải tính lại chặng. */
     private record Saved(ItineraryView view, Set<UUID> touchedDays) {
@@ -68,7 +81,8 @@ public class ItineraryEditService {
                                 ItineraryRepository itineraries, ItineraryDayRepository days,
                                 ItineraryActivityRepository activities, ItineraryLegRepository legs,
                                 TransactionTemplate tx, ObjectMapper json, Clock clock,
-                                ItineraryLegRecalculator legRecalculator) {
+                                ItineraryLegRecalculator legRecalculator, ItineraryChoiceWriter choices) {
+        this.choices = choices;
         this.legRecalculator = legRecalculator;
         this.trips = trips;
         this.places = places;
@@ -85,12 +99,10 @@ public class ItineraryEditService {
     /**
      * Lưu trong một giao dịch, rồi tính lại chặng nội thành của ngày bị sửa ngoài giao dịch (TASK-033). Tính chặng lỗi
      * ⇒ lần sửa vẫn thành công, ngày đó không có chặng.
-     *
-     * @param validUntil hạn của đề xuất đang áp dụng, {@code null} khi sửa tay
      */
     public ItineraryView saveActivities(AccountRef account, String tripId, int version,
-                                        List<ActivityEdits.InDay> request, Instant validUntil) {
-        Saved saved = save(account, tripId, version, request, validUntil);
+                                        Edits request) {
+        Saved saved = save(account, tripId, version, request);
         if (saved.touchedDays().isEmpty()) {
             return saved.view();
         }
@@ -104,8 +116,7 @@ public class ItineraryEditService {
         return itineraryViews.get(account, tripId);
     }
 
-    private Saved save(AccountRef account, String tripId, int version, List<ActivityEdits.InDay> request,
-                       Instant validUntil) {
+    private Saved save(AccountRef account, String tripId, int version, Edits request) {
         return tx.execute(s -> {
             Trip trip = trips.lockForPlanning(account, tripId);
             ItineraryEntity itinerary = itineraries.findByTripId(trip.id())
@@ -115,7 +126,7 @@ public class ItineraryEditService {
                         Map.of(DETAIL_CURRENT_VERSION, itinerary.getVersion()));
             }
             // Kiểm sau khi giữ khoá: chờ khoá cũng có thể làm đề xuất quá giờ (TASK-075 FR-T075-3)
-            if (validUntil != null && !clock.instant().isBefore(validUntil)) {
+            if (request.validUntil() != null && !clock.instant().isBefore(request.validUntil())) {
                 throw new ApiException(ErrorCode.ITINERARY_PROPOSAL_EXPIRED);
             }
 
@@ -138,8 +149,9 @@ public class ItineraryEditService {
             }
             JsonNode suggestions = read(itinerary.getUnscheduledSuggestions());
             // Hoạt động mới hoặc đổi địa điểm chỉ nhận địa điểm chưa ẩn (TASK-029 FR-T029-5).
-            Set<UUID> allowed = new HashSet<>(places.activePlacesById(trip.destinations().stream()
-                    .map(Trip.Stop::destinationId).toList()).keySet());
+            Map<UUID, Place> active = places.activePlacesById(trip.destinations().stream()
+                    .map(Trip.Stop::destinationId).toList());
+            Set<UUID> allowed = new HashSet<>(active.keySet());
             // Gợi ý chỉ được nhận khi địa điểm còn đọc được qua điểm đến của ngày hoặc của chuyến đi — cùng phạm vi
             // view() dùng để dựng response (review TASK-026).
             Set<UUID> readable = new HashSet<>(allowed);
@@ -148,12 +160,16 @@ public class ItineraryEditService {
             suggestionPlaceIds(suggestions).stream().filter(readable::contains).forEach(allowed::add);
 
             ActivityEdits.Result result = ActivityEdits.evaluate(current,
-                    dayRows.stream().map(ItineraryDayEntity::getDayDate).toList(), allowed, request);
+                    dayRows.stream().map(ItineraryDayEntity::getDayDate).toList(), allowed, request.days());
             if (result instanceof ActivityEdits.Invalid invalid) {
                 throw new ApiException(ErrorCode.ITINERARY_VALIDATION_FAILED,
                         Map.of(ApiError.DETAIL_FIELD_ERRORS, invalid.fieldErrors()));
             }
             ActivityEdits.Plan plan = (ActivityEdits.Plan) result;
+            // Ngày đã qua kiểm định dạng ở trên
+            Map<LocalDate, List<UUID>> dining = new HashMap<>();
+            request.dining().forEach((date, ids) -> dining.put(LocalDate.parse(date), ids));
+            choices.apply(dining, request.lodging(), itinerary, dayRows, active);
             Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
 
             // Ngày có hoạt động thêm, xoá, đổi giờ hoặc đổi địa điểm ⇒ bỏ chặng nội thành (TASK-030 FR-T030-10), tính
@@ -188,6 +204,9 @@ public class ItineraryEditService {
                         c.start(), c.end(), c.pinned(), true, now));
             }
             activities.saveAllAndFlush(changed);
+            if (!dining.isEmpty()) {
+                days.saveAllAndFlush(dayRows);
+            }
             if (!plan.introducedPlaceIds().isEmpty()) {
                 itinerary.replaceUnscheduledSuggestions(withoutPlaces(suggestions, plan.introducedPlaceIds()));
             }

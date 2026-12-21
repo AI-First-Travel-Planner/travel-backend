@@ -33,11 +33,19 @@ public final class RelevantDays {
             "\\blich(?: trinh)? (?:nay|hien tai|minh|cua (?:minh|toi|em|chung minh))\\b"
                     + "|\\bchuyen(?: di)? nay\\b.*\\b(?:day qua|kin qua|thua qua|hop ly|on khong|trung gio)\\b");
 
+    private static final String SWAP = "\\b(?:doi|thay|them|chon) .{0,20}?\\b(?<!tham )";
+    private static final Pattern SWAP_DINING = Pattern.compile(SWAP + "(?:quan|nha hang|cho an)\\b");
+    private static final Pattern SWAP_LODGING = Pattern.compile(
+            SWAP + "(?:khach san|cho o|noi o|cho ngu|homestay|resort|hostel|nha nghi)\\b");
+
     private RelevantDays() {
     }
 
-    /** @param placeNames tên nơi của các hoạt động trong ngày */
-    public record Day(int index, LocalDate date, List<String> placeNames) {
+    /**
+     * @param placeNames tên nơi của các hoạt động trong ngày
+     * @param dining     quán đang chọn; phải gọi đủ tên, vì "đổi quán ăn", "nhà hàng khác" không chỉ ra ngày nào
+     */
+    public record Day(int index, LocalDate date, List<String> placeNames, String dining) {
     }
 
     /**
@@ -58,6 +66,16 @@ public final class RelevantDays {
     /** Câu nói về lịch đang có, nên không trả lời được khi chưa rõ ngày. */
     public static boolean asksAboutItinerary(String question) {
         return ITINERARY.matcher(plain(question)).find();
+    }
+
+    /** Nhờ đổi hoặc thêm quán: phải rõ ngày. */
+    public static boolean asksToChangeDining(String question) {
+        return SWAP_DINING.matcher(plain(question)).find();
+    }
+
+    /** Nhờ đổi chỗ ở: phải rõ điểm đến. */
+    public static boolean asksToChangeLodging(String question) {
+        return SWAP_LODGING.matcher(plain(question)).find();
     }
 
     private static Set<Integer> named(String question, List<Day> days, LocalDate today) {
@@ -109,7 +127,8 @@ public final class RelevantDays {
         if (has(text, "ngay cuoi(?! tuan)")) {
             add(out, days, d -> d == days.get(days.size() - 1));
         }
-        add(out, days, d -> d.placeNames().stream().anyMatch(n -> mentions(text, plain(n))));
+        add(out, days, d -> d.placeNames().stream().anyMatch(n -> mentions(text, plain(n)))
+                || d.dining() != null && has(text, Pattern.quote(plain(d.dining()))));
         return out;
     }
 

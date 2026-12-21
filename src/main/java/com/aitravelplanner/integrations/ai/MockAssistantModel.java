@@ -3,10 +3,13 @@ package com.aitravelplanner.integrations.ai;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Bản giả tất định của {@link AssistantModel} theo chữ trong câu ({@code assistant-api.md} §5). */
 class MockAssistantModel implements AssistantModel {
@@ -20,8 +23,11 @@ class MockAssistantModel implements AssistantModel {
         if (q.contains("lỗi hệ thống")) {
             throw new AssistantModelException("mock failure", false);
         }
-        if (q.contains("đặt vé") || q.contains("đổi quán ăn") || q.contains("đổi khách sạn")) {
+        if (q.contains("đặt vé")) {
             return new Reply(Outcome.UNSUPPORTED, "", List.of(), List.of());
+        }
+        if (q.contains("đổi quán ăn") || q.contains("đổi khách sạn")) {
+            return new Reply(Outcome.CHANGE, "", List.of(), choice(r, q));
         }
         Matcher move = MOVE.matcher(q);
         boolean moves = move.find();
@@ -33,6 +39,24 @@ class MockAssistantModel implements AssistantModel {
         return new Reply(Outcome.ANSWER, "Mình gợi ý vài nơi để bạn tham khảo nhé.", r.places().stream()
                 .filter(p -> !"lodging".equals(p.type())).limit(3)
                 .map(p -> new Suggestion(p.id(), "Hợp với điều bạn đang tìm.")).toList(), List.of());
+    }
+
+    /** Nơi đầu danh sách khác nơi đang chọn. */
+    private static List<Change> choice(Request r, String q) {
+        if (r.trip() == null) {
+            return List.of();
+        }
+        boolean dining = q.contains("đổi quán ăn");
+        Matcher m = DAY.matcher(q);
+        int index = m.find() ? Integer.parseInt(m.group(1)) : 1;
+        Set<UUID> current = Stream.concat(
+                        r.trip().days().stream().filter(d -> dining && d.dayIndex() == index).map(Day::dining),
+                        r.trip().lodging().stream().filter(s -> !dining).map(Stay::choice))
+                .filter(Objects::nonNull).map(Choice::id).collect(Collectors.toSet());
+        return r.places().stream()
+                .filter(p -> (dining ? "dining" : "lodging").equals(p.type()) && !current.contains(p.id())).limit(1)
+                .map(p -> new Change(dining ? Operation.SET_DINING : Operation.SET_LODGING, null, p.id(),
+                        dining ? index : null, null, null)).toList();
     }
 
     private static List<Change> changes(Request r, String q, int moveTo) {

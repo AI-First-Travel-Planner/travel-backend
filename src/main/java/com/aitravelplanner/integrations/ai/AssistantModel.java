@@ -43,13 +43,24 @@ public interface AssistantModel {
     /**
      * @param departureTime giờ đi của ngày đầu, {@code null} khi không có; {@code returnTime} giờ về của ngày cuối
      * @param days          rỗng khi chuyến chưa có lịch trình
+     * @param lodging       nơi ở đang chọn tại những điểm đến câu hỏi nói tới
      */
     record Trip(List<String> destinations, LocalDate startDate, LocalDate endDate, LocalTime departureTime,
-                LocalTime returnTime, List<Day> days) {
+                LocalTime returnTime, List<Day> days, List<Stay> lodging) {
     }
 
-    /** @param activities {@code null} ⇒ không gửi lịch của ngày này */
-    record Day(int dayIndex, LocalDate date, String destination, List<Activity> activities) {
+    /**
+     * @param activities {@code null} ⇒ không gửi lịch của ngày này
+     * @param dining     quán đang chọn của ngày, {@code null} khi chưa có hoặc không gửi
+     */
+    record Day(int dayIndex, LocalDate date, String destination, List<Activity> activities, Choice dining) {
+    }
+
+    /** @param choice {@code null} khi chưa có lựa chọn */
+    record Stay(String destination, Choice choice) {
+    }
+
+    record Choice(UUID id, String name, Long priceVnd) {
     }
 
     record Activity(UUID id, String name, LocalTime startTime, LocalTime endTime, boolean isPinned) {
@@ -63,7 +74,7 @@ public interface AssistantModel {
 
     enum Outcome { ANSWER, CHANGE, UNSUPPORTED }
 
-    enum Operation { SET_TIME, MOVE_DAY, REPLACE_PLACE, ADD, REMOVE }
+    enum Operation { SET_TIME, MOVE_DAY, REPLACE_PLACE, ADD, REMOVE, SET_DINING, SET_LODGING }
 
     /** Đầu ra chưa kiểm; ID lạ ⇒ {@code null}. */
     record Reply(Outcome outcome, String text, List<Suggestion> suggestions, List<Change> changes) {
