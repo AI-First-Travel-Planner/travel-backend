@@ -4,12 +4,15 @@ import com.aitravelplanner.assistant.domain.ChangeDraft.Activity;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Bounds;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Change;
 import com.aitravelplanner.assistant.domain.ChangeDraft.ChangeKind;
+import com.aitravelplanner.assistant.domain.ChangeDraft.Choice;
+import com.aitravelplanner.assistant.domain.ChangeDraft.ChoiceChange;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Day;
 import com.aitravelplanner.assistant.domain.ChangeDraft.NewActivity;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Op;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Operation;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Ready;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Refused;
+import com.aitravelplanner.assistant.domain.ChangeDraft.Stay;
 import com.aitravelplanner.integrations.places.MockPlaceSource;
 import com.aitravelplanner.place.domain.Place;
 import org.junit.jupiter.api.Test;
@@ -57,8 +60,16 @@ class ChangeDraftTest {
     final Activity b = act(2, "11:00", "12:00");
     final Activity c = act(4, "09:00", "10:30");
 
+    static Choice choice(int n) {
+        return new Choice(place(n).id(), place(n).name());
+    }
+
+    /** Ngày 1 đang chọn quán 9; Đà Nẵng đang chọn chỗ ở 8. */
+    static final List<Choice> DINING = List.of(choice(9));
+    static final List<Stay> STAYS = List.of(new Stay(DA_NANG, List.of(choice(8))));
+
     List<Day> days() {
-        return List.of(new Day(1, D1, DA_NANG, List.of(a, b)), new Day(2, D2, DA_NANG, List.of(c)));
+        return List.of(new Day(1, D1, DA_NANG, List.of(a, b), DINING), new Day(2, D2, DA_NANG, List.of(c), List.of()));
     }
 
     static Op op(Operation o, Activity a, Integer place, Integer day, String start, String end) {
@@ -67,11 +78,11 @@ class ChangeDraftTest {
     }
 
     Ready ready(Op... ops) {
-        return (Ready) ChangeDraft.evaluate(days(), PLACES, Bounds.NONE, BEFORE, List.of(ops));
+        return (Ready) ChangeDraft.evaluate(days(), STAYS, PLACES, Bounds.NONE, BEFORE, List.of(ops));
     }
 
     UnsupportedReason refused(LocalDateTime now, Op... ops) {
-        return ((Refused) ChangeDraft.evaluate(days(), PLACES, Bounds.NONE, now, List.of(ops))).reason();
+        return ((Refused) ChangeDraft.evaluate(days(), STAYS, PLACES, Bounds.NONE, now, List.of(ops))).reason();
     }
 
     @Test
@@ -108,7 +119,7 @@ class ChangeDraftTest {
     static ChangeDraft.Result busyDay(Activity second) {
         Activity first = act(1, "09:00", "10:00");
         return ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(first, second,
-                act(3, "11:10", "12:00"), act(4, "15:00", "16:00")))), PLACES, Bounds.NONE, BEFORE,
+                act(3, "11:10", "12:00"), act(4, "15:00", "16:00")), List.of())), List.of(), PLACES, Bounds.NONE, BEFORE,
                 List.of(op(Operation.SET_TIME, first, null, null, "10:00", null)));
     }
 
@@ -169,7 +180,7 @@ class ChangeDraftTest {
     /** Hoạt động đã qua không bị chạm thì không chặn việc sửa phần còn lại của ngày. */
     @Test
     void tc02_startedActivityUntouched_restOfTodayEditable() {
-        ChangeDraft.Result r = ChangeDraft.evaluate(days(), PLACES, Bounds.NONE, D1.atTime(9, 30),
+        ChangeDraft.Result r = ChangeDraft.evaluate(days(), STAYS, PLACES, Bounds.NONE, D1.atTime(9, 30),
                 List.of(op(Operation.SET_TIME, b, null, null, "13:00", null)));
 
         assertThat(r).isInstanceOf(Ready.class);
@@ -178,7 +189,7 @@ class ChangeDraftTest {
     @Test
     void tc02_pinned_namesThePlace() {
         Activity pinned = new Activity(a.id(), a.place(), a.start(), a.end(), true);
-        ChangeDraft.Result r = ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(pinned, b))), PLACES,
+        ChangeDraft.Result r = ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(pinned, b), List.of())), List.of(), PLACES,
                 Bounds.NONE, BEFORE, List.of(op(Operation.SET_TIME, b, null, null, "13:00", null),
                         op(Operation.SET_TIME, pinned, null, null, "10:00", null)));
 
@@ -204,7 +215,7 @@ class ChangeDraftTest {
     void tc03_existingOverlapBetweenUntouchedActivities_notBlocking() {
         Activity x = act(1, "14:00", "15:00");
         Activity y = act(3, "14:30", "15:30");
-        ChangeDraft.Result r = ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(a, x, y))), PLACES,
+        ChangeDraft.Result r = ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(a, x, y), List.of())), List.of(), PLACES,
                 Bounds.NONE, BEFORE,
                 List.of(op(Operation.SET_TIME, a, null, null, "10:00", null)));
 
@@ -216,13 +227,13 @@ class ChangeDraftTest {
     void tc03_outsideDepartureOrReturn_refused() {
         Bounds bounds = new Bounds(D1.atTime(8, 30), D2.atTime(12, 0));
 
-        assertThat(ChangeDraft.evaluate(days(), PLACES, bounds, BEFORE,
+        assertThat(ChangeDraft.evaluate(days(), STAYS, PLACES, bounds, BEFORE,
                 List.of(op(Operation.SET_TIME, a, null, null, "08:00", null))))
                 .isEqualTo(new Refused(UnsupportedReason.NO_VALID_SCHEDULE, null));
-        assertThat(ChangeDraft.evaluate(days(), PLACES, bounds, BEFORE,
+        assertThat(ChangeDraft.evaluate(days(), STAYS, PLACES, bounds, BEFORE,
                 List.of(op(Operation.SET_TIME, c, null, null, "11:00", null))))
                 .isEqualTo(new Refused(UnsupportedReason.NO_VALID_SCHEDULE, null));
-        assertThat(ChangeDraft.evaluate(days(), PLACES, bounds, BEFORE,
+        assertThat(ChangeDraft.evaluate(days(), STAYS, PLACES, bounds, BEFORE,
                 List.of(op(Operation.SET_TIME, a, null, null, "08:30", null),
                         op(Operation.SET_TIME, c, null, null, "10:30", null)))).isInstanceOf(Ready.class);
     }
@@ -261,5 +272,47 @@ class ChangeDraftTest {
         assertThat(refused(BEFORE)).isEqualTo(UnsupportedReason.NOT_SUPPORTED);
         assertThat(refused(BEFORE, op(Operation.SET_TIME, a, null, null, "09:00", null)))
                 .isEqualTo(UnsupportedReason.NOT_SUPPORTED);
+    }
+
+    @Test
+    void task079_changeDiningAndLodging_newPlaceFirst_activitiesKept() {
+        Ready r = ready(op(Operation.SET_DINING, null, 10, 1, null, null),
+                op(Operation.SET_LODGING, null, 7, null, null, null));
+
+        assertThat(r.changes()).isEmpty();
+        assertThat(r.choices()).containsExactly(
+                new ChoiceChange(ChangeKind.CHANGE_DINING, D1, DA_NANG, choice(9), choice(10), false, D1,
+                        List.of(place(10).id(), place(9).id())),
+                new ChoiceChange(ChangeKind.CHANGE_LODGING, null, DA_NANG, choice(8), choice(7), false, D2,
+                        List.of(place(7).id(), place(8).id())));
+        assertThat(r.days().get(0).activities()).extracting(NewActivity::id).containsExactly(a.id(), b.id());
+        assertThat(ready(op(Operation.SET_DINING, null, 9, 2, null, null)).choices().get(0).before()).isNull();
+    }
+
+    @Test
+    void task079_atMostThreeChoicesKept() {
+        List<Choice> full = List.of(choice(9), new Choice(UUID.randomUUID(), "x"), new Choice(UUID.randomUUID(), "y"));
+        Ready r = (Ready) ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(a), full)), List.of(), PLACES,
+                Bounds.NONE, BEFORE, List.of(op(Operation.SET_DINING, null, 10, 1, null, null)));
+
+        assertThat(r.choices().get(0).placeIds())
+                .containsExactly(place(10).id(), full.get(0).id(), full.get(1).id());
+    }
+
+    @Test
+    void task079_choiceRefused() {
+        for (Op op : List.of(op(Operation.SET_DINING, null, 9, 1, null, null), // đang chọn
+                op(Operation.SET_DINING, null, 1, 1, null, null), // sai loại
+                op(Operation.SET_LODGING, null, 8, null, null, null), op(Operation.SET_LODGING, null, 9, null, null, null),
+                new Op(Operation.SET_LODGING, null, UUID.fromString("01900000-0000-7000-8000-0000000e0307"), null, null,
+                        null))) { // Hội An, ngoài chuyến
+            assertThat(refused(BEFORE, op)).isEqualTo(UnsupportedReason.NO_ALTERNATIVE);
+        }
+        assertThat(refused(D2.atTime(8, 0), op(Operation.SET_DINING, null, 10, 1, null, null)))
+                .isEqualTo(UnsupportedReason.PAST_DAY);
+        assertThat(refused(D2.plusDays(1).atTime(8, 0), op(Operation.SET_LODGING, null, 7, null, null, null)))
+                .isEqualTo(UnsupportedReason.PAST_DAY);
+        assertThat(refused(BEFORE, op(Operation.SET_LODGING, null, 7, null, null, null),
+                op(Operation.SET_LODGING, null, 7, null, null, null))).isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
     }
 }

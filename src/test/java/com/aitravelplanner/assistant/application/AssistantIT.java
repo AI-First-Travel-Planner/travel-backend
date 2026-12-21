@@ -51,6 +51,8 @@ import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOK
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P01;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P02;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P04;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P07_LODGING;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.DA_NANG;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.authed;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -148,6 +150,76 @@ class AssistantIT {
     String status(UUID reply) {
         return jdbc.queryForObject("SELECT status FROM assistant_message WHERE id = ?", String.class, reply);
     }
+
+    /** Lịch có chỗ ở 0208 (1.200.000/phòng/đêm) và quán 0209 (80.000/người) mỗi ngày. */
+    String tripWithChoices() throws Exception {
+        String trip = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        UUID job = ItineraryTestSupport.insertJob(jdbc, trip, "succeeded");
+        UUID option = ItineraryTestSupport.insertOption(jdbc, job, 1, "valid", List.of(a1, a2, b1), List.of(),
+                LODGING_8, DINING_9);
+        call(ItineraryTestSupport.select(trip, TOKEN_USER_A, UUID.randomUUID().toString(), job, option), 201);
+        return trip;
+    }
+
+    /** TASK-079: tiền xem trước đúng bằng tiền sau khi áp dụng; gửi lại danh sách cũ là hoàn tác. */
+    @Test
+    void task079_changeLodging_previewMatchesApplied_thenUndone() throws Exception {
+        String trip = tripWithChoices();
+        DocumentContext before = call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200);
+
+        DocumentContext reply = awaitReply(ask(null, trip, "Đổi khách sạn rẻ hơn"));
+
+        assertThat(reply.read("$.data.proposal.changes[0].kind", String.class)).isEqualTo("change_lodging");
+        assertThat(reply.read("$.data.proposal.changes[0].before.placeId", String.class)).isEqualTo(LODGING_8);
+        assertThat(reply.read("$.data.proposal.changes[0].after.placeId", String.class)).isEqualTo(P07_LODGING);
+        assertThat(reply.read("$.data.proposal.changes[0].after.startTime", Object.class)).isNull();
+        assertThat(reply.read("$.data.proposal.cost.beforeVnd", Long.class))
+                .isEqualTo(before.read("$.data.costEstimate.totalVnd", Long.class));
+        assertThat(reply.read("$.data.proposal.cost.differenceVnd", Long.class))
+                .isEqualTo(-660_000L); // 600.000 của một đêm và 10% dự phòng
+
+        String days = json.writeValueAsString(reply.read("$.data.proposal.days"));
+        String stays = json.writeValueAsString(reply.read("$.data.proposal.lodgingOptions"));
+        DocumentContext saved = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A,
+                "{\"version\":1,\"days\":" + days + ",\"lodgingOptions\":" + stays + "}"), 200);
+        assertThat(saved.read("$.data.costEstimate.totalVnd", Long.class))
+                .isEqualTo(reply.read("$.data.proposal.cost.afterVnd", Long.class));
+        assertThat(saved.read("$.data.lodgingOptions[0].choices[*].place.id", List.class))
+                .isEqualTo(List.of(P07_LODGING, LODGING_8));
+
+        DocumentContext undone = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A,
+                "{\"version\":2,\"days\":" + days + ",\"lodgingOptions\":[{\"destinationId\":\"" + DA_NANG
+                        + "\",\"placeIds\":[\"" + LODGING_8 + "\"]}]}"), 200);
+        assertThat(undone.read("$.data.lodgingOptions", Object.class))
+                .isEqualTo(before.read("$.data.lodgingOptions", Object.class));
+        assertThat(undone.read("$.data.costEstimate.totalVnd", Long.class))
+                .isEqualTo(before.read("$.data.costEstimate.totalVnd", Long.class));
+    }
+
+    /** Quán 0210 chưa có giá: không nêu chênh lệch; ngày khác giữ quán cũ. */
+    @Test
+    void task079_changeDining_unknownPrice_noDifference() throws Exception {
+        String trip = tripWithChoices();
+
+        DocumentContext reply = awaitReply(ask(null, trip, "Đổi quán ăn ngày 1"));
+
+        assertThat(reply.read("$.data.proposal.changes[0].kind", String.class)).isEqualTo("change_dining");
+        assertThat(reply.read("$.data.proposal.cost.differenceVnd", Object.class)).isNull();
+        assertThat(reply.read("$.data.proposal.days[1].diningPlaceIds", Object.class)).isNull();
+        String days = json.writeValueAsString(reply.read("$.data.proposal.days"));
+        DocumentContext saved = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(1, days)), 200);
+        assertThat(saved.read("$.data.days[0].diningOptions[*].place.id", List.class))
+                .isEqualTo(List.of(DINING_10, DINING_9));
+        assertThat(saved.read("$.data.days[0].diningOptions[*].isUsedForCost", List.class))
+                .isEqualTo(List.of(true, false));
+        assertThat(saved.read("$.data.days[1].diningOptions[*].place.id", List.class)).isEqualTo(List.of(DINING_9));
+        assertThat(saved.read("$.data.costEstimate.totalVnd", Long.class))
+                .isEqualTo(reply.read("$.data.proposal.cost.afterVnd", Long.class));
+    }
+
+    static final String LODGING_8 = "01900000-0000-7000-8000-0000000e0208";
+    static final String DINING_9 = "01900000-0000-7000-8000-0000000e0209";
+    static final String DINING_10 = "01900000-0000-7000-8000-0000000e0210";
 
     /** Ngày 1: P01 09–10, P02 11–12; ngày 2: P04 09–10:30. */
     String tripWithItinerary(Act... acts) throws Exception {
@@ -355,8 +427,6 @@ class AssistantIT {
         DocumentContext booking = awaitReply(ask(null, trip, "Đặt vé máy bay giúp mình"));
         assertThat(booking.read("$.data.status", String.class)).isEqualTo("unsupported");
         assertThat(booking.read("$.data.unsupportedReason", String.class)).isEqualTo("not_supported");
-        assertThat(awaitReply(ask(null, trip, "Đổi quán ăn ngày 1")).read("$.data.unsupportedReason", String.class))
-                .isEqualTo("not_supported");
         assertThat(booking.read("$.data.text", String.class)).contains("lịch trình vẫn giữ nguyên");
 
         DocumentContext failed = awaitReply(ask(null, null, "lỗi hệ thống"));

@@ -3,6 +3,8 @@ package com.aitravelplanner.integrations.ai;
 import com.aitravelplanner.integrations.ai.AssistantModel.Activity;
 import com.aitravelplanner.integrations.ai.AssistantModel.AssistantModelException;
 import com.aitravelplanner.integrations.ai.AssistantModel.Change;
+import com.aitravelplanner.integrations.ai.AssistantModel.Stay;
+import com.aitravelplanner.integrations.ai.AssistantModel.Choice;
 import com.aitravelplanner.integrations.ai.AssistantModel.Day;
 import com.aitravelplanner.integrations.ai.AssistantModel.Operation;
 import com.aitravelplanner.integrations.ai.AssistantModel.Outcome;
@@ -78,8 +80,10 @@ class GeminiAssistantModelTest {
                                 LocalTime.of(8, 30), null,
                                 List.of(new Day(1, LocalDate.of(2026, 12, 23), "Đà Nẵng",
                                         List.of(new Activity(ACTIVITY, "Nơi 1", LocalTime.of(9, 0),
-                                                LocalTime.of(10, 0), true))),
-                                        new Day(2, LocalDate.of(2026, 12, 24), "Đà Nẵng", null))),
+                                                LocalTime.of(10, 0), true)),
+                                        new Choice(PLACE_2, "Quán 2", 80_000L)),
+                                        new Day(2, LocalDate.of(2026, 12, 24), "Đà Nẵng", null, null)),
+                                List.of(new Stay("Đà Nẵng", null))),
                         List.of(place(PLACE_1, "Nơi 1"), place(PLACE_2, "Nơi 2"),
                                 place(UUID.randomUUID(), "Quán chuỗi"), place(UUID.randomUUID(), "Quán chuỗi"))));
     }
@@ -114,6 +118,9 @@ class GeminiAssistantModelTest {
         assertThat(data.at("/history/1/from").asText()).isEqualTo("la_ca");
         assertThat(data.at("/trip/days/0/activities/0/id").asText()).isEqualTo("a1");
         assertThat(data.at("/trip/days/0/activities/0/isPinned").asBoolean()).isTrue();
+        assertThat(data.at("/trip/days/0/dining/priceVnd").asLong()).isEqualTo(80_000);
+        assertThat(data.at("/trip/lodging/0/destination").asText()).isEqualTo("Đà Nẵng");
+        assertThat(data.at("/trip/lodging/0/selected").isNull()).isTrue();
         assertThat(data.at("/trip/days")).hasSize(1);
         assertThat(data.at("/trip/daysNote").asText()).contains("ngày 2").doesNotContain("ngày 1");
         assertThat(data.at("/places/1/id").asText()).isEqualTo("p2");

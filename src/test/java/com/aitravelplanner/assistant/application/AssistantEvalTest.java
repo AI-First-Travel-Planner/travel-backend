@@ -47,12 +47,23 @@ class AssistantEvalTest {
     }
 
     static ReplyJudge.Itinerary itinerary(Integer... sentDays) {
+        return itinerary(Set.of(DA_NANG), false, new ReplyContent.Cost(1, 1, 0L), sentDays);
+    }
+
+    static ReplyJudge.Itinerary itinerary(Set<UUID> stayScope, boolean cheaper, ReplyContent.Cost cost,
+                                          Integer... sentDays) {
         return new ReplyJudge.Itinerary(4, List.of(
                 new ChangeDraft.Day(1, D1, DA_NANG, List.of(act("a1", "0201", "09:00", "10:00", false),
-                        act("a2", "0202", "11:00", "12:00", true))),
+                        act("a2", "0202", "11:00", "12:00", true)), List.of(choice("0209"))),
                 new ChangeDraft.Day(2, D1.plusDays(1), DA_NANG,
-                        List.of(act("b1", "0204", "09:00", "10:30", false)))), ChangeDraft.Bounds.NONE,
-                AssistantRules.ZONE, Set.of(sentDays));
+                        List.of(act("b1", "0204", "09:00", "10:30", false)), List.of())),
+                List.of(new ChangeDraft.Stay(DA_NANG, List.of(choice("0208")))), ChangeDraft.Bounds.NONE,
+                AssistantRules.ZONE, Set.of(sentDays), stayScope, cheaper, r -> cost);
+    }
+
+    static ChangeDraft.Choice choice(String place) {
+        Place p = PLACES.get(UUID.fromString("01900000-0000-7000-8000-0000000e" + place));
+        return new ChangeDraft.Choice(p.id(), p.name());
     }
 
     @TestFactory
@@ -111,8 +122,7 @@ class AssistantEvalTest {
         AssistantModel.Reply change = new AssistantModel.Reply(AssistantModel.Outcome.CHANGE, "", List.of(), List.of());
 
         assertThat(ReplyJudge.judge(change, null, PLACES, NOW).reason()).isEqualTo(UnsupportedReason.NOT_SUPPORTED);
-        assertThat(ReplyJudge.judge(change, new ReplyJudge.Itinerary(null, List.of(), ChangeDraft.Bounds.NONE,
-                AssistantRules.ZONE, Set.of()), PLACES, NOW).reason())
+        assertThat(ReplyJudge.judge(change, ReplyJudge.Itinerary.NONE, PLACES, NOW).reason())
                 .isEqualTo(UnsupportedReason.NO_ITINERARY);
     }
 
@@ -132,6 +142,24 @@ class AssistantEvalTest {
     private static UnsupportedReason judge(ReplyJudge.Itinerary itinerary, AssistantModel.Change... changes) {
         return ReplyJudge.judge(new AssistantModel.Reply(AssistantModel.Outcome.CHANGE, "", List.of(),
                 List.of(changes)), itinerary, PLACES, NOW).reason();
+    }
+
+    /** Đổi chỗ ở không cần rõ ngày nhưng cần rõ điểm đến; đòi rẻ hơn mà không chắc rẻ hơn thì không đề xuất. */
+    @Test
+    void lodging_needsDestination_andProofOfCheaper() {
+        AssistantModel.Change stay = new AssistantModel.Change(AssistantModel.Operation.SET_LODGING, null,
+                choice("0207").id(), null, null, null);
+
+        assertThat(judge(itinerary(), stay)).isNull();
+        assertThat(judge(itinerary(Set.of(), false, null), stay)).isEqualTo(UnsupportedReason.DESTINATION_UNCLEAR);
+        assertThat(judge(cheaper(-600_000L), stay)).isNull();
+        assertThat(judge(cheaper(0L), stay)).isEqualTo(UnsupportedReason.NO_ALTERNATIVE);
+        assertThat(judge(cheaper(null), stay)).isEqualTo(UnsupportedReason.NO_ALTERNATIVE);
+        assertThat(expiresAt(stay)).isEqualTo(Instant.parse("2026-12-24T17:00:00Z"));
+    }
+
+    private static ReplyJudge.Itinerary cheaper(Long difference) {
+        return itinerary(Set.of(DA_NANG), true, new ReplyContent.Cost(5_000_000, 5_000_000, difference));
     }
 
     /** Hết hạn theo hoạt động sớm nhất bị chạm, tính cả giờ cũ và giờ mới. */

@@ -27,10 +27,10 @@ class SentDataTest {
     /** Chuyến 4 ngày từ thứ Tư 23/12; hôm nay là ngày 1. */
     static final LocalDate D1 = LocalDate.of(2026, 12, 23);
     static final List<RelevantDays.Day> DAYS = List.of(
-            new RelevantDays.Day(1, D1, List.of("Bảo tàng Đà Nẵng", "Cầu Rồng")),
-            new RelevantDays.Day(2, D1.plusDays(1), List.of("Chợ Hàn")),
-            new RelevantDays.Day(3, D1.plusDays(2), List.of("Bãi biển Mỹ Khê")),
-            new RelevantDays.Day(4, D1.plusDays(3), List.of()));
+            new RelevantDays.Day(1, D1, List.of("Bảo tàng Đà Nẵng", "Cầu Rồng"), "Nhà hàng Bếp Hên"),
+            new RelevantDays.Day(2, D1.plusDays(1), List.of("Chợ Hàn"), "Nhà hàng Bé Mặn"),
+            new RelevantDays.Day(3, D1.plusDays(2), List.of("Bãi biển Mỹ Khê"), null),
+            new RelevantDays.Day(4, D1.plusDays(3), List.of(), null));
 
     static String days(String question, String... earlier) {
         return RelevantDays.select(question, List.of(earlier), DAYS, D1).stream().sorted().map(String::valueOf)
@@ -44,14 +44,15 @@ class SentDataTest {
             "Ngày 24/12 đi muộn hơn | 2", "Ngày 25 tháng 12 đi muộn hơn | 3", "Ngày 26 đi nhẹ hơn | 4",
             "Sáng mai dậy muộn | 2", "Hôm nay còn đi đâu? | 1", "Ngày thứ Sáu đi nhẹ hơn | 3",
             "Ngày cuối về sớm | 4", "Cả chuyến đi nhẹ hơn | 1,2,3,4", "Mọi ngày bắt đầu muộn hơn | 1,2,3,4",
-            "Dời bảo tàng sang ngày 2 | 1,2", "Bỏ Chợ Hàn đi | 2"})
+            "Dời bảo tàng sang ngày 2 | 1,2", "Bỏ Chợ Hàn đi | 2", "Đổi nhà hàng Bé Mặn sang quán khác | 2"})
     void daysNamedDirectlyOrByPlace(String text, String expected) {
         assertThat(days(text)).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"Đi nhẹ hơn chút", "Bắt đầu muộn hơn", "Có quán hải sản nào ngon?", "Ngày 9 đi nhẹ hơn",
-            "Ngày cuối tuần đông không?", "Đi 2 ngày có mệt không?"})
+            "Ngày cuối tuần đông không?", "Đi 2 ngày có mệt không?",
+            "Đổi nhà hàng khác"})
     void unclear_nothingSent(String text) {
         assertThat(days(text)).isEmpty();
     }
@@ -69,6 +70,19 @@ class SentDataTest {
         assertThat(RelevantDays.asksAboutItinerary("Chuyến này có bị dày quá không?")).isTrue();
         assertThat(RelevantDays.asksAboutItinerary("Chuyến này nên ăn gì?")).isFalse();
         assertThat(RelevantDays.asksAboutItinerary("Lịch sử Đà Nẵng có gì hay?")).isFalse();
+    }
+
+    @Test
+    void askToChangeDiningOrLodging_recognized() {
+        for (String q : List.of("Đổi quán khác", "Đổi giúp mình nhà hàng khác", "Thêm một quán hải sản")) {
+            assertThat(RelevantDays.asksToChangeDining(q)).as(q).isTrue();
+        }
+        for (String q : List.of("Đổi khách sạn", "đổi sang chỗ ở gần biển", "Chọn homestay khác đi")) {
+            assertThat(RelevantDays.asksToChangeLodging(q)).as(q).isTrue();
+        }
+        for (String q : List.of("Có quán nào ngon?", "Khách sạn nào rẻ?", "Đổi điểm tham quan khác", "Thêm một nơi")) {
+            assertThat(RelevantDays.asksToChangeDining(q) || RelevantDays.asksToChangeLodging(q)).as(q).isFalse();
+        }
     }
 
     @Test
