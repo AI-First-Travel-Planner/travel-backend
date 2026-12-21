@@ -9,9 +9,15 @@
 ## Làm
 - `itinerary/domain/ItineraryReorder`: hàm thuần; đoạn giữa hai hoạt động được giữ (ghim hoặc sửa tay), thứ tự bằng `DayOrderOptimizer`, giữ thời lượng và khoảng chờ từng vị trí; nhận đoạn khi bớt phút, không chặng mới `unknown`, không qua nửa đêm, không muộn hơn max(21:00, giờ kết thúc muộn nhất cũ), không thêm loại cảnh báo `time_overlap`/`outside_opening_hours`.
 - `ItineraryOptimizationService`: đọc qua `ItineraryService.get` (trong giao dịch), gọi tuyến bằng `JobRoutes` ngoài giao dịch, `409` + `currentVersion` khi lệch `version`. Log `tripId`, `outcome`, số ngày đổi, số lần gọi tuyến; không log toạ độ.
-- `POST …/itinerary/optimizations` (`ApiPaths`, `ItineraryController`, `OptimizationRequest`, `OptimizationResponse`); không `@Idempotent` vì không ghi gì.
+- `POST …/itinerary/optimizations` (`ApiPaths`, `ItineraryController`, `OptimizationRequest`, `OptimizationResponse`); không `@Idempotent` vì không đổi dữ liệu của chuyến đi (dịch vụ tuyến vẫn có thể ghi `route_cache`).
 
 ## Kết quả
-- `ItineraryReorderTest` 13/13, `ItineraryOptimizationIT` 8/8.
+- Lượt đầu: `ItineraryReorderTest` 13/13, `ItineraryOptimizationIT` 8/8.
 - Review: REQUEST CHANGES ⇒ đã sửa: thêm journal, tách commit test trước feat, test biên (qua nửa đêm, lịch cũ chồng giờ, cùng địa điểm), luật đến muộn hoạt động được giữ.
 - Chưa đo: số lượt gọi Vietmap khi người dùng bấm xem trước nhiều lần (chặng mới đi qua `route_cache` không hạn nên lần sau không gọi lại).
+
+## Bổ sung sau review PR
+- Review: sau khi áp dụng rồi hoàn tác, giờ về như cũ nhưng cờ `isManuallyEdited` vẫn `true`, nên hoạt động bị giữ khi tạo lại và bị bỏ qua ở lần tối ưu sau.
+- Ghi nhận: Bình chốt thêm `isManuallyEdited` tuỳ chọn vào `PUT …/activities` để Hoàn tác trả cả cờ. Vắng ⇒ tự tính như cũ; có ⇒ lấy đúng giá trị; hoạt động mới bỏ qua cờ, luôn là sửa tay.
+- Sai kiểu ⇒ `400 COMMON_BAD_REQUEST` (`StrictBoolean`, theo mẫu `StrictInteger`).
+- Kết quả: `ActivityEditsTest` 20/20, `ItineraryOptimizationIT` 14/14, `gradlew test` toàn bộ 1287 test xanh.
