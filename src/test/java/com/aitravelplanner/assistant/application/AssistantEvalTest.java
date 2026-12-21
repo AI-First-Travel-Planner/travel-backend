@@ -1,0 +1,123 @@
+package com.aitravelplanner.assistant.application;
+
+import com.aitravelplanner.assistant.domain.ChangeDraft;
+import com.aitravelplanner.assistant.domain.UnsupportedReason;
+import com.aitravelplanner.integrations.ai.AssistantModel;
+import com.aitravelplanner.integrations.places.MockPlaceSource;
+import com.aitravelplanner.place.domain.Place;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
+
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** EVAL-05 (TASK-073 TC-06): đầu ra AI cố định, không nơi lạ hay đề xuất sai nào tới người dùng. */
+class AssistantEvalTest {
+
+    static final UUID DA_NANG = UUID.fromString("01900000-0000-7000-8000-000000000002");
+    static final LocalDate D1 = LocalDate.of(2026, 12, 23);
+    static final LocalDateTime NOW = D1.minusDays(3).atTime(9, 0);
+    static final Map<UUID, Place> PLACES = new MockPlaceSource().placesOf(DA_NANG).stream()
+            .collect(Collectors.toMap(Place::id, Function.identity()));
+    static final Map<String, UUID> IDS = Map.of("a1", UUID.randomUUID(), "a2", UUID.randomUUID(), "b1",
+            UUID.randomUUID());
+
+    static ChangeDraft.Activity act(String id, String place, String start, String end, boolean pinned) {
+        return new ChangeDraft.Activity(IDS.get(id),
+                PLACES.get(UUID.fromString("01900000-0000-7000-8000-0000000e" + place)), LocalTime.parse(start),
+                LocalTime.parse(end), pinned);
+    }
+
+    static ReplyJudge.Itinerary itinerary() {
+        return new ReplyJudge.Itinerary(4, List.of(
+                new ChangeDraft.Day(1, D1, DA_NANG, List.of(act("a1", "0201", "09:00", "10:00", false),
+                        act("a2", "0202", "11:00", "12:00", true))),
+                new ChangeDraft.Day(2, D1.plusDays(1), DA_NANG,
+                        List.of(act("b1", "0204", "09:00", "10:30", false)))), ChangeDraft.Bounds.NONE);
+    }
+
+    @TestFactory
+    Stream<DynamicTest> eval05_fixtures() throws IOException {
+        JsonNode cases = new ObjectMapper().readTree(new File("evals/fixtures/assistant/cases.json")).path("cases");
+        assertThat(cases).isNotEmpty();
+        return StreamSupport.stream(cases.spliterator(), false)
+                .map(c -> DynamicTest.dynamicTest(c.path("name").asText(), () -> check(c)));
+    }
+
+    private static void check(JsonNode c) {
+        ReplyContent content = ReplyJudge.judge(reply(c.path("reply")), itinerary(), PLACES, NOW);
+        switch (c.path("expect").asText()) {
+            case "proposal" -> {
+                assertThat(content.reason()).isNull();
+                assertThat(content.proposal().baseVersion()).isEqualTo(4);
+                assertThat(content.proposal().days()).hasSize(2);
+                assertThat(content.text()).isEqualTo(ReplyJudge.PROPOSAL_TEXT);
+            }
+            case "answer" -> {
+                assertThat(content.reason()).isNull();
+                assertThat(content.proposal()).isNull();
+                List<String> expected = new ArrayList<>();
+                c.path("suggested").forEach(s -> expected.add(s.asText()));
+                assertThat(content.suggestions()).extracting(s -> s.placeId().toString()).isEqualTo(expected);
+            }
+            default -> {
+                assertThat(content.reason().value()).isEqualTo(c.path("expect").asText());
+                assertThat(content.proposal()).isNull();
+                assertThat(content.suggestions()).isEmpty();
+                assertThat(content.text()).doesNotContain("đã đặt vé");
+            }
+        }
+    }
+
+    private static AssistantModel.Reply reply(JsonNode r) {
+        List<AssistantModel.Suggestion> suggestions = new ArrayList<>();
+        r.path("suggestions").forEach(s -> suggestions.add(new AssistantModel.Suggestion(
+                UUID.fromString(s.path("placeId").asText()), s.path("reason").asText())));
+        List<AssistantModel.Change> changes = new ArrayList<>();
+        r.path("changes").forEach(c -> changes.add(new AssistantModel.Change(
+                AssistantModel.Operation.valueOf(c.path("operation").asText()),
+                c.has("activityId") ? IDS.get(c.path("activityId").asText()) : null,
+                c.has("placeId") ? UUID.fromString(c.path("placeId").asText()) : null,
+                c.has("dayIndex") ? c.path("dayIndex").asInt() : null, time(c, "startTime"), time(c, "endTime"))));
+        return new AssistantModel.Reply(AssistantModel.Outcome.valueOf(r.path("outcome").asText()),
+                r.path("text").asText(""), suggestions, changes);
+    }
+
+    private static LocalTime time(JsonNode c, String field) {
+        return c.has(field) ? LocalTime.parse(c.path(field).asText()) : null;
+    }
+
+    @Test
+    void change_withoutTripOrItinerary_unsupported() {
+        AssistantModel.Reply change = new AssistantModel.Reply(AssistantModel.Outcome.CHANGE, "", List.of(), List.of());
+
+        assertThat(ReplyJudge.judge(change, null, PLACES, NOW).reason()).isEqualTo(UnsupportedReason.NOT_SUPPORTED);
+        assertThat(ReplyJudge.judge(change, new ReplyJudge.Itinerary(null, List.of(), ChangeDraft.Bounds.NONE), PLACES, NOW).reason())
+                .isEqualTo(UnsupportedReason.NO_ITINERARY);
+    }
+
+    @Test
+    void openingHoursText_groupsDays_unknownIsNull() {
+        List<Place> places = new MockPlaceSource().placesOf(DA_NANG);
+
+        assertThat(OpeningHoursText.of(places.get(0).openingHours())).isEqualTo("T2-CN 08:00-17:00");
+        assertThat(OpeningHoursText.of(places.get(1).openingHours())).isNull();
+        assertThat(OpeningHoursText.of(places.get(5).openingHours())).startsWith("T2 đóng; T3-CN ");
+    }
+}

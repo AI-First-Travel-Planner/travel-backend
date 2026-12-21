@@ -33,7 +33,10 @@ import java.lang.annotation.Target;
         "app.integration.media.moderation=mock",
         "app.media.moderation-poll-delay-ms=3600000",
         "app.media.store-deletion-delay-ms=3600000",
-        "app.media.cleanup-delay-ms=3600000"
+        "app.media.cleanup-delay-ms=3600000",
+        // TASK-073: bộ quét quá hạn và bộ dọn của La Cà nghỉ, test gọi trực tiếp với mốc thời gian
+        "app.assistant.sweep-delay-ms=3600000",
+        "app.assistant.cleanup-delay-ms=3600000"
 })
 public @interface WebLayerTest {
 }

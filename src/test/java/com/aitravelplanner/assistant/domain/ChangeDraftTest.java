@@ -1,0 +1,232 @@
+package com.aitravelplanner.assistant.domain;
+
+import com.aitravelplanner.assistant.domain.ChangeDraft.Activity;
+import com.aitravelplanner.assistant.domain.ChangeDraft.Bounds;
+import com.aitravelplanner.assistant.domain.ChangeDraft.Change;
+import com.aitravelplanner.assistant.domain.ChangeDraft.ChangeKind;
+import com.aitravelplanner.assistant.domain.ChangeDraft.Day;
+import com.aitravelplanner.assistant.domain.ChangeDraft.NewActivity;
+import com.aitravelplanner.assistant.domain.ChangeDraft.Op;
+import com.aitravelplanner.assistant.domain.ChangeDraft.Operation;
+import com.aitravelplanner.assistant.domain.ChangeDraft.Ready;
+import com.aitravelplanner.assistant.domain.ChangeDraft.Refused;
+import com.aitravelplanner.integrations.places.MockPlaceSource;
+import com.aitravelplanner.place.domain.Place;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** TASK-073 §10 TC-01 → TC-04. */
+class ChangeDraftTest {
+
+    static final UUID DA_NANG = UUID.fromString("01900000-0000-7000-8000-000000000002");
+    static final UUID HOI_AN = UUID.fromString("01900000-0000-7000-8000-000000000003");
+    static final LocalDate D1 = LocalDate.of(2026, 12, 23); // thứ Tư
+    static final LocalDate D2 = D1.plusDays(1);
+    static final LocalDateTime BEFORE = D1.minusDays(5).atTime(9, 0);
+    static final Map<UUID, Place> PLACES = new HashMap<>();
+
+    static {
+        MockPlaceSource source = new MockPlaceSource();
+        source.placesOf(DA_NANG).forEach(p -> PLACES.put(p.id(), p));
+        source.placesOf(HOI_AN).forEach(p -> PLACES.put(p.id(), p));
+    }
+
+    /** Đà Nẵng: 1 mở 08–17, 45 phút; 2 chưa biết giờ, 60 phút; 3 chưa biết thời lượng; 4 mở 08–17; 7 lưu trú; 9 ăn 06–22. */
+    static Place place(int n) {
+        return PLACES.get(UUID.fromString("01900000-0000-7000-8000-0000000e02" + String.format("%02d", n)));
+    }
+
+    static LocalTime t(String hhmm) {
+        return LocalTime.parse(hhmm);
+    }
+
+    static Activity act(int place, String start, String end) {
+        return new Activity(UUID.randomUUID(), place(place), t(start), t(end), false);
+    }
+
+    final Activity a = act(1, "09:00", "10:00");
+    final Activity b = act(2, "11:00", "12:00");
+    final Activity c = act(4, "09:00", "10:30");
+
+    List<Day> days() {
+        return List.of(new Day(1, D1, DA_NANG, List.of(a, b)), new Day(2, D2, DA_NANG, List.of(c)));
+    }
+
+    static Op op(Operation o, Activity a, Integer place, Integer day, String start, String end) {
+        return new Op(o, a == null ? null : a.id(), place == null ? null : place(place).id(), day,
+                start == null ? null : t(start), end == null ? null : t(end));
+    }
+
+    Ready ready(Op... ops) {
+        return (Ready) ChangeDraft.evaluate(days(), PLACES, Bounds.NONE, BEFORE, List.of(ops));
+    }
+
+    UnsupportedReason refused(LocalDateTime now, Op... ops) {
+        return ((Refused) ChangeDraft.evaluate(days(), PLACES, Bounds.NONE, now, List.of(ops))).reason();
+    }
+
+    @Test
+    void tc01_setTime_keepsDuration_othersUntouched() {
+        Ready r = ready(op(Operation.SET_TIME, a, null, null, "10:00", null));
+
+        assertThat(r.changes()).singleElement().satisfies(x -> {
+            assertThat(x.kind()).isEqualTo(ChangeKind.CHANGE_TIME);
+            assertThat(x.activityId()).isEqualTo(a.id());
+            assertThat(x.before().start()).isEqualTo(t("09:00"));
+            assertThat(x.after().start()).isEqualTo(t("10:00"));
+            assertThat(x.after().end()).isEqualTo(t("11:00"));
+            assertThat(x.openingHoursUnknown()).isFalse();
+        });
+        assertThat(r.days().get(0).activities()).containsExactly(
+                new NewActivity(a.id(), place(1).id(), t("10:00"), t("11:00")),
+                new NewActivity(b.id(), place(2).id(), t("11:00"), t("12:00")));
+        assertThat(r.days().get(1).activities())
+                .containsExactly(new NewActivity(c.id(), place(4).id(), t("09:00"), t("10:30")));
+    }
+
+    /** Cả ngày lùi: từng thao tác chồng nhau nhất thời nhưng kết quả cuối không chồng. */
+    @Test
+    void tc01_shiftWholeDay_checkedOnFinalResultOnly() {
+        Ready r = ready(op(Operation.SET_TIME, a, null, null, "11:00", null),
+                op(Operation.SET_TIME, b, null, null, "13:00", null));
+
+        assertThat(r.changes()).extracting(Change::kind)
+                .containsExactly(ChangeKind.CHANGE_TIME, ChangeKind.CHANGE_TIME);
+    }
+
+    @Test
+    void tc01_moveDay_replace_add_remove() {
+        Ready moved = ready(op(Operation.MOVE_DAY, b, null, 2, null, null));
+        assertThat(moved.changes().get(0).kind()).isEqualTo(ChangeKind.MOVE_DAY);
+        assertThat(moved.changes().get(0).after().date()).isEqualTo(D2);
+        assertThat(moved.days().get(0).activities()).extracting(NewActivity::id).containsExactly(a.id());
+        assertThat(moved.days().get(1).activities()).extracting(NewActivity::id).containsExactly(c.id(), b.id());
+
+        Ready replaced = ready(op(Operation.REPLACE_PLACE, a, 9, null, null, null));
+        assertThat(replaced.changes().get(0).kind()).isEqualTo(ChangeKind.REPLACE_PLACE);
+        assertThat(replaced.days().get(0).activities().get(0))
+                .isEqualTo(new NewActivity(a.id(), place(9).id(), t("09:00"), t("10:00")));
+
+        Ready added = ready(op(Operation.ADD, null, 3, 2, "14:00", null));
+        assertThat(added.changes().get(0).kind()).isEqualTo(ChangeKind.ADD);
+        assertThat(added.changes().get(0).before()).isNull();
+        assertThat(added.days().get(1).activities().get(1))
+                .isEqualTo(new NewActivity(null, place(3).id(), t("14:00"), t("15:00")));
+
+        Ready removed = ready(op(Operation.REMOVE, b, null, null, null, null));
+        assertThat(removed.changes().get(0).kind()).isEqualTo(ChangeKind.REMOVE);
+        assertThat(removed.changes().get(0).after()).isNull();
+        assertThat(removed.days().get(0).activities()).extracting(NewActivity::id).containsExactly(a.id());
+    }
+
+    @Test
+    void tc02_pastDay_startedActivity_newTimeAlreadyPast() {
+        assertThat(refused(D2.atTime(8, 0), op(Operation.SET_TIME, a, null, null, "13:00", null)))
+                .isEqualTo(UnsupportedReason.PAST_DAY);
+        assertThat(refused(D1.atTime(9, 30), op(Operation.REMOVE, a, null, null, null, null)))
+                .isEqualTo(UnsupportedReason.PAST_DAY);
+        assertThat(refused(D1.atTime(10, 30), op(Operation.SET_TIME, b, null, null, "10:00", null)))
+                .isEqualTo(UnsupportedReason.PAST_DAY);
+        assertThat(refused(D2.atTime(8, 0), op(Operation.MOVE_DAY, c, null, 1, null, null)))
+                .isEqualTo(UnsupportedReason.PAST_DAY);
+        assertThat(refused(D2.atTime(8, 0), op(Operation.ADD, null, 3, 1, "14:00", null)))
+                .isEqualTo(UnsupportedReason.PAST_DAY);
+    }
+
+    /** Hoạt động đã qua không bị chạm thì không chặn việc sửa phần còn lại của ngày. */
+    @Test
+    void tc02_startedActivityUntouched_restOfTodayEditable() {
+        ChangeDraft.Result r = ChangeDraft.evaluate(days(), PLACES, Bounds.NONE, D1.atTime(9, 30),
+                List.of(op(Operation.SET_TIME, b, null, null, "13:00", null)));
+
+        assertThat(r).isInstanceOf(Ready.class);
+    }
+
+    @Test
+    void tc02_pinned_namesThePlace() {
+        Activity pinned = new Activity(a.id(), a.place(), a.start(), a.end(), true);
+        ChangeDraft.Result r = ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(pinned, b))), PLACES,
+                Bounds.NONE, BEFORE, List.of(op(Operation.SET_TIME, b, null, null, "13:00", null),
+                        op(Operation.SET_TIME, pinned, null, null, "10:00", null)));
+
+        assertThat(r).isEqualTo(new Refused(UnsupportedReason.PINNED, place(1).name()));
+    }
+
+    @Test
+    void tc03_overlap_openingHours_midnight() {
+        assertThat(refused(BEFORE, op(Operation.SET_TIME, a, null, null, "10:30", null)))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        assertThat(refused(BEFORE, op(Operation.SET_TIME, a, null, null, "16:30", null)))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        assertThat(refused(BEFORE, op(Operation.SET_TIME, b, null, null, "23:30", null)))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        assertThat(refused(BEFORE, op(Operation.SET_TIME, b, null, null, "13:00", "13:00")))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+
+        assertThat(ready(op(Operation.SET_TIME, b, null, null, "13:00", null)).changes().get(0)
+                .openingHoursUnknown()).isTrue();
+    }
+
+    @Test
+    void tc03_existingOverlapBetweenUntouchedActivities_notBlocking() {
+        Activity x = act(1, "14:00", "15:00");
+        Activity y = act(3, "14:30", "15:30");
+        ChangeDraft.Result r = ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(a, x, y))), PLACES,
+                Bounds.NONE, BEFORE,
+                List.of(op(Operation.SET_TIME, a, null, null, "10:00", null)));
+
+        assertThat(r).isInstanceOf(Ready.class);
+    }
+
+    /** Giờ đi của ngày đầu, giờ về của ngày cuối. */
+    @Test
+    void tc03_outsideDepartureOrReturn_refused() {
+        Bounds bounds = new Bounds(D1.atTime(8, 30), D2.atTime(12, 0));
+
+        assertThat(ChangeDraft.evaluate(days(), PLACES, bounds, BEFORE,
+                List.of(op(Operation.SET_TIME, a, null, null, "08:00", null))))
+                .isEqualTo(new Refused(UnsupportedReason.NO_VALID_SCHEDULE, null));
+        assertThat(ChangeDraft.evaluate(days(), PLACES, bounds, BEFORE,
+                List.of(op(Operation.SET_TIME, c, null, null, "11:00", null))))
+                .isEqualTo(new Refused(UnsupportedReason.NO_VALID_SCHEDULE, null));
+        assertThat(ChangeDraft.evaluate(days(), PLACES, bounds, BEFORE,
+                List.of(op(Operation.SET_TIME, a, null, null, "08:30", null),
+                        op(Operation.SET_TIME, c, null, null, "10:30", null)))).isInstanceOf(Ready.class);
+    }
+
+    @Test
+    void tc04_unknownIds_wrongDestination_lodging_missingFields() {
+        assertThat(refused(BEFORE, new Op(Operation.REMOVE, UUID.randomUUID(), null, null, null, null)))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        assertThat(refused(BEFORE, new Op(Operation.ADD, null, UUID.randomUUID(), 1, t("14:00"), null)))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        assertThat(refused(BEFORE, op(Operation.ADD, null, 3, 9, "14:00", null)))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        assertThat(refused(BEFORE, op(Operation.ADD, null, 3, 1, null, null)))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        assertThat(refused(BEFORE, op(Operation.ADD, null, 7, 1, "14:00", null)))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        UUID hoiAn = UUID.fromString("01900000-0000-7000-8000-0000000e0301");
+        assertThat(refused(BEFORE, new Op(Operation.REPLACE_PLACE, a.id(), hoiAn, null, null, null)))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        // Một thao tác hỏng ⇒ không áp phần còn lại
+        assertThat(refused(BEFORE, op(Operation.REMOVE, b, null, null, null, null),
+                op(Operation.REMOVE, b, null, null, null, null))).isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+    }
+
+    @Test
+    void tc04_nothingChanges_notSupported() {
+        assertThat(refused(BEFORE)).isEqualTo(UnsupportedReason.NOT_SUPPORTED);
+        assertThat(refused(BEFORE, op(Operation.SET_TIME, a, null, null, "09:00", null)))
+                .isEqualTo(UnsupportedReason.NOT_SUPPORTED);
+    }
+}
