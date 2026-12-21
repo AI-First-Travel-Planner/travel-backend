@@ -167,7 +167,7 @@ class AssistantIT {
         UUID conversation = UuidV7.next();
         UUID reply = UuidV7.next();
         LocalDate day = AssistantRules.quotaDay(at);
-        repository.insertConversation(conversation, USER_A, null, "Hỏi", at);
+        repository.insertConversation(conversation, USER_A, null, at);
         repository.charge(USER_A, day, 30);
         repository.insertUserMessage(UuidV7.next(), conversation, "Cuối tuần đi đâu?", at);
         repository.insertPendingReply(reply, conversation, day, at);
@@ -175,7 +175,7 @@ class AssistantIT {
     }
 
     @Test
-    void tc08_generalQuestion_answerWithPlaces_storedAndListed() throws Exception {
+    void tc08_generalQuestion_answerWithPlaces_followUpInSameSession() throws Exception {
         DocumentContext sent = ask(null, null, "  Đà Nẵng có gì chơi?  ");
         assertThat(sent.read("$.data.reply.status", String.class)).isEqualTo("pending");
         assertThat(sent.read("$.data.quota.used", Integer.class)).isEqualTo(1);
@@ -193,42 +193,10 @@ class AssistantIT {
 
         String conversation = sent.read("$.data.conversationId");
         awaitReply(ask(conversation, null, "Còn chỗ nào nữa?"));
-        DocumentContext open = call(authed(get(ApiPaths.ASSISTANT_CONVERSATION, conversation), TOKEN_USER_A), 200);
-        assertThat(open.read("$.data.messages[*].role", List.class))
-                .isEqualTo(List.of("user", "assistant", "user", "assistant"));
-        assertThat(open.read("$.data.messages[0].text", String.class)).isEqualTo("Đà Nẵng có gì chơi?");
-        assertThat(open.read("$.data.hasMore", Boolean.class)).isFalse();
-        assertThat(open.read("$.data.conversation.kind", String.class)).isEqualTo("general");
-        assertThat(open.read("$.data.conversation.title", String.class)).isEqualTo("Đà Nẵng có gì chơi?");
-
-        DocumentContext last = call(authed(get(ApiPaths.ASSISTANT_CONVERSATION, conversation).param("limit", "1"),
-                TOKEN_USER_A), 200);
-        assertThat(last.read("$.data.hasMore", Boolean.class)).isTrue();
-        String before = last.read("$.data.messages[0].id");
-        DocumentContext older = call(authed(get(ApiPaths.ASSISTANT_CONVERSATION, conversation).param("before", before),
-                TOKEN_USER_A), 200);
-        assertThat(older.read("$.data.messages", List.class)).hasSize(3);
-    }
-
-    @Test
-    void tc08_list_newestFirst_filterByTrip_pagination() throws Exception {
-        String trip = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
-        awaitReply(ask(null, null, "Hỏi chung " + "dài ".repeat(30)));
-        DocumentContext ofTrip = ask(null, trip, "Chuyến này nên ăn gì?");
-        awaitReply(ofTrip);
-
-        DocumentContext all = call(authed(get(ApiPaths.ASSISTANT_CONVERSATIONS), TOKEN_USER_A), 200);
-        assertThat(all.read("$.pagination.total", Integer.class)).isEqualTo(2);
-        assertThat(all.read("$.data[0].id", String.class)).isEqualTo(ofTrip.read("$.data.conversationId"));
-        assertThat(all.read("$.data[0].kind", String.class)).isEqualTo("trip");
-        assertThat(all.read("$.data[0].destinationNames", List.class)).isEqualTo(List.of("Đà Nẵng"));
-        assertThat(all.read("$.data[1].title", String.class)).hasSizeLessThanOrEqualTo(61).endsWith("…");
-
-        assertThat(call(authed(get(ApiPaths.ASSISTANT_CONVERSATIONS).param("tripId", trip).param("limit", "1"),
-                TOKEN_USER_A), 200).read("$.data", List.class)).hasSize(1);
-        call(authed(get(ApiPaths.ASSISTANT_CONVERSATIONS).param("limit", "51"), TOKEN_USER_A), 422);
-        call(authed(get(ApiPaths.ASSISTANT_CONVERSATIONS).param("offset", "-1"), TOKEN_USER_A), 422);
-        call(authed(get(ApiPaths.ASSISTANT_CONVERSATIONS).param("tripId", "abc"), TOKEN_USER_A), 422);
+        assertThat(jdbc.queryForList("SELECT role FROM assistant_message ORDER BY seq", String.class))
+                .containsExactly("user", "assistant", "user", "assistant");
+        assertThat(jdbc.queryForList("SELECT content FROM assistant_message WHERE role = 'user' ORDER BY seq",
+                String.class)).containsExactly("Đà Nẵng có gì chơi?", "Còn chỗ nào nữa?");
     }
 
     /** AC-ATP-33: đề xuất không đổi lịch; {@code days} nguyên văn được {@code PUT …/activities} nhận. */
@@ -319,8 +287,6 @@ class AssistantIT {
                 + "WHERE proposal IS NOT NULL", Instant.now().minusSeconds(1).toString());
 
         assertThat(awaitReply(sent).read("$.data.proposal.isExpired", Boolean.class)).isTrue();
-        assertThat(call(authed(get(ApiPaths.ASSISTANT_CONVERSATION, sent.<String>read("$.data.conversationId")),
-                TOKEN_USER_A), 200).read("$.data.messages[1].proposal.isExpired", Boolean.class)).isTrue();
     }
 
     /** Đọc khi còn hạn, tới lúc lưu thì đã quá giờ: máy chủ từ chối dù {@code version} vẫn khớp. */
@@ -488,8 +454,6 @@ class AssistantIT {
             call(send(TOKEN_USER_A, UUID.randomUUID().toString(), bad), 422);
         }
         call(send(TOKEN_USER_B, UUID.randomUUID().toString(), body(conversation, null, "a")), 404);
-        call(authed(get(ApiPaths.ASSISTANT_CONVERSATION, conversation), TOKEN_USER_B), 404);
-        call(authed(delete(ApiPaths.ASSISTANT_CONVERSATION, conversation), TOKEN_USER_B), 404);
         String message = first.read("$.data.reply.id");
         assertThat(call(authed(get(ApiPaths.ASSISTANT_MESSAGE, message), TOKEN_USER_B), 404)
                 .read("$.error.code", String.class)).isEqualTo("ASSISTANT_MESSAGE_NOT_FOUND");
@@ -692,29 +656,24 @@ class AssistantIT {
         }
     }
 
+    /** Im 2 giờ là hết phiên: không hỏi tiếp, không đọc được, rồi bị xoá hẳn; lượt không trả lại. */
     @Test
-    void tc16_delete_restore_expire_purge() throws Exception {
-        String conversation = ask(null, null, "Cuối tuần đi đâu?").read("$.data.conversationId");
-        DocumentContext deleted = call(authed(delete(ApiPaths.ASSISTANT_CONVERSATION, conversation), TOKEN_USER_A),
-                200);
-        assertThat(Instant.parse(deleted.read("$.data.restorableUntil"))).isAfter(Instant.now());
-        call(authed(get(ApiPaths.ASSISTANT_CONVERSATION, conversation), TOKEN_USER_A), 404);
-        call(authed(delete(ApiPaths.ASSISTANT_CONVERSATION, conversation), TOKEN_USER_A), 404);
-        call(send(TOKEN_USER_A, UUID.randomUUID().toString(), body(conversation, null, "a")), 404);
-        assertThat(call(authed(get(ApiPaths.ASSISTANT_CONVERSATIONS), TOKEN_USER_A), 200)
-                .read("$.data", List.class)).isEmpty();
-
-        call(authed(post(ApiPaths.ASSISTANT_CONVERSATION_RESTORE, conversation), TOKEN_USER_B), 404);
-        call(authed(post(ApiPaths.ASSISTANT_CONVERSATION_RESTORE, conversation), TOKEN_USER_A), 200);
-        call(authed(post(ApiPaths.ASSISTANT_CONVERSATION_RESTORE, conversation), TOKEN_USER_A), 200);
-        call(authed(get(ApiPaths.ASSISTANT_CONVERSATION, conversation), TOKEN_USER_A), 200);
-
-        call(authed(delete(ApiPaths.ASSISTANT_CONVERSATION, conversation), TOKEN_USER_A), 200);
+    void tc16_idleSession_hiddenThenPurged() throws Exception {
+        DocumentContext old = ask(null, null, "Cuối tuần đi đâu?");
+        awaitReply(old);
+        String conversation = old.read("$.data.conversationId");
         assertThat(maintenance.cleanUp(Instant.now())).isZero();
-        jdbc.update("UPDATE assistant_conversation SET deleted_at = now() - interval '31 seconds'");
-        call(authed(post(ApiPaths.ASSISTANT_CONVERSATION_RESTORE, conversation), TOKEN_USER_A), 404);
-        assertThat(maintenance.cleanUp(Instant.now().plusSeconds(120))).isEqualTo(1);
-        assertThat(count("assistant_message")).isZero();
+        jdbc.update("UPDATE assistant_conversation SET last_message_at = now() - interval '119 minutes'");
+        awaitReply(old);
+        jdbc.update("UPDATE assistant_conversation SET last_message_at = now() - interval '121 minutes'");
+        awaitReply(ask(null, null, "Đi biển ở đâu?"));
+
+        call(send(TOKEN_USER_A, UUID.randomUUID().toString(), body(conversation, null, "Còn nữa không?")), 404);
+        call(authed(get(ApiPaths.ASSISTANT_MESSAGE, old.<String>read("$.data.reply.id")), TOKEN_USER_A), 404);
+        assertThat(maintenance.cleanUp(Instant.now())).isEqualTo(1);
+        assertThat(count("assistant_conversation")).isEqualTo(1);
+        assertThat(count("assistant_message")).isEqualTo(2);
+        assertThat(used()).isEqualTo(2);
     }
 
     @Test
