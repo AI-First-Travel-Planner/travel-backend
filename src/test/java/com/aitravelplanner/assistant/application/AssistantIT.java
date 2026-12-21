@@ -10,7 +10,10 @@ import com.aitravelplanner.itinerary.api.ItineraryTestSupport.Act;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.support.TestData;
 import com.aitravelplanner.support.WebLayerTest;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterEach;
@@ -230,7 +233,7 @@ class AssistantIT {
 
     /** AC-ATP-33: đề xuất không đổi lịch; {@code days} nguyên văn được {@code PUT …/activities} nhận. */
     @ParameterizedTest
-    @ValueSource(strings = {"Ngày 1 bắt đầu muộn hơn", "Ngày 1 đi nhẹ hơn", "Đổi quán ăn ngày 1", "Thêm ngày 1",
+    @ValueSource(strings = {"Ngày 1 bắt đầu muộn hơn", "Ngày 1 đi nhẹ hơn", "Đổi điểm đầu ngày 1", "Thêm ngày 1",
             "Dời ngày 1 sang ngày 2"})
     void tc09_proposal_thenApplyWithExistingPut(String text) throws Exception {
         String trip = tripWithItinerary(a1, a2, b1);
@@ -256,6 +259,68 @@ class AssistantIT {
                 .isEqualTo(reply.read("$.data.proposal.days[*].activities[*].startTime"));
         assertThat(saved.read("$.data.days[*].activities[*].place.id", List.class))
                 .isEqualTo(reply.read("$.data.proposal.days[*].activities[*].placeId"));
+    }
+
+    static JsonNode activities(DocumentContext itinerary, ObjectMapper json) {
+        ArrayNode days = json.createArrayNode();
+        for (JsonNode d : json.valueToTree(itinerary.<Object>read("$.data.days"))) {
+            ArrayNode acts = days.addObject().put("date", d.path("date").asText()).putArray("activities");
+            for (JsonNode a : d.path("activities")) {
+                acts.addObject().put("id", a.path("id").asText()).put("placeId", a.at("/place/id").asText())
+                        .put("startTime", a.path("startTime").asText()).put("endTime", a.path("endTime").asText())
+                        .put("isPinned", a.path("isPinned").asBoolean())
+                        .put("isManuallyEdited", a.path("isManuallyEdited").asBoolean());
+            }
+        }
+        return days;
+    }
+
+    static String put(int version, Object days) {
+        return "{\"version\":" + version + ",\"days\":" + days + "}";
+    }
+
+    /** §3.4 Hoàn tác xoá: ID cũ bị từ chối, bỏ ID thì tạo lại; thiết bị khác đã sửa thì {@code 409}. */
+    @Test
+    void tc09_undoRemoval_withoutOldId_andConflictFromOtherDevice() throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        JsonNode old = activities(call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200), json);
+        DocumentContext reply = awaitReply(ask(null, trip, "Ngày 1 đi nhẹ hơn"));
+        String proposed = json.writeValueAsString(reply.read("$.data.proposal.days"));
+        String removed = reply.read("$.data.proposal.changes[0].activityId");
+        int applied = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(1, proposed)), 200)
+                .read("$.data.version");
+
+        call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(applied, old)), 422);
+        for (JsonNode d : old) {
+            for (JsonNode a : d.path("activities")) {
+                if (removed.equals(a.path("id").asText())) {
+                    ((ObjectNode) a).putNull("id");
+                }
+            }
+        }
+        DocumentContext undone = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(applied, old)), 200);
+        assertThat(undone.read("$.data.days[0].activities[*].place.id", List.class)).isEqualTo(List.of(P01, P02));
+        assertThat(undone.read("$.data.days[0].activities[1].id", String.class)).isNotEqualTo(removed);
+
+        // Lịch đã đổi sau lần áp dụng: dùng version của lần áp dụng thì không ghi đè
+        call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(applied, old)), 409);
+    }
+
+    /** Mở lại đề xuất sau giờ bắt đầu của hoạt động bị chạm. */
+    @Test
+    void tc09_reopenedProposal_isExpiredAfterStart() throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        DocumentContext sent = ask(null, trip, "Ngày 1 bắt đầu muộn hơn");
+        DocumentContext reply = awaitReply(sent);
+        assertThat(reply.read("$.data.proposal.isExpired", Boolean.class)).isFalse();
+        assertThat(Instant.parse(reply.read("$.data.proposal.expiresAt"))).isAfter(Instant.now());
+
+        jdbc.update("UPDATE assistant_message SET proposal = jsonb_set(proposal, '{expiresAt}', to_jsonb(?::text)) "
+                + "WHERE proposal IS NOT NULL", Instant.now().minusSeconds(1).toString());
+
+        assertThat(awaitReply(sent).read("$.data.proposal.isExpired", Boolean.class)).isTrue();
+        assertThat(call(authed(get(ApiPaths.ASSISTANT_CONVERSATION, sent.<String>read("$.data.conversationId")),
+                TOKEN_USER_A), 200).read("$.data.messages[1].proposal.isExpired", Boolean.class)).isTrue();
     }
 
     /** Tin trước gửi AI kèm nơi đã gợi ý và thay đổi đã đề xuất; các nơi đó được giữ trong danh sách. */
@@ -284,6 +349,8 @@ class AssistantIT {
         DocumentContext booking = awaitReply(ask(null, trip, "Đặt vé máy bay giúp mình"));
         assertThat(booking.read("$.data.status", String.class)).isEqualTo("unsupported");
         assertThat(booking.read("$.data.unsupportedReason", String.class)).isEqualTo("not_supported");
+        assertThat(awaitReply(ask(null, trip, "Đổi quán ăn ngày 1")).read("$.data.unsupportedReason", String.class))
+                .isEqualTo("not_supported");
         assertThat(booking.read("$.data.text", String.class)).contains("lịch trình vẫn giữ nguyên");
 
         DocumentContext failed = awaitReply(ask(null, null, "lỗi hệ thống"));
@@ -316,6 +383,50 @@ class AssistantIT {
         assertThat(Instant.parse(r.read("$.error.details.resetsAt")))
                 .isEqualTo(today.plusDays(1).atStartOfDay(AssistantRules.ZONE).toInstant());
         assertThat(count("assistant_conversation")).isEqualTo(1);
+    }
+
+    /** Câu được hoàn lượt vẫn tốn lần gọi; chạm trần thì chặn câu mới dù còn lượt. */
+    @Test
+    void tc11_callLimit_countsRefundedAndFailedCalls_blocksNewQuestions() throws Exception {
+        awaitReply(ask(null, null, "Đặt vé máy bay"));
+        int afterUnsupported = calls();
+        awaitReply(ask(null, null, "lỗi hệ thống"));
+        assertThat(afterUnsupported).isEqualTo(1);
+        assertThat(calls()).isGreaterThan(1);
+        assertThat(used()).isZero();
+
+        jdbc.update("UPDATE assistant_quota SET calls = 60 WHERE account_id = ?", USER_A);
+        DocumentContext r = call(send(TOKEN_USER_A, UUID.randomUUID().toString(), body(null, null, "Nữa")), 429);
+        assertThat(r.read("$.error.code", String.class)).isEqualTo("ASSISTANT_QUOTA_EXCEEDED");
+        assertThat(call(authed(get(ApiPaths.ASSISTANT_QUOTA), TOKEN_USER_A), 200)
+                .read("$.data.remaining", Integer.class)).isZero();
+    }
+
+    /** Câu đã nhận rồi mới chạm trần: không gọi AI, hoàn lượt. */
+    @Test
+    void tc11_callLimitReachedWhileWaiting_failedAndRefunded() {
+        UUID reply = pending(Instant.now());
+        jdbc.update("UPDATE assistant_quota SET calls = 60 WHERE account_id = ?", USER_A);
+
+        runner.run(reply);
+
+        assertThat(status(reply)).isEqualTo("failed");
+        assertThat(calls()).isEqualTo(60);
+        assertThat(used()).isZero();
+    }
+
+    @Test
+    void tc11_concurrentCalls_neverPassTheLimit() throws Exception {
+        LocalDate today = AssistantRules.quotaDay(Instant.now());
+
+        List<Integer> taken = together(8, () -> repository.takeCall(USER_A, today, 3) ? 1 : 0);
+
+        assertThat(taken.stream().mapToInt(Integer::intValue).sum()).isEqualTo(3);
+        assertThat(calls()).isEqualTo(3);
+    }
+
+    int calls() {
+        return repository.calls(USER_A, AssistantRules.quotaDay(Instant.now()));
     }
 
     @Test

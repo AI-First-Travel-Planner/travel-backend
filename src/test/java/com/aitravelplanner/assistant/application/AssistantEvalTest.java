@@ -13,6 +13,7 @@ import org.junit.jupiter.api.TestFactory;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -49,7 +50,8 @@ class AssistantEvalTest {
                 new ChangeDraft.Day(1, D1, DA_NANG, List.of(act("a1", "0201", "09:00", "10:00", false),
                         act("a2", "0202", "11:00", "12:00", true))),
                 new ChangeDraft.Day(2, D1.plusDays(1), DA_NANG,
-                        List.of(act("b1", "0204", "09:00", "10:30", false)))), ChangeDraft.Bounds.NONE);
+                        List.of(act("b1", "0204", "09:00", "10:30", false)))), ChangeDraft.Bounds.NONE,
+                AssistantRules.ZONE);
     }
 
     @TestFactory
@@ -108,8 +110,26 @@ class AssistantEvalTest {
         AssistantModel.Reply change = new AssistantModel.Reply(AssistantModel.Outcome.CHANGE, "", List.of(), List.of());
 
         assertThat(ReplyJudge.judge(change, null, PLACES, NOW).reason()).isEqualTo(UnsupportedReason.NOT_SUPPORTED);
-        assertThat(ReplyJudge.judge(change, new ReplyJudge.Itinerary(null, List.of(), ChangeDraft.Bounds.NONE), PLACES, NOW).reason())
+        assertThat(ReplyJudge.judge(change, new ReplyJudge.Itinerary(null, List.of(), ChangeDraft.Bounds.NONE,
+                AssistantRules.ZONE), PLACES, NOW).reason())
                 .isEqualTo(UnsupportedReason.NO_ITINERARY);
+    }
+
+    /** Hết hạn theo hoạt động sớm nhất bị chạm, tính cả giờ cũ và giờ mới. */
+    @Test
+    void proposal_expiresAtEarliestTouchedStart() {
+        AssistantModel.Change later = new AssistantModel.Change(AssistantModel.Operation.SET_TIME, IDS.get("b1"), null,
+                null, LocalTime.of(14, 0), null);
+        AssistantModel.Change earlier = new AssistantModel.Change(AssistantModel.Operation.SET_TIME, IDS.get("b1"),
+                null, null, LocalTime.of(8, 0), null);
+
+        assertThat(expiresAt(later)).isEqualTo(Instant.parse("2026-12-24T02:00:00Z"));
+        assertThat(expiresAt(earlier)).isEqualTo(Instant.parse("2026-12-24T01:00:00Z"));
+    }
+
+    private static Instant expiresAt(AssistantModel.Change change) {
+        return ReplyJudge.judge(new AssistantModel.Reply(AssistantModel.Outcome.CHANGE, "", List.of(),
+                List.of(change)), itinerary(), PLACES, NOW).proposal().expiresAt();
     }
 
     @Test

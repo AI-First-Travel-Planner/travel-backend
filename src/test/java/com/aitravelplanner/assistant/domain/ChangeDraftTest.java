@@ -111,10 +111,10 @@ class ChangeDraftTest {
         assertThat(moved.days().get(0).activities()).extracting(NewActivity::id).containsExactly(a.id());
         assertThat(moved.days().get(1).activities()).extracting(NewActivity::id).containsExactly(c.id(), b.id());
 
-        Ready replaced = ready(op(Operation.REPLACE_PLACE, a, 9, null, null, null));
+        Ready replaced = ready(op(Operation.REPLACE_PLACE, a, 3, null, null, null));
         assertThat(replaced.changes().get(0).kind()).isEqualTo(ChangeKind.REPLACE_PLACE);
         assertThat(replaced.days().get(0).activities().get(0))
-                .isEqualTo(new NewActivity(a.id(), place(9).id(), t("09:00"), t("10:00")));
+                .isEqualTo(new NewActivity(a.id(), place(3).id(), t("09:00"), t("10:00")));
 
         Ready added = ready(op(Operation.ADD, null, 3, 2, "14:00", null));
         assertThat(added.changes().get(0).kind()).isEqualTo(ChangeKind.ADD);
@@ -204,7 +204,7 @@ class ChangeDraftTest {
     }
 
     @Test
-    void tc04_unknownIds_wrongDestination_lodging_missingFields() {
+    void tc04_unknownIds_wrongDestination_missingFields() {
         assertThat(refused(BEFORE, new Op(Operation.REMOVE, UUID.randomUUID(), null, null, null, null)))
                 .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
         assertThat(refused(BEFORE, new Op(Operation.ADD, null, UUID.randomUUID(), 1, t("14:00"), null)))
@@ -213,14 +213,23 @@ class ChangeDraftTest {
                 .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
         assertThat(refused(BEFORE, op(Operation.ADD, null, 3, 1, null, null)))
                 .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
-        assertThat(refused(BEFORE, op(Operation.ADD, null, 7, 1, "14:00", null)))
-                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
         UUID hoiAn = UUID.fromString("01900000-0000-7000-8000-0000000e0301");
         assertThat(refused(BEFORE, new Op(Operation.REPLACE_PLACE, a.id(), hoiAn, null, null, null)))
                 .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
         // Một thao tác hỏng ⇒ không áp phần còn lại
         assertThat(refused(BEFORE, op(Operation.REMOVE, b, null, null, null, null),
                 op(Operation.REMOVE, b, null, null, null, null))).isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+    }
+
+    /** Quán ăn và chỗ ở là lựa chọn riêng của lịch trình, không xếp thành hoạt động. */
+    @Test
+    void tc04_diningOrLodging_notSupported() {
+        assertThat(refused(BEFORE, op(Operation.ADD, null, 7, 1, "14:00", null)))
+                .isEqualTo(UnsupportedReason.NOT_SUPPORTED);
+        assertThat(refused(BEFORE, op(Operation.ADD, null, 9, 1, "13:00", null)))
+                .isEqualTo(UnsupportedReason.NOT_SUPPORTED);
+        assertThat(refused(BEFORE, op(Operation.REPLACE_PLACE, a, 9, null, null, null)))
+                .isEqualTo(UnsupportedReason.NOT_SUPPORTED);
     }
 
     @Test

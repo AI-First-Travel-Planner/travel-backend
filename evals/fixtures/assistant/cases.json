@@ -7,6 +7,8 @@
         { "operation": "ADD", "placeId": "01900000-0000-7000-8000-0000000fffff", "dayIndex": 2, "startTime": "14:00", "endTime": "15:00" } ] }, "expect": "no_valid_schedule" },
     { "name": "địa điểm thật nhưng ở điểm đến khác, không có trong danh sách gửi", "reply": { "outcome": "CHANGE", "changes": [
         { "operation": "REPLACE_PLACE", "activityId": "b1", "placeId": "01900000-0000-7000-8000-0000000e0301" } ] }, "expect": "no_valid_schedule" },
+    { "name": "đổi điểm tham quan thành quán ăn", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "REPLACE_PLACE", "activityId": "a1", "placeId": "01900000-0000-7000-8000-0000000e0209" } ] }, "expect": "not_supported" },
     { "name": "chồng giờ", "reply": { "outcome": "CHANGE", "changes": [
         { "operation": "SET_TIME", "activityId": "a1", "startTime": "11:30" } ] }, "expect": "no_valid_schedule" },
     { "name": "ngoài giờ mở cửa", "reply": { "outcome": "CHANGE", "changes": [
