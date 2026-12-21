@@ -330,6 +330,34 @@ class ChangeDraftTest {
                 .containsExactly(place(10).id(), full.get(0).id(), full.get(1).id());
     }
 
+    /** Quán ăn và quán cà phê là hai chỗ: đổi chỗ này không đụng chỗ kia. */
+    @Test
+    void task079_cafeAndRestaurant_changedSeparately() {
+        Place base = place(10);
+        Place cafe = new Place(UUID.randomUUID(), base.destinationId(), base.type(), "Cà phê mới", base.coordinates(),
+                base.interestTags(), base.dishes(), base.openingHours(), base.visitDuration(), base.price(),
+                base.rating(), base.ratingCount(), base.providerUrl(), base.source(), base.updatedAt());
+        Map<UUID, Place> places = new HashMap<>(PLACES);
+        places.put(cafe.id(), cafe);
+        Choice second = new Choice(UUID.randomUUID(), "Quán hai");
+        Choice oldCafe = new Choice(UUID.randomUUID(), "Old Coffee");
+        List<Day> days = List.of(new Day(1, D1, DA_NANG, List.of(a, b), List.of(choice(9), second, oldCafe)));
+        Op setCafe = new Op(Operation.SET_DINING, null, cafe.id(), 1, null, null);
+        Op setRestaurant = op(Operation.SET_DINING, null, 10, 1, null, null);
+
+        Ready r = (Ready) ChangeDraft.evaluate(days, STAYS, places, Bounds.NONE, BEFORE, List.of(setCafe));
+        assertThat(r.choices().get(0).before()).isEqualTo(oldCafe);
+        assertThat(r.dining().get(D1)).containsExactly(place(9).id(), second.id(), cafe.id());
+
+        r = (Ready) ChangeDraft.evaluate(days, STAYS, places, Bounds.NONE, BEFORE, List.of(setRestaurant));
+        assertThat(r.choices().get(0).before()).isEqualTo(choice(9));
+        assertThat(r.dining().get(D1)).containsExactly(place(10).id(), place(9).id(), oldCafe.id());
+
+        r = (Ready) ChangeDraft.evaluate(days, STAYS, places, Bounds.NONE, BEFORE, List.of(setCafe, setRestaurant));
+        assertThat(r.choices()).hasSize(2);
+        assertThat(r.dining().get(D1)).containsExactly(place(10).id(), place(9).id(), cafe.id());
+    }
+
     @Test
     void task079_choiceRefused() {
         for (Op op : List.of(op(Operation.SET_DINING, null, 9, 1, null, null), // đang chọn
