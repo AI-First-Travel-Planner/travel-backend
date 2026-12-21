@@ -20,6 +20,7 @@ import com.aitravelplanner.itinerary.application.ItineraryService;
 import com.aitravelplanner.itinerary.application.ItineraryView;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.planner.domain.DiningChoices;
 import com.aitravelplanner.trip.application.DestinationService;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
@@ -235,7 +236,8 @@ public class ReplyRunner {
                 days.add(new AssistantModel.Day(d.dayIndex(), d.date(), names.get(d.destinationId()), !sent ? null
                         : d.activities().stream().map(a -> new AssistantModel.Activity(a.id(), a.place().name(),
                                 a.startTime(), a.endTime(), a.isPinned())).toList(),
-                        sent ? firstChoice(d.diningOptions()) : null));
+                        sent ? firstChoice(d.diningOptions(), false) : null,
+                        sent ? firstChoice(d.diningOptions(), true) : null));
             }
             for (JsonNode s : view.lodgingOptions()) {
                 UUID destination = UUID.fromString(s.path("destinationId").asText());
@@ -248,8 +250,22 @@ public class ReplyRunner {
                 trip.endDate(), trip.departureTime(), trip.returnTime(), days, stays);
     }
 
+    /** Quán ăn hoặc quán cà phê đang chọn của một ngày. */
+    private static AssistantModel.Choice firstChoice(JsonNode dining, boolean cafe) {
+        for (JsonNode c : dining) {
+            if (DiningChoices.isCafe(c.at("/place/name").asText("")) == cafe) {
+                return choice(c);
+            }
+        }
+        return null;
+    }
+
     private static AssistantModel.Choice firstChoice(JsonNode choices) {
-        JsonNode place = choices.path(0).path("place");
+        return choice(choices.path(0));
+    }
+
+    private static AssistantModel.Choice choice(JsonNode stored) {
+        JsonNode place = stored.path("place");
         JsonNode price = place.at("/price/amountVnd");
         return !place.has("id") ? null : new AssistantModel.Choice(UUID.fromString(place.path("id").asText()),
                 place.path("name").asText(""), price.isNumber() ? price.asLong() : null);
@@ -302,14 +318,18 @@ public class ReplyRunner {
                         || !c.before().place().id().equals(c.after().place().id()))
                 .flatMap(c -> Stream.of(c.before(), c.after())).filter(Objects::nonNull)
                 .forEach(s -> swapped.add(s.place().id()));
-        for (ChangeDraft.ChoiceChange c : ready.choices()) {
+        // Quán cà phê không tính vào tiền ăn (TASK-043 Q6) nên thiếu giá cũng không làm chênh lệch thành chưa biết
+        List<ChangeDraft.ChoiceChange> costed = ready.choices().stream()
+                .filter(c -> c.kind() != ChangeDraft.ChangeKind.CHANGE_DINING
+                        || !DiningChoices.isCafe(c.after().name())).toList();
+        for (ChangeDraft.ChoiceChange c : costed) {
             swapped.add(c.after().id());
             if (c.before() != null) {
                 swapped.add(c.before().id());
             }
         }
         Map<UUID, Place> found = places.activePlaces(swapped);
-        boolean priced = ready.choices().stream().allMatch(c -> c.before() != null) && swapped.stream()
+        boolean priced = costed.stream().allMatch(c -> c.before() != null) && swapped.stream()
                 .allMatch(id -> found.containsKey(id) && hasPrice(found.get(id)));
         long before = view.costEstimate().totalVnd();
         return new ReplyContent.Cost(before, after.totalVnd(), priced ? after.totalVnd() - before : null);

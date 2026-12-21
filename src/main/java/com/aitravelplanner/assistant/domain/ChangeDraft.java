@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -110,7 +111,8 @@ public final class ChangeDraft {
         /** Danh sách quán mới, chỉ ngày có đổi. */
         public Map<LocalDate, List<UUID>> dining() {
             return choices.stream().filter(c -> c.kind() == ChangeKind.CHANGE_DINING)
-                    .collect(Collectors.toMap(ChoiceChange::date, ChoiceChange::placeIds));
+                    // Đổi cả quán ăn lẫn quán cà phê của một ngày: lần sau tính trên kết quả lần trước
+                    .collect(Collectors.toMap(ChoiceChange::date, ChoiceChange::placeIds, (first, last) -> last));
         }
 
         /** Danh sách nơi ở mới, chỉ điểm đến có đổi. */
@@ -209,16 +211,21 @@ public final class ChangeDraft {
         return op.operation() == Operation.SET_DINING || op.operation() == Operation.SET_LODGING;
     }
 
-    /** Quán đổi theo ngày, nơi ở theo điểm đến; hai thao tác cho cùng một chỗ ⇒ bỏ cả đề xuất. */
+    /**
+     * Quán đổi theo ngày, nơi ở theo điểm đến; hai thao tác cho cùng một chỗ ⇒ bỏ cả đề xuất. Quán ăn và quán cà phê
+     * của một ngày là hai chỗ.
+     */
     private static List<ChoiceChange> choices(List<Day> days, List<Stay> stays, Map<UUID, Place> allowed,
                                               LocalDate today, List<Op> ops) {
         List<ChoiceChange> out = new ArrayList<>();
+        Map<Integer, List<Choice>> dining = new HashMap<>();
         for (Op op : ops) {
             Place place = op.placeId() == null ? null : allowed.get(op.placeId());
-            ChoiceChange change = op.operation() == Operation.SET_DINING ? dining(op, days, place, today)
+            ChoiceChange change = op.operation() == Operation.SET_DINING ? dining(op, days, dining, place, today)
                     : lodging(days, stays, place, today);
             if (out.stream().anyMatch(c -> c.kind() == change.kind() && Objects.equals(c.date(), change.date())
-                    && c.destinationId().equals(change.destinationId()))) {
+                    && c.destinationId().equals(change.destinationId())
+                    && (c.kind() == ChangeKind.CHANGE_LODGING || isCafe(c.after()) == isCafe(change.after())))) {
                 throw invalid();
             }
             out.add(change);
@@ -226,7 +233,9 @@ public final class ChangeDraft {
         return out;
     }
 
-    private static ChoiceChange dining(Op op, List<Day> days, Place place, LocalDate today) {
+    /** @param changed quán của những ngày đã đổi ở thao tác trước, theo {@code dayIndex} */
+    private static ChoiceChange dining(Op op, List<Day> days, Map<Integer, List<Choice>> changed, Place place,
+                                       LocalDate today) {
         Day day = days.stream().filter(d -> op.dayIndex() != null && d.dayIndex() == op.dayIndex()).findFirst()
                 .orElseThrow(ChangeDraft::invalid);
         if (day.date().isBefore(today)) {
@@ -236,7 +245,31 @@ public final class ChangeDraft {
                 || DiningChoices.closedForMeals(place, day.date())) {
             throw new Refusal(UnsupportedReason.NO_ALTERNATIVE, null);
         }
-        return choice(ChangeKind.CHANGE_DINING, day.date(), day.destinationId(), day.dining(), place, day.date());
+        Choice after = new Choice(place.id(), place.name());
+        List<Choice> current = changed.getOrDefault(day.dayIndex(), day.dining());
+        Choice before = current.stream().filter(c -> isCafe(c) == isCafe(after)).findFirst().orElse(null);
+        if (before != null && before.id().equals(after.id())) {
+            throw new Refusal(UnsupportedReason.NO_ALTERNATIVE, null);
+        }
+        List<Choice> list = withDining(current, after);
+        changed.put(day.dayIndex(), list);
+        boolean unknownHours = place.openingHours() == null || place.openingHours().status() != DataStatus.KNOWN;
+        return new ChoiceChange(ChangeKind.CHANGE_DINING, day.date(), day.destinationId(), before, after, unknownHours,
+                day.date(), list.stream().map(Choice::id).toList());
+    }
+
+    /** Quán mới đứng đầu loại của nó; loại còn lại giữ nơi đang chọn. Quán ăn trước quán cà phê, tối đa 3 (TASK-043). */
+    private static List<Choice> withDining(List<Choice> current, Choice added) {
+        List<Choice> all = Stream.concat(Stream.of(added),
+                current.stream().filter(c -> !c.id().equals(added.id()))).toList();
+        List<Choice> cafes = all.stream().filter(ChangeDraft::isCafe).toList();
+        List<Choice> restaurants = all.stream().filter(c -> !isCafe(c))
+                .limit(ChoiceLists.MAX_CHOICES - Math.min(1, cafes.size())).toList();
+        return Stream.concat(restaurants.stream(), cafes.stream()).limit(ChoiceLists.MAX_CHOICES).toList();
+    }
+
+    private static boolean isCafe(Choice c) {
+        return DiningChoices.isCafe(c.name());
     }
 
     private static ChoiceChange lodging(List<Day> days, List<Stay> stays, Place place, LocalDate today) {
@@ -250,22 +283,15 @@ public final class ChangeDraft {
         if (last.isBefore(today)) {
             throw new Refusal(UnsupportedReason.PAST_DAY, null);
         }
-        return choice(ChangeKind.CHANGE_LODGING, null, stay.destinationId(), stay.choices(), place, last);
-    }
-
-    /** Nơi mới lên hạng 1, các nơi cũ lùi một hạng, giữ tối đa 3. */
-    private static ChoiceChange choice(ChangeKind kind, LocalDate date, UUID destinationId, List<Choice> current,
-                                       Place place, LocalDate until) {
-        Choice before = current.isEmpty() ? null : current.get(0);
+        // Nơi mới lên hạng 1, các nơi cũ lùi một hạng, giữ tối đa 3
+        Choice before = stay.choices().isEmpty() ? null : stay.choices().get(0);
         if (before != null && before.id().equals(place.id())) {
             throw new Refusal(UnsupportedReason.NO_ALTERNATIVE, null);
         }
-        List<UUID> ids = Stream.concat(Stream.of(place.id()), current.stream().map(Choice::id)
+        List<UUID> ids = Stream.concat(Stream.of(place.id()), stay.choices().stream().map(Choice::id)
                 .filter(id -> !id.equals(place.id()))).limit(ChoiceLists.MAX_CHOICES).toList();
-        boolean unknownHours = kind == ChangeKind.CHANGE_DINING
-                && (place.openingHours() == null || place.openingHours().status() != DataStatus.KNOWN);
-        return new ChoiceChange(kind, date, destinationId, before, new Choice(place.id(), place.name()), unknownHours,
-                until, ids);
+        return new ChoiceChange(ChangeKind.CHANGE_LODGING, null, stay.destinationId(), before,
+                new Choice(place.id(), place.name()), false, last, ids);
     }
 
     private static Result apply(List<Day> days, Map<UUID, Place> allowed, Bounds bounds, LocalDateTime now,

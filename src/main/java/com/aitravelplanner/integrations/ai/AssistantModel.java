@@ -51,9 +51,11 @@ public interface AssistantModel {
 
     /**
      * @param activities {@code null} ⇒ không gửi lịch của ngày này
-     * @param dining     quán đang chọn của ngày, {@code null} khi chưa có hoặc không gửi
+     * @param dining     quán ăn đang chọn của ngày, {@code null} khi chưa có hoặc không gửi
+     * @param cafe       quán cà phê đang chọn, như trên
      */
-    record Day(int dayIndex, LocalDate date, String destination, List<Activity> activities, Choice dining) {
+    record Day(int dayIndex, LocalDate date, String destination, List<Activity> activities, Choice dining,
+               Choice cafe) {
     }
 
     /** @param choice {@code null} khi chưa có lựa chọn */

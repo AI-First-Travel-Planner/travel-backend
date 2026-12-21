@@ -11,7 +11,9 @@ import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -146,12 +148,16 @@ class GeminiAssistantModel implements AssistantModel {
                              List<PlaceWire> places) {
 
         static InputWire from(Request r, Aliases ids) {
+            Set<UUID> selected = r.trip() == null ? Set.of() : Stream.concat(
+                            r.trip().days().stream().flatMap(d -> Stream.of(d.dining(), d.cafe())),
+                            r.trip().lodging().stream().map(Stay::choice))
+                    .filter(java.util.Objects::nonNull).map(Choice::id).collect(Collectors.toSet());
             return new InputWire(r.today().toString(), r.now().format(HH_MM), r.question(),
                     r.history().stream().map(t -> new TurnWire(t.fromUser() ? "user" : "la_ca", t.text())).toList(),
                     r.trip() == null ? null : TripWire.from(r.trip(), ids),
                     r.places().stream().map(p -> new PlaceWire(ids.addPlace(p.id(), p.name()), p.name(), p.destination(),
                             p.type(), p.interestTags(), p.dishes(), p.openingHours(), p.visitMinutes(), p.priceVnd(),
-                            p.priceUnit(), p.rating())).toList());
+                            p.priceUnit(), p.rating(), selected.contains(p.id()) ? true : null)).toList());
         }
     }
 
@@ -168,6 +174,7 @@ class GeminiAssistantModel implements AssistantModel {
                     t.returnTime() == null ? null : t.returnTime().format(HH_MM),
                     t.days().stream().filter(d -> d.activities() != null).map(d -> new DayWire(d.dayIndex(),
                             d.date().toString(), d.destination(), ChoiceWire.from(d.dining()),
+                            ChoiceWire.from(d.cafe()),
                             d.activities().stream().map(a -> new ActivityWire(ids.addActivity(a.id()), a.name(),
                                     a.startTime().format(HH_MM), a.endTime().format(HH_MM), a.isPinned())).toList()))
                             .toList(),
@@ -183,7 +190,7 @@ class GeminiAssistantModel implements AssistantModel {
                 + " nhưng không gửi ở đây; không được nói các ngày này trống.";
     }
 
-    private record DayWire(int dayIndex, String date, String destination, ChoiceWire dining,
+    private record DayWire(int dayIndex, String date, String destination, ChoiceWire dining, ChoiceWire cafe,
                            List<ActivityWire> activities) {
     }
 
@@ -203,7 +210,7 @@ class GeminiAssistantModel implements AssistantModel {
 
     private record PlaceWire(String id, String name, String destination, String type, List<String> interestTags,
                              List<String> dishes, String openingHours, Integer visitMinutes, Long priceVnd,
-                             String priceUnit, BigDecimal rating) {
+                             String priceUnit, BigDecimal rating, Boolean selected) {
     }
 
     private record OutputWire(Outcome outcome, String text, List<SuggestionWire> suggestions,
