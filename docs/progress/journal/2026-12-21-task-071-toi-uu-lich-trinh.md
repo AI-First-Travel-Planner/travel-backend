@@ -1,0 +1,17 @@
+# 2026-12-21 · TASK-071 · Xem trước lịch trình sắp lại cho bớt thời gian đi đường
+
+## Quyết định
+- Ghi nhận: Bình chốt 21/12/2026 trên thẻ quyết định "Sắp lại + Gần hơn, chưa Rẻ hơn" (CR-010 phương án A) → một mục tiêu `less_travel_time` cho cả "Gần hơn" và "Sắp lại điểm dừng", không treo hard rule nào. Ghi DECISIONS 21/12/2026 (chạm App).
+- Bỏ tab "Ít tiền đi lại": chi phí chặng nội thành chưa tính (`Leg.cost` luôn `unknown`). "Gần hơn" chưa đổi quán vì quán là ba lựa chọn của ngày, không phải hoạt động.
+- Không gọi AI: thứ tự và giờ là ràng buộc tất định (rule 07). Xem trước không lưu; App áp dụng và hoàn tác bằng `PUT …/activities`.
+- Chốt ở TASK sau review: đoạn mới không được đến hoạt động được giữ kế tiếp muộn hơn max(giờ bắt đầu của nó, giờ đến theo lịch cũ) — tính cả phút chặng tới hoạt động đó.
+
+## Làm
+- `itinerary/domain/ItineraryReorder`: hàm thuần; đoạn giữa hai hoạt động được giữ (ghim hoặc sửa tay), thứ tự bằng `DayOrderOptimizer`, giữ thời lượng và khoảng chờ từng vị trí; nhận đoạn khi bớt phút, không chặng mới `unknown`, không qua nửa đêm, không muộn hơn max(21:00, giờ kết thúc muộn nhất cũ), không thêm loại cảnh báo `time_overlap`/`outside_opening_hours`.
+- `ItineraryOptimizationService`: đọc qua `ItineraryService.get` (trong giao dịch), gọi tuyến bằng `JobRoutes` ngoài giao dịch, `409` + `currentVersion` khi lệch `version`. Log `tripId`, `outcome`, số ngày đổi, số lần gọi tuyến; không log toạ độ.
+- `POST …/itinerary/optimizations` (`ApiPaths`, `ItineraryController`, `OptimizationRequest`, `OptimizationResponse`); không `@Idempotent` vì không ghi gì.
+
+## Kết quả
+- `ItineraryReorderTest` 13/13, `ItineraryOptimizationIT` 8/8.
+- Review: REQUEST CHANGES ⇒ đã sửa: thêm journal, tách commit test trước feat, test biên (qua nửa đêm, lịch cũ chồng giờ, cùng địa điểm), luật đến muộn hoạt động được giữ.
+- Chưa đo: số lượt gọi Vietmap khi người dùng bấm xem trước nhiều lần (chặng mới đi qua `route_cache` không hạn nên lần sau không gọi lại).
