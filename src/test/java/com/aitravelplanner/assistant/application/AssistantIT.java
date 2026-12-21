@@ -350,7 +350,7 @@ class AssistantIT {
     }
 
     /** Chiếm hết thread của La Cà để mọi trả lời đứng ở {@code pending}. */
-    CountDownLatch holdExecutor() {
+    CountDownLatch holdExecutor() throws InterruptedException {
         CountDownLatch release = new CountDownLatch(1);
         for (int i = 0; i < executor.getMaxPoolSize(); i++) {
             executor.execute(() -> {
@@ -360,6 +360,11 @@ class AssistantIT {
                     Thread.currentThread().interrupt();
                 }
             });
+        }
+        // Việc giữ chỗ có thể còn trong hàng đợi khi thread đã tạo từ trước: chờ mọi thread nhận việc, hàng đợi trống
+        for (int i = 0; i < 400 && (executor.getActiveCount() < executor.getMaxPoolSize()
+                || !executor.getThreadPoolExecutor().getQueue().isEmpty()); i++) {
+            Thread.sleep(10);
         }
         return release;
     }
