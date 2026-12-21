@@ -256,15 +256,46 @@ class ChangeDraftTest {
                 op(Operation.REMOVE, b, null, null, null, null))).isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
     }
 
-    /** Quán ăn và chỗ ở là lựa chọn riêng của lịch trình, không xếp thành hoạt động. */
+    /** Chỗ ở là lựa chọn riêng của lịch trình, không xếp thành hoạt động. */
     @Test
-    void tc04_diningOrLodging_notSupported() {
+    void tc04_lodgingAsActivity_notSupported() {
         assertThat(refused(BEFORE, op(Operation.ADD, null, 7, 1, "14:00", null)))
                 .isEqualTo(UnsupportedReason.NOT_SUPPORTED);
-        assertThat(refused(BEFORE, op(Operation.ADD, null, 9, 1, "13:00", null)))
+        assertThat(refused(BEFORE, op(Operation.REPLACE_PLACE, a, 7, null, null, null)))
                 .isEqualTo(UnsupportedReason.NOT_SUPPORTED);
+    }
+
+    /** Không đưa vào lịch một nơi đã có, kể cả ở ngày khác; nơi đó bị bỏ trong cùng đề xuất thì được. */
+    @Test
+    void task079_placeAlreadyInItinerary_noAlternative() {
+        assertThat(refused(BEFORE, op(Operation.REPLACE_PLACE, a, 2, null, null, null)))
+                .isEqualTo(UnsupportedReason.NO_ALTERNATIVE);
+        assertThat(refused(BEFORE, op(Operation.ADD, null, 1, 2, "14:00", null)))
+                .isEqualTo(UnsupportedReason.NO_ALTERNATIVE);
+        assertThat(ready(op(Operation.REMOVE, b, null, null, null, null),
+                op(Operation.REPLACE_PLACE, a, 2, null, null, null)).changes()).hasSize(2);
+    }
+
+    /** "Không đi chợ nữa, kiếm quán cà phê": bỏ hoạt động, quán thành lựa chọn của ngày đó. */
+    @Test
+    void task079_activityReplacedByDining_removedAndDiningChosen() {
+        Ready r = ready(op(Operation.REPLACE_PLACE, a, 10, null, null, null));
+
+        assertThat(r.changes()).extracting(Change::kind).containsExactly(ChangeKind.REMOVE);
+        assertThat(r.days().get(0).activities()).extracting(NewActivity::id).containsExactly(b.id());
+        assertThat(r.choices()).extracting(ChoiceChange::kind).containsExactly(ChangeKind.CHANGE_DINING);
+        assertThat(r.dining()).containsEntry(D1, List.of(place(10).id(), place(9).id()));
+
+        Ready added = ready(op(Operation.ADD, null, 10, 1, "13:00", null));
+        assertThat(added.changes()).isEmpty();
+        assertThat(added.dining()).containsOnlyKeys(D1);
+
+        Activity pinned = new Activity(a.id(), a.place(), a.start(), a.end(), true);
+        assertThat(((Refused) ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(pinned, b), DINING)), STAYS,
+                PLACES, Bounds.NONE, BEFORE, List.of(op(Operation.REPLACE_PLACE, pinned, 10, null, null, null))))
+                .reason()).isEqualTo(UnsupportedReason.PINNED);
         assertThat(refused(BEFORE, op(Operation.REPLACE_PLACE, a, 9, null, null, null)))
-                .isEqualTo(UnsupportedReason.NOT_SUPPORTED);
+                .isEqualTo(UnsupportedReason.NO_ALTERNATIVE); // quán đang chọn sẵn
     }
 
     @Test
