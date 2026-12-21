@@ -175,12 +175,34 @@ public final class ChangeDraft {
     public static Result evaluate(List<Day> days, List<Stay> stays, Map<UUID, Place> allowed, Bounds bounds,
                                   LocalDateTime now, List<Op> ops) {
         try {
+            List<Op> all = ops.stream().flatMap(op -> diningAsChoice(op, days, allowed)).toList();
             List<ChoiceChange> choices = choices(days, stays, allowed, now.toLocalDate(),
-                    ops.stream().filter(ChangeDraft::isChoice).toList());
-            return apply(days, allowed, bounds, now, ops.stream().filter(op -> !isChoice(op)).toList(), choices);
+                    all.stream().filter(ChangeDraft::isChoice).toList());
+            return apply(days, allowed, bounds, now, all.stream().filter(op -> !isChoice(op)).toList(), choices);
         } catch (Refusal r) {
             return r.refused;
         }
+    }
+
+    /**
+     * Quán không phải hoạt động có giờ. "Bỏ Chợ Cồn, kiếm quán cà phê" ⇒ bỏ hoạt động và chọn quán đó cho ngày; thêm
+     * quán vào ngày ⇒ chọn quán cho ngày.
+     */
+    private static Stream<Op> diningAsChoice(Op op, List<Day> days, Map<UUID, Place> allowed) {
+        Place place = op.placeId() == null ? null : allowed.get(op.placeId());
+        if (place == null || place.type() != PlaceType.DINING) {
+            return Stream.of(op);
+        }
+        if (op.operation() == Operation.ADD) {
+            return Stream.of(new Op(Operation.SET_DINING, null, op.placeId(), op.dayIndex(), null, null));
+        }
+        if (op.operation() == Operation.REPLACE_PLACE) {
+            Integer day = days.stream().filter(d -> d.activities().stream().anyMatch(a -> a.id().equals(op.activityId())))
+                    .map(Day::dayIndex).findFirst().orElse(null);
+            return Stream.of(new Op(Operation.REMOVE, op.activityId(), null, null, null, null),
+                    new Op(Operation.SET_DINING, null, op.placeId(), day, null, null));
+        }
+        return Stream.of(op);
     }
 
     private static boolean isChoice(Op op) {
@@ -280,6 +302,10 @@ public final class ChangeDraft {
             }
             if (isPast(i.day.date(), i.start, now)) {
                 throw new Refusal(UnsupportedReason.PAST_DAY, null);
+            }
+            boolean newPlace = i.original == null || !i.original.place().id().equals(i.place.id());
+            if (newPlace && kept.stream().anyMatch(k -> k != i && k.place.id().equals(i.place.id()))) {
+                throw new Refusal(UnsupportedReason.NO_ALTERNATIVE, null); // nơi này đã có trong lịch
             }
             check(i, kept, bounds);
         }

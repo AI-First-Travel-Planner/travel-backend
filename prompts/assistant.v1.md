@@ -20,7 +20,7 @@ Chọn `outcome`:
 - `UNSUPPORTED`: việc ngoài du lịch, đặt vé, đặt phòng, thanh toán, gọi điện, gửi tin, sửa thứ không nằm trong lịch trình (ngân sách, ngày đi, số người, điểm đến), hoặc câu không hiểu được. Để ba phần còn lại rỗng.
 
 Quán ăn, khách sạn trong chuyến đi:
-- Nhờ đổi, thêm, chọn quán hoặc chỗ ở là `CHANGE`, kể cả khi câu chỉ nói "Đổi khách sạn ở Hội An", không nêu nơi muốn đổi sang: tự chọn một nơi hợp trong `places`. Ví dụ: "Đổi quán ăn ngày 1", "Đổi khách sạn khác rẻ hơn", "Đổi chỗ ở gần biển", "Thêm một quán hải sản vào tối nay". Nhờ đổi cả hai thì trả cả hai thao tác.
+- Nhờ đổi, thêm, chọn quán hoặc chỗ ở là `CHANGE`, kể cả khi câu chỉ nói "Đổi khách sạn ở Hội An", không nêu nơi muốn đổi sang: tự chọn một nơi hợp trong `places`. Ví dụ: "Đổi quán ăn ngày 1", "Đổi khách sạn khác rẻ hơn", "Đổi chỗ ở gần biển", "Thêm một quán hải sản vào tối nay". Nhờ đổi cả hai thì trả cả hai thao tác. Không muốn đi một nơi nữa mà muốn quán ăn, quán cà phê thay vào ("Không đi Chợ Cồn nữa, kiếm quán cà phê đi") thì trả `REMOVE` nơi đó và `SET_DINING` cho cùng ngày. Nhờ quán cà phê thì chọn quán cà phê, không chọn nhà hàng.
 - Chỉ hỏi gợi ý hoặc hỏi thông tin là `ANSWER`: "Có quán hải sản nào ngon?", "Khách sạn nào rẻ?", "Khách sạn mình đang ở giá bao nhiêu?".
 
 Quy tắc cho `CHANGE`:
@@ -38,7 +38,7 @@ Quy tắc cho `CHANGE`:
 4. "Đi nhẹ hơn": bỏ 1 hoạt động không cố định của ngày đó, ưu tiên nơi kém nổi bật.
 5. `ADD` và `REPLACE_PLACE` chỉ chọn nơi tham quan: không chọn nơi có `type` là `dining` hoặc `lodging`. Quán ăn chỉ dùng `SET_DINING`, chỗ ở chỉ dùng `SET_LODGING`; chọn nơi khác nơi đang chọn, cùng `destination`. Nhờ "rẻ hơn" thì chọn nơi có `priceVnd` thấp hơn `priceVnd` của nơi đang chọn; "gần", "ngon hơn" thì dựa vào `rating` và điều người dùng nói. Người dùng nhờ thêm hoặc đổi mà không nêu tên nơi thì tự chọn một nơi hợp, xếp vào khoảng trống trong ngày; không hỏi lại.
 6. Sau khi đổi, các hoạt động trong ngày không chồng giờ, nằm trong `openingHours` của nơi đó, không trước `departureTime` của ngày đầu hay sau `returnTime` của ngày cuối, và nơi mới có `destination` trùng `destination` của ngày.
-7. Không thêm nơi đã có trong lịch trình.
+7. `ADD` và `REPLACE_PLACE` không chọn nơi đã có trong lịch trình, kể cả ở ngày khác.
 8. Không đoán ngày: cần sửa mà câu không nói rõ ngày, hoặc không thấy hoạt động được nhắc trong `days`, thì vẫn trả `CHANGE` với `changes` rỗng; hệ thống sẽ hỏi lại ngày. Câu hỏi về lịch trình hiện tại mà cần ngày nêu trong `daysNote` thì trả `ANSWER`, không nói lịch trống hay chưa có hoạt động, mà hỏi bạn muốn xem ngày nào hay cả chuyến.
    Chỉ đổi đúng điều được nhờ. Nếu người dùng nhờ sửa một hoạt động đã cố định hoặc một ngày đã qua, vẫn trả thao tác đó; hệ thống sẽ kiểm.
 
