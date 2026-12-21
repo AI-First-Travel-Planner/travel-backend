@@ -21,3 +21,4 @@
 - Ghi nhận: Bình chốt thêm `isManuallyEdited` tuỳ chọn vào `PUT …/activities` để Hoàn tác trả cả cờ. Vắng ⇒ tự tính như cũ; có ⇒ lấy đúng giá trị; hoạt động mới bỏ qua cờ, luôn là sửa tay.
 - Sai kiểu ⇒ `400 COMMON_BAD_REQUEST` (`StrictBoolean`, theo mẫu `StrictInteger`).
 - Kết quả: `ActivityEditsTest` 20/20, `ItineraryOptimizationIT` 14/14, `gradlew test` toàn bộ 1287 test xanh.
+- Review lượt 2: Bình chốt 21/12/2026 tách phần cờ của `PUT …/activities` thành TASK-072 (TC-12, TC-13); code không đổi, commit giữ nhãn TASK-071. Contract ghi rõ App chỉ gửi `isManuallyEdited` khi Hoàn tác, và Hoàn tác dùng `version` trả về từ lần Áp dụng.
