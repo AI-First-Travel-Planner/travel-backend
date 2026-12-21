@@ -13,9 +13,10 @@ import org.springframework.web.client.RestClient;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
- * Chọn bản thật/mock của {@link PlannerModel} theo {@code app.integration.ai.mode} ({@code INTEGRATION_AI}, ADR-E07).
+ * Chọn bản thật/mock của {@link PlannerModel}, {@link AssistantModel} theo {@code app.integration.ai.mode} ({@code INTEGRATION_AI}, ADR-E07).
  * Bản thật: Gemini (ADR-E03). Prod không chạy mock (AC-AI-01.2).
  */
 @Configuration
@@ -32,31 +33,48 @@ public class AiIntegrationConfig {
                                      @Value("${app.integration.ai.gemini.api-key:}") String geminiApiKey,
                                      @Value("${app.integration.ai.gemini.model:}") String geminiModel,
                                      Environment environment) {
+        return choose("Planner AI", mode, geminiApiKey.trim(), geminiModel.trim(), environment,
+                MockPlannerModel::new, GeminiPlannerModel::new);
+    }
+
+    /** Trợ lý La Cà dùng chung chế độ, khoá và mã mô hình với bộ sinh phương án (CR-011, TASK-073). */
+    @Bean
+    public AssistantModel assistantModel(@Value("${app.integration.ai.mode:mock}") String mode,
+                                         @Value("${app.integration.ai.gemini.api-key:}") String geminiApiKey,
+                                         @Value("${app.integration.ai.gemini.model:}") String geminiModel,
+                                         Environment environment) {
+        return choose("Assistant AI", mode, geminiApiKey.trim(), geminiModel.trim(), environment,
+                MockAssistantModel::new, GeminiAssistantModel::new);
+    }
+
+    @FunctionalInterface
+    private interface GeminiFactory<T> {
+        T create(RestClient.Builder http, String model, String apiKey);
+    }
+
+    private static <T> T choose(String feature, String mode, String apiKey, String model, Environment environment,
+                                Supplier<T> mock, GeminiFactory<T> gemini) {
         switch (mode.trim().toLowerCase(Locale.ROOT)) {
             case "mock" -> {
                 if (environment.acceptsProfiles(Profiles.of("prod"))) {
                     throw new IllegalStateException("INTEGRATION_AI=mock is not allowed with profile 'prod' (AC-AI-01.2)");
                 }
-                log.warn("Planner AI: MOCK (deterministic scenarios). Never use in prod.");
-                return new MockPlannerModel();
+                log.warn("{}: MOCK (deterministic scenarios). Never use in prod.", feature);
+                return mock.get();
             }
             case "real" -> {
-                return gemini(geminiApiKey.trim(), geminiModel.trim());
+                if (apiKey.isEmpty()) {
+                    throw new IllegalStateException("INTEGRATION_AI=real requires GEMINI_API_KEY (ADR-E03)");
+                }
+                if (model.isEmpty() || model.endsWith("latest")) {
+                    throw new IllegalStateException(
+                            "app.integration.ai.gemini.model must be a pinned model id, not a 'latest' alias (AC-AI-01.3)");
+                }
+                log.info("{}: Gemini model={}", feature, model);
+                return gemini.create(httpClient(GEMINI_BASE_URL, CALL_TIMEOUT), model, apiKey);
             }
             default -> throw new IllegalStateException("INTEGRATION_AI must be 'mock' or 'real'");
         }
-    }
-
-    private static PlannerModel gemini(String apiKey, String model) {
-        if (apiKey.isEmpty()) {
-            throw new IllegalStateException("INTEGRATION_AI=real requires GEMINI_API_KEY (ADR-E03)");
-        }
-        if (model.isEmpty() || model.endsWith("latest")) {
-            throw new IllegalStateException(
-                    "app.integration.ai.gemini.model must be a pinned model id, not a 'latest' alias (AC-AI-01.3)");
-        }
-        log.info("Planner AI: Gemini model={}", model);
-        return new GeminiPlannerModel(httpClient(GEMINI_BASE_URL, CALL_TIMEOUT), model, apiKey);
     }
 
     static RestClient.Builder httpClient(String baseUrl, Duration timeout) {
