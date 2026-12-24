@@ -7,14 +7,18 @@ import com.aitravelplanner.assistant.domain.ChangeDraft.ChangeKind;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Choice;
 import com.aitravelplanner.assistant.domain.ChangeDraft.ChoiceChange;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Day;
+import com.aitravelplanner.assistant.domain.ChangeDraft.Dining;
 import com.aitravelplanner.assistant.domain.ChangeDraft.NewActivity;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Op;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Operation;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Ready;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Refused;
 import com.aitravelplanner.assistant.domain.ChangeDraft.Stay;
+import com.aitravelplanner.costing.domain.MealSlots;
 import com.aitravelplanner.integrations.places.MockPlaceSource;
+import com.aitravelplanner.itinerary.domain.ChoiceLists.MealPick;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.planner.domain.DiningChoices.Meal;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -23,6 +27,7 @@ import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -64,8 +69,12 @@ class ChangeDraftTest {
         return new Choice(place(n).id(), place(n).name());
     }
 
-    /** Ngày 1 đang chọn quán 9; Đà Nẵng đang chọn chỗ ở 8. */
-    static final List<Choice> DINING = List.of(choice(9));
+    static Dining row(Meal meal, int n, boolean selected) {
+        return new Dining(meal, place(n).id(), place(n).name(), selected);
+    }
+
+    /** Ngày 1 đang chọn quán trưa 9; Đà Nẵng đang chọn chỗ ở 8. */
+    static final List<Dining> DINING = List.of(row(Meal.LUNCH, 9, true));
     static final List<Stay> STAYS = List.of(new Stay(DA_NANG, List.of(choice(8))));
 
     List<Day> days() {
@@ -73,8 +82,12 @@ class ChangeDraftTest {
     }
 
     static Op op(Operation o, Activity a, Integer place, Integer day, String start, String end) {
+        return op(o, a, place, day, start, end, null);
+    }
+
+    static Op op(Operation o, Activity a, Integer place, Integer day, String start, String end, Meal meal) {
         return new Op(o, a == null ? null : a.id(), place == null ? null : place(place).id(), day,
-                start == null ? null : t(start), end == null ? null : t(end));
+                start == null ? null : t(start), end == null ? null : t(end), meal, null);
     }
 
     Ready ready(Op... ops) {
@@ -277,24 +290,33 @@ class ChangeDraftTest {
     }
 
     /** "Không đi chợ nữa, kiếm quán cà phê": bỏ hoạt động, quán thành lựa chọn của ngày đó. */
+    /** TASK-081 FR-T081-4: bỏ hoạt động, quán ăn thay vào bữa có khung giờ chứa hoạt động đó. */
     @Test
-    void task079_activityReplacedByDining_removedAndDiningChosen() {
-        Ready r = ready(op(Operation.REPLACE_PLACE, a, 10, null, null, null));
+    void task081_tc01_activityReplacedByDining_mealOfItsHours() {
+        Ready r = ready(op(Operation.REPLACE_PLACE, b, 10, null, null, null)); // 11:00–12:00 ⇒ trưa
 
         assertThat(r.changes()).extracting(Change::kind).containsExactly(ChangeKind.REMOVE);
-        assertThat(r.days().get(0).activities()).extracting(NewActivity::id).containsExactly(b.id());
+        assertThat(r.days().get(0).activities()).extracting(NewActivity::id).containsExactly(a.id());
         assertThat(r.choices()).extracting(ChoiceChange::kind).containsExactly(ChangeKind.CHANGE_DINING);
-        assertThat(r.dining()).containsEntry(D1, List.of(place(10).id(), place(9).id()));
+        assertThat(r.dining()).containsExactly(Map.entry(D1,
+                Map.of(Meal.LUNCH, new MealPick(List.of(place(10).id()), List.of(place(9).id())))));
 
-        Ready added = ready(op(Operation.ADD, null, 10, 1, "13:00", null));
+        // 09:00–10:00 không thuộc bữa nào ⇒ hỏi lại; câu nêu bữa thì theo câu
+        assertThat(refused(BEFORE, op(Operation.REPLACE_PLACE, a, 10, null, null, null)))
+                .isEqualTo(UnsupportedReason.MEAL_UNCLEAR);
+        Ready dinner = (Ready) ChangeDraft.evaluate(days(), STAYS, PLACES, Bounds.NONE, BEFORE,
+                List.of(op(Operation.REPLACE_PLACE, a, 10, null, null, null)), Set.of(Meal.DINNER));
+        assertThat(dinner.dining().get(D1)).containsOnlyKeys(Meal.DINNER);
+
+        Ready added = ready(op(Operation.ADD, null, 10, 1, "13:00", null, Meal.DINNER));
         assertThat(added.changes()).isEmpty();
         assertThat(added.dining()).containsOnlyKeys(D1);
 
-        Activity pinned = new Activity(a.id(), a.place(), a.start(), a.end(), true);
-        assertThat(((Refused) ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(pinned, b), DINING)), STAYS,
+        Activity pinned = new Activity(b.id(), b.place(), b.start(), b.end(), true);
+        assertThat(((Refused) ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(a, pinned), DINING)), STAYS,
                 PLACES, Bounds.NONE, BEFORE, List.of(op(Operation.REPLACE_PLACE, pinned, 10, null, null, null))))
                 .reason()).isEqualTo(UnsupportedReason.PINNED);
-        assertThat(refused(BEFORE, op(Operation.REPLACE_PLACE, a, 9, null, null, null)))
+        assertThat(refused(BEFORE, op(Operation.REPLACE_PLACE, b, 9, null, null, null)))
                 .isEqualTo(UnsupportedReason.NO_ALTERNATIVE); // quán đang chọn sẵn
     }
 
@@ -306,72 +328,148 @@ class ChangeDraftTest {
     }
 
     @Test
-    void task079_changeDiningAndLodging_newPlaceFirst_activitiesKept() {
-        Ready r = ready(op(Operation.SET_DINING, null, 10, 1, null, null),
+    void task081_tc01_changeDiningAndLodging_newPlaceSelected_oldBecomesAlternative() {
+        Ready r = ready(op(Operation.SET_DINING, null, 10, 1, null, null, Meal.LUNCH),
                 op(Operation.SET_LODGING, null, 7, null, null, null));
 
         assertThat(r.changes()).isEmpty();
         assertThat(r.choices()).containsExactly(
-                new ChoiceChange(ChangeKind.CHANGE_DINING, D1, DA_NANG, choice(9), choice(10), false, D1,
-                        List.of(place(10).id(), place(9).id())),
+                new ChoiceChange(ChangeKind.CHANGE_DINING, D1, DA_NANG, choice(9), choice(10), false, D1, List.of(),
+                        Meal.LUNCH, new MealPick(List.of(place(10).id()), List.of(place(9).id()))),
                 new ChoiceChange(ChangeKind.CHANGE_LODGING, null, DA_NANG, choice(8), choice(7), false, D2,
-                        List.of(place(7).id(), place(8).id())));
+                        List.of(place(7).id(), place(8).id()), null, null));
         assertThat(r.days().get(0).activities()).extracting(NewActivity::id).containsExactly(a.id(), b.id());
-        assertThat(ready(op(Operation.SET_DINING, null, 9, 2, null, null)).choices().get(0).before()).isNull();
+        assertThat(ready(op(Operation.SET_DINING, null, 9, 2, null, null, Meal.DINNER)).choices().get(0).before())
+                .isNull();
     }
 
+    /** Đổi quán tối: chỉ bữa tối nằm trong kết quả, trưa và cà phê giữ nguyên; dự phòng cũ bị thay. */
     @Test
-    void task079_atMostThreeChoicesKept() {
-        List<Choice> full = List.of(choice(9), new Choice(UUID.randomUUID(), "x"), new Choice(UUID.randomUUID(), "y"));
-        Ready r = (Ready) ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(a), full)), List.of(), PLACES,
-                Bounds.NONE, BEFORE, List.of(op(Operation.SET_DINING, null, 10, 1, null, null)));
+    void task081_tc01_dinnerOnly_otherMealsKept() {
+        Choice oldDinner = new Choice(UUID.randomUUID(), "Quán tối cũ");
+        Choice spare = new Choice(UUID.randomUUID(), "Quán tối dự phòng");
+        List<Day> days = List.of(new Day(1, D1, DA_NANG, List.of(a, b), List.of(row(Meal.LUNCH, 9, true),
+                new Dining(Meal.DINNER, oldDinner.id(), oldDinner.name(), true),
+                new Dining(Meal.DINNER, spare.id(), spare.name(), false))));
 
-        assertThat(r.choices().get(0).placeIds())
-                .containsExactly(place(10).id(), full.get(0).id(), full.get(1).id());
+        Ready r = (Ready) ChangeDraft.evaluate(days, STAYS, PLACES, Bounds.NONE, BEFORE,
+                List.of(op(Operation.SET_DINING, null, 10, 1, null, null, Meal.DINNER)));
+
+        assertThat(r.choices().get(0).before()).isEqualTo(oldDinner);
+        assertThat(r.dining().get(D1)).containsExactly(Map.entry(Meal.DINNER,
+                new MealPick(List.of(place(10).id()), List.of(oldDinner.id()))));
+        // Quán đang là trưa của ngày không được đưa vào bữa tối
+        assertThat(((Refused) ChangeDraft.evaluate(days, STAYS, PLACES, Bounds.NONE, BEFORE,
+                List.of(op(Operation.SET_DINING, null, 9, 1, null, null, Meal.DINNER)))).reason())
+                .isEqualTo(UnsupportedReason.NO_ALTERNATIVE);
     }
 
-    /** Quán ăn và quán cà phê là hai chỗ: đổi chỗ này không đụng chỗ kia. */
+    /** Bữa của quán ăn: câu nêu bữa thắng AI; AI không nêu thì lấy bữa duy nhất của ngày; không rõ ⇒ hỏi lại. */
     @Test
-    void task079_cafeAndRestaurant_changedSeparately() {
+    void task081_tc01_restaurantMeal_decidedByCode() {
+        Op noMeal = op(Operation.SET_DINING, null, 10, 1, null, null);
+        assertThat(refused(BEFORE, noMeal)).isEqualTo(UnsupportedReason.MEAL_UNCLEAR);
+
+        Ready asked = (Ready) ChangeDraft.evaluate(days(), STAYS, PLACES, Bounds.NONE, BEFORE,
+                List.of(op(Operation.SET_DINING, null, 10, 1, null, null, Meal.DINNER)), Set.of(Meal.LUNCH));
+        assertThat(asked.choices().get(0).meal()).isEqualTo(Meal.LUNCH);
+
+        List<Day> dinnerOnly = List.of(new Day(1, D1, DA_NANG, List.of(a, b), List.of(), new MealSlots(false, true,
+                false, true)));
+        Ready only = (Ready) ChangeDraft.evaluate(dinnerOnly, STAYS, PLACES, Bounds.NONE, BEFORE, List.of(noMeal));
+        assertThat(only.choices().get(0).meal()).isEqualTo(Meal.DINNER);
+    }
+
+    static Place cafe(String name) {
         Place base = place(10);
-        Place cafe = new Place(UUID.randomUUID(), base.destinationId(), base.type(), "Cà phê mới", base.coordinates(),
+        return new Place(UUID.randomUUID(), base.destinationId(), base.type(), name, base.coordinates(),
                 base.interestTags(), base.dishes(), base.openingHours(), base.visitDuration(), base.price(),
                 base.rating(), base.ratingCount(), base.providerUrl(), base.source(), base.updatedAt());
+    }
+
+    /** Cà phê: còn chỗ thì thêm; đủ 2 thì thay quán thứ hai; gọi tên thì thay đúng quán đó; bỏ một quán. */
+    @Test
+    void task081_tc01_cafe_addReplaceRemove() {
+        Place cafe = cafe("Cà phê mới");
         Map<UUID, Place> places = new HashMap<>(PLACES);
         places.put(cafe.id(), cafe);
-        Choice second = new Choice(UUID.randomUUID(), "Quán hai");
-        Choice oldCafe = new Choice(UUID.randomUUID(), "Old Coffee");
-        List<Day> days = List.of(new Day(1, D1, DA_NANG, List.of(a, b), List.of(choice(9), second, oldCafe)));
-        Op setCafe = new Op(Operation.SET_DINING, null, cafe.id(), 1, null, null);
-        Op setRestaurant = op(Operation.SET_DINING, null, 10, 1, null, null);
+        Dining first = new Dining(Meal.CAFE, UUID.randomUUID(), "Old Coffee", true);
+        Dining second = new Dining(Meal.CAFE, UUID.randomUUID(), "Cà phê hai", true);
+        Dining spare = new Dining(Meal.CAFE, UUID.randomUUID(), "Cà phê dự phòng", false);
+        Op add = new Op(Operation.SET_DINING, null, cafe.id(), 1, null, null, Meal.CAFE, null);
 
-        Ready r = (Ready) ChangeDraft.evaluate(days, STAYS, places, Bounds.NONE, BEFORE, List.of(setCafe));
-        assertThat(r.choices().get(0).before()).isEqualTo(oldCafe);
-        assertThat(r.dining().get(D1)).containsExactly(place(9).id(), second.id(), cafe.id());
+        Ready one = (Ready) ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(a, b),
+                List.of(row(Meal.LUNCH, 9, true), first))), STAYS, places, Bounds.NONE, BEFORE, List.of(add));
+        assertThat(one.choices().get(0).before()).isNull();
+        assertThat(one.dining().get(D1)).containsExactly(Map.entry(Meal.CAFE,
+                new MealPick(List.of(first.id(), cafe.id()), List.of())));
 
-        r = (Ready) ChangeDraft.evaluate(days, STAYS, places, Bounds.NONE, BEFORE, List.of(setRestaurant));
-        assertThat(r.choices().get(0).before()).isEqualTo(choice(9));
-        assertThat(r.dining().get(D1)).containsExactly(place(10).id(), place(9).id(), oldCafe.id());
+        List<Day> full = List.of(new Day(1, D1, DA_NANG, List.of(a, b),
+                List.of(row(Meal.LUNCH, 9, true), first, second, spare)));
+        Ready two = (Ready) ChangeDraft.evaluate(full, STAYS, places, Bounds.NONE, BEFORE, List.of(add));
+        assertThat(two.choices().get(0).before()).isEqualTo(second.choice());
+        assertThat(two.dining().get(D1).get(Meal.CAFE))
+                .isEqualTo(new MealPick(List.of(first.id(), cafe.id()), List.of(second.id())));
 
-        r = (Ready) ChangeDraft.evaluate(days, STAYS, places, Bounds.NONE, BEFORE, List.of(setCafe, setRestaurant));
-        assertThat(r.choices()).hasSize(2);
-        assertThat(r.dining().get(D1)).containsExactly(place(10).id(), place(9).id(), cafe.id());
+        Ready named = (Ready) ChangeDraft.evaluate(full, STAYS, places, Bounds.NONE, BEFORE,
+                List.of(new Op(Operation.SET_DINING, null, cafe.id(), 1, null, null, Meal.CAFE, first.id())));
+        assertThat(named.dining().get(D1).get(Meal.CAFE))
+                .isEqualTo(new MealPick(List.of(cafe.id(), second.id()), List.of(first.id())));
+
+        Ready removed = (Ready) ChangeDraft.evaluate(full, STAYS, places, Bounds.NONE, BEFORE,
+                List.of(new Op(Operation.REMOVE_DINING, null, second.id(), 1, null, null, Meal.CAFE, null)));
+        assertThat(removed.choices().get(0).after()).isNull();
+        assertThat(removed.choices().get(0).before()).isEqualTo(second.choice());
+        assertThat(removed.dining().get(D1).get(Meal.CAFE))
+                .isEqualTo(new MealPick(List.of(first.id()), List.of(spare.id())));
+
+        // Cà phê và quán ăn là hai chỗ: cùng một câu được
+        Ready both = (Ready) ChangeDraft.evaluate(full, STAYS, places, Bounds.NONE, BEFORE,
+                List.of(add, op(Operation.SET_DINING, null, 10, 1, null, null, Meal.LUNCH)));
+        assertThat(both.dining().get(D1)).containsOnlyKeys(Meal.LUNCH, Meal.CAFE);
+    }
+
+    /** AC: AI trả quán cà phê cho bữa trưa, tối (hoặc quán ăn cho chỗ cà phê) ⇒ không đề xuất. */
+    @Test
+    void task081_tc04_cafeForMeal_refused() {
+        Place cafe = cafe("Cà phê mới");
+        Map<UUID, Place> places = new HashMap<>(PLACES);
+        places.put(cafe.id(), cafe);
+        for (Op op : List.of(new Op(Operation.SET_DINING, null, cafe.id(), 1, null, null, Meal.DINNER, null),
+                op(Operation.SET_DINING, null, 10, 1, null, null, Meal.CAFE))) {
+            assertThat(((Refused) ChangeDraft.evaluate(days(), STAYS, places, Bounds.NONE, BEFORE, List.of(op)))
+                    .reason()).isEqualTo(UnsupportedReason.NO_ALTERNATIVE);
+        }
+        assertThat(((Refused) ChangeDraft.evaluate(days(), STAYS, places, Bounds.NONE, BEFORE,
+                List.of(new Op(Operation.SET_DINING, null, cafe.id(), 1, null, null, null, null)),
+                Set.of(Meal.DINNER))).reason()).isEqualTo(UnsupportedReason.NO_ALTERNATIVE);
     }
 
     @Test
     void task079_choiceRefused() {
-        for (Op op : List.of(op(Operation.SET_DINING, null, 9, 1, null, null), // đang chọn
-                op(Operation.SET_DINING, null, 1, 1, null, null), // sai loại
+        for (Op op : List.of(op(Operation.SET_DINING, null, 9, 1, null, null, Meal.LUNCH), // đang chọn
+                op(Operation.SET_DINING, null, 1, 1, null, null, Meal.LUNCH), // sai loại
+                new Op(Operation.REMOVE_DINING, null, place(9).id(), 1, null, null, Meal.LUNCH, null), // không bỏ quán ăn
                 op(Operation.SET_LODGING, null, 8, null, null, null), op(Operation.SET_LODGING, null, 9, null, null, null),
                 new Op(Operation.SET_LODGING, null, UUID.fromString("01900000-0000-7000-8000-0000000e0307"), null, null,
                         null))) { // Hội An, ngoài chuyến
             assertThat(refused(BEFORE, op)).isEqualTo(UnsupportedReason.NO_ALTERNATIVE);
         }
-        assertThat(refused(D2.atTime(8, 0), op(Operation.SET_DINING, null, 10, 1, null, null)))
+        assertThat(refused(D2.atTime(8, 0), op(Operation.SET_DINING, null, 10, 1, null, null, Meal.LUNCH)))
                 .isEqualTo(UnsupportedReason.PAST_DAY);
         assertThat(refused(D2.plusDays(1).atTime(8, 0), op(Operation.SET_LODGING, null, 7, null, null, null)))
                 .isEqualTo(UnsupportedReason.PAST_DAY);
         assertThat(refused(BEFORE, op(Operation.SET_LODGING, null, 7, null, null, null),
                 op(Operation.SET_LODGING, null, 7, null, null, null))).isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        // TASK-081 §6: hai thao tác cho cùng một bữa ⇒ bỏ cả đề xuất
+        Place one = cafe("Cà phê một");
+        Place two = cafe("Cà phê hai");
+        Map<UUID, Place> places = new HashMap<>(PLACES);
+        places.put(one.id(), one);
+        places.put(two.id(), two);
+        assertThat(((Refused) ChangeDraft.evaluate(days(), STAYS, places, Bounds.NONE, BEFORE, List.of(
+                new Op(Operation.SET_DINING, null, one.id(), 1, null, null, Meal.CAFE, null),
+                new Op(Operation.SET_DINING, null, two.id(), 1, null, null, Meal.CAFE, null)))).reason())
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
     }
 }

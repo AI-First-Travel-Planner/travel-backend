@@ -37,6 +37,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
@@ -197,25 +198,71 @@ class AssistantIT {
     }
 
     /** Quán 0210 chưa có giá: không nêu chênh lệch; ngày khác giữ quán cũ. */
+    /** TASK-081 FR-T081-3: nhờ đổi quán ăn mà không nêu bữa, ngày có cả trưa và tối ⇒ hỏi lại, hoàn lượt. */
     @Test
-    void task079_changeDining_unknownPrice_noDifference() throws Exception {
+    void task081_tc03_changeDiningWithoutMeal_mealUnclear_refunded() throws Exception {
         String trip = tripWithChoices();
 
         DocumentContext reply = awaitReply(ask(null, trip, "Đổi quán ăn ngày 1"));
 
+        assertThat(reply.read("$.data.status", String.class)).isEqualTo("unsupported");
+        assertThat(reply.read("$.data.unsupportedReason", String.class)).isEqualTo("meal_unclear");
+        assertThat(used()).isZero();
+    }
+
+    /**
+     * TASK-081 TC-05: đổi quán tối → áp dụng → hoàn tác. Chỉ bữa tối có trong {@code meals}; quán tối mới chưa có giá
+     * nên chênh lệch chưa xác định; hoàn tác gửi bữa tối với hai danh sách rỗng ⇒ quán và tổng tiền về như cũ.
+     */
+    @Test
+    void task081_tc05_changeDinner_applyThenUndo_sameTotal() throws Exception {
+        String trip = tripWithChoices();
+        DocumentContext before = call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200);
+
+        DocumentContext reply = awaitReply(ask(null, trip, "Đổi quán ăn tối ngày 1"));
+
         assertThat(reply.read("$.data.proposal.changes[0].kind", String.class)).isEqualTo("change_dining");
+        assertThat(reply.read("$.data.proposal.changes[0].meal", String.class)).isEqualTo("dinner");
+        assertThat(reply.read("$.data.proposal.changes[0].before", Object.class)).isNull();
+        assertThat(reply.read("$.data.proposal.changes[0].after.placeId", String.class)).isEqualTo(DINING_10);
         assertThat(reply.read("$.data.proposal.cost.differenceVnd", Object.class)).isNull();
-        assertThat(reply.read("$.data.proposal.days[1].diningPlaceIds", Object.class)).isNull();
+        assertThat(reply.read("$.data.proposal.days[0].meals", List.class)).isEqualTo(List.of(Map.of("meal", "dinner",
+                "selectedPlaceIds", List.of(DINING_10), "alternativePlaceIds", List.of())));
+        assertThat(reply.read("$.data.proposal.days[1].meals", Object.class)).isNull();
+
         String days = json.writeValueAsString(reply.read("$.data.proposal.days"));
         DocumentContext saved = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(1, days)), 200);
+        assertThat(saved.read("$.data.days[0].diningOptions[*].meal", List.class)).isEqualTo(List.of("lunch",
+                "dinner"));
         assertThat(saved.read("$.data.days[0].diningOptions[*].place.id", List.class))
-                .isEqualTo(List.of(DINING_10, DINING_9));
-        // TASK-080: quán ăn thứ nhất là trưa, thứ hai là tối, cả hai tính tiền.
-        assertThat(saved.read("$.data.days[0].diningOptions[*].isUsedForCost", List.class))
-                .isEqualTo(List.of(true, true));
+                .isEqualTo(List.of(DINING_9, DINING_10));
         assertThat(saved.read("$.data.days[1].diningOptions[*].place.id", List.class)).isEqualTo(List.of(DINING_9));
         assertThat(saved.read("$.data.costEstimate.totalVnd", Long.class))
                 .isEqualTo(reply.read("$.data.proposal.cost.afterVnd", Long.class));
+
+        // Đề xuất chỉ đổi quán nên hoạt động như cũ; hoàn tác gửi bữa tối trước đó rỗng
+        DocumentContext undo = JsonPath.parse(days).set("$[0].meals",
+                List.of(Map.of("meal", "dinner", "selectedPlaceIds", List.of(), "alternativePlaceIds", List.of())));
+        DocumentContext undone = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A,
+                put(saved.read("$.data.version", Integer.class), undo.jsonString())), 200);
+        assertThat(undone.read("$.data.days[0].diningOptions[*].place.id", List.class)).isEqualTo(List.of(DINING_9));
+        assertThat(undone.read("$.data.costEstimate.totalVnd", Long.class))
+                .isEqualTo(before.read("$.data.costEstimate.totalVnd", Long.class));
+    }
+
+    /** TASK-081 FR-T081-5: đề xuất lưu trước v0.2 (ngày có {@code diningPlaceIds}) ⇒ luôn hết hạn khi đọc lại. */
+    @Test
+    void task081_tc10_legacyProposal_isExpired() throws Exception {
+        String trip = tripWithChoices();
+        DocumentContext reply = awaitReply(ask(null, trip, "Đổi khách sạn rẻ hơn"));
+        assertThat(reply.read("$.data.proposal.isExpired", Boolean.class)).isFalse();
+        String id = reply.read("$.data.id");
+
+        jdbc.update("UPDATE assistant_message SET proposal = jsonb_set(proposal, '{days,0,diningPlaceIds}', ?::jsonb) "
+                + "WHERE id = ?", "[\"" + DINING_9 + "\"]", UUID.fromString(id));
+
+        DocumentContext again = call(authed(get(ApiPaths.ASSISTANT_MESSAGE, id), TOKEN_USER_A), 200);
+        assertThat(again.read("$.data.proposal.isExpired", Boolean.class)).isTrue();
     }
 
     static final String LODGING_8 = "01900000-0000-7000-8000-0000000e0208";

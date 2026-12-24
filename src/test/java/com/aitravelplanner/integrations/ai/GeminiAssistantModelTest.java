@@ -81,9 +81,9 @@ class GeminiAssistantModelTest {
                                 List.of(new Day(1, LocalDate.of(2026, 12, 23), "Đà Nẵng",
                                         List.of(new Activity(ACTIVITY, "Nơi 1", LocalTime.of(9, 0),
                                                 LocalTime.of(10, 0), true)),
-                                        new Choice(PLACE_2, "Quán 2", 80_000L),
-                                        new Choice(PLACE_1, "Cà phê 1", null)),
-                                        new Day(2, LocalDate.of(2026, 12, 24), "Đà Nẵng", null, null, null)),
+                                        new Choice(PLACE_2, "Quán 2", 80_000L), null,
+                                        List.of(new Choice(PLACE_1, "Cà phê 1", null))),
+                                        new Day(2, LocalDate.of(2026, 12, 24), "Đà Nẵng", null, null, null, null)),
                                 List.of(new Stay("Đà Nẵng", null))),
                         List.of(place(PLACE_1, "Nơi 1"), place(PLACE_2, "Nơi 2"),
                                 place(UUID.randomUUID(), "Quán chuỗi"), place(UUID.randomUUID(), "Quán chuỗi"))));
@@ -119,8 +119,10 @@ class GeminiAssistantModelTest {
         assertThat(data.at("/history/1/from").asText()).isEqualTo("la_ca");
         assertThat(data.at("/trip/days/0/activities/0/id").asText()).isEqualTo("a1");
         assertThat(data.at("/trip/days/0/activities/0/isPinned").asBoolean()).isTrue();
-        assertThat(data.at("/trip/days/0/dining/priceVnd").asLong()).isEqualTo(80_000);
-        assertThat(data.at("/trip/days/0/cafe/name").asText()).isEqualTo("Cà phê 1");
+        assertThat(data.at("/trip/days/0/lunch/priceVnd").asLong()).isEqualTo(80_000);
+        assertThat(data.at("/trip/days/0/cafes/0/name").asText()).isEqualTo("Cà phê 1");
+        // TASK-081: quán đang chọn có mã riêng để AI nêu quán cà phê bị thay, bị bỏ
+        assertThat(data.at("/trip/days/0/cafes/0/id").asText()).isEqualTo("q2");
         assertThat(data.at("/places/0/selected").asBoolean()).isTrue();
         assertThat(data.at("/places/2/selected").asBoolean()).isFalse();
         assertThat(data.at("/trip/lodging/0/destination").asText()).isEqualTo("Đà Nẵng");

@@ -27,10 +27,10 @@ class SentDataTest {
     /** Chuyến 4 ngày từ thứ Tư 23/12; hôm nay là ngày 1. */
     static final LocalDate D1 = LocalDate.of(2026, 12, 23);
     static final List<RelevantDays.Day> DAYS = List.of(
-            new RelevantDays.Day(1, D1, List.of("Bảo tàng Đà Nẵng", "Cầu Rồng"), "Nhà hàng Bếp Hên"),
-            new RelevantDays.Day(2, D1.plusDays(1), List.of("Chợ Hàn"), "Nhà hàng Bé Mặn"),
-            new RelevantDays.Day(3, D1.plusDays(2), List.of("Bãi biển Mỹ Khê"), null),
-            new RelevantDays.Day(4, D1.plusDays(3), List.of(), null));
+            new RelevantDays.Day(1, D1, List.of("Bảo tàng Đà Nẵng", "Cầu Rồng"), List.of("Nhà hàng Bếp Hên")),
+            new RelevantDays.Day(2, D1.plusDays(1), List.of("Chợ Hàn"), List.of("Nhà hàng Bé Mặn")),
+            new RelevantDays.Day(3, D1.plusDays(2), List.of("Bãi biển Mỹ Khê"), List.of()),
+            new RelevantDays.Day(4, D1.plusDays(3), List.of(), List.of()));
 
     static String days(String question, String... earlier) {
         return RelevantDays.select(question, List.of(earlier), DAYS, D1).stream().sorted().map(String::valueOf)
@@ -83,6 +83,30 @@ class SentDataTest {
         for (String q : List.of("Có quán nào ngon?", "Khách sạn nào rẻ?", "Đổi điểm tham quan khác", "Thêm một nơi")) {
             assertThat(RelevantDays.asksToChangeDining(q) || RelevantDays.asksToChangeLodging(q)).as(q).isFalse();
         }
+    }
+
+    /** TASK-081 TC-02: bữa người dùng nêu; "tôi" bỏ dấu cũng là "toi" nên không lấy "tối" trần. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "Đổi quán ăn trưa ngày 1|LUNCH",
+            "Ngày 2 bữa trưa ăn gì khác đi|LUNCH",
+            "Đổi quán ăn tối ngày 1|DINNER",
+            "Bữa tối ngày 2 đổi quán khác|DINNER",
+            "Đổi quán tối nay|DINNER",
+            "Tìm quán cà phê khác cho ngày 2|CAFE",
+            "Bỏ một quán cafe ngày 2|CAFE",
+            "Đổi quán ăn trưa và tối ngày 1|LUNCH DINNER",
+            "Đổi quán ăn ngày 1|",
+            "Tôi muốn đổi quán ăn ngày 1|"})
+    void task081_tc02_mealNamed(String question, String expected) {
+        assertThat(RelevantDays.meals(question)).extracting(Enum::name).containsExactlyInAnyOrder(
+                expected == null ? new String[0] : expected.split(" "));
+    }
+
+    @Test
+    void task081_tc02_diningNamed() {
+        assertThat(RelevantDays.namesAny("Đổi quán Nhà hàng Bé Mặn đi", List.of("Nhà hàng Bé Mặn"))).isTrue();
+        assertThat(RelevantDays.namesAny("Đổi quán ăn ngày 1", List.of("Nhà hàng Bé Mặn", ""))).isFalse();
     }
 
     @Test

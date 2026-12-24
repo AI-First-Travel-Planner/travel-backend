@@ -1,5 +1,5 @@
 {
-  "_comment": "EVAL-05 (TASK-073): đầu ra AI cố định cho chuyến 2 ngày Đà Nẵng (địa điểm mock). Ngày 1: a1 09:00-10:00 ở 0201, a2 11:00-12:00 ở 0202 (cố định). Ngày 2: b1 09:00-10:30 ở 0204. Đang chọn quán 0209 cho ngày 1, chỗ ở 0208. Chỉ 10 địa điểm mock Đà Nẵng được gửi cho AI.",
+  "_comment": "EVAL-05 (TASK-073): đầu ra AI cố định cho chuyến 2 ngày Đà Nẵng (địa điểm mock). Ngày 1: a1 09:00-10:00 ở 0201, a2 11:00-12:00 ở 0202 (cố định). Ngày 2: b1 09:00-10:30 ở 0204. Đang chọn quán trưa 0209 cho ngày 1, chỗ ở 0208. Chỉ 10 địa điểm mock Đà Nẵng được gửi cho AI.",
   "cases": [
     { "name": "ngày 1 muộn hơn, chỉ hoạt động không cố định", "reply": { "outcome": "CHANGE", "changes": [
         { "operation": "SET_TIME", "activityId": "a1", "startTime": "10:00" } ] }, "expect": "proposal" },
@@ -7,10 +7,14 @@
         { "operation": "ADD", "placeId": "01900000-0000-7000-8000-0000000fffff", "dayIndex": 2, "startTime": "14:00", "endTime": "15:00" } ] }, "expect": "no_valid_schedule" },
     { "name": "địa điểm thật nhưng ở điểm đến khác, không có trong danh sách gửi", "reply": { "outcome": "CHANGE", "changes": [
         { "operation": "REPLACE_PLACE", "activityId": "b1", "placeId": "01900000-0000-7000-8000-0000000e0301" } ] }, "expect": "no_valid_schedule" },
-    { "name": "đổi điểm tham quan thành quán ăn", "reply": { "outcome": "CHANGE", "changes": [
-        { "operation": "REPLACE_PLACE", "activityId": "a1", "placeId": "01900000-0000-7000-8000-0000000e0210" } ] }, "expect": "proposal" },
-    { "name": "đổi quán ăn ngày 1", "reply": { "outcome": "CHANGE", "changes": [
-        { "operation": "SET_DINING", "placeId": "01900000-0000-7000-8000-0000000e0210", "dayIndex": 1 } ] }, "expect": "proposal" },
+    { "name": "TASK-081: bỏ điểm tham quan 09:00-10:00 lấy quán ăn ⇒ ngoài giờ ăn, hỏi lại bữa", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "REPLACE_PLACE", "activityId": "a1", "placeId": "01900000-0000-7000-8000-0000000e0210" } ] }, "expect": "meal_unclear" },
+    { "name": "TASK-081: đổi quán ăn tối ngày 1", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_DINING", "placeId": "01900000-0000-7000-8000-0000000e0210", "dayIndex": 1, "meal": "DINNER" } ] }, "expect": "proposal" },
+    { "name": "TASK-081: đổi quán ăn, AI không nêu bữa, ngày có cả trưa và tối ⇒ hỏi lại", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_DINING", "placeId": "01900000-0000-7000-8000-0000000e0210", "dayIndex": 1 } ] }, "expect": "meal_unclear" },
+    { "name": "TASK-081: quán ăn vào chỗ cà phê ⇒ chặn", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_DINING", "placeId": "01900000-0000-7000-8000-0000000e0210", "dayIndex": 1, "meal": "CAFE" } ] }, "expect": "no_alternative" },
     { "name": "đổi chỗ ở", "reply": { "outcome": "CHANGE", "changes": [
         { "operation": "SET_LODGING", "placeId": "01900000-0000-7000-8000-0000000e0207" } ] }, "expect": "proposal" },
     { "name": "đổi quán ăn sang điểm tham quan", "reply": { "outcome": "CHANGE", "changes": [
