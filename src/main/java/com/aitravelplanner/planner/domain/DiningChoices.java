@@ -292,6 +292,23 @@ public final class DiningChoices {
         return closedAt(place, date, LUNCH_WINDOW, DINNER_WINDOW);
     }
 
+    /**
+     * Biết chắc đóng ở bữa {@code meal} ngày {@code date}: trưa, tối như {@link #closedAt}; cà phê khi nghỉ cả ngày
+     * (TASK-080 §6, TASK-081 §6).
+     */
+    public static boolean closedFor(Place place, LocalDate date, Meal meal) {
+        return switch (meal) {
+            case LUNCH -> closedAt(place, date, LUNCH_WINDOW);
+            case DINNER -> closedAt(place, date, DINNER_WINDOW);
+            case CAFE -> closedAllDay(place, date);
+        };
+    }
+
+    /** Số quán đang chọn tối đa của bữa: trưa, tối 1; cà phê 2. Mỗi bữa thêm tối đa 1 dự phòng. */
+    public static int selectedLimit(Meal meal) {
+        return meal == Meal.CAFE ? CAFE_SELECTED : 1;
+    }
+
     /** Biết chắc không mở đủ 60 phút liền nhau trong một trong các khung {@code windows} (phút trong ngày). */
     static boolean closedAt(Place place, LocalDate date, int[]... windows) {
         List<Place.DayHours> today = knownHours(place, date);

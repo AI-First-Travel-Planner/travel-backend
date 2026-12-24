@@ -44,7 +44,7 @@ class MockAssistantModelTest {
     private static Request request(String question, LocalDate day1) {
         Activity a = new Activity(UUID.randomUUID(), "Nơi đang đi", LocalTime.of(9, 0), LocalTime.of(10, 0), false);
         Trip trip = new Trip(List.of("Đà Nẵng"), day1, day1, null, null,
-                List.of(new Day(1, day1, "Đà Nẵng", List.of(a), null, null)), List.of());
+                List.of(new Day(1, day1, "Đà Nẵng", List.of(a), null, null, List.of())), List.of());
         List<PlaceInfo> places = List.of(
                 place(CLOSED_MONDAY, "Nơi đóng thứ Hai", "T2 đóng; T3-CN 08:00-17:00"),
                 place(OPEN_EVERY_DAY, "Nơi mở mọi ngày", "T2-CN 08:00-17:00"));

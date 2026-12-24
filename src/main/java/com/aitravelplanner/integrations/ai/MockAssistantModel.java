@@ -30,6 +30,9 @@ class MockAssistantModel implements AssistantModel {
         if (q.contains("đặt vé")) {
             return new Reply(Outcome.UNSUPPORTED, "", List.of(), List.of());
         }
+        if (q.contains("quán cà phê")) {
+            return new Reply(Outcome.CHANGE, "", List.of(), cafe(r, q));
+        }
         if (q.contains("đổi quán ăn") || q.contains("đổi khách sạn")) {
             return new Reply(Outcome.CHANGE, "", List.of(), choice(r, q));
         }
@@ -53,14 +56,46 @@ class MockAssistantModel implements AssistantModel {
         boolean dining = q.contains("đổi quán ăn");
         Matcher m = DAY.matcher(q);
         int index = m.find() ? Integer.parseInt(m.group(1)) : 1;
+        Meal meal = !dining ? null : q.contains("trưa") ? Meal.LUNCH : q.contains("tối") ? Meal.DINNER : null;
         Set<UUID> current = Stream.concat(
-                        r.trip().days().stream().filter(d -> dining && d.dayIndex() == index).map(Day::dining),
+                        r.trip().days().stream().filter(d -> dining && d.dayIndex() == index)
+                                .flatMap(d -> Stream.concat(Stream.of(d.lunch(), d.dinner()), d.cafes().stream())),
                         r.trip().lodging().stream().filter(s -> !dining).map(Stay::choice))
                 .filter(Objects::nonNull).map(Choice::id).collect(Collectors.toSet());
         return r.places().stream()
-                .filter(p -> (dining ? "dining" : "lodging").equals(p.type()) && !current.contains(p.id())).limit(1)
+                .filter(p -> (dining ? "dining" : "lodging").equals(p.type()) && !current.contains(p.id())
+                        && !(dining && isCafe(p.name())))
+                .limit(1)
                 .map(p -> new Change(dining ? Operation.SET_DINING : Operation.SET_LODGING, null, p.id(),
-                        dining ? index : null, null, null)).toList();
+                        dining ? index : null, null, null, meal, null)).toList();
+    }
+
+    /** "Thêm / đổi / bỏ một quán cà phê ngày N". */
+    private static List<Change> cafe(Request r, String q) {
+        if (r.trip() == null) {
+            return List.of();
+        }
+        Matcher m = DAY.matcher(q);
+        int index = m.find() ? Integer.parseInt(m.group(1)) : 1;
+        List<Choice> cafes = r.trip().days().stream().filter(d -> d.dayIndex() == index)
+                .flatMap(d -> d.cafes().stream()).toList();
+        if (q.contains("bỏ")) {
+            return cafes.isEmpty() ? List.of() : List.of(new Change(Operation.REMOVE_DINING, null,
+                    cafes.get(cafes.size() - 1).id(), index, null, null, Meal.CAFE, null));
+        }
+        Set<UUID> used = r.trip().days().stream().filter(d -> d.dayIndex() == index)
+                .flatMap(d -> Stream.concat(Stream.of(d.lunch(), d.dinner()), d.cafes().stream()))
+                .filter(Objects::nonNull).map(Choice::id).collect(Collectors.toSet());
+        UUID replaced = q.contains("thêm") || cafes.isEmpty() ? null : cafes.get(0).id();
+        return r.places().stream().filter(p -> "dining".equals(p.type()) && isCafe(p.name())
+                        && !used.contains(p.id())).limit(1)
+                .map(p -> new Change(Operation.SET_DINING, null, p.id(), index, null, null, Meal.CAFE, replaced))
+                .toList();
+    }
+
+    private static boolean isCafe(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        return n.contains("cà phê") || n.contains("coffee") || n.contains("cafe");
     }
 
     private static List<Change> changes(Request r, String q, int moveTo) {

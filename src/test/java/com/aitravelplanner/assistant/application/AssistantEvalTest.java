@@ -5,6 +5,7 @@ import com.aitravelplanner.assistant.domain.UnsupportedReason;
 import com.aitravelplanner.integrations.ai.AssistantModel;
 import com.aitravelplanner.integrations.places.MockPlaceSource;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.planner.domain.DiningChoices;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DynamicTest;
@@ -54,11 +55,16 @@ class AssistantEvalTest {
                                           Integer... sentDays) {
         return new ReplyJudge.Itinerary(4, List.of(
                 new ChangeDraft.Day(1, D1, DA_NANG, List.of(act("a1", "0201", "09:00", "10:00", false),
-                        act("a2", "0202", "11:00", "12:00", true)), List.of(choice("0209"))),
+                        act("a2", "0202", "11:00", "12:00", true)), List.of(lunch("0209"))),
                 new ChangeDraft.Day(2, D1.plusDays(1), DA_NANG,
                         List.of(act("b1", "0204", "09:00", "10:30", false)), List.of())),
                 List.of(new ChangeDraft.Stay(DA_NANG, List.of(choice("0208")))), ChangeDraft.Bounds.NONE,
-                AssistantRules.ZONE, Set.of(sentDays), stayScope, cheaper, r -> cost);
+                AssistantRules.ZONE, Set.of(sentDays), stayScope, cheaper, Set.of(), r -> cost);
+    }
+
+    static ChangeDraft.Dining lunch(String place) {
+        Place p = PLACES.get(UUID.fromString("01900000-0000-7000-8000-0000000e" + place));
+        return new ChangeDraft.Dining(DiningChoices.Meal.LUNCH, p.id(), p.name(), true);
     }
 
     static ChangeDraft.Choice choice(String place) {
@@ -108,7 +114,8 @@ class AssistantEvalTest {
                 AssistantModel.Operation.valueOf(c.path("operation").asText()),
                 c.has("activityId") ? IDS.get(c.path("activityId").asText()) : null,
                 c.has("placeId") ? UUID.fromString(c.path("placeId").asText()) : null,
-                c.has("dayIndex") ? c.path("dayIndex").asInt() : null, time(c, "startTime"), time(c, "endTime"))));
+                c.has("dayIndex") ? c.path("dayIndex").asInt() : null, time(c, "startTime"), time(c, "endTime"),
+                c.has("meal") ? AssistantModel.Meal.valueOf(c.path("meal").asText()) : null, null)));
         return new AssistantModel.Reply(AssistantModel.Outcome.valueOf(r.path("outcome").asText()),
                 r.path("text").asText(""), suggestions, changes);
     }

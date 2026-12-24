@@ -51,11 +51,16 @@ public interface AssistantModel {
 
     /**
      * @param activities {@code null} ⇒ không gửi lịch của ngày này
-     * @param dining     quán ăn đang chọn của ngày, {@code null} khi chưa có hoặc không gửi
-     * @param cafe       quán cà phê đang chọn, như trên
+     * @param lunch      quán trưa đang chọn, {@code null} khi chưa có hoặc không gửi (TASK-081)
+     * @param dinner     quán tối đang chọn, như trên
+     * @param cafes      quán cà phê đang chọn, rỗng khi chưa có hoặc không gửi
      */
-    record Day(int dayIndex, LocalDate date, String destination, List<Activity> activities, Choice dining,
-               Choice cafe) {
+    record Day(int dayIndex, LocalDate date, String destination, List<Activity> activities, Choice lunch,
+               Choice dinner, List<Choice> cafes) {
+
+        public Day {
+            cafes = cafes == null ? List.of() : List.copyOf(cafes);
+        }
     }
 
     /** @param choice {@code null} khi chưa có lựa chọn */
@@ -76,7 +81,10 @@ public interface AssistantModel {
 
     enum Outcome { ANSWER, CHANGE, UNSUPPORTED }
 
-    enum Operation { SET_TIME, MOVE_DAY, REPLACE_PLACE, ADD, REMOVE, SET_DINING, SET_LODGING }
+    enum Operation { SET_TIME, MOVE_DAY, REPLACE_PLACE, ADD, REMOVE, SET_DINING, REMOVE_DINING, SET_LODGING }
+
+    /** Bữa của quán ({@code SET_DINING}, {@code REMOVE_DINING}). */
+    enum Meal { LUNCH, DINNER, CAFE }
 
     /** Đầu ra chưa kiểm; ID lạ ⇒ {@code null}. */
     record Reply(Outcome outcome, String text, List<Suggestion> suggestions, List<Change> changes) {
@@ -95,8 +103,17 @@ public interface AssistantModel {
     record Suggestion(UUID placeId, String reason) {
     }
 
+    /**
+     * @param meal            bữa của quán; {@code null} ở thao tác khác hoặc AI không nêu
+     * @param replacedPlaceId quán cà phê đang chọn bị thay, {@code null} khi thêm
+     */
     record Change(Operation operation, UUID activityId, UUID placeId, Integer dayIndex, LocalTime startTime,
-                  LocalTime endTime) {
+                  LocalTime endTime, Meal meal, UUID replacedPlaceId) {
+
+        public Change(Operation operation, UUID activityId, UUID placeId, Integer dayIndex, LocalTime startTime,
+                      LocalTime endTime) {
+            this(operation, activityId, placeId, dayIndex, startTime, endTime, null, null);
+        }
     }
 
     /** Thông điệp chỉ có mã lỗi, không có nội dung (AC-AI-04.5). */

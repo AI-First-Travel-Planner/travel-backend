@@ -5,6 +5,7 @@ import com.aitravelplanner.assistant.domain.UnsupportedReason;
 import com.aitravelplanner.integrations.ai.AssistantModel;
 import com.aitravelplanner.integrations.ai.AssistantModel.AssistantModelException;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.planner.domain.DiningChoices;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -32,15 +33,17 @@ final class ReplyJudge {
      * @param sentDays  ngày đã gửi hoạt động cho AI
      * @param stayScope điểm đến mà câu hỏi nói tới khi đổi nơi ở; rỗng ⇒ chưa rõ
      * @param cheaper   người dùng đòi rẻ hơn
+     * @param asked     bữa người dùng nêu trong câu (TASK-081)
      * @param cost      tính tiền trước và sau khi đổi
      */
     record Itinerary(Integer version, List<ChangeDraft.Day> days, List<ChangeDraft.Stay> stays,
                      ChangeDraft.Bounds bounds, ZoneId zone, Set<Integer> sentDays, Set<UUID> stayScope,
-                     boolean cheaper, Function<ChangeDraft.Ready, ReplyContent.Cost> cost) {
+                     boolean cheaper, Set<DiningChoices.Meal> asked,
+                     Function<ChangeDraft.Ready, ReplyContent.Cost> cost) {
 
         /** Chuyến chưa có lịch trình. */
         static final Itinerary NONE = new Itinerary(null, List.of(), List.of(), ChangeDraft.Bounds.NONE,
-                AssistantRules.ZONE, Set.of(), Set.of(), false, r -> null);
+                AssistantRules.ZONE, Set.of(), Set.of(), false, Set.of(), r -> null);
     }
 
     /**
@@ -90,8 +93,10 @@ final class ReplyJudge {
                 itinerary.bounds(), now, reply.changes().stream()
                         .map(c -> new ChangeDraft.Op(c.operation() == null ? null
                                 : ChangeDraft.Operation.valueOf(c.operation().name()), c.activityId(), c.placeId(),
-                                c.dayIndex(), c.startTime(), c.endTime()))
-                        .toList());
+                                c.dayIndex(), c.startTime(), c.endTime(),
+                                c.meal() == null ? null : DiningChoices.Meal.valueOf(c.meal().name()),
+                                c.replacedPlaceId()))
+                        .toList(), itinerary.asked());
         return switch (result) {
             case ChangeDraft.Refused r -> ReplyContent.unsupported(r.reason(), true, r.pinnedPlace());
             case ChangeDraft.Ready r -> proposal(itinerary, r);

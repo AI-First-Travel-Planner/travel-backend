@@ -303,43 +303,65 @@ class ItineraryEditIT {
     static final String DINING_10 = "01900000-0000-7000-8000-0000000e0210";
     static final String DINING_HOI_AN = "01900000-0000-7000-8000-0000000e0309";
 
-    /** TASK-078: đổi quán và nơi ở trong cùng lần lưu; không gửi thì giữ; nơi sai ⇒ không lưu gì. */
-    @Test
-    void task078_choices_savedKeptAndRejected() throws Exception {
+    static String meal(String meal, String selected, String alternatives) {
+        return "{\"meal\":\"" + meal + "\",\"selectedPlaceIds\":[" + quoted(selected)
+                + "],\"alternativePlaceIds\":[" + quoted(alternatives) + "]}";
+    }
+
+    /** {@code "a,b"} ⇒ {@code "a","b"}; rỗng ⇒ rỗng. */
+    static String quoted(String ids) {
+        return ids.isEmpty() ? "" : "\"" + String.join("\",\"", ids.split(",")) + "\"";
+    }
+
+    /** Lịch 2 ngày, ngày 1 có P01 09:00–10:00, mỗi ngày quán 0209 lưu như dòng cũ (⇒ trưa), chỗ ở 0208. */
+    record WithChoices(String tripId, String act) {
+    }
+
+    WithChoices savedWithChoices() throws Exception {
         String tripId = createTrip(mvc, TOKEN_USER_A);
         UUID job = insertJob(jdbc, tripId, "succeeded");
         Act a = Act.of(1, P01, "09:00", "10:00");
         UUID opt = insertOption(jdbc, job, 1, "valid", List.of(a), List.of(), LODGING_8, P09_DINING);
         send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), job, opt));
-        String act = activity(a.id(), P01, "09:00", "10:00");
+        return new WithChoices(tripId, activity(a.id(), P01, "09:00", "10:00"));
+    }
 
-        String ok = send(putActivities(tripId, TOKEN_USER_A, choices(1, act, "\"" + DINING_10 + "\",\"" + P09_DINING
-                + "\"", "\"" + P07_LODGING + "\""))).getContentAsString(StandardCharsets.UTF_8);
+    /** TASK-078, TASK-081 TC-03: đổi quán theo bữa và nơi ở trong cùng lần lưu; không gửi thì giữ; nơi sai ⇒ 422. */
+    @Test
+    void task081_tc03_mealsAndLodging_savedKeptAndRejected() throws Exception {
+        WithChoices s = savedWithChoices();
+
+        String ok = send(putActivities(s.tripId(), TOKEN_USER_A, choices(1, s.act(),
+                meal("lunch", DINING_10, P09_DINING), "\"" + P07_LODGING + "\""))).getContentAsString(StandardCharsets.UTF_8);
         assertThat(JsonPath.<Integer>read(ok, "$.data.version")).isEqualTo(2);
         assertThat(JsonPath.<List<String>>read(ok, "$.data.days[0].diningOptions[*].place.id"))
                 .containsExactly(DINING_10, P09_DINING);
-        // TASK-080: hạng tính trong từng bữa — quán thứ nhất trưa, thứ hai tối.
-        assertThat(JsonPath.<List<Integer>>read(ok, "$.data.days[0].diningOptions[*].rank")).containsExactly(1, 1);
         assertThat(JsonPath.<List<String>>read(ok, "$.data.days[0].diningOptions[*].meal"))
-                .containsExactly("lunch", "dinner");
+                .containsExactly("lunch", "lunch");
+        assertThat(JsonPath.<List<Boolean>>read(ok, "$.data.days[0].diningOptions[*].isSelected"))
+                .containsExactly(true, false);
+        assertThat(JsonPath.<List<Integer>>read(ok, "$.data.days[0].diningOptions[*].rank")).containsExactly(1, 2);
+        assertThat(JsonPath.<List<Boolean>>read(ok, "$.data.days[0].diningOptions[*].isUsedForCost"))
+                .containsExactly(true, false);
         assertThat(JsonPath.<List<String>>read(ok, "$.data.days[1].diningOptions[*].place.id"))
                 .containsExactly(P09_DINING);
         assertThat(JsonPath.<List<String>>read(ok, "$.data.lodgingOptions[0].choices[*].place.id"))
                 .containsExactly(P07_LODGING);
         assertThat(JsonPath.<Boolean>read(ok, "$.data.lodgingOptions[0].choices[0].isUsedForCost")).isTrue();
 
-        for (String dining : List.of("\"" + P01 + "\"", "\"" + DINING_HOI_AN + "\"",
-                "\"" + DINING_10 + "\",\"" + DINING_10 + "\"")) {
-            MockHttpServletResponse bad = send(putActivities(tripId, TOKEN_USER_A,
-                    choices(2, act, dining, "\"" + LODGING_8 + "\"")));
-            assertThat(bad.getStatus()).isEqualTo(422);
+        for (String meals : List.of(meal("lunch", P01, ""), meal("lunch", DINING_HOI_AN, ""),
+                meal("lunch", DINING_10 + "," + P09_DINING, ""), meal("lunch", P09_DINING, "") + "," + meal("dinner", P09_DINING, ""),
+                meal("cafe", DINING_10, P09_DINING + "," + P09_DINING))) {
+            MockHttpServletResponse bad = send(putActivities(s.tripId(), TOKEN_USER_A,
+                    choices(2, s.act(), meals, "\"" + LODGING_8 + "\"")));
+            assertThat(bad.getStatus()).as(meals).isEqualTo(422);
             assertThat(JsonPath.<List<String>>read(bad.getContentAsString(StandardCharsets.UTF_8),
                     "$.error.details.fieldErrors[*].code")).containsExactly("ITINERARY_PLACE_NOT_ALLOWED");
         }
-        assertThat(send(putActivities(tripId, TOKEN_USER_A, choices(2, act, "", "\"" + P09_DINING + "\"")))
+        assertThat(send(putActivities(s.tripId(), TOKEN_USER_A, choices(2, s.act(), "", "\"" + P09_DINING + "\"")))
                 .getStatus()).isEqualTo(422);
 
-        String kept = send(putActivities(tripId, TOKEN_USER_A, activitiesBody(2, List.of(act), List.of())))
+        String kept = send(putActivities(s.tripId(), TOKEN_USER_A, activitiesBody(2, List.of(s.act()), List.of())))
                 .getContentAsString(StandardCharsets.UTF_8);
         assertThat(JsonPath.<List<String>>read(kept, "$.data.days[0].diningOptions[*].place.id"))
                 .containsExactly(DINING_10, P09_DINING);
@@ -347,10 +369,63 @@ class ItineraryEditIT {
                 .containsExactly(P07_LODGING);
     }
 
-    private static String choices(int version, String activity, String dining, String lodging) {
+    /** AC: chỉ gửi bữa tối ⇒ đổi quán tối, giữ quán trưa; gửi bữa với hai danh sách rỗng ⇒ xoá quán của bữa đó. */
+    @Test
+    void task081_tc03_oneMealOnly_othersKept_emptyListsClear() throws Exception {
+        WithChoices s = savedWithChoices();
+
+        String dinner = send(putActivities(s.tripId(), TOKEN_USER_A, choices(1, s.act(), meal("dinner", DINING_10, ""),
+                ""))).getContentAsString(StandardCharsets.UTF_8);
+        assertThat(JsonPath.<List<String>>read(dinner, "$.data.days[0].diningOptions[*].meal"))
+                .containsExactly("lunch", "dinner");
+        assertThat(JsonPath.<List<String>>read(dinner, "$.data.days[0].diningOptions[*].place.id"))
+                .containsExactly(P09_DINING, DINING_10);
+        assertThat(JsonPath.<List<Boolean>>read(dinner, "$.data.days[0].diningOptions[*].isUsedForCost"))
+                .containsExactly(true, true);
+
+        String cleared = send(putActivities(s.tripId(), TOKEN_USER_A, choices(2, s.act(), meal("dinner", "", ""),
+                ""))).getContentAsString(StandardCharsets.UTF_8);
+        assertThat(JsonPath.<List<String>>read(cleared, "$.data.days[0].diningOptions[*].place.id"))
+                .containsExactly(P09_DINING);
+        assertThat(JsonPath.<Object>read(cleared, "$.data.costEstimate.totalVnd"))
+                .isEqualTo(JsonPath.read(send(getItinerary(s.tripId(), TOKEN_USER_A))
+                        .getContentAsString(StandardCharsets.UTF_8), "$.data.costEstimate.totalVnd"));
+    }
+
+    /** TC-09, FR-T081-1: body còn {@code diningPlaceIds} hoặc một bữa gửi hai lần ⇒ 422 COMMON_VALIDATION_FAILED. */
+    @Test
+    void task081_tc09_diningPlaceIdsOrMealTwice_422_nothingSaved() throws Exception {
+        WithChoices s = savedWithChoices();
+        String legacy = "{\"version\":1,\"days\":[{\"date\":\"" + start() + "\",\"activities\":[" + s.act()
+                + "],\"diningPlaceIds\":[\"" + DINING_10 + "\"]},{\"date\":\"" + start().plusDays(1)
+                + "\",\"activities\":[]}]}";
+
+        MockHttpServletResponse bad = send(putActivities(s.tripId(), TOKEN_USER_A, legacy));
+        String body = bad.getContentAsString(StandardCharsets.UTF_8);
+        assertThat(bad.getStatus()).isEqualTo(422);
+        assertThat(JsonPath.<String>read(body, "$.error.code")).isEqualTo("COMMON_VALIDATION_FAILED");
+        assertThat(JsonPath.<List<String>>read(body, "$.error.details.fieldErrors[*].field"))
+                .containsExactly("days[0].diningPlaceIds");
+
+        MockHttpServletResponse twice = send(putActivities(s.tripId(), TOKEN_USER_A, choices(1, s.act(),
+                meal("dinner", DINING_10, "") + "," + meal("dinner", "", ""), "")));
+        assertThat(twice.getStatus()).isEqualTo(422);
+        assertThat(JsonPath.<List<String>>read(twice.getContentAsString(StandardCharsets.UTF_8),
+                "$.error.details.fieldErrors[*].field")).containsExactly("days[0].meals");
+        assertThat(send(putActivities(s.tripId(), TOKEN_USER_A, choices(1, s.act(), meal("breakfast", "", ""), "")))
+                .getStatus()).isEqualTo(422);
+
+        String now = send(getItinerary(s.tripId(), TOKEN_USER_A)).getContentAsString(StandardCharsets.UTF_8);
+        assertThat(JsonPath.<Integer>read(now, "$.data.version")).isEqualTo(1);
+        assertThat(JsonPath.<List<String>>read(now, "$.data.days[0].diningOptions[*].place.id"))
+                .containsExactly(P09_DINING);
+    }
+
+    /** {@code meals} rỗng ⇒ không gửi field; {@code lodging} rỗng ⇒ không gửi {@code lodgingOptions}. */
+    private static String choices(int version, String activity, String meals, String lodging) {
         return "{\"version\":" + version + ",\"days\":[{\"date\":\"" + start() + "\",\"activities\":[" + activity
-                + "],\"diningPlaceIds\":[" + dining + "]},{\"date\":\"" + start().plusDays(1)
-                + "\",\"activities\":[]}],\"lodgingOptions\":[{\"destinationId\":\"" + DA_NANG
-                + "\",\"placeIds\":[" + lodging + "]}]}";
+                + "]" + (meals.isEmpty() ? "" : ",\"meals\":[" + meals + "]") + "},{\"date\":\"" + start().plusDays(1)
+                + "\",\"activities\":[]}]" + (lodging.isEmpty() ? "" : ",\"lodgingOptions\":[{\"destinationId\":\""
+                + DA_NANG + "\",\"placeIds\":[" + lodging + "]}]") + "}";
     }
 }
