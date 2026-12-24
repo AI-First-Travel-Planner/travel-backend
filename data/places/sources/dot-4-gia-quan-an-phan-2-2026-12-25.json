@@ -1,0 +1,97 @@
+{
+  "ngay": "2026-12-25",
+  "nguon": "tra web từng quán (cẩm nang du lịch, trang review có ghi giá); toạ độ lấy từ node OSM cùng tên và địa chỉ trong _ghi-chu/osm-viet-nam-poi-bao-cao",
+  "cachLam": "giống dot-4-gia-quan-an-2026-12-25.json: giá 1 người, nguồn ghi khoảng thì lấy giữa khoảng; nhà hàng giá món chính, quán cà phê 1 đồ uống; không có nguồn thì không thêm quán",
+  "them": [
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-banh-xeo-ba-duong",
+      "type": "dining",
+      "name": "Bánh xèo Bà Dưỡng – K280/23 Hoàng Diệu",
+      "gia": 37500,
+      "giaUrl": "https://www.foody.vn/da-nang/banh-xeo-ba-duong",
+      "gioUrl": "https://www.foody.vn/da-nang/banh-xeo-ba-duong"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-mi-quang-ech-bep-trang",
+      "type": "dining",
+      "name": "Mì Quảng Ếch Bếp Trang – 441 Ông Ích Khiêm",
+      "gia": 45000,
+      "giaUrl": "https://vinwonders.com/vi/wonderpedia/news/top-14-quan-mi-quang-ech-da-nang/",
+      "gioUrl": "https://vinpearl.com/vi/10-dia-chi-thuong-thuc-mi-quang-ech-da-nang-khong-the-bo-qua"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-bun-mam-van",
+      "type": "dining",
+      "name": "Bún mắm Vân – K23/14 Trần Kế Xương",
+      "gia": 25000,
+      "giaUrl": "https://foody.vn/da-nang/bun-mam-van-tran-ke-xuong",
+      "gioUrl": "https://foody.vn/da-nang/bun-mam-van-tran-ke-xuong"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-danang-souvenirs-cafe",
+      "type": "dining",
+      "name": "Danang Souvenirs & Cafe – 34 Bạch Đằng",
+      "gia": 30000,
+      "giaUrl": "https://www.foody.vn/da-nang/danang-souvenirs-cafe",
+      "gioUrl": "https://www.airbnb.com/things-to-do/places/2210839"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "manual:da-lat-cafe-tung",
+      "type": "dining",
+      "name": "Cafe Tùng – 6 Khu Hòa Bình",
+      "gia": 35000,
+      "giaUrl": "https://vinwonders.com/vi/bai-viet-du-lich/cafe-da-lat/",
+      "gioUrl": "https://vinwonders.com/vi/bai-viet-du-lich/cafe-da-lat/"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "manual:da-lat-an-cafe",
+      "type": "dining",
+      "name": "An Cafe – 63Bis Ba Tháng Hai",
+      "gia": 52000,
+      "giaUrl": "https://mytour.vn/vi/blog/bai-viet/an-coffee-noi-thu-tha-trong-xanh-cho-nhung-tam-hon-nhay-cam.html",
+      "gioUrl": "https://mytour.vn/vi/blog/bai-viet/an-coffee-noi-thu-tha-trong-xanh-cho-nhung-tam-hon-nhay-cam.html"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "manual:tp-hcm-banh-xeo-46a",
+      "type": "dining",
+      "name": "Bánh Xèo 46A – 46A Đinh Công Tráng",
+      "gia": 37500,
+      "giaUrl": "https://www.foody.vn/ho-chi-minh/banh-xeo-46a-dinh-cong-trang",
+      "gioUrl": "https://www.foody.vn/ho-chi-minh/banh-xeo-46a-dinh-cong-trang"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "manual:tp-hcm-okkio-cafe",
+      "type": "dining",
+      "name": "OKKIO Cafe – 120 Lê Lợi",
+      "gia": 60000,
+      "giaUrl": "https://foody.vn/ho-chi-minh/okkio-caffe",
+      "gioUrl": "https://foody.vn/ho-chi-minh/okkio-caffe"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "manual:vung-tau-banh-khot-goc-vu-sua",
+      "type": "dining",
+      "name": "Bánh khọt Gốc Vú Sữa – 14 Nguyễn Trường Tộ",
+      "gia": 50000,
+      "giaUrl": "https://mia.vn/cam-nang-du-lich/banh-khot-goc-vu-sua-noi-tieng-xa-gan-va-dac-biet-la-khong-co-chi-nhanh-1171",
+      "gioUrl": "https://mia.vn/cam-nang-du-lich/banh-khot-goc-vu-sua-noi-tieng-xa-gan-va-dac-biet-la-khong-co-chi-nhanh-1171"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "manual:vung-tau-hai-san-lam-duong",
+      "type": "dining",
+      "name": "Hải sản Lâm Đường – 125B Trần Phú",
+      "gia": 200000,
+      "giaUrl": "https://mia.vn/cam-nang-du-lich/dung-bua-ben-goc-bien-mong-mo-tai-nha-hang-hai-san-lam-duong-1148",
+      "gioUrl": "https://mia.vn/cam-nang-du-lich/dung-bua-ben-goc-bien-mong-mo-tai-nha-hang-hai-san-lam-duong-1148"
+    }
+  ]
+}

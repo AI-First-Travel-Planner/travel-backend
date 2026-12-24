@@ -4668,6 +4668,208 @@
           "url": "https://lamdongtours.com/ve/"
         }
       }
+    },
+    {
+      "sourceRef": "manual:da-lat-cafe-tung",
+      "type": "dining",
+      "name": "Cafe Tùng – 6 Khu Hòa Bình",
+      "coordinates": {
+        "lat": 11.9442999,
+        "lng": 108.4358347
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vinwonders.com/vi/bai-viet-du-lich/cafe-da-lat/"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinwonders.com/vi/bai-viet-du-lich/cafe-da-lat/"
+        }
+      },
+      "price": {
+        "amountVnd": 35000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinwonders.com/vi/bai-viet-du-lich/cafe-da-lat/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:da-lat-an-cafe",
+      "type": "dining",
+      "name": "An Cafe – 63Bis Ba Tháng Hai",
+      "coordinates": {
+        "lat": 11.9418201,
+        "lng": 108.4338744
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://mytour.vn/vi/blog/bai-viet/an-coffee-noi-thu-tha-trong-xanh-cho-nhung-tam-hon-nhay-cam.html"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mytour.vn/vi/blog/bai-viet/an-coffee-noi-thu-tha-trong-xanh-cho-nhung-tam-hon-nhay-cam.html"
+        }
+      },
+      "price": {
+        "amountVnd": 52000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mytour.vn/vi/blog/bai-viet/an-coffee-noi-thu-tha-trong-xanh-cho-nhung-tam-hon-nhay-cam.html"
+        }
+      }
     }
   ]
 }

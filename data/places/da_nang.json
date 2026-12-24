@@ -4032,6 +4032,420 @@
           "url": "https://www.vietnamairlines.com/ca/vi/plan-book/travel/travel-guide/dia-diem-check-in-da-nang"
         }
       }
+    },
+    {
+      "sourceRef": "manual:da-nang-banh-xeo-ba-duong",
+      "type": "dining",
+      "name": "Bánh xèo Bà Dưỡng – K280/23 Hoàng Diệu",
+      "coordinates": {
+        "lat": 16.0588034,
+        "lng": 108.2160349
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.foody.vn/da-nang/banh-xeo-ba-duong"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.foody.vn/da-nang/banh-xeo-ba-duong"
+        }
+      },
+      "dishes": [
+        "Bánh xèo",
+        "Nem lụi"
+      ],
+      "price": {
+        "amountVnd": 37500,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.foody.vn/da-nang/banh-xeo-ba-duong"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:da-nang-mi-quang-ech-bep-trang",
+      "type": "dining",
+      "name": "Mì Quảng Ếch Bếp Trang – 441 Ông Ích Khiêm",
+      "coordinates": {
+        "lat": 16.0619829,
+        "lng": 108.2163479
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vinwonders.com/vi/wonderpedia/news/top-14-quan-mi-quang-ech-da-nang/"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinpearl.com/vi/10-dia-chi-thuong-thuc-mi-quang-ech-da-nang-khong-the-bo-qua"
+        }
+      },
+      "dishes": [
+        "Mì Quảng ếch"
+      ],
+      "price": {
+        "amountVnd": 45000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinwonders.com/vi/wonderpedia/news/top-14-quan-mi-quang-ech-da-nang/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:da-nang-bun-mam-van",
+      "type": "dining",
+      "name": "Bún mắm Vân – K23/14 Trần Kế Xương",
+      "coordinates": {
+        "lat": 16.0667015,
+        "lng": 108.2168708
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://foody.vn/da-nang/bun-mam-van-tran-ke-xuong"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://foody.vn/da-nang/bun-mam-van-tran-ke-xuong"
+        }
+      },
+      "dishes": [
+        "Bún mắm nêm"
+      ],
+      "price": {
+        "amountVnd": 25000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://foody.vn/da-nang/bun-mam-van-tran-ke-xuong"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:da-nang-danang-souvenirs-cafe",
+      "type": "dining",
+      "name": "Danang Souvenirs & Cafe – 34 Bạch Đằng",
+      "coordinates": {
+        "lat": 16.0779514,
+        "lng": 108.2237119
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.foody.vn/da-nang/danang-souvenirs-cafe"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.airbnb.com/things-to-do/places/2210839"
+        }
+      },
+      "price": {
+        "amountVnd": 30000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.foody.vn/da-nang/danang-souvenirs-cafe"
+        }
+      }
     }
   ]
 }
