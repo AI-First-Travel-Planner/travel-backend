@@ -44,7 +44,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 /**
- * TASK-043 §10 TC-10 → TC-12 — gợi ý ăn uống theo từng phương án, chi phí theo quán ăn đầu tiên. Chuyến 1 ngày Đà
+ * TASK-043 §10 TC-10 → TC-12, TASK-080 — quán trưa, tối, cà phê theo từng phương án, tiền ăn theo bữa. Chuyến 1 ngày Đà
  * Nẵng thứ Ba, 2 người. Khu tây: điểm tham quan …01, …04; khu bắc: …06, …02 (cách khoảng 11 km).
  */
 class PlanPipelineDiningTest {
@@ -120,7 +120,8 @@ class PlanPipelineDiningTest {
     }
 
     static List<String> dining(GeneratedOption o) {
-        return o.stayChoices().diningByDay().get(0).stream().map(Place::name).toList();
+        return o.stayChoices().diningByDay().get(0).stream()
+                .map(c -> c.meal().value().charAt(0) + ":" + c.place().name() + (c.selected() ? "*" : "")).toList();
     }
 
     static CostEstimate.CategoryCost diningCost(GeneratedOption o) {
@@ -150,12 +151,14 @@ class PlanPipelineDiningTest {
 
         GeneratedOption west = startingWith(r, "0201");
         GeneratedOption north = startingWith(r, "0206");
-        assertThat(dining(west)).startsWith("Quán Tây 1", "Quán Tây 2");
-        assertThat(dining(north)).startsWith("Quán Bắc 1", "Quán Bắc 2");
+        // TASK-080: trưa gần hoạt động trước và sau giờ trưa (…01, …04), tối gần hoạt động cuối ngày (…04).
+        assertThat(dining(west)).startsWith("l:Quán Tây 1*", "l:Quán Bắc 1", "d:Quán Tây 2*");
+        assertThat(dining(north)).startsWith("l:Quán Bắc 1*", "l:Quán Tây 2", "d:Quán Bắc 2*");
         assertThat(west.stayChoices().lodging()).isEqualTo(north.stayChoices().lodging());
-        // 50.000 × 2 người × 3 bữa; 100.000 × 2 × 3
-        assertThat(diningCost(west).amountVnd()).isEqualTo(300_000L);
-        assertThat(diningCost(north).amountVnd()).isEqualTo(600_000L);
+        // Tối thiếu giá: 2 người × (trưa 50.000 + sáng 50.000); 2 × (100.000 + 100.000) — partial.
+        assertThat(diningCost(west).amountVnd()).isEqualTo(200_000L);
+        assertThat(diningCost(north).amountVnd()).isEqualTo(400_000L);
+        assertThat(diningCost(west).status().value()).isEqualTo("partial");
     }
 
     @Test
@@ -166,14 +169,16 @@ class PlanPipelineDiningTest {
 
         GeneratedOption o = run(places, option(of("0201"), of("0204"), List.of())).options().get(0);
 
-        assertThat(dining(o)).containsExactly("Cà phê K1", "Quán A1", "Quán A2");
-        assertThat(diningCost(o).amountVnd()).isEqualTo(600_000L);
+        // TASK-080: quán đóng bữa vẫn được dùng khi không còn quán ăn khác; cà phê ở chỗ riêng.
+        assertThat(dining(o)).containsExactly("l:Quán A1*", "d:Quán A2*", "c:Cà phê K1*");
+        // 2 người × (trưa 100.000 + sáng 100.000), tối thiếu giá; không cộng cà phê.
+        assertThat(diningCost(o).amountVnd()).isEqualTo(400_000L);
         JsonNode snap = snapshotDining(o, places);
         assertThat(snap).hasSize(3);
-        assertThat(snap.get(0).path("isUsedForCost").asBoolean()).isFalse();
-        assertThat(snap.get(1).path("isUsedForCost").asBoolean()).isTrue();
-        assertThat(snap.get(2).path("isUsedForCost").asBoolean()).isFalse();
-        assertThat(snap.get(1).path("rank").asInt()).isEqualTo(2);
+        assertThat(snap).extracting(c -> c.path("meal").asText()).containsExactly("lunch", "dinner", "cafe");
+        assertThat(snap).extracting(c -> c.path("rank").asInt()).containsExactly(1, 1, 1);
+        assertThat(snap).extracting(c -> c.path("isSelected").asBoolean()).containsExactly(true, true, true);
+        assertThat(snap).extracting(c -> c.path("isUsedForCost").asBoolean()).containsExactly(true, true, false);
     }
 
     @Test
@@ -184,7 +189,7 @@ class PlanPipelineDiningTest {
 
         GeneratedOption o = run(places, option(of("0201"), of("0204"), List.of())).options().get(0);
 
-        assertThat(dining(o)).containsExactly("Cà phê K1", "Coffee K2", "Cafe K3");
+        assertThat(dining(o)).containsExactly("c:Cà phê K1*", "c:Coffee K2*", "c:Cafe K3");
         assertThat(diningCost(o).amountVnd()).isNull();
         assertThat(diningCost(o).status().value()).isEqualTo("unknown");
         assertThat(snapshotDining(o, places)).allSatisfy(c -> assertThat(c.path("isUsedForCost").asBoolean())
@@ -199,6 +204,7 @@ class PlanPipelineDiningTest {
         GeneratedOption o = run(places, option(of("0201"), of("0204"), of("0202"))).options().get(0);
 
         assertThat(o.plan().days().get(0).activities()).extracting(a -> a.place().id()).contains(place("0202"));
-        assertThat(dining(o)).containsExactly("Quán Bắc 2", "Quán Tây 1");
+        // …02 chèn lúc 09:00–10:00, ngay trước giờ trưa ⇒ quán trưa là Quán Bắc 2 (50 m).
+        assertThat(dining(o)).containsExactly("l:Quán Bắc 2*", "d:Quán Tây 1*");
     }
 }

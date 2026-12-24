@@ -211,6 +211,24 @@ class GapFillerTest {
                 .containsExactly("1 09:00-10:00", "3 10:15-12:15", "2 13:30-14:30");
     }
 
+    /** TASK-080 TC-07: chèn làm mất giờ ăn tối (60 phút trong 17:00–21:00) ⇒ không chèn, thử địa điểm kế tiếp. */
+    @Test
+    void task080_tc07_wouldTakeDinnerHour_skipped_nextInserted() {
+        GapFiller.Result r = fill(plan(at(1, "14:00", "15:00"), at(2, "19:30", "20:30")),
+                placeOpen(3, 240, t("08:00"), t("22:00"), EVERY_DAY), placeOpen(4, 60, t("08:00"), t("22:00"),
+                        EVERY_DAY));
+
+        assertThat(day(r)).containsExactly("1 14:00-15:00", "4 15:15-16:15", "2 19:30-20:30");
+    }
+
+    @Test
+    void task080_noDinnerHourBefore_ruleNotApplied() {
+        // 17:00–21:00 đã kín từ trước ⇒ vẫn lấp khoảng trống buổi sáng.
+        GapFiller.Result r = fill(plan(at(1, "08:00", "09:00"), at(2, "12:00", "21:00")), open(3, 60));
+
+        assertThat(r.inserted()).containsExactly(placeId(3));
+    }
+
     @Test
     void noLunchHourBefore_ruleNotApplied() {
         // 11:00–14:00 đã kín từ trước ⇒ vẫn lấp khoảng trống buổi chiều.

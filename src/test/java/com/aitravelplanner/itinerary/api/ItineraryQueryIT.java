@@ -126,11 +126,12 @@ class ItineraryQueryIT {
 
         assertThat((String) JsonPath.read(json, "$.data.lodgingOptions[0].choices[0].place.id")).isEqualTo(P07_LODGING);
         assertThat((String) JsonPath.read(json, "$.data.days[1].diningOptions[0].place.id")).isEqualTo(P09_DINING);
-        // 2 người = 1 phòng × 1 đêm × 600.000; ăn uống 80.000 × 2 người × 3 bữa × 2 ngày.
+        // 2 người = 1 phòng × 1 đêm × 600.000; TASK-080: một quán ⇒ trưa, chưa có quán tối:
+        // 2 ngày × 2 người × (trưa 80.000 + sáng 80.000), partial.
         assertThat(category(json, "lodging").get("amountVnd")).isEqualTo(600000);
         assertThat(category(json, "lodging").get("status")).isEqualTo("known");
-        assertThat(category(json, "dining").get("amountVnd")).isEqualTo(960000);
-        assertThat(category(json, "dining").get("status")).isEqualTo("known");
+        assertThat(category(json, "dining").get("amountVnd")).isEqualTo(640000);
+        assertThat(category(json, "dining").get("status")).isEqualTo("partial");
     }
 
     /**
@@ -152,9 +153,40 @@ class ItineraryQueryIT {
         String json = send(getItinerary(tripId, TOKEN_USER_A)).getContentAsString();
 
         assertThat((String) JsonPath.read(json, "$.data.days[0].diningOptions[1].place.id")).isEqualTo(P09_DINING);
-        // 80.000 × 2 người × 3 bữa × 2 ngày
-        assertThat(category(json, "dining").get("amountVnd")).isEqualTo(960000);
-        assertThat(category(json, "dining").get("status")).isEqualTo("known");
+        // TASK-080: dòng cũ ⇒ quán thứ nhất (không còn trong dữ liệu) là trưa, P09 là tối; isUsedForCost cũ bị bỏ qua.
+        // 2 ngày × 2 người × (tối 80.000 + sáng 80.000), trưa thiếu giá ⇒ partial.
+        assertThat(category(json, "dining").get("amountVnd")).isEqualTo(640000);
+        assertThat(category(json, "dining").get("status")).isEqualTo("partial");
+    }
+
+    /**
+     * TASK-080 TC-08: lịch lưu trước v0.13 có 2 quán ăn (80.000 và chưa có giá) và 1 cà phê ⇒ trưa, tối, cà phê, đúng
+     * {@code isSelected}; tiền ăn theo công thức mới. Dữ liệu mẫu không có quán 100.000/200.000 nên dùng quán có sẵn.
+     */
+    @Test
+    void task080_tc08_legacyRows_mealsDerived_costByNewFormula() throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        UUID job = insertJob(jdbc, tripId, "succeeded");
+        String dining = "{\"rank\":1,\"place\":{\"id\":\"" + P09_DINING + "\",\"name\":\"Quán ăn mẫu 02-09\","
+                + "\"type\":\"dining\"},\"isUsedForCost\":true},"
+                + "{\"rank\":2,\"place\":{\"id\":\"01900000-0000-7000-8000-0000000eff98\",\"name\":\"Cà phê mẫu\","
+                + "\"type\":\"dining\"},\"isUsedForCost\":false},"
+                + "{\"rank\":3,\"place\":{\"id\":\"01900000-0000-7000-8000-0000000e0210\",\"name\":\"Quán ăn mẫu 02-10\","
+                + "\"type\":\"dining\"},\"isUsedForCost\":false}";
+        UUID opt = insertOptionWithDining(jdbc, job, 1, "valid", List.of(Act.of(1, P01, "09:00", "10:00")), List.of(),
+                null, dining);
+        assertThat(send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), job, opt)).getStatus())
+                .isEqualTo(201);
+
+        String json = send(getItinerary(tripId, TOKEN_USER_A)).getContentAsString();
+
+        List<Map<String, Object>> day = JsonPath.read(json, "$.data.days[0].diningOptions");
+        assertThat(day).extracting(r -> r.get("meal")).containsExactly("lunch", "dinner", "cafe");
+        assertThat(day).extracting(r -> r.get("isSelected")).containsExactly(true, true, true);
+        assertThat(day).extracting(r -> r.get("isUsedForCost")).containsExactly(true, true, false);
+        // 2 ngày × 2 người × (trưa 80.000 + sáng 80.000); tối chưa có giá ⇒ partial; không cộng cà phê.
+        assertThat(category(json, "dining").get("amountVnd")).isEqualTo(640000);
+        assertThat(category(json, "dining").get("status")).isEqualTo("partial");
     }
 
     /** TASK-028 TC-11: địa điểm của lựa chọn không còn trong dữ liệu ⇒ vẫn 200, khoản đó không có giá. */

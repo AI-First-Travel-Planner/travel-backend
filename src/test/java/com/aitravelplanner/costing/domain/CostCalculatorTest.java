@@ -32,6 +32,11 @@ class CostCalculatorTest {
         return new Price(amount, PLACE_DATA);
     }
 
+    /** Mỗi ngày một quán cho cả trưa, tối, sáng (TASK-080: cùng kết quả như "giá × 3 bữa"). */
+    static List<CostCalculator.DayDining> same(Price... perDay) {
+        return java.util.Arrays.stream(perDay).map(CostCalculator.DayDining::same).toList();
+    }
+
     static Price missing() {
         return new Price(null, PLACE_DATA);
     }
@@ -44,7 +49,7 @@ class CostCalculatorTest {
     static CostInput contractExample() {
         return new CostInput(3, 3, 10_000_000L,
                 List.of(new LodgingStay(DA_NANG, 3, vnd(600_000))),
-                List.of(vnd(80_000), vnd(80_000), vnd(80_000)),
+                same(vnd(80_000), vnd(80_000), vnd(80_000)),
                 List.of(vnd(120_000), missing()),
                 List.of(leg(500_000), leg(250_000)),
                 TAXI);
@@ -106,7 +111,7 @@ class CostCalculatorTest {
     void travelerCountNull_assumesOnePerson() {
         CostInput in = new CostInput(2, null, 10_000_000L,
                 List.of(new LodgingStay(DA_NANG, 2, vnd(600_000))),
-                List.of(vnd(80_000), vnd(80_000)), List.of(vnd(100_000)), List.of(), TAXI);
+                same(vnd(80_000), vnd(80_000)), List.of(vnd(100_000)), List.of(), TAXI);
 
         CostEstimate e = CostCalculator.calculate(in, NOW);
 
@@ -147,7 +152,7 @@ class CostCalculatorTest {
     void categoryWithNothingKnown_amountNullStatusUnknown_neverZero() {
         CostInput in = new CostInput(2, 2, 10_000_000L,
                 List.of(new LodgingStay(DA_NANG, 2, missing())),
-                List.of(missing(), missing()), List.of(), List.of(new Price(null, ROUTES)), TAXI);
+                same(missing(), missing()), List.of(), List.of(new Price(null, ROUTES)), TAXI);
 
         CostEstimate e = CostCalculator.calculate(in, NOW);
 
@@ -167,7 +172,7 @@ class CostCalculatorTest {
         // 2 người ⇒ 1 phòng. Đà Nẵng 2 ngày ⇒ 2 đêm × 500.000; Hội An (cuối) 2 ngày ⇒ 1 đêm × 900.000.
         CostInput in = new CostInput(4, 2, 10_000_000L,
                 List.of(new LodgingStay(DA_NANG, 2, vnd(500_000)), new LodgingStay(HOI_AN, 2, vnd(900_000))),
-                List.of(vnd(50_000), vnd(50_000), vnd(60_000), vnd(60_000)), List.of(), List.of(), TAXI);
+                same(vnd(50_000), vnd(50_000), vnd(60_000), vnd(60_000)), List.of(), List.of(), TAXI);
 
         CostEstimate e = CostCalculator.calculate(in, NOW);
 
@@ -180,7 +185,7 @@ class CostCalculatorTest {
     void lodging_lastDestinationWithOneDay_hasNoNight_itsMissingPriceDoesNotCount() {
         CostInput in = new CostInput(3, 2, 10_000_000L,
                 List.of(new LodgingStay(DA_NANG, 2, vnd(500_000)), new LodgingStay(HOI_AN, 1, missing())),
-                List.of(vnd(50_000), vnd(50_000), vnd(50_000)), List.of(), List.of(), TAXI);
+                same(vnd(50_000), vnd(50_000), vnd(50_000)), List.of(), List.of(), TAXI);
 
         CostEstimate e = CostCalculator.calculate(in, NOW);
 
@@ -193,7 +198,7 @@ class CostCalculatorTest {
     void lodging_someDestinationMissingPrice_partial() {
         CostInput in = new CostInput(4, 3, 10_000_000L,
                 List.of(new LodgingStay(DA_NANG, 2, vnd(500_000)), new LodgingStay(HOI_AN, 2, missing())),
-                List.of(vnd(50_000), vnd(50_000), vnd(50_000), vnd(50_000)), List.of(), List.of(), TAXI);
+                same(vnd(50_000), vnd(50_000), vnd(50_000), vnd(50_000)), List.of(), List.of(), TAXI);
 
         CostEstimate e = CostCalculator.calculate(in, NOW);
 
@@ -206,7 +211,7 @@ class CostCalculatorTest {
     @Test
     void oneDayTrip_noLodging_notApplicable() {
         CostInput in = new CostInput(1, 2, 1_000_000L, List.of(new LodgingStay(DA_NANG, 1, missing())),
-                List.of(vnd(50_000)), List.of(), List.of(), TAXI);
+                same(vnd(50_000)), List.of(), List.of(), TAXI);
 
         CostEstimate e = CostCalculator.calculate(in, NOW);
 
@@ -219,7 +224,7 @@ class CostCalculatorTest {
     void personalVehicle_parkingUnknown_inNotIncluded() {
         CostInput base = contractExample();
         CostInput in = new CostInput(base.calendarDays(), base.travelerCount(), base.budgetVnd(), base.lodging(),
-                List.of(vnd(80_000), vnd(80_000), vnd(80_000)), List.of(vnd(120_000)), base.intracityLegs(),
+                same(vnd(80_000), vnd(80_000), vnd(80_000)), List.of(vnd(120_000)), base.intracityLegs(),
                 Set.of(TransportMode.MOTORBIKE));
 
         CostEstimate e = CostCalculator.calculate(in, NOW);
@@ -233,7 +238,7 @@ class CostCalculatorTest {
     @Test
     void noTicketsAndNoLegs_knownZero() {
         CostInput in = new CostInput(1, 1, 1_000_000L, List.of(new LodgingStay(DA_NANG, 1, missing())),
-                List.of(vnd(50_000)), List.of(), List.of(), TAXI);
+                same(vnd(50_000)), List.of(), List.of(), TAXI);
 
         CostEstimate e = CostCalculator.calculate(in, NOW);
 
@@ -251,10 +256,54 @@ class CostCalculatorTest {
     @Test
     void lodgingDaysMustSumToCalendarDays_andDiningOnePricePerDay() {
         assertThatThrownBy(() -> new CostInput(3, 2, 1L, List.of(new LodgingStay(DA_NANG, 2, vnd(1))),
-                List.of(vnd(1), vnd(1), vnd(1)), List.of(), List.of(), TAXI))
+                same(vnd(1), vnd(1), vnd(1)), List.of(), List.of(), TAXI))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new CostInput(3, 2, 1L, List.of(new LodgingStay(DA_NANG, 3, vnd(1))),
-                List.of(vnd(1)), List.of(), List.of(), TAXI))
+                same(vnd(1)), List.of(), List.of(), TAXI))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    // ---- TASK-080: tiền ăn theo từng bữa ----
+
+    static CostEstimate oneDay(int travelers, CostCalculator.DayDining day) {
+        return CostCalculator.calculate(new CostInput(1, travelers, 10_000_000L,
+                List.of(new LodgingStay(DA_NANG, 1, missing())), List.of(day), List.of(), List.of(), TAXI), NOW);
+    }
+
+    /** TASK-080 TC-05: 2 × (trưa 100.000 + tối 200.000 + sáng 100.000) = 800.000. */
+    @Test
+    void task080_tc05_lunchDinnerAndBreakfastAtLowerPrice() {
+        CostEstimate e = oneDay(2, new CostCalculator.DayDining(vnd(100_000), vnd(200_000), true));
+
+        assertThat(category(e, CostCategory.DINING)).isEqualTo(
+                new CategoryCost(CostCategory.DINING, 800_000L, CostStatus.KNOWN, true, List.of(PLACE_DATA)));
+    }
+
+    /** TASK-080 TC-06: tối thiếu giá ⇒ 2 × (100.000 + 100.000) = 400.000 {@code partial}; cả hai thiếu ⇒ {@code unknown}. */
+    @Test
+    void task080_tc06_missingMealPrice_partialOrUnknown() {
+        CategoryCost partial = category(oneDay(2, new CostCalculator.DayDining(vnd(100_000), missing(), true)),
+                CostCategory.DINING);
+        assertThat(partial.amountVnd()).isEqualTo(400_000L);
+        assertThat(partial.status()).isEqualTo(CostStatus.PARTIAL);
+
+        CategoryCost unknown = category(oneDay(2, new CostCalculator.DayDining(missing(), missing(), true)),
+                CostCategory.DINING);
+        assertThat(unknown.amountVnd()).isNull();
+        assertThat(unknown.status()).isEqualTo(CostStatus.UNKNOWN);
+    }
+
+    /** TASK-080 AC: ngày cuối về 15:00 ⇒ không tính bữa tối; không bữa sáng ⇒ chỉ trưa + tối. */
+    @Test
+    void task080_mealOutsideDay_notCounted_noBreakfastFlag() {
+        CategoryCost noDinner = category(oneDay(2, new CostCalculator.DayDining(vnd(100_000), null, true)),
+                CostCategory.DINING);
+        // 2 × (trưa 100.000 + sáng 100.000); không có bữa tối nên không phải partial.
+        assertThat(noDinner.amountVnd()).isEqualTo(400_000L);
+        assertThat(noDinner.status()).isEqualTo(CostStatus.KNOWN);
+
+        CategoryCost noBreakfast = category(oneDay(1, new CostCalculator.DayDining(vnd(100_000), vnd(200_000),
+                false)), CostCategory.DINING);
+        assertThat(noBreakfast.amountVnd()).isEqualTo(300_000L);
     }
 }

@@ -84,19 +84,36 @@ class StayChoicesEvalTest {
         return new Place.OpeningHours(Place.DataStatus.KNOWN, weekly, closed, "eval", Instant.EPOCH);
     }
 
+    static List<DiningChoices.Choice> of(List<DiningChoices.Choice> day, DiningChoices.Meal meal) {
+        return day.stream().filter(c -> c.meal() == meal).toList();
+    }
+
+    /** TASK-080 AC: đủ quán ⇒ trưa 2, tối 2, cà phê 3; đang chọn 1, 1, 2; quán ăn ngày 2 không lặp ngày 1. */
     @Test
-    void eval04_haNoiTwoDays_threeLodging_threeDiningPerDay_noRepeat() {
+    void eval04_haNoiTwoDays_threeLodging_lunchDinnerCafePerDay_noRepeat() {
         StayChoices.Result r = StayChoices.of(List.of(HA_NOI), List.of(HA_NOI, HA_NOI), places,
                 List.of(Interest.FOOD, Interest.CULTURE_HISTORY));
 
         assertThat(r.lodging()).hasSize(1);
         assertThat(r.lodging().get(0).choices()).hasSize(3)
                 .allSatisfy(p -> assertThat(p.type()).isEqualTo(PlaceType.LODGING));
-        assertThat(r.diningByDay()).hasSize(2).allSatisfy(day -> assertThat(day).hasSize(3)
-                .allSatisfy(p -> assertThat(p.type()).isEqualTo(PlaceType.DINING)));
+        assertThat(r.diningByDay()).hasSize(2);
+        for (List<DiningChoices.Choice> day : r.diningByDay()) {
+            assertThat(of(day, DiningChoices.Meal.LUNCH)).hasSize(2);
+            assertThat(of(day, DiningChoices.Meal.DINNER)).hasSize(2);
+            assertThat(of(day, DiningChoices.Meal.CAFE)).hasSize(3);
+            assertThat(day.stream().filter(DiningChoices.Choice::selected).map(DiningChoices.Choice::meal))
+                    .containsExactly(DiningChoices.Meal.LUNCH, DiningChoices.Meal.DINNER, DiningChoices.Meal.CAFE,
+                            DiningChoices.Meal.CAFE);
+            assertThat(day.stream().map(c -> c.place().id()).distinct().count()).isEqualTo(day.size());
+        }
         Set<UUID> known = new HashSet<>(places.stream().map(Place::id).toList());
-        assertThat(r.diningByDay().stream().flatMap(List::stream).map(Place::id)).allMatch(known::contains);
-        assertThat(r.diningByDay().get(1)).doesNotContainAnyElementsOf(r.diningByDay().get(0));
+        assertThat(r.diningByDay().stream().flatMap(List::stream).map(c -> c.place().id())).allMatch(known::contains);
+        assertThat(restaurants(r.diningByDay().get(1))).doesNotContainAnyElementsOf(restaurants(r.diningByDay().get(0)));
+    }
+
+    static List<UUID> restaurants(List<DiningChoices.Choice> day) {
+        return day.stream().filter(c -> c.meal() != DiningChoices.Meal.CAFE).map(c -> c.place().id()).toList();
     }
 
     static final LocalDate TUESDAY = LocalDate.of(2026, 12, 8);
@@ -114,52 +131,58 @@ class StayChoicesEvalTest {
         return p.interestTags().stream().distinct().filter(INTERESTS::contains).count();
     }
 
-    /** TASK-043 AC-T043-1, 2, 4, 5b, 6: mỗi điểm đến 3 ngày, mỗi ngày một điểm tham quan. */
+    static final int[] LUNCH = {11 * 60, 14 * 60};
+    static final int[] DINNER = {17 * 60, 21 * 60};
+
+    /**
+     * TASK-080 TC-09: mỗi điểm đến 3 ngày; không quán nào đóng cửa đúng bữa khi còn quán khác; quán ăn không nằm ở
+     * chỗ cà phê và ngược lại; một quán không lặp trong ngày; số dòng, số đang chọn đúng.
+     */
     @Test
-    void eval04_task043_sixDestinations_threeDays() {
+    void eval04_task080_sixDestinations_threeDays_noClosedMealWhenOthersOpen() {
         for (UUID destination : DESTINATIONS.values()) {
             List<Place> ps = all.get(destination);
             List<Place> sights = ps.stream().filter(p -> p.type() == PlaceType.ATTRACTION && p.coordinates() != null)
                     .sorted(Comparator.comparing(Place::id)).limit(3).toList();
             List<DiningChoices.Day> days = new ArrayList<>();
             for (int i = 0; i < 3; i++) {
-                days.add(new DiningChoices.Day(destination, TUESDAY.plusDays(i), List.of(sights.get(i).coordinates())));
+                days.add(DiningChoices.Day.of(destination, TUESDAY.plusDays(i), List.of(sights.get(i).coordinates())));
             }
-            List<Place> dining = ps.stream().filter(p -> p.type() == PlaceType.DINING).toList();
+            List<Place> restaurants = ps.stream().filter(p -> p.type() == PlaceType.DINING && !cafe(p)).toList();
 
-            List<List<Place>> r = DiningChoices.of(days, ps, INTERESTS);
+            List<List<DiningChoices.Choice>> r = DiningChoices.of(days, ps, INTERESTS);
 
-            Set<UUID> shown = new HashSet<>();
             for (int i = 0; i < 3; i++) {
                 LocalDate date = days.get(i).date();
-                List<Place> day = r.get(i);
+                List<DiningChoices.Choice> day = r.get(i);
                 String where = destination + " ngày " + (i + 1);
-                long openRestaurants = dining.stream().filter(p -> !cafe(p) && !closed(p, date)).count();
-                assertThat(day).as(where).hasSize(Math.min(3, dining.size()));
-                if (openRestaurants > 0) {
-                    assertThat(cafe(day.get(0))).as(where + ": hạng 1 là cà phê").isFalse();
-                }
-                if (openRestaurants >= 2) {
-                    assertThat(day.stream().filter(StayChoicesEvalTest::cafe).count()).as(where).isLessThanOrEqualTo(1);
-                }
-                for (int k = 1; k < day.size(); k++) {
-                    Place up = day.get(k - 1);
-                    Place down = day.get(k);
-                    assertThat(closed(up, date) && !closed(down, date)).as(where + ": quán đóng trên quán mở").isFalse();
-                    boolean sameGroup = cafe(up) == cafe(down) && closed(up, date) == closed(down, date)
-                            && shown.contains(up.id()) == shown.contains(down.id())
-                            && matches(up) == matches(down) && Objects.equals(up.rating(), down.rating());
-                    if (sameGroup) {
-                        assertThat(DiningChoices.isChain(up.name()) && !DiningChoices.isChain(down.name()))
-                                .as(where + ": quán chuỗi " + up.name() + " trên " + down.name()).isFalse();
-                    }
-                }
-                day.forEach(p -> shown.add(p.id()));
+                assertThat(day.stream().map(c -> c.place().id()).distinct().count()).as(where).isEqualTo(day.size());
+                assertThat(of(day, DiningChoices.Meal.LUNCH)).as(where).hasSizeBetween(1, 2)
+                        .allSatisfy(c -> assertThat(cafe(c.place())).isFalse());
+                assertThat(of(day, DiningChoices.Meal.DINNER)).as(where).hasSizeBetween(1, 2)
+                        .allSatisfy(c -> assertThat(cafe(c.place())).isFalse());
+                assertThat(of(day, DiningChoices.Meal.CAFE)).as(where).hasSizeBetween(1, 3)
+                        .allSatisfy(c -> assertThat(cafe(c.place())).isTrue());
+                checkMeal(day, DiningChoices.Meal.LUNCH, LUNCH, restaurants, date, where);
+                checkMeal(day, DiningChoices.Meal.DINNER, DINNER, restaurants, date, where);
             }
         }
     }
 
-    /** TASK-043 AC-T043-4: quán ăn gần điểm tham quan nhất đóng cửa giờ ăn hôm đó ⇒ không ở hạng 1. */
+    /** Quán đang chọn của bữa đóng đúng bữa ⇒ không còn quán ăn nào khác mở bữa đó mà chưa dùng trong ngày. */
+    private static void checkMeal(List<DiningChoices.Choice> day, DiningChoices.Meal meal, int[] window,
+                                  List<Place> restaurants, LocalDate date, String where) {
+        Place selected = DiningChoices.selected(day, meal);
+        if (selected == null || !DiningChoices.closedAt(selected, date, window)) {
+            return;
+        }
+        Set<UUID> used = new HashSet<>(day.stream().map(c -> c.place().id()).toList());
+        assertThat(restaurants.stream().filter(p -> !used.contains(p.id()))
+                .filter(p -> !DiningChoices.closedAt(p, date, window)).toList())
+                .as(where + ": " + meal + " " + selected.name() + " đóng đúng bữa khi còn quán khác").isEmpty();
+    }
+
+    /** TASK-043 AC-T043-4, TASK-080: quán ăn gần điểm tham quan nhất đóng giờ trưa hôm đó ⇒ không là quán trưa. */
     @Test
     void eval04_task043_nearestRestaurantClosed_notFirst() {
         int cases = 0;
@@ -172,17 +195,17 @@ class StayChoicesEvalTest {
                 Place nearest = candidates.stream().min(Comparator.comparingDouble(p -> meters(p, sight))).orElseThrow();
                 for (int dow = 0; dow < 7; dow++) {
                     LocalDate date = LocalDate.of(2026, 12, 7).plusDays(dow);
-                    if (!closed(nearest, date)) {
+                    if (!DiningChoices.closedAt(nearest, date, LUNCH)) {
                         continue;
                     }
-                    List<Place> ignoringHours = DiningChoices.of(List.of(new DiningChoices.Day(destination, null,
-                            List.of(sight.coordinates()))), ps, INTERESTS).get(0);
-                    List<Place> real = DiningChoices.of(List.of(new DiningChoices.Day(destination, date,
-                            List.of(sight.coordinates()))), ps, INTERESTS).get(0);
+                    Place ignoringHours = DiningChoices.selected(DiningChoices.of(List.of(DiningChoices.Day.of(
+                            destination, null, List.of(sight.coordinates()))), ps, INTERESTS).get(0),
+                            DiningChoices.Meal.LUNCH);
+                    Place real = DiningChoices.selected(DiningChoices.of(List.of(DiningChoices.Day.of(destination,
+                            date, List.of(sight.coordinates()))), ps, INTERESTS).get(0), DiningChoices.Meal.LUNCH);
                     String where = sight.name() + " " + date + " gần nhất " + nearest.name();
-                    assertThat(ignoringHours.get(0)).as(where).isEqualTo(nearest);
-                    assertThat(real.get(0)).as(where).isNotEqualTo(nearest);
-                    assertThat(real).as(where).isNotEqualTo(ignoringHours);
+                    assertThat(ignoringHours).as(where).isEqualTo(nearest);
+                    assertThat(real).as(where).isNotEqualTo(nearest);
                     cases++;
                 }
             }
