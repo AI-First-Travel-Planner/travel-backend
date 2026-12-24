@@ -19,7 +19,6 @@ import java.util.UUID;
  */
 public final class CostCalculator {
 
-    private static final int MEALS_PER_DAY = 3;
     private static final Set<TransportMode> PERSONAL_VEHICLES = Set.of(TransportMode.MOTORBIKE,
             TransportMode.PRIVATE_CAR);
 
@@ -33,6 +32,39 @@ public final class CostCalculator {
             if (amountVnd != null && amountVnd < 0) {
                 throw new IllegalArgumentException("amountVnd must be >= 0 or null");
             }
+        }
+    }
+
+    /**
+     * Ăn uống của một ngày lịch (§3.8 v0.13, TASK-080 §6): giá/người của quán trưa và quán tối đang chọn.
+     *
+     * @param lunch     {@code null} ⇒ ngày không có bữa trưa (ngoài giờ ngày đầu, ngày cuối); {@code Price(null)} ⇒
+     *                  có bữa nhưng thiếu giá
+     * @param dinner    như {@code lunch}
+     * @param breakfast có tính bữa sáng; bữa sáng = giá thấp hơn trong hai quán, chỉ biết một giá thì dùng giá đó
+     */
+    public record DayDining(Price lunch, Price dinner, boolean breakfast) {
+
+        /** Cùng một quán cho cả ba bữa. */
+        public static DayDining same(Price price) {
+            return new DayDining(price, price, true);
+        }
+
+        /** Các khoản/người của ngày: trưa, tối, sáng; không gồm cà phê. */
+        List<Price> meals() {
+            List<Price> out = new ArrayList<>();
+            if (lunch != null) {
+                out.add(lunch);
+            }
+            if (dinner != null) {
+                out.add(dinner);
+            }
+            if (breakfast && !out.isEmpty()) {
+                out.add(out.stream().filter(p -> p.amountVnd() != null)
+                        .min(java.util.Comparator.comparingLong(Price::amountVnd))
+                        .orElse(new Price(null, null)));
+            }
+            return out;
         }
     }
 
@@ -56,13 +88,13 @@ public final class CostCalculator {
     /**
      * @param travelerCount     {@code null} ⇒ tạm tính 1 người
      * @param lodging           theo thứ tự điểm đến; tổng {@code days} = số ngày lịch
-     * @param diningByDay       giá lựa chọn ăn uống tính tiền của từng ngày (một bữa/người; TASK-043 Q6)
+     * @param diningByDay       ăn uống của từng ngày lịch (TASK-080)
      * @param attractionTickets giá vé/người của từng hoạt động có vé
      * @param intracityLegs     chi phí từng chặng nội thành, tính theo xe cho cả nhóm
      * @param transportModes    phương tiện phương án dùng — quyết nhóm gửi xe
      */
     public record CostInput(int calendarDays, Integer travelerCount, long budgetVnd, List<LodgingStay> lodging,
-                            List<Price> diningByDay, List<Price> attractionTickets, List<Price> intracityLegs,
+                            List<DayDining> diningByDay, List<Price> attractionTickets, List<Price> intracityLegs,
                             Set<TransportMode> transportModes) {
 
         public CostInput {
@@ -84,7 +116,7 @@ public final class CostCalculator {
                 throw new IllegalArgumentException("lodging days must sum to calendarDays");
             }
             if (diningByDay.size() != calendarDays) {
-                throw new IllegalArgumentException("one dining price per calendar day");
+                throw new IllegalArgumentException("one dining entry per calendar day");
             }
         }
     }
@@ -98,7 +130,9 @@ public final class CostCalculator {
 
         List<CategoryCost> categories = new ArrayList<>();
         categories.add(lodging(in, rooms));
-        categories.add(sum(CostCategory.DINING, in.diningByDay(), (long) travelers * MEALS_PER_DAY, true));
+        List<Price> meals = in.diningByDay().stream().flatMap(d -> d.meals().stream()).toList();
+        categories.add(meals.isEmpty() ? new CategoryCost(CostCategory.DINING, null, CostStatus.NOT_APPLICABLE, true,
+                List.of()) : sum(CostCategory.DINING, meals, travelers, true));
         categories.add(sum(CostCategory.ATTRACTION_TICKETS, in.attractionTickets(), travelers, false));
         categories.add(sum(CostCategory.TRANSPORT, in.intracityLegs(), 1, false));
         categories.add(parking(in.transportModes()));

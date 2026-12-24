@@ -120,12 +120,30 @@ public class PlanOptionService {
         out.put("rank", e.getRank());
         out.put("kind", e.getKind());
         try {
-            out.putAll(withIntercityCostFlag(withoutLegPolylines(json.readValue(e.getSnapshot(), MAP))));
+            out.putAll(withIntercityCostFlag(withMealRows(withoutLegPolylines(json.readValue(e.getSnapshot(), MAP)))));
         } catch (JsonProcessingException ex) {
             throw new IllegalStateException("corrupt plan option snapshot " + e.getId(), ex);
         }
         out.put("createdAt", e.getCreatedAt());
         return out;
+    }
+
+    /**
+     * Bản chụp lưu trước v0.13: suy ra {@code meal}, {@code isSelected} cho {@code diningOptions} như lịch đã chọn
+     * (TASK-080 §6). {@code costEstimate} đã lưu giữ nguyên.
+     */
+    private Map<String, Object> withMealRows(Map<String, Object> snapshot) {
+        if (snapshot.get("days") instanceof List<?> days) {
+            for (Object day : days) {
+                if (day instanceof Map<?, ?> d && d.get("diningOptions") instanceof List<?> rows) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> m = (Map<String, Object>) d;
+                    m.put("diningOptions", json.convertValue(
+                            com.aitravelplanner.planner.domain.DiningRows.normalize(json.valueToTree(rows)), List.class));
+                }
+            }
+        }
+        return snapshot;
     }
 
     /**

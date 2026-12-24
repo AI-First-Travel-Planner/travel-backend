@@ -11,6 +11,7 @@ import com.aitravelplanner.costing.application.PlanCostInputs;
 import com.aitravelplanner.costing.domain.CostCalculator;
 import com.aitravelplanner.costing.domain.CostCalculator.Price;
 import com.aitravelplanner.costing.domain.CostEstimate;
+import com.aitravelplanner.costing.domain.MealSlots;
 import com.aitravelplanner.itinerary.domain.ActivityWarnings;
 import com.aitravelplanner.itinerary.persistence.ItineraryActivityEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryActivityRepository;
@@ -24,6 +25,7 @@ import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.application.PlanOptionService;
 import com.aitravelplanner.planner.domain.DiningChoices;
+import com.aitravelplanner.planner.domain.DiningRows;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -243,7 +245,7 @@ public class ItineraryService {
                                      Map<UUID, Place> placeById, TravelProfile profile) {
         List<ItineraryView.Day> outDays = new ArrayList<>();
         List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
-        List<Price> diningPrices = new ArrayList<>();
+        List<CostCalculator.DayDining> diningPrices = new ArrayList<>();
         for (ItineraryDayEntity d : dayRows) {
             List<ItineraryActivityEntity> acts = actsByDay.getOrDefault(d.getId(), List.of());
             List<ActivityWarnings.Slot> slots = new ArrayList<>();
@@ -267,10 +269,12 @@ public class ItineraryService {
                     .toList();
             List<ItineraryLegEntity.Values> dayLegs = new ArrayList<>(legsByDay.getOrDefault(d.getId(), List.of()));
             dayLegs.sort(legOrder(actById));
-            JsonNode dining = read(d.getDiningOptions());
+            JsonNode dining = DiningRows.normalize(read(d.getDiningOptions()));
             outDays.add(new ItineraryView.Day(d.getDayDate(), d.getDayIndex(), d.getDestinationId(),
                     d.isIntercityTravelDay(), outActs, List.copyOf(dayLegs), dining));
-            diningPrices.add(PlanCostInputs.diningPrice(costedChoice(dining, placeById, trip)));
+            diningPrices.add(PlanCostInputs.dining(mealSlots(trip, d.getDayIndex(), dayRows.size()),
+                    selectedPlace(dining, DiningChoices.Meal.LUNCH, placeById, trip),
+                    selectedPlace(dining, DiningChoices.Meal.DINNER, placeById, trip)));
             costDays.add(new PlanCostInputs.DayCost(d.getDestinationId(), acts.stream()
                     .map(a -> PlanCostInputs.ticketPrice(placeOfActivity.get(a.getId()))).toList()));
         }
@@ -291,7 +295,8 @@ public class ItineraryService {
     }
 
     private CostEstimate estimate(Trip trip, TravelProfile profile, List<PlanCostInputs.DayCost> days,
-                                  Map<UUID, Price> lodging, List<Price> dining, boolean unpricedIntercity) {
+                                  Map<UUID, Price> lodging, List<CostCalculator.DayDining> dining,
+                                  boolean unpricedIntercity) {
         TransportMode mode = trip.preferredTransport() != null ? trip.preferredTransport()
                 : profile == null ? null : profile.preferredTransport();
         CostEstimate cost = CostCalculator.calculate(PlanCostInputs.of(days, lodging, dining, trip.travelerCount(),
@@ -317,13 +322,23 @@ public class ItineraryService {
         trip.destinations().forEach(st -> destinationIds.add(st.destinationId()));
         Map<UUID, Place> placeById = places.placesById(destinationIds);
         List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
-        List<Price> dining = new ArrayList<>();
+        List<CostCalculator.DayDining> dining = new ArrayList<>();
         for (ItineraryView.Day d : view.days()) {
             costDays.add(new PlanCostInputs.DayCost(d.destinationId(), variant.activityPlaces().get(d.date()).stream()
                     .map(id -> PlanCostInputs.ticketPrice(placeById.get(id))).toList()));
             List<UUID> changed = variant.dining().get(d.date());
-            dining.add(PlanCostInputs.diningPrice(changed == null ? costedChoice(d.diningOptions(), placeById, trip)
-                    : DiningChoices.costChoice(changed.stream().map(placeById::get).filter(Objects::nonNull).toList())));
+            MealSlots slots = mealSlots(trip, d.dayIndex(), view.days().size());
+            if (changed == null) {
+                JsonNode rows = DiningRows.normalize(d.diningOptions());
+                dining.add(PlanCostInputs.dining(slots, selectedPlace(rows, DiningChoices.Meal.LUNCH, placeById, trip),
+                        selectedPlace(rows, DiningChoices.Meal.DINNER, placeById, trip)));
+            } else {
+                // Danh sách quán cũ (diningPlaceIds): quán ăn thứ nhất là trưa, thứ hai là tối, như dữ liệu cũ (§3.7).
+                List<Place> restaurants = changed.stream().map(placeById::get).filter(Objects::nonNull)
+                        .filter(p -> !DiningChoices.isCafe(p.name())).toList();
+                dining.add(PlanCostInputs.dining(slots, restaurants.isEmpty() ? null : restaurants.get(0),
+                        restaurants.size() < 2 ? null : restaurants.get(1)));
+            }
         }
         Map<UUID, Price> lodging = new HashMap<>();
         for (JsonNode o : view.lodgingOptions()) {
@@ -357,22 +372,21 @@ public class ItineraryService {
     }
 
     /**
-     * Địa điểm của lựa chọn ăn uống mang {@code isUsedForCost = true} đã lưu (TASK-043 Q6: quán ăn đầu tiên, có thể không
-     * ở hạng 1). Không có lựa chọn nào ⇒ {@code null} (giá thiếu); không còn trong dữ liệu ⇒ {@code null}, không ném lỗi.
+     * Quán đang chọn của bữa {@code meal} trong danh sách đã chuẩn hoá (TASK-080), tra theo dữ liệu hiện tại. Không có ⇒
+     * {@code null} (giá thiếu); không còn trong dữ liệu ⇒ {@code null}, không ném lỗi.
      */
-    private static Place costedChoice(JsonNode choices, Map<UUID, Place> placeById, Trip trip) {
-        for (JsonNode c : choices) {
-            if (!c.path("isUsedForCost").asBoolean(false)) {
-                continue;
-            }
-            String id = c.path("place").path("id").asText(null);
-            Place place = id == null ? null : placeById.get(UUID.fromString(id));
-            if (place == null) {
-                log.warn("itinerary choice place missing tripId={} placeId={}", trip.id(), id);
-            }
-            return place;
+    private static Place selectedPlace(JsonNode rows, DiningChoices.Meal meal, Map<UUID, Place> placeById, Trip trip) {
+        UUID id = DiningRows.selected(rows, meal);
+        Place place = id == null ? null : placeById.get(id);
+        if (id != null && place == null) {
+            log.warn("itinerary choice place missing tripId={} placeId={}", trip.id(), id);
         }
-        return null;
+        return place;
+    }
+
+    /** Bữa có trong ngày theo giờ đi, giờ về của chuyến (TASK-080 §6). */
+    private static MealSlots mealSlots(Trip trip, int dayIndex, int calendarDays) {
+        return MealSlots.of(dayIndex, calendarDays, trip.departureTime(), trip.returnTime());
     }
 
     /** Có chặng {@code intercity} chưa có tiền ⇒ tổng chưa gồm chi phí liên tỉnh (TASK-038 FR-T038-3). */
