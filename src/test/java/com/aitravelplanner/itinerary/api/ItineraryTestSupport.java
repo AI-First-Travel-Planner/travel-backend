@@ -21,30 +21,30 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Dựng chuyến đi, job {@code succeeded} và phương án chờ chọn cho IT của TASK-016. */
-final class ItineraryTestSupport {
+public final class ItineraryTestSupport {
 
-    static final String DA_NANG = "01900000-0000-7000-8000-000000000002";
+    public static final String DA_NANG = "01900000-0000-7000-8000-000000000002";
     /** Địa điểm mock Đà Nẵng (TASK-008 §5.3): 01 mở 08–17 giá 120.000; 02 giờ chưa biết giá 50.000; 04 thiếu giá. */
-    static final String P01 = "01900000-0000-7000-8000-0000000e0201";
-    static final String P02 = "01900000-0000-7000-8000-0000000e0202";
-    static final String P04 = "01900000-0000-7000-8000-0000000e0204";
-    static final String P07_LODGING = "01900000-0000-7000-8000-0000000e0207";
-    static final String P09_DINING = "01900000-0000-7000-8000-0000000e0209";
-    static final MediaType MERGE_PATCH = MediaType.parseMediaType("application/merge-patch+json");
+    public static final String P01 = "01900000-0000-7000-8000-0000000e0201";
+    public static final String P02 = "01900000-0000-7000-8000-0000000e0202";
+    public static final String P04 = "01900000-0000-7000-8000-0000000e0204";
+    public static final String P07_LODGING = "01900000-0000-7000-8000-0000000e0207";
+    public static final String P09_DINING = "01900000-0000-7000-8000-0000000e0209";
+    public static final MediaType MERGE_PATCH = MediaType.parseMediaType("application/merge-patch+json");
 
     private ItineraryTestSupport() {
     }
 
-    static MockHttpServletRequestBuilder authed(MockHttpServletRequestBuilder b, String token) {
+    public static MockHttpServletRequestBuilder authed(MockHttpServletRequestBuilder b, String token) {
         return b.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
     }
 
-    static LocalDate start() {
+    public static LocalDate start() {
         return LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(10);
     }
 
     /** Chuyến đi 2 ngày Đà Nẵng, 2 người, bắt đầu sau 10 ngày. */
-    static String createTrip(MockMvc mvc, String token) throws Exception {
+    public static String createTrip(MockMvc mvc, String token) throws Exception {
         String json = "{\"destinationIds\":[\"" + DA_NANG + "\"],\"startDate\":\"" + start() + "\",\"endDate\":\""
                 + start().plusDays(1) + "\",\"budgetVnd\":9000000,\"travelerCount\":2}";
         String response = mvc.perform(authed(post(ApiPaths.TRIP_TRIPS), token)
@@ -56,7 +56,7 @@ final class ItineraryTestSupport {
         return JsonPath.read(response, "$.data.id");
     }
 
-    static UUID insertJob(JdbcTemplate jdbc, String tripId, String status) {
+    public static UUID insertJob(JdbcTemplate jdbc, String tripId, String status) {
         UUID id = UUID.randomUUID();
         jdbc.update("INSERT INTO plan_job (id, trip_id, kind, status, created_at) VALUES (?, ?, 'initial', ?, now())",
                 id, UUID.fromString(tripId), status);
@@ -64,19 +64,19 @@ final class ItineraryTestSupport {
     }
 
     /** Một hoạt động của bản chụp: {@code day} 1 hoặc 2, giờ {@code HH:mm}. */
-    record Act(UUID id, int day, String placeId, String start, String end) {
-        static Act of(int day, String placeId, String start, String end) {
+    public record Act(UUID id, int day, String placeId, String start, String end) {
+        public static Act of(int day, String placeId, String start, String end) {
             return new Act(UUID.randomUUID(), day, placeId, start, end);
         }
     }
 
     /** Chèn phương án {@code rank} vào job; trả id phương án. Bản chụp đúng shape {@code PlanOptionSnapshotFactory}. */
-    static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts) {
+    public static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts) {
         return insertOption(jdbc, jobId, rank, kind, acts, List.of());
     }
 
     /** Như trên, kèm {@code unscheduledSuggestions} (mỗi phần tử là JSON từ {@link #suggestion}) — TASK-026. */
-    static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts,
+    public static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts,
                              List<String> suggestions) {
         return insertOption(jdbc, jobId, rank, kind, acts, suggestions, null, null);
     }
@@ -85,7 +85,7 @@ final class ItineraryTestSupport {
      * Như trên, kèm một lựa chọn lưu trú hạng 1 cho Đà Nẵng và một lựa chọn ăn uống hạng 1 cho mỗi ngày (TASK-028);
      * {@code null} ⇒ mảng rỗng.
      */
-    static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts,
+    public static UUID insertOption(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts,
                              List<String> suggestions, String lodgingPlaceId, String diningPlaceId) {
         String dining = diningPlaceId == null ? "" : "{\"rank\":1,\"place\":{\"id\":\"" + diningPlaceId
                 + "\",\"type\":\"dining\"},\"isUsedForCost\":true}";
@@ -93,7 +93,7 @@ final class ItineraryTestSupport {
     }
 
     /** Như trên, {@code diningJson} là các phần tử {@code DiningOption} (không có ngoặc mảng) cho mỗi ngày — TASK-043. */
-    static UUID insertOptionWithDining(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts,
+    public static UUID insertOptionWithDining(JdbcTemplate jdbc, UUID jobId, int rank, String kind, List<Act> acts,
                                        List<String> suggestions, String lodgingPlaceId, String dining) {
         String lodging = lodgingPlaceId == null ? "" : "{\"destinationId\":\"" + DA_NANG
                 + "\",\"choices\":[{\"rank\":1,\"place\":{\"id\":\"" + lodgingPlaceId
@@ -133,13 +133,13 @@ final class ItineraryTestSupport {
     }
 
     /** Một "gợi ý chưa xếp giờ" của bản chụp; {@code day} 1 hoặc 2 khi {@code no_time_slot}, {@code 0} ⇒ {@code date = null}. */
-    static String suggestion(String placeId, String reason, int day) {
+    public static String suggestion(String placeId, String reason, int day) {
         String date = day == 0 ? "null" : "\"" + start().plusDays(day - 1L) + "\"";
         return "{\"place\":{\"id\":\"" + placeId + "\",\"type\":\"attraction\"},\"reason\":\"" + reason
                 + "\",\"date\":" + date + "}";
     }
 
-    static MockHttpServletRequestBuilder select(String tripId, String token, String key, Object jobId,
+    public static MockHttpServletRequestBuilder select(String tripId, String token, String key, Object jobId,
                                                 Object optionId) {
         String body = "{" + (jobId == null ? "" : "\"jobId\":\"" + jobId + "\"")
                 + (jobId != null && optionId != null ? "," : "")
@@ -151,52 +151,52 @@ final class ItineraryTestSupport {
     }
 
     /** {@code PUT …/itinerary/activities} (TASK-025) với body JSON nguyên văn. */
-    static MockHttpServletRequestBuilder putActivities(String tripId, String token, String json) {
+    public static MockHttpServletRequestBuilder putActivities(String tripId, String token, String json) {
         return authed(put(ApiPaths.ITINERARY_TRIP_ACTIVITIES, tripId), token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json);
     }
 
     /** Một hoạt động của body {@code PUT …/activities}; {@code id = null} ⇒ hoạt động mới. */
-    static String activity(Object id, String placeId, String start, String end) {
+    public static String activity(Object id, String placeId, String start, String end) {
         return "{\"id\":" + (id == null ? "null" : "\"" + id + "\"") + ",\"placeId\":\"" + placeId
                 + "\",\"startTime\":\"" + start + "\",\"endTime\":\"" + end + "\"}";
     }
 
     /** Như {@link #activity(Object, String, String, String)}, kèm {@code isPinned}. */
-    static String activity(Object id, String placeId, String start, String end, boolean pinned) {
+    public static String activity(Object id, String placeId, String start, String end, boolean pinned) {
         String json = activity(id, placeId, start, end);
         return json.substring(0, json.length() - 1) + ",\"isPinned\":" + pinned + "}";
     }
 
     /** Như {@link #activity(Object, String, String, String)}, kèm {@code isManuallyEdited} nguyên văn JSON. */
-    static String activityEdited(Object id, String placeId, String start, String end, String manuallyEdited) {
+    public static String activityEdited(Object id, String placeId, String start, String end, String manuallyEdited) {
         String json = activity(id, placeId, start, end);
         return json.substring(0, json.length() - 1) + ",\"isManuallyEdited\":" + manuallyEdited + "}";
     }
 
     /** Body {@code PUT …/activities} cho chuyến đi 2 ngày: mỗi tham số là danh sách hoạt động JSON của một ngày. */
-    static String activitiesBody(int version, List<String> day1, List<String> day2) {
+    public static String activitiesBody(int version, List<String> day1, List<String> day2) {
         return "{\"version\":" + version + ",\"days\":["
                 + "{\"date\":\"" + start() + "\",\"activities\":[" + String.join(",", day1) + "]},"
                 + "{\"date\":\"" + start().plusDays(1) + "\",\"activities\":[" + String.join(",", day2) + "]}]}";
     }
 
-    static MockHttpServletRequestBuilder getItinerary(String tripId, String token) {
+    public static MockHttpServletRequestBuilder getItinerary(String tripId, String token) {
         return authed(get(ApiPaths.ITINERARY_TRIP_ITINERARY, tripId), token);
     }
 
-    static MockHttpServletRequestBuilder getTrip(String tripId, String token) {
+    public static MockHttpServletRequestBuilder getTrip(String tripId, String token) {
         return authed(get(ApiPaths.TRIP_TRIP_BY_ID, tripId), token);
     }
 
-    static MockHttpServletRequestBuilder patchTrip(String tripId, String token, String json) {
+    public static MockHttpServletRequestBuilder patchTrip(String tripId, String token, String json) {
         return authed(patch(ApiPaths.TRIP_TRIP_BY_ID, tripId), token)
                 .contentType(MERGE_PATCH)
                 .content(json);
     }
 
-    static int count(JdbcTemplate jdbc, String sql, Object... args) {
+    public static int count(JdbcTemplate jdbc, String sql, Object... args) {
         Integer n = jdbc.queryForObject(sql, Integer.class, args);
         return n == null ? 0 : n;
     }

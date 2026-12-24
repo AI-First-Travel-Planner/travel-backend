@@ -205,6 +205,9 @@ public enum ErrorCode {
     ITINERARY_VERSION_CONFLICT(HttpStatus.CONFLICT,
             "Lịch trình vừa được sửa ở thiết bị khác. Vui lòng tải lại.",
             "The itinerary was changed on another device. Please reload."),
+    ITINERARY_PROPOSAL_EXPIRED(HttpStatus.CONFLICT,
+            "Đề xuất này đã quá giờ. Bạn nhờ La Cà lại nhé.",
+            "This suggestion has expired. Please ask again."),
     ITINERARY_VALIDATION_FAILED(HttpStatus.UNPROCESSABLE_ENTITY,
             "Chỉnh sửa chưa hợp lệ.",
             "Invalid itinerary changes."),
@@ -364,7 +367,20 @@ public enum ErrorCode {
             "This photo can't be used here."),
     MEDIA_REJECTED(HttpStatus.UNPROCESSABLE_ENTITY,
             "Ảnh này không phù hợp quy tắc cộng đồng.",
-            "This photo doesn't meet our community guidelines.");
+            "This photo doesn't meet our community guidelines."),
+    // --- assistant-api.md v0.1 §4 (TASK-073) ---
+    ASSISTANT_CONVERSATION_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Cuộc trò chuyện này không còn.",
+            "This conversation is no longer available."),
+    ASSISTANT_MESSAGE_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy tin nhắn này.",
+            "Message not found."),
+    ASSISTANT_REPLY_PENDING(HttpStatus.CONFLICT,
+            "La Cà đang trả lời câu trước. Bạn đợi một chút nhé.",
+            "A reply is still in progress."),
+    ASSISTANT_QUOTA_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS,
+            "Hết lượt hôm nay. Ngày mai bạn hỏi tiếp nhé.",
+            "You've used all of today's questions.");
 
     private final HttpStatus status;
     private final String messageVi;

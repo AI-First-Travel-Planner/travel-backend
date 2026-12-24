@@ -18,13 +18,14 @@
 <tr><td>Nội dung cộng đồng</td><td>username, giới thiệu, chuyến đã chia sẻ, bình luận, lượt thích, đánh giá, địa điểm đã lưu, người theo dõi, danh sách chặn, báo cáo</td><td>Vận hành tính năng cộng đồng</td></tr>
 <tr><td>Ảnh bạn tải lên</td><td>ảnh đại diện, ảnh trong bài chia sẻ</td><td>Hiển thị trong hồ sơ và bài chia sẻ</td></tr>
 <tr><td>Thiết bị nhận thông báo</td><td>mã thiết bị nhận thông báo đẩy</td><td>Gửi thông báo khi lịch trình xong, có người theo dõi, thích, bình luận</td></tr>
+<tr><td>Trò chuyện với Trợ lý La Cà</td><td>câu bạn gõ, câu trả lời, số lượt hỏi mỗi ngày</td><td>Trả lời câu hỏi, đề xuất sửa lịch trình. Chỉ giữ tạm trong phiên: tự xoá sau khoảng 2 giờ bạn không nhắn thêm, hoặc khi bạn xoá chuyến đi, tài khoản. Số lượt hỏi giữ 7 ngày</td></tr>
 <tr><td>Dữ liệu kỹ thuật</td><td>mã định danh yêu cầu, thời điểm truy cập</td><td>Bảo mật, xử lý lỗi</td></tr>
 </tbody></table>
 <p>Chúng tôi <strong>không</strong> thu thập vị trí GPS của thiết bị, danh bạ hay thông tin thanh toán. Thông tin vị trí (GPS) gắn trong ảnh bạn tải lên được xoá trước khi lưu ảnh.</p>
 <h2>2. Bên nhận dữ liệu</h2>
 <table><thead><tr><th>Bên</th><th>Nhận gì</th><th>Để làm gì</th></tr></thead><tbody>
 <tr><td>Google Firebase Authentication</td><td>email, số điện thoại, mật khẩu (Firebase tự băm)</td><td>Đăng nhập, gửi thư xác minh, đặt lại mật khẩu</td></tr>
-<tr><td>Google Gemini (AI)</td><td><strong>chỉ thông tin chuyến đi</strong> cần cho lập lịch: điểm đến, ngày, ngân sách, số người, sở thích, danh sách địa điểm. Không gửi email, tên hay số điện thoại</td><td>Sinh phương án lịch trình</td></tr>
+<tr><td>Google Gemini (AI)</td><td><strong>chỉ thông tin chuyến đi</strong> cần cho lập lịch: điểm đến, ngày, ngân sách, số người, sở thích, danh sách địa điểm. Không gửi email, tên hay số điện thoại. Khi bạn hỏi Trợ lý La Cà: câu bạn gõ, tối đa 6 tin nhắn gần nhất của cuộc trò chuyện, ngày đi, ngày về và lịch của những ngày bạn nhắc tới trong chuyến đang mở (cả chuyến khi bạn nói rõ), quán và chỗ ở đang chọn, danh sách địa điểm. Email và số điện thoại trong câu được che trước khi gửi; tên người, địa chỉ hay thông tin riêng khác bạn gõ thì vẫn được gửi, bạn không nên gõ vào câu hỏi. Google không dùng nội dung này để cải thiện sản phẩm, nhưng giữ câu bạn gõ, dữ liệu gửi kèm và câu trả lời tới 55 ngày để phát hiện lạm dụng</td><td>Sinh phương án lịch trình, trả lời câu hỏi và đề xuất sửa lịch trình</td></tr>
 <tr><td>Vietmap</td><td>toạ độ các địa điểm trong lịch trình</td><td>Tính tuyến đường và thời gian di chuyển</td></tr>
 <tr><td>Cloudinary</td><td>ảnh bạn tải lên (thông tin vị trí trong ảnh được xoá khi nhận, trước khi lưu)</td><td>Lưu trữ và hiển thị ảnh</td></tr>
 <tr><td>Firebase Cloud Messaging (Google)</td><td>mã thiết bị và nội dung thông báo</td><td>Gửi thông báo đẩy</td></tr>

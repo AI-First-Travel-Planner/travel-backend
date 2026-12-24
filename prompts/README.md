@@ -8,6 +8,7 @@ Prompt gửi nhà cung cấp AI (rule 07, FR-AI-04). Thư mục này là nguồn
 
 | Prompt | Dùng ở | Đầu ra |
 |---|---|---|
+| `assistant.v1.md` | `integrations/ai/GeminiAssistantModel` (TASK-073) | `AssistantModel.Reply` (TASK-073 §5) |
 | `plan-options.v9.md` | `integrations/ai/GeminiPlannerModel` (từ BUG-009) | `PlannerResponse` (TASK-011 §5.2, thêm `extra` ở TASK-042 §5) |
 | `plan-options.v8.md` | không dùng từ BUG-009; v9 = v8 + quy tắc 17 đòi đúng 3 địa điểm dự phòng mỗi ngày (v8 "tối đa 3", AI chỉ trả 0–1) | như trên |
 | `plan-options.v7.md` | không dùng từ TASK-042; v8 = v7 + quy tắc 17 (địa điểm dự phòng `extra` của mỗi ngày) | như trên |

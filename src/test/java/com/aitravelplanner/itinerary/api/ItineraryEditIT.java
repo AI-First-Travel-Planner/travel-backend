@@ -13,6 +13,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -22,6 +23,10 @@ import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOK
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P01;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P02;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P04;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P07_LODGING;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P09_DINING;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.DA_NANG;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.start;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.activitiesBody;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.activity;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.createTrip;
@@ -292,5 +297,57 @@ class ItineraryEditIT {
         assertThat(noVersion.getStatus()).isEqualTo(422);
         assertThat((String) JsonPath.read(noVersion.getContentAsString(), "$.error.code"))
                 .isEqualTo("COMMON_VALIDATION_FAILED");
+    }
+
+    static final String LODGING_8 = "01900000-0000-7000-8000-0000000e0208";
+    static final String DINING_10 = "01900000-0000-7000-8000-0000000e0210";
+    static final String DINING_HOI_AN = "01900000-0000-7000-8000-0000000e0309";
+
+    /** TASK-078: đổi quán và nơi ở trong cùng lần lưu; không gửi thì giữ; nơi sai ⇒ không lưu gì. */
+    @Test
+    void task078_choices_savedKeptAndRejected() throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        UUID job = insertJob(jdbc, tripId, "succeeded");
+        Act a = Act.of(1, P01, "09:00", "10:00");
+        UUID opt = insertOption(jdbc, job, 1, "valid", List.of(a), List.of(), LODGING_8, P09_DINING);
+        send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), job, opt));
+        String act = activity(a.id(), P01, "09:00", "10:00");
+
+        String ok = send(putActivities(tripId, TOKEN_USER_A, choices(1, act, "\"" + DINING_10 + "\",\"" + P09_DINING
+                + "\"", "\"" + P07_LODGING + "\""))).getContentAsString(StandardCharsets.UTF_8);
+        assertThat(JsonPath.<Integer>read(ok, "$.data.version")).isEqualTo(2);
+        assertThat(JsonPath.<List<String>>read(ok, "$.data.days[0].diningOptions[*].place.id"))
+                .containsExactly(DINING_10, P09_DINING);
+        assertThat(JsonPath.<List<Integer>>read(ok, "$.data.days[0].diningOptions[*].rank")).containsExactly(1, 2);
+        assertThat(JsonPath.<List<String>>read(ok, "$.data.days[1].diningOptions[*].place.id"))
+                .containsExactly(P09_DINING);
+        assertThat(JsonPath.<List<String>>read(ok, "$.data.lodgingOptions[0].choices[*].place.id"))
+                .containsExactly(P07_LODGING);
+        assertThat(JsonPath.<Boolean>read(ok, "$.data.lodgingOptions[0].choices[0].isUsedForCost")).isTrue();
+
+        for (String dining : List.of("\"" + P01 + "\"", "\"" + DINING_HOI_AN + "\"",
+                "\"" + DINING_10 + "\",\"" + DINING_10 + "\"")) {
+            MockHttpServletResponse bad = send(putActivities(tripId, TOKEN_USER_A,
+                    choices(2, act, dining, "\"" + LODGING_8 + "\"")));
+            assertThat(bad.getStatus()).isEqualTo(422);
+            assertThat(JsonPath.<List<String>>read(bad.getContentAsString(StandardCharsets.UTF_8),
+                    "$.error.details.fieldErrors[*].code")).containsExactly("ITINERARY_PLACE_NOT_ALLOWED");
+        }
+        assertThat(send(putActivities(tripId, TOKEN_USER_A, choices(2, act, "", "\"" + P09_DINING + "\"")))
+                .getStatus()).isEqualTo(422);
+
+        String kept = send(putActivities(tripId, TOKEN_USER_A, activitiesBody(2, List.of(act), List.of())))
+                .getContentAsString(StandardCharsets.UTF_8);
+        assertThat(JsonPath.<List<String>>read(kept, "$.data.days[0].diningOptions[*].place.id"))
+                .containsExactly(DINING_10, P09_DINING);
+        assertThat(JsonPath.<List<String>>read(kept, "$.data.lodgingOptions[0].choices[*].place.id"))
+                .containsExactly(P07_LODGING);
+    }
+
+    private static String choices(int version, String activity, String dining, String lodging) {
+        return "{\"version\":" + version + ",\"days\":[{\"date\":\"" + start() + "\",\"activities\":[" + activity
+                + "],\"diningPlaceIds\":[" + dining + "]},{\"date\":\"" + start().plusDays(1)
+                + "\",\"activities\":[]}],\"lodgingOptions\":[{\"destinationId\":\"" + DA_NANG
+                + "\",\"placeIds\":[" + lodging + "]}]}";
     }
 }

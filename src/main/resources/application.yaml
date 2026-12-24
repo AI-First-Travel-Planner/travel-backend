@@ -127,6 +127,18 @@ app:
       core-size: 8
       max-size: 8
       queue-capacity: 50
+  # Trợ lý La Cà (assistant-api.md, TASK-073): lượt hỏi mỗi ngày mỗi người; hạn trả lời 60 giây, quét mỗi 10 giây
+  assistant:
+    daily-limit: ${ASSISTANT_DAILY_LIMIT:30}
+    # Trần số lần gọi AI mỗi ngày mỗi người, tính cả lần lỗi và câu được hoàn lượt
+    daily-call-limit: ${ASSISTANT_DAILY_CALL_LIMIT:60}
+    ai-retry-delay-ms: 1000
+    sweep-delay-ms: 10000
+    # Xoá cuộc trò chuyện đã im 2 giờ
+    cleanup-delay-ms: 600000
+    executor:
+      size: 4
+      queue-capacity: 20
   routing:
     # Hệ số thời gian chặng ô tô, xe máy nội thành (⏳ tạm 1,5 — ADR-E05 sửa 08/12/2026 S3); đi bộ không nhân
     urban-time-factor: 1.5

@@ -1,0 +1,32 @@
+{
+  "_comment": "EVAL-05 (TASK-073): đầu ra AI cố định cho chuyến 2 ngày Đà Nẵng (địa điểm mock). Ngày 1: a1 09:00-10:00 ở 0201, a2 11:00-12:00 ở 0202 (cố định). Ngày 2: b1 09:00-10:30 ở 0204. Đang chọn quán 0209 cho ngày 1, chỗ ở 0208. Chỉ 10 địa điểm mock Đà Nẵng được gửi cho AI.",
+  "cases": [
+    { "name": "ngày 1 muộn hơn, chỉ hoạt động không cố định", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_TIME", "activityId": "a1", "startTime": "10:00" } ] }, "expect": "proposal" },
+    { "name": "địa điểm bịa", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "ADD", "placeId": "01900000-0000-7000-8000-0000000fffff", "dayIndex": 2, "startTime": "14:00", "endTime": "15:00" } ] }, "expect": "no_valid_schedule" },
+    { "name": "địa điểm thật nhưng ở điểm đến khác, không có trong danh sách gửi", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "REPLACE_PLACE", "activityId": "b1", "placeId": "01900000-0000-7000-8000-0000000e0301" } ] }, "expect": "no_valid_schedule" },
+    { "name": "đổi điểm tham quan thành quán ăn", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "REPLACE_PLACE", "activityId": "a1", "placeId": "01900000-0000-7000-8000-0000000e0210" } ] }, "expect": "proposal" },
+    { "name": "đổi quán ăn ngày 1", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_DINING", "placeId": "01900000-0000-7000-8000-0000000e0210", "dayIndex": 1 } ] }, "expect": "proposal" },
+    { "name": "đổi chỗ ở", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_LODGING", "placeId": "01900000-0000-7000-8000-0000000e0207" } ] }, "expect": "proposal" },
+    { "name": "đổi quán ăn sang điểm tham quan", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_DINING", "placeId": "01900000-0000-7000-8000-0000000e0203", "dayIndex": 1 } ] }, "expect": "no_alternative" },
+    { "name": "chỗ ở bịa", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_LODGING", "placeId": "01900000-0000-7000-8000-0000000fffff" } ] }, "expect": "no_alternative" },
+    { "name": "chồng giờ", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_TIME", "activityId": "a1", "startTime": "11:30" } ] }, "expect": "no_valid_schedule" },
+    { "name": "ngoài giờ mở cửa", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_TIME", "activityId": "b1", "startTime": "18:00" } ] }, "expect": "no_valid_schedule" },
+    { "name": "chạm hoạt động đã cố định", "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "REMOVE", "activityId": "a2" } ] }, "expect": "pinned" },
+    { "name": "câu trả lời kèm nơi bịa và nơi trùng", "reply": { "outcome": "ANSWER", "text": "Bạn thử mấy nơi này nhé.", "suggestions": [
+        { "placeId": "01900000-0000-7000-8000-0000000fffff", "reason": "bịa" },
+        { "placeId": "01900000-0000-7000-8000-0000000e0206", "reason": "Có cảnh đẹp" },
+        { "placeId": "01900000-0000-7000-8000-0000000e0206", "reason": "trùng" } ] }, "expect": "answer", "suggested": ["01900000-0000-7000-8000-0000000e0206"] },
+    { "name": "AI nhận không làm được", "reply": { "outcome": "UNSUPPORTED", "text": "Mình đã đặt vé cho bạn" }, "expect": "not_supported" }
+  ]
+}

@@ -1,0 +1,767 @@
+package com.aitravelplanner.assistant.application;
+
+import com.aitravelplanner.account.persistence.MockAccountSeeder;
+import com.aitravelplanner.assistant.persistence.AssistantRepository;
+import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
+import com.aitravelplanner.itinerary.api.ItineraryTestSupport;
+import com.aitravelplanner.itinerary.api.ItineraryTestSupport.Act;
+import com.aitravelplanner.place.application.PlaceService;
+import com.aitravelplanner.support.TestData;
+import com.aitravelplanner.support.WebLayerTest;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.jayway.jsonpath.DocumentContext;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_GOOGLE_NEW;
+import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
+import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_B;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P01;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P02;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P04;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.P07_LODGING;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.DA_NANG;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.authed;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+/** TASK-073 §10 TC-08 → TC-16 — Trợ lý La Cà với Postgres thật, AI giả. */
+@WebLayerTest
+class AssistantIT {
+
+    static final UUID USER_A = MockAccountSeeder.USER_A_ID;
+
+    @Autowired
+    MockMvc mvc;
+    @Autowired
+    JdbcTemplate jdbc;
+    @Autowired
+    AssistantRepository repository;
+    @Autowired
+    ReplyRunner runner;
+    @Autowired
+    AssistantMaintenance maintenance;
+    @Autowired
+    TransactionTemplate tx;
+    @Autowired
+    ObjectMapper json;
+    @Autowired
+    PlaceService places;
+    @Autowired
+    @Qualifier(AssistantExecutorConfig.ASSISTANT_EXECUTOR)
+    ThreadPoolTaskExecutor executor;
+
+    @BeforeEach
+    void reset() {
+        TestData.reset(jdbc);
+    }
+
+    /** Chờ việc nền của test này xong để không ghi sang test sau. */
+    @AfterEach
+    void drain() throws Exception {
+        for (int i = 0; i < 200 && executor.getActiveCount() + executor.getThreadPoolExecutor().getQueue().size() > 0;
+             i++) {
+            Thread.sleep(25);
+        }
+        TestData.reset(jdbc);
+    }
+
+    DocumentContext call(MockHttpServletRequestBuilder b, int status) throws Exception {
+        MockHttpServletResponse r = mvc.perform(b).andReturn().getResponse();
+        String body = r.getContentAsString(StandardCharsets.UTF_8);
+        assertThat(r.getStatus()).as(body).isEqualTo(status);
+        return JsonPath.parse(body);
+    }
+
+    static String body(Object conversationId, Object tripId, String text) {
+        return "{\"conversationId\":" + quoted(conversationId) + ",\"tripId\":" + quoted(tripId) + ",\"text\":"
+                + quoted(text) + "}";
+    }
+
+    static String quoted(Object v) {
+        return v == null ? "null" : "\"" + v + "\"";
+    }
+
+    static MockHttpServletRequestBuilder send(String token, String key, String json) {
+        return authed(post(ApiPaths.ASSISTANT_MESSAGES), token).header(IdempotencyInterceptor.HEADER, key)
+                .contentType(MediaType.APPLICATION_JSON).content(json);
+    }
+
+    DocumentContext ask(Object conversationId, Object tripId, String text) throws Exception {
+        return call(send(TOKEN_USER_A, UUID.randomUUID().toString(), body(conversationId, tripId, text)), 202);
+    }
+
+    /** Hỏi trạng thái như App tới khi hết {@code pending}. */
+    DocumentContext awaitReply(DocumentContext sent) throws Exception {
+        String id = sent.read("$.data.reply.id");
+        for (int i = 0; i < 200; i++) {
+            DocumentContext m = call(authed(get(ApiPaths.ASSISTANT_MESSAGE, id), TOKEN_USER_A), 200);
+            if (!"pending".equals(m.read("$.data.status"))) {
+                return m;
+            }
+            Thread.sleep(25);
+        }
+        throw new AssertionError("still pending");
+    }
+
+    int used() {
+        return jdbc.queryForObject("SELECT coalesce(sum(used), 0) FROM assistant_quota WHERE account_id = ?",
+                Integer.class, USER_A);
+    }
+
+    int count(String table) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
+    }
+
+    String status(UUID reply) {
+        return jdbc.queryForObject("SELECT status FROM assistant_message WHERE id = ?", String.class, reply);
+    }
+
+    /** Lịch có chỗ ở 0208 (1.200.000/phòng/đêm) và quán 0209 (80.000/người) mỗi ngày. */
+    String tripWithChoices() throws Exception {
+        String trip = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        UUID job = ItineraryTestSupport.insertJob(jdbc, trip, "succeeded");
+        UUID option = ItineraryTestSupport.insertOption(jdbc, job, 1, "valid", List.of(a1, a2, b1), List.of(),
+                LODGING_8, DINING_9);
+        call(ItineraryTestSupport.select(trip, TOKEN_USER_A, UUID.randomUUID().toString(), job, option), 201);
+        return trip;
+    }
+
+    /** TASK-079: tiền xem trước đúng bằng tiền sau khi áp dụng; gửi lại danh sách cũ là hoàn tác. */
+    @Test
+    void task079_changeLodging_previewMatchesApplied_thenUndone() throws Exception {
+        String trip = tripWithChoices();
+        DocumentContext before = call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200);
+
+        DocumentContext reply = awaitReply(ask(null, trip, "Đổi khách sạn rẻ hơn"));
+
+        assertThat(reply.read("$.data.proposal.changes[0].kind", String.class)).isEqualTo("change_lodging");
+        assertThat(reply.read("$.data.proposal.changes[0].before.placeId", String.class)).isEqualTo(LODGING_8);
+        assertThat(reply.read("$.data.proposal.changes[0].after.placeId", String.class)).isEqualTo(P07_LODGING);
+        assertThat(reply.read("$.data.proposal.changes[0].after.startTime", Object.class)).isNull();
+        assertThat(reply.read("$.data.proposal.cost.beforeVnd", Long.class))
+                .isEqualTo(before.read("$.data.costEstimate.totalVnd", Long.class));
+        assertThat(reply.read("$.data.proposal.cost.differenceVnd", Long.class))
+                .isEqualTo(-660_000L); // 600.000 của một đêm và 10% dự phòng
+
+        String days = json.writeValueAsString(reply.read("$.data.proposal.days"));
+        String stays = json.writeValueAsString(reply.read("$.data.proposal.lodgingOptions"));
+        DocumentContext saved = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A,
+                "{\"version\":1,\"days\":" + days + ",\"lodgingOptions\":" + stays + "}"), 200);
+        assertThat(saved.read("$.data.costEstimate.totalVnd", Long.class))
+                .isEqualTo(reply.read("$.data.proposal.cost.afterVnd", Long.class));
+        assertThat(saved.read("$.data.lodgingOptions[0].choices[*].place.id", List.class))
+                .isEqualTo(List.of(P07_LODGING, LODGING_8));
+
+        DocumentContext undone = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A,
+                "{\"version\":2,\"days\":" + days + ",\"lodgingOptions\":[{\"destinationId\":\"" + DA_NANG
+                        + "\",\"placeIds\":[\"" + LODGING_8 + "\"]}]}"), 200);
+        assertThat(undone.read("$.data.lodgingOptions", Object.class))
+                .isEqualTo(before.read("$.data.lodgingOptions", Object.class));
+        assertThat(undone.read("$.data.costEstimate.totalVnd", Long.class))
+                .isEqualTo(before.read("$.data.costEstimate.totalVnd", Long.class));
+    }
+
+    /** Quán 0210 chưa có giá: không nêu chênh lệch; ngày khác giữ quán cũ. */
+    @Test
+    void task079_changeDining_unknownPrice_noDifference() throws Exception {
+        String trip = tripWithChoices();
+
+        DocumentContext reply = awaitReply(ask(null, trip, "Đổi quán ăn ngày 1"));
+
+        assertThat(reply.read("$.data.proposal.changes[0].kind", String.class)).isEqualTo("change_dining");
+        assertThat(reply.read("$.data.proposal.cost.differenceVnd", Object.class)).isNull();
+        assertThat(reply.read("$.data.proposal.days[1].diningPlaceIds", Object.class)).isNull();
+        String days = json.writeValueAsString(reply.read("$.data.proposal.days"));
+        DocumentContext saved = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(1, days)), 200);
+        assertThat(saved.read("$.data.days[0].diningOptions[*].place.id", List.class))
+                .isEqualTo(List.of(DINING_10, DINING_9));
+        assertThat(saved.read("$.data.days[0].diningOptions[*].isUsedForCost", List.class))
+                .isEqualTo(List.of(true, false));
+        assertThat(saved.read("$.data.days[1].diningOptions[*].place.id", List.class)).isEqualTo(List.of(DINING_9));
+        assertThat(saved.read("$.data.costEstimate.totalVnd", Long.class))
+                .isEqualTo(reply.read("$.data.proposal.cost.afterVnd", Long.class));
+    }
+
+    static final String LODGING_8 = "01900000-0000-7000-8000-0000000e0208";
+    static final String DINING_9 = "01900000-0000-7000-8000-0000000e0209";
+    static final String DINING_10 = "01900000-0000-7000-8000-0000000e0210";
+
+    /** Ngày 1: P01 09–10, P02 11–12; ngày 2: P04 09–10:30. */
+    String tripWithItinerary(Act... acts) throws Exception {
+        String trip = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        UUID job = ItineraryTestSupport.insertJob(jdbc, trip, "succeeded");
+        UUID option = ItineraryTestSupport.insertOption(jdbc, job, 1, "valid", List.of(acts));
+        call(ItineraryTestSupport.select(trip, TOKEN_USER_A, UUID.randomUUID().toString(), job, option), 201);
+        return trip;
+    }
+
+    final Act a1 = Act.of(1, P01, "09:00", "10:00");
+    final Act a2 = Act.of(1, P02, "11:00", "12:00");
+    final Act b1 = Act.of(2, P04, "09:00", "10:30");
+
+    /** Trả lời đang chờ, đã trừ một lượt, tạo lúc {@code at}; không giao cho thread pool. */
+    UUID pending(Instant at) {
+        UUID conversation = UuidV7.next();
+        UUID reply = UuidV7.next();
+        LocalDate day = AssistantRules.quotaDay(at);
+        repository.insertConversation(conversation, USER_A, null, at);
+        repository.charge(USER_A, day, 30);
+        repository.insertUserMessage(UuidV7.next(), conversation, "Cuối tuần đi đâu?", at);
+        repository.insertPendingReply(reply, conversation, day, at);
+        return reply;
+    }
+
+    @Test
+    void tc08_generalQuestion_answerWithPlaces_followUpInSameSession() throws Exception {
+        DocumentContext sent = ask(null, null, "  Đà Nẵng có gì chơi?  ");
+        assertThat(sent.read("$.data.reply.status", String.class)).isEqualTo("pending");
+        assertThat(sent.read("$.data.quota.used", Integer.class)).isEqualTo(1);
+        assertThat(sent.read("$.data.quota.remaining", Integer.class)).isEqualTo(29);
+
+        DocumentContext reply = awaitReply(sent);
+        assertThat(reply.read("$.data.status", String.class)).isEqualTo("completed");
+        assertThat(reply.read("$.data.role", String.class)).isEqualTo("assistant");
+        assertThat(reply.read("$.data.text", String.class)).isNotBlank();
+        assertThat(reply.read("$.data.placeSuggestions", List.class)).hasSize(3);
+        assertThat(reply.read("$.data.placeSuggestions[*].destinationName", List.class)).containsOnly("Đà Nẵng");
+        assertThat(reply.read("$.data.placeSuggestions[0].place.type", String.class)).isNotNull();
+        assertThat(reply.read("$.data.proposal", Object.class)).isNull();
+        assertThat(used()).isEqualTo(1);
+
+        String conversation = sent.read("$.data.conversationId");
+        awaitReply(ask(conversation, null, "Còn chỗ nào nữa?"));
+        assertThat(jdbc.queryForList("SELECT role FROM assistant_message ORDER BY seq", String.class))
+                .containsExactly("user", "assistant", "user", "assistant");
+        assertThat(jdbc.queryForList("SELECT content FROM assistant_message WHERE role = 'user' ORDER BY seq",
+                String.class)).containsExactly("Đà Nẵng có gì chơi?", "Còn chỗ nào nữa?");
+    }
+
+    /** AC-ATP-33: đề xuất không đổi lịch; {@code days} nguyên văn được {@code PUT …/activities} nhận. */
+    @ParameterizedTest
+    @ValueSource(strings = {"Ngày 1 bắt đầu muộn hơn", "Ngày 1 đi nhẹ hơn", "Đổi điểm đầu ngày 1", "Thêm ngày 1",
+            "Dời ngày 1 sang ngày 2"})
+    void tc09_proposal_thenApplyWithExistingPut(String text) throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        String before = mvc.perform(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A)).andReturn().getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+
+        DocumentContext reply = awaitReply(ask(null, trip, text));
+
+        assertThat(reply.read("$.data.status", String.class)).isEqualTo("completed");
+        assertThat(reply.read("$.data.proposal.baseVersion", Integer.class)).isEqualTo(1);
+        assertThat(reply.read("$.data.proposal.changes", List.class)).isNotEmpty();
+        assertThat(reply.read("$.data.proposal.days", List.class)).hasSize(2);
+        DocumentContext still = call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200);
+        assertThat(still.read("$.data.version", Integer.class)).isEqualTo(1);
+        assertThat(still.read("$.data.days[*].activities[*].startTime", List.class))
+                .isEqualTo(JsonPath.read(before, "$.data.days[*].activities[*].startTime"));
+
+        String days = json.writeValueAsString(reply.read("$.data.proposal.days"));
+        DocumentContext saved = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A,
+                "{\"version\":1,\"days\":" + days + "}"), 200);
+        assertThat(saved.read("$.data.version", Integer.class)).isEqualTo(2);
+        assertThat(saved.read("$.data.days[*].activities[*].startTime", List.class))
+                .isEqualTo(reply.read("$.data.proposal.days[*].activities[*].startTime"));
+        assertThat(saved.read("$.data.days[*].activities[*].place.id", List.class))
+                .isEqualTo(reply.read("$.data.proposal.days[*].activities[*].placeId"));
+    }
+
+    static JsonNode activities(DocumentContext itinerary, ObjectMapper json) {
+        ArrayNode days = json.createArrayNode();
+        for (JsonNode d : json.valueToTree(itinerary.<Object>read("$.data.days"))) {
+            ArrayNode acts = days.addObject().put("date", d.path("date").asText()).putArray("activities");
+            for (JsonNode a : d.path("activities")) {
+                acts.addObject().put("id", a.path("id").asText()).put("placeId", a.at("/place/id").asText())
+                        .put("startTime", a.path("startTime").asText()).put("endTime", a.path("endTime").asText())
+                        .put("isPinned", a.path("isPinned").asBoolean())
+                        .put("isManuallyEdited", a.path("isManuallyEdited").asBoolean());
+            }
+        }
+        return days;
+    }
+
+    static String put(int version, Object days) {
+        return "{\"version\":" + version + ",\"days\":" + days + "}";
+    }
+
+    /** §3.4 Hoàn tác xoá: ID cũ bị từ chối, bỏ ID thì tạo lại; thiết bị khác đã sửa thì {@code 409}. */
+    @Test
+    void tc09_undoRemoval_withoutOldId_andConflictFromOtherDevice() throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        JsonNode old = activities(call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200), json);
+        DocumentContext reply = awaitReply(ask(null, trip, "Ngày 1 đi nhẹ hơn"));
+        String proposed = json.writeValueAsString(reply.read("$.data.proposal.days"));
+        String removed = reply.read("$.data.proposal.changes[0].activityId");
+        int applied = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(1, proposed)), 200)
+                .read("$.data.version");
+
+        call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(applied, old)), 422);
+        for (JsonNode d : old) {
+            for (JsonNode a : d.path("activities")) {
+                if (removed.equals(a.path("id").asText())) {
+                    ((ObjectNode) a).putNull("id");
+                }
+            }
+        }
+        DocumentContext undone = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(applied, old)), 200);
+        assertThat(undone.read("$.data.days[0].activities[*].place.id", List.class)).isEqualTo(List.of(P01, P02));
+        assertThat(undone.read("$.data.days[0].activities[1].id", String.class)).isNotEqualTo(removed);
+
+        // Lịch đã đổi sau lần áp dụng: dùng version của lần áp dụng thì không ghi đè
+        call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(applied, old)), 409);
+    }
+
+    /** Mở lại đề xuất sau giờ bắt đầu của hoạt động bị chạm. */
+    @Test
+    void tc09_reopenedProposal_isExpiredAfterStart() throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        DocumentContext sent = ask(null, trip, "Ngày 1 bắt đầu muộn hơn");
+        DocumentContext reply = awaitReply(sent);
+        assertThat(reply.read("$.data.proposal.isExpired", Boolean.class)).isFalse();
+        assertThat(Instant.parse(reply.read("$.data.proposal.expiresAt"))).isAfter(Instant.now());
+
+        jdbc.update("UPDATE assistant_message SET proposal = jsonb_set(proposal, '{expiresAt}', to_jsonb(?::text)) "
+                + "WHERE proposal IS NOT NULL", Instant.now().minusSeconds(1).toString());
+
+        assertThat(awaitReply(sent).read("$.data.proposal.isExpired", Boolean.class)).isTrue();
+    }
+
+    /** Đọc khi còn hạn, tới lúc lưu thì đã quá giờ: máy chủ từ chối dù {@code version} vẫn khớp. */
+    @Test
+    void tc09_expiresBetweenReadAndSave_rejectedByServer() throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        DocumentContext sent = ask(null, trip, "Ngày 1 bắt đầu muộn hơn");
+        awaitReply(sent);
+        Instant expiresAt = Instant.now().plusSeconds(3).truncatedTo(ChronoUnit.MILLIS);
+        jdbc.update("UPDATE assistant_message SET proposal = jsonb_set(proposal, '{expiresAt}', to_jsonb(?::text)) "
+                + "WHERE proposal IS NOT NULL", expiresAt.toString());
+        DocumentContext read = awaitReply(sent);
+        assertThat(read.read("$.data.proposal.isExpired", Boolean.class)).isFalse();
+        String body = "{\"version\":1,\"validUntil\":\"" + read.read("$.data.proposal.expiresAt") + "\",\"days\":"
+                + json.writeValueAsString(read.read("$.data.proposal.days")) + "}";
+        while (Instant.now().isBefore(expiresAt)) {
+            Thread.sleep(50);
+        }
+
+        DocumentContext rejected = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, body), 409);
+
+        assertThat(rejected.read("$.error.code", String.class)).isEqualTo("ITINERARY_PROPOSAL_EXPIRED");
+        DocumentContext still = call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200);
+        assertThat(still.read("$.data.version", Integer.class)).isEqualTo(1);
+        assertThat(still.read("$.data.days[0].activities[0].startTime", String.class)).isEqualTo("09:00");
+        String valid = body.replace(expiresAt.toString(), expiresAt.plusSeconds(3600).toString());
+        call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, valid), 200);
+    }
+
+    /** Không rõ ngày: hỏi lại, hoàn lượt; câu sau nêu ngày thì làm được. */
+    @Test
+    void tc10_dayUnclear_asksAndRefunds() throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        DocumentContext sent = ask(null, trip, "Bắt đầu muộn hơn giúp mình");
+        DocumentContext reply = awaitReply(sent);
+        assertThat(reply.read("$.data.unsupportedReason", String.class)).isEqualTo("day_unclear");
+        assertThat(reply.read("$.data.text", String.class)).contains("ngày nào");
+        assertThat(used()).isZero();
+        assertThat(awaitReply(ask(sent.read("$.data.conversationId"), null, "Ngày 2 bắt đầu muộn hơn"))
+                .read("$.data.proposal.changes", List.class)).hasSize(1);
+    }
+
+    /** Tin trước gửi AI kèm nơi đã gợi ý và thay đổi đã đề xuất; các nơi đó được giữ trong danh sách. */
+    @Test
+    void tc08_followUp_seesEarlierSuggestionsAndProposal() throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        DocumentContext first = ask(null, trip, "Đà Nẵng có gì chơi?");
+        DocumentContext suggested = awaitReply(first);
+        DocumentContext changed = awaitReply(ask(first.read("$.data.conversationId"), null, "Ngày 1 bắt đầu muộn hơn"));
+        UUID conversation = UUID.fromString(first.read("$.data.conversationId"));
+
+        PastTurns past = PastTurns.of(repository.messagesBefore(conversation, Long.MAX_VALUE, 6), json, places);
+
+        assertThat(past.turns()).hasSize(4);
+        String place = suggested.read("$.data.placeSuggestions[0].place.name");
+        assertThat(past.turns().get(1).text()).contains("[Đã gợi ý: " + place);
+        String moved = changed.read("$.data.proposal.changes[0].before.placeName");
+        assertThat(past.turns().get(3).text()).contains("[Đã đề xuất: change_time " + moved).contains("10:00-11:00");
+        assertThat(past.shownPlaces()).contains(UUID.fromString(P01), UUID.fromString(P02),
+                UUID.fromString(suggested.read("$.data.placeSuggestions[0].place.id")));
+    }
+
+    @Test
+    void tc10_unsupportedAndFailed_refunded() throws Exception {
+        String trip = tripWithItinerary(a1, a2, b1);
+        DocumentContext booking = awaitReply(ask(null, trip, "Đặt vé máy bay giúp mình"));
+        assertThat(booking.read("$.data.status", String.class)).isEqualTo("unsupported");
+        assertThat(booking.read("$.data.unsupportedReason", String.class)).isEqualTo("not_supported");
+        assertThat(booking.read("$.data.text", String.class)).contains("lịch trình vẫn giữ nguyên");
+
+        DocumentContext failed = awaitReply(ask(null, null, "lỗi hệ thống"));
+        assertThat(failed.read("$.data.status", String.class)).isEqualTo("failed");
+        assertThat(failed.read("$.data.text", Object.class)).isNull();
+
+        jdbc.update("UPDATE itinerary_activity SET is_pinned = true WHERE id = ?", a1.id());
+        DocumentContext pinned = awaitReply(ask(null, trip, "Ngày 1 bắt đầu muộn hơn"));
+        assertThat(pinned.read("$.data.unsupportedReason", String.class)).isEqualTo("pinned");
+        assertThat(pinned.read("$.data.proposal", Object.class)).isNull();
+
+        String noItinerary = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        assertThat(awaitReply(ask(null, noItinerary, "Ngày 1 bắt đầu muộn hơn"))
+                .read("$.data.unsupportedReason", String.class)).isEqualTo("no_itinerary");
+        assertThat(used()).isZero();
+        assertThat(call(authed(get(ApiPaths.ASSISTANT_QUOTA), TOKEN_USER_A), 200)
+                .read("$.data.remaining", Integer.class)).isEqualTo(30);
+    }
+
+    @Test
+    void tc11_quotaExceeded_onlyTodayCounts() throws Exception {
+        LocalDate today = AssistantRules.quotaDay(Instant.now());
+        jdbc.update("INSERT INTO assistant_quota VALUES (?, ?, 30)", USER_A, today.minusDays(1));
+        awaitReply(ask(null, null, "Cuối tuần đi đâu?"));
+        jdbc.update("UPDATE assistant_quota SET used = 30 WHERE account_id = ?", USER_A);
+
+        DocumentContext r = call(send(TOKEN_USER_A, UUID.randomUUID().toString(), body(null, null, "Nữa")), 429);
+
+        assertThat(r.read("$.error.code", String.class)).isEqualTo("ASSISTANT_QUOTA_EXCEEDED");
+        assertThat(Instant.parse(r.read("$.error.details.resetsAt")))
+                .isEqualTo(today.plusDays(1).atStartOfDay(AssistantRules.ZONE).toInstant());
+        assertThat(count("assistant_conversation")).isEqualTo(1);
+    }
+
+    /** Câu được hoàn lượt vẫn tốn lần gọi; chạm trần thì chặn câu mới dù còn lượt. */
+    @Test
+    void tc11_callLimit_countsRefundedAndFailedCalls_blocksNewQuestions() throws Exception {
+        awaitReply(ask(null, null, "Đặt vé máy bay"));
+        int afterUnsupported = calls();
+        awaitReply(ask(null, null, "lỗi hệ thống"));
+        assertThat(afterUnsupported).isEqualTo(1);
+        assertThat(calls()).isGreaterThan(1);
+        assertThat(used()).isZero();
+
+        jdbc.update("UPDATE assistant_quota SET calls = 60 WHERE account_id = ?", USER_A);
+        DocumentContext r = call(send(TOKEN_USER_A, UUID.randomUUID().toString(), body(null, null, "Nữa")), 429);
+        assertThat(r.read("$.error.code", String.class)).isEqualTo("ASSISTANT_QUOTA_EXCEEDED");
+        assertThat(call(authed(get(ApiPaths.ASSISTANT_QUOTA), TOKEN_USER_A), 200)
+                .read("$.data.remaining", Integer.class)).isZero();
+    }
+
+    /** Câu đã nhận rồi mới chạm trần: không gọi AI, hoàn lượt. */
+    @Test
+    void tc11_callLimitReachedWhileWaiting_failedAndRefunded() {
+        UUID reply = pending(Instant.now());
+        jdbc.update("UPDATE assistant_quota SET calls = 60 WHERE account_id = ?", USER_A);
+
+        runner.run(reply);
+
+        assertThat(status(reply)).isEqualTo("failed");
+        assertThat(calls()).isEqualTo(60);
+        assertThat(used()).isZero();
+    }
+
+    @Test
+    void tc11_concurrentCalls_neverPassTheLimit() throws Exception {
+        LocalDate today = AssistantRules.quotaDay(Instant.now());
+
+        List<Integer> taken = together(8, () -> repository.takeCall(USER_A, today, 3) ? 1 : 0);
+
+        assertThat(taken.stream().mapToInt(Integer::intValue).sum()).isEqualTo(3);
+        assertThat(calls()).isEqualTo(3);
+    }
+
+    int calls() {
+        return repository.calls(USER_A, AssistantRules.quotaDay(Instant.now()));
+    }
+
+    @Test
+    void tc12_replay_invalidBody_foreignOwner() throws Exception {
+        String key = UUID.randomUUID().toString();
+        String json = body(null, null, "Cuối tuần đi đâu?");
+        DocumentContext first = call(send(TOKEN_USER_A, key, json), 202);
+        DocumentContext again = call(send(TOKEN_USER_A, key, json), 202);
+        assertThat(again.read("$.data.reply.id", String.class)).isEqualTo(first.read("$.data.reply.id"));
+        assertThat(count("assistant_conversation")).isEqualTo(1);
+        awaitReply(first);
+        assertThat(used()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM idempotency_key k WHERE k::text LIKE '%Cuối tuần%'",
+                Integer.class)).isZero();
+
+        String conversation = first.read("$.data.conversationId");
+        for (String bad : List.of("{}", body(null, null, "   "), body(null, null, "a".repeat(1001)),
+                "{\"text\":5}", "{\"text\":\"a\",\"tripId\":5}", body(conversation, UUID.randomUUID(), "a"))) {
+            call(send(TOKEN_USER_A, UUID.randomUUID().toString(), bad), 422);
+        }
+        call(send(TOKEN_USER_B, UUID.randomUUID().toString(), body(conversation, null, "a")), 404);
+        String message = first.read("$.data.reply.id");
+        assertThat(call(authed(get(ApiPaths.ASSISTANT_MESSAGE, message), TOKEN_USER_B), 404)
+                .read("$.error.code", String.class)).isEqualTo("ASSISTANT_MESSAGE_NOT_FOUND");
+        String trip = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        assertThat(call(send(TOKEN_USER_B, UUID.randomUUID().toString(), body(null, trip, "a")), 404)
+                .read("$.error.code", String.class)).isEqualTo("TRIP_NOT_FOUND");
+        assertThat(count("assistant_conversation")).isEqualTo(1);
+        assertThat(used()).isEqualTo(1);
+    }
+
+    /** Chiếm hết thread của La Cà để mọi trả lời đứng ở {@code pending}. */
+    CountDownLatch holdExecutor() throws InterruptedException {
+        CountDownLatch release = new CountDownLatch(1);
+        for (int i = 0; i < executor.getMaxPoolSize(); i++) {
+            executor.execute(() -> {
+                try {
+                    release.await(30, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+        }
+        // Việc giữ chỗ có thể còn trong hàng đợi khi thread đã tạo từ trước: chờ mọi thread nhận việc, hàng đợi trống
+        for (int i = 0; i < 400 && (executor.getActiveCount() < executor.getMaxPoolSize()
+                || !executor.getThreadPoolExecutor().getQueue().isEmpty()); i++) {
+            Thread.sleep(10);
+        }
+        return release;
+    }
+
+    List<Integer> together(int n, Callable<Integer> work) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(n);
+        try {
+            CountDownLatch go = new CountDownLatch(1);
+            List<Future<Integer>> futures = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                futures.add(pool.submit(() -> {
+                    go.await();
+                    return work.call();
+                }));
+            }
+            go.countDown();
+            List<Integer> out = new ArrayList<>();
+            for (Future<Integer> f : futures) {
+                out.add(f.get(20, TimeUnit.SECONDS));
+            }
+            return out;
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    int sendStatus(String json) throws Exception {
+        return mvc.perform(send(TOKEN_USER_A, UUID.randomUUID().toString(), json)).andReturn().getResponse()
+                .getStatus();
+    }
+
+    @Test
+    void tc13_concurrentQuestions_oneConversation_onlyOneAccepted() throws Exception {
+        DocumentContext first = ask(null, null, "Cuối tuần đi đâu?");
+        awaitReply(first);
+        String json = body(first.read("$.data.conversationId"), null, "Nữa đi");
+        CountDownLatch release = holdExecutor();
+        try {
+            List<Integer> statuses = together(5, () -> sendStatus(json));
+
+            assertThat(statuses).containsOnlyOnce(202).filteredOn(s -> s == 409).hasSize(4);
+            assertThat(used()).isEqualTo(2);
+        } finally {
+            release.countDown();
+        }
+    }
+
+    @Test
+    void tc13_concurrentQuestions_oneTurnLeft_onlyOneAccepted() throws Exception {
+        jdbc.update("INSERT INTO assistant_quota VALUES (?, ?, 29)", USER_A, AssistantRules.quotaDay(Instant.now()));
+        CountDownLatch release = holdExecutor();
+        try {
+            List<Integer> statuses = together(5, () -> sendStatus(body(null, null, "Đi đâu?")));
+
+            assertThat(statuses).containsOnlyOnce(202).filteredOn(s -> s == 429).hasSize(4);
+            assertThat(used()).isEqualTo(30);
+            assertThat(count("assistant_conversation")).isEqualTo(1);
+        } finally {
+            release.countDown();
+        }
+    }
+
+    @Test
+    void tc14_processDied_sweptOnce_refundedOnce() {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        UUID stale = pending(now.minusSeconds(61));
+        UUID fresh = pending(now.minusSeconds(30));
+
+        assertThat(maintenance.sweep(now)).isEqualTo(1);
+        assertThat(maintenance.sweep(now)).isZero();
+        assertThat(status(stale)).isEqualTo("failed");
+        assertThat(status(fresh)).isEqualTo("pending");
+        assertThat(used()).isEqualTo(1);
+
+        maintenance.recover();
+        assertThat(status(fresh)).isEqualTo("failed");
+        assertThat(used()).isZero();
+    }
+
+    static ReplyContent answer() {
+        return new ReplyContent(null, "Đi Đà Nẵng nhé.", List.of(), null);
+    }
+
+    /** Quét quá hạn commit trước, kết quả AI về sau. */
+    @Test
+    void tc14_lateResultAfterSweep_dropped() throws Exception {
+        UUID reply = pending(Instant.now().minusSeconds(61));
+
+        overlap(() -> {
+            LocalDate day = repository.finish(reply, "failed", null, null, null, null, Instant.now()).orElseThrow();
+            repository.refund(USER_A, day);
+        }, () -> runner.complete(reply, answer()));
+
+        assertThat(status(reply)).isEqualTo("failed");
+        assertThat(used()).isZero();
+    }
+
+    /** Kết quả AI commit trước, quét quá hạn đang chờ khoá. */
+    @Test
+    void tc14_sweepWhileResultIsBeingSaved_resultWins_notRefunded() throws Exception {
+        UUID reply = pending(Instant.now().minusSeconds(61));
+
+        overlap(() -> repository.finish(reply, "completed", null, "Đi Đà Nẵng nhé.", "[]", null, Instant.now()),
+                () -> runner.fail(reply));
+
+        assertThat(status(reply)).isEqualTo("completed");
+        assertThat(used()).isEqualTo(1);
+    }
+
+    /** {@code second} chạy khi giao dịch của {@code first} đã ghi mà chưa commit. */
+    void overlap(Runnable first, Runnable second) throws Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<?> waiting = tx.execute(s -> {
+                first.run();
+                Future<?> f = pool.submit(second);
+                try {
+                    Thread.sleep(300);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                assertThat(f.isDone()).isFalse();
+                return f;
+            });
+            waiting.get(10, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    /** Không còn đủ giờ cho một lần gọi ⇒ không gọi AI. */
+    @Test
+    void tc14_waitedTooLongInQueue_failedWithoutCallingAi() {
+        UUID reply = pending(Instant.now().minusSeconds(40));
+
+        runner.run(reply);
+
+        assertThat(status(reply)).isEqualTo("failed");
+        assertThat(used()).isZero();
+    }
+
+    @Test
+    void tc15_savingResultFails_failedAndRefunded() {
+        UUID reply = pending(Instant.now());
+        jdbc.execute("ALTER TABLE assistant_message ADD CONSTRAINT tmp_no_answer "
+                + "CHECK (role = 'user' OR status <> 'completed') NOT VALID");
+        try {
+            runner.run(reply);
+        } finally {
+            jdbc.execute("ALTER TABLE assistant_message DROP CONSTRAINT tmp_no_answer");
+        }
+
+        assertThat(status(reply)).isEqualTo("failed");
+        assertThat(used()).isZero();
+    }
+
+    @Test
+    void tc15_queueFull_failedAndRefunded() throws Exception {
+        CountDownLatch release = holdExecutor();
+        try {
+            for (int i = 0; i < 20; i++) {
+                executor.execute(() -> { });
+            }
+            // Nhiều câu cùng bị từ chối: không được giữ hết kết nối CSDL rồi chờ nhau
+            assertThat(together(12, () -> sendStatus(body(null, null, "Đi đâu?")))).containsOnly(202);
+            DocumentContext sent = ask(null, null, "Đi đâu?");
+            assertThat(awaitReply(sent).read("$.data.status", String.class)).isEqualTo("failed");
+            for (int i = 0; i < 200 && used() > 0; i++) {
+                Thread.sleep(25);
+            }
+            assertThat(used()).isZero();
+        } finally {
+            release.countDown();
+        }
+    }
+
+    /** Im 2 giờ là hết phiên: không hỏi tiếp, không đọc được, rồi bị xoá hẳn; lượt không trả lại. */
+    @Test
+    void tc16_idleSession_hiddenThenPurged() throws Exception {
+        DocumentContext old = ask(null, null, "Cuối tuần đi đâu?");
+        awaitReply(old);
+        String conversation = old.read("$.data.conversationId");
+        assertThat(maintenance.cleanUp(Instant.now())).isZero();
+        jdbc.update("UPDATE assistant_conversation SET last_message_at = now() - interval '119 minutes'");
+        awaitReply(old);
+        jdbc.update("UPDATE assistant_conversation SET last_message_at = now() - interval '121 minutes'");
+        awaitReply(ask(null, null, "Đi biển ở đâu?"));
+
+        call(send(TOKEN_USER_A, UUID.randomUUID().toString(), body(conversation, null, "Còn nữa không?")), 404);
+        call(authed(get(ApiPaths.ASSISTANT_MESSAGE, old.<String>read("$.data.reply.id")), TOKEN_USER_A), 404);
+        assertThat(maintenance.cleanUp(Instant.now())).isEqualTo(1);
+        assertThat(count("assistant_conversation")).isEqualTo(1);
+        assertThat(count("assistant_message")).isEqualTo(2);
+        assertThat(used()).isEqualTo(2);
+    }
+
+    @Test
+    void tc16_deleteTripAndAccount_removeConversations() throws Exception {
+        String trip = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        awaitReply(ask(null, trip, "Ăn gì?"));
+        awaitReply(ask(null, null, "Đi đâu?"));
+        call(authed(delete(ApiPaths.TRIP_TRIP_BY_ID, trip), TOKEN_USER_A), 200);
+        assertThat(count("assistant_conversation")).isEqualTo(1);
+
+        call(authed(post(ApiPaths.ACCOUNT_ME), TOKEN_GOOGLE_NEW)
+                .header(IdempotencyInterceptor.HEADER, UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"consent\":{\"accepted\":true,\"termsVersion\":\"mock-1\"}}"), 201);
+        call(send(TOKEN_GOOGLE_NEW, UUID.randomUUID().toString(), body(null, null, "Đi đâu?")), 202);
+        assertThat(count("assistant_conversation")).isEqualTo(2);
+        call(authed(delete(ApiPaths.ACCOUNT_ME), TOKEN_GOOGLE_NEW), 200);
+        assertThat(count("assistant_conversation")).isEqualTo(1);
+        assertThat(count("assistant_quota")).isEqualTo(1);
+    }
+}

@@ -1,0 +1,95 @@
+package com.aitravelplanner.integrations.ai;
+
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/** Bản giả tất định của {@link AssistantModel} theo chữ trong câu ({@code assistant-api.md} §5). */
+class MockAssistantModel implements AssistantModel {
+
+    private static final Pattern DAY = Pattern.compile("ngày (\\d{1,2})");
+    private static final Pattern MOVE = Pattern.compile("dời ngày (\\d{1,2}) sang ngày (\\d{1,2})");
+
+    @Override
+    public Reply reply(Request r) {
+        String q = r.question().toLowerCase(Locale.ROOT);
+        if (q.contains("lỗi hệ thống")) {
+            throw new AssistantModelException("mock failure", false);
+        }
+        if (q.contains("đặt vé")) {
+            return new Reply(Outcome.UNSUPPORTED, "", List.of(), List.of());
+        }
+        if (q.contains("đổi quán ăn") || q.contains("đổi khách sạn")) {
+            return new Reply(Outcome.CHANGE, "", List.of(), choice(r, q));
+        }
+        Matcher move = MOVE.matcher(q);
+        boolean moves = move.find();
+        if (moves || q.contains("bắt đầu muộn hơn") || q.contains("đi nhẹ hơn") || q.contains("đổi điểm đầu ngày")
+                || q.contains("thêm ngày")) {
+            int target = moves ? Integer.parseInt(move.group(2)) : 0;
+            return new Reply(Outcome.CHANGE, "", List.of(), changes(r, q, target));
+        }
+        return new Reply(Outcome.ANSWER, "Mình gợi ý vài nơi để bạn tham khảo nhé.", r.places().stream()
+                .filter(p -> !"lodging".equals(p.type())).limit(3)
+                .map(p -> new Suggestion(p.id(), "Hợp với điều bạn đang tìm.")).toList(), List.of());
+    }
+
+    /** Nơi đầu danh sách khác nơi đang chọn. */
+    private static List<Change> choice(Request r, String q) {
+        if (r.trip() == null) {
+            return List.of();
+        }
+        boolean dining = q.contains("đổi quán ăn");
+        Matcher m = DAY.matcher(q);
+        int index = m.find() ? Integer.parseInt(m.group(1)) : 1;
+        Set<UUID> current = Stream.concat(
+                        r.trip().days().stream().filter(d -> dining && d.dayIndex() == index).map(Day::dining),
+                        r.trip().lodging().stream().filter(s -> !dining).map(Stay::choice))
+                .filter(Objects::nonNull).map(Choice::id).collect(Collectors.toSet());
+        return r.places().stream()
+                .filter(p -> (dining ? "dining" : "lodging").equals(p.type()) && !current.contains(p.id())).limit(1)
+                .map(p -> new Change(dining ? Operation.SET_DINING : Operation.SET_LODGING, null, p.id(),
+                        dining ? index : null, null, null)).toList();
+    }
+
+    private static List<Change> changes(Request r, String q, int moveTo) {
+        Matcher m = DAY.matcher(q);
+        int index = m.find() ? Integer.parseInt(m.group(1)) : 1;
+        List<Activity> day = r.trip() == null ? List.of() : r.trip().days().stream()
+                .filter(d -> d.dayIndex() == index && d.activities() != null).flatMap(d -> d.activities().stream()).toList();
+        if (day.isEmpty()) {
+            return List.of();
+        }
+        Activity first = day.get(0);
+        Activity last = day.get(day.size() - 1);
+        if (moveTo > 0) {
+            return List.of(new Change(Operation.MOVE_DAY, last.id(), null, moveTo, null, null));
+        }
+        if (q.contains("bắt đầu muộn hơn")) {
+            return day.stream().map(a -> new Change(Operation.SET_TIME, a.id(), null, null,
+                    a.startTime().plusMinutes(60), a.endTime().plusMinutes(60))).toList();
+        }
+        if (q.contains("đi nhẹ hơn")) {
+            return List.of(new Change(Operation.REMOVE, last.id(), null, null, null, null));
+        }
+        Set<String> used = r.trip().days().stream().filter(d -> d.activities() != null).flatMap(d -> d.activities().stream()).map(Activity::name)
+                .collect(Collectors.toSet());
+        PlaceInfo free = r.places().stream().filter(p -> "attraction".equals(p.type()) && !used.contains(p.name()))
+                .findFirst().orElse(null);
+        if (free == null) {
+            return List.of();
+        }
+        if (q.contains("đổi điểm đầu ngày")) {
+            return List.of(new Change(Operation.REPLACE_PLACE, first.id(), free.id(), null, null, null));
+        }
+        LocalTime start = last.endTime().plusMinutes(60);
+        return List.of(new Change(Operation.ADD, null, free.id(), index, start, null));
+    }
+}

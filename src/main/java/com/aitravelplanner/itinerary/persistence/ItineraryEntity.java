@@ -93,6 +93,11 @@ public class ItineraryEntity implements Persistable<UUID> {
         this.unscheduledSuggestions = unscheduledSuggestions;
     }
 
+    /** Đổi nơi ở (chuỗi JSON, TASK-078). */
+    public void replaceLodgingOptions(String lodgingOptions) {
+        this.lodgingOptions = lodgingOptions;
+    }
+
     public UUID getTripId() {
         return tripId;
     }

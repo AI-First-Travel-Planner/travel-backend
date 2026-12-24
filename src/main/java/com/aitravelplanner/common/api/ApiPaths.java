@@ -106,6 +106,12 @@ public final class ApiPaths {
     public static final String MOCK_MEDIA_UPLOAD = MOCK_MEDIA + "/upload";
     public static final String MOCK_MEDIA_FILE = MOCK_MEDIA + "/files/{token}";
 
+    // assistant-api.md v0.1 (CR-011, TASK-073)
+    public static final String ASSISTANT = APP_V1 + "/assistant";
+    public static final String ASSISTANT_MESSAGES = ASSISTANT + "/messages";
+    public static final String ASSISTANT_MESSAGE = ASSISTANT_MESSAGES + "/{messageId}";
+    public static final String ASSISTANT_QUOTA = ASSISTANT + "/quota";
+
     private ApiPaths() {
     }
 }

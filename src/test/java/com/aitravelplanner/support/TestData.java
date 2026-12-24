@@ -20,6 +20,8 @@ public final class TestData {
     /** Xoá tài khoản tạo trong test, mọi khoá idempotency, và trả user-a về trạng thái seed. */
     public static void reset(JdbcTemplate jdbc) {
         jdbc.update("DELETE FROM idempotency_key");
+        jdbc.update("DELETE FROM assistant_conversation");
+        jdbc.update("DELETE FROM assistant_quota");
         jdbc.update("DELETE FROM revoked_token");
         jdbc.update("DELETE FROM deletion_log");
         jdbc.update("DELETE FROM trip_destination");

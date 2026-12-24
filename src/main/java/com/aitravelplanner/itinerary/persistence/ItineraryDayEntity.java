@@ -82,6 +82,11 @@ public class ItineraryDayEntity implements Persistable<UUID> {
         return intercityTravelDay;
     }
 
+    /** Đổi quán của ngày (chuỗi JSON, TASK-078). */
+    public void replaceDiningOptions(String diningOptions) {
+        this.diningOptions = diningOptions;
+    }
+
     public String getDiningOptions() {
         return diningOptions;
     }
