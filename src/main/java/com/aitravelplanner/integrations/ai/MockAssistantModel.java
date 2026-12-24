@@ -1,5 +1,7 @@
 package com.aitravelplanner.integrations.ai;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +18,8 @@ class MockAssistantModel implements AssistantModel {
 
     private static final Pattern DAY = Pattern.compile("ngày (\\d{1,2})");
     private static final Pattern MOVE = Pattern.compile("dời ngày (\\d{1,2}) sang ngày (\\d{1,2})");
+    private static final List<String> WEEK = List.of("T2", "T3", "T4", "T5", "T6", "T7", "CN");
+    private static final Pattern HOURS_PART = Pattern.compile("(T[2-7]|CN)(?:-(T[2-7]|CN))? (.+)");
 
     @Override
     public Reply reply(Request r) {
@@ -81,7 +85,10 @@ class MockAssistantModel implements AssistantModel {
         }
         Set<String> used = r.trip().days().stream().filter(d -> d.activities() != null).flatMap(d -> d.activities().stream()).map(Activity::name)
                 .collect(Collectors.toSet());
-        PlaceInfo free = r.places().stream().filter(p -> "attraction".equals(p.type()) && !used.contains(p.name()))
+        LocalDate date = r.trip().days().stream().filter(d -> d.dayIndex() == index).map(Day::date)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+        PlaceInfo free = r.places().stream().filter(p -> "attraction".equals(p.type()) && !used.contains(p.name())
+                        && (date == null || !closedOn(p.openingHours(), date.getDayOfWeek())))
                 .findFirst().orElse(null);
         if (free == null) {
             return List.of();
@@ -91,5 +98,23 @@ class MockAssistantModel implements AssistantModel {
         }
         LocalTime start = last.endTime().plusMinutes(60);
         return List.of(new Change(Operation.ADD, null, free.id(), index, start, null));
+    }
+
+    /** Đọc giờ dạng chữ {@code T2 đóng; T3-CN 08:00-17:00} (BUG-010). Chưa biết giờ ⇒ coi như mở. */
+    static boolean closedOn(String hours, DayOfWeek day) {
+        if (hours == null) {
+            return false;
+        }
+        for (String part : hours.split(";\\s*")) {
+            Matcher m = HOURS_PART.matcher(part.trim());
+            if (m.matches()) {
+                int from = WEEK.indexOf(m.group(1)) + 1;
+                int to = m.group(2) == null ? from : WEEK.indexOf(m.group(2)) + 1;
+                if (day.getValue() >= from && day.getValue() <= to) {
+                    return "đóng".equals(m.group(3).trim());
+                }
+            }
+        }
+        return false;
     }
 }
