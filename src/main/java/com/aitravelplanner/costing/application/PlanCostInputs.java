@@ -2,9 +2,11 @@ package com.aitravelplanner.costing.application;
 
 import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.costing.domain.CostCalculator.CostInput;
+import com.aitravelplanner.costing.domain.CostCalculator.DayDining;
 import com.aitravelplanner.costing.domain.CostCalculator.LodgingStay;
 import com.aitravelplanner.costing.domain.CostCalculator.Price;
 import com.aitravelplanner.costing.domain.CostEstimate.Source;
+import com.aitravelplanner.costing.domain.MealSlots;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.DataStatus;
 
@@ -42,14 +44,15 @@ public final class PlanCostInputs {
      * @param modes         phương tiện hiệu lực — quyết nhóm gửi xe
      */
     public static CostInput of(List<DayCost> days, Integer travelerCount, long budgetVnd, Set<TransportMode> modes) {
-        return of(days, Map.of(), days.stream().map(d -> UNKNOWN).toList(), travelerCount, budgetVnd, modes);
+        return of(days, Map.of(), days.stream().map(d -> DayDining.same(UNKNOWN)).toList(), travelerCount, budgetVnd,
+                modes);
     }
 
     /**
      * @param lodgingByDestination giá phòng/đêm của nơi ở hạng 1 theo điểm đến; thiếu điểm đến ⇒ {@code Price(null)}
-     * @param diningByDay          giá/người của quán ăn tính tiền từng ngày (TASK-043 Q6), cùng số phần tử với {@code days}
+     * @param diningByDay          ăn uống từng ngày, dựng bằng {@link #dining}; cùng số phần tử với {@code days}
      */
-    public static CostInput of(List<DayCost> days, Map<UUID, Price> lodgingByDestination, List<Price> diningByDay,
+    public static CostInput of(List<DayCost> days, Map<UUID, Price> lodgingByDestination, List<DayDining> diningByDay,
                                Integer travelerCount, long budgetVnd, Set<TransportMode> modes) {
         if (diningByDay.size() != days.size()) {
             throw new IllegalArgumentException("one dining price per day");
@@ -81,7 +84,18 @@ public final class PlanCostInputs {
         return place == null ? UNKNOWN : priceOf(place, Place.PriceUnit.PER_ROOM_NIGHT);
     }
 
-    /** Giá/người của quán hạng 1; không có lựa chọn, chưa biết giá hoặc sai đơn vị ⇒ {@code Price(null)}. */
+    /**
+     * Ăn uống của một ngày (TASK-080 §6) — một công thức cho phương án, lịch trình, xem trước của La Cà.
+     *
+     * @param lunch  quán trưa đang chọn; {@code null} ⇒ có bữa mà không có quán (thiếu giá)
+     * @param dinner quán tối đang chọn, như {@code lunch}
+     */
+    public static DayDining dining(MealSlots slots, Place lunch, Place dinner) {
+        return new DayDining(slots.lunch() ? diningPrice(lunch) : null, slots.dinner() ? diningPrice(dinner) : null,
+                slots.breakfast());
+    }
+
+    /** Giá/người của một quán; không có quán, chưa biết giá hoặc sai đơn vị ⇒ {@code Price(null)}. */
     public static Price diningPrice(Place place) {
         return place == null ? UNKNOWN : priceOf(place, Place.PriceUnit.PER_PERSON);
     }

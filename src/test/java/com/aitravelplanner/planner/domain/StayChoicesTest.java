@@ -25,6 +25,10 @@ class StayChoicesTest {
                 rating == null ? null : new BigDecimal(rating), null, null, "test", Instant.EPOCH);
     }
 
+    static List<String> dining(List<DiningChoices.Choice> day) {
+        return day.stream().map(c -> c.place().name()).toList();
+    }
+
     static List<String> names(List<Place> places) {
         return places.stream().map(Place::name).toList();
     }
@@ -76,9 +80,10 @@ class StayChoicesTest {
         StayChoices.Result r = StayChoices.of(List.of(X), List.of(X, X, X), places, List.of(Interest.FOOD));
 
         assertThat(r.diningByDay()).hasSize(3);
-        assertThat(names(r.diningByDay().get(0))).containsExactly("P1", "P2", "P3");
-        assertThat(names(r.diningByDay().get(1))).containsExactly("P4", "P5", "P6");
-        assertThat(names(r.diningByDay().get(2))).containsExactly("P7", "P1", "P2");
+        // TASK-080: mỗi ngày trưa (đang chọn, dự phòng) rồi tối; thứ tự chọn trưa → tối → dự phòng trưa → dự phòng tối.
+        assertThat(dining(r.diningByDay().get(0))).containsExactly("P1", "P3", "P2", "P4");
+        assertThat(dining(r.diningByDay().get(1))).containsExactly("P5", "P7", "P6", "P1");
+        assertThat(dining(r.diningByDay().get(2))).containsExactly("P1", "P3", "P2", "P4");
     }
 
     @Test
@@ -93,8 +98,8 @@ class StayChoicesTest {
 
         StayChoices.Result r = StayChoices.of(List.of(X), List.of(X, X), places, List.of(Interest.FOOD));
 
-        assertThat(names(r.diningByDay().get(0))).containsExactly("P1", "P2", "P3");
-        assertThat(names(r.diningByDay().get(1))).containsExactly("P4", "P1", "P2");
+        assertThat(dining(r.diningByDay().get(0))).containsExactly("P1", "P3", "P2", "P4");
+        assertThat(dining(r.diningByDay().get(1))).containsExactly("P1", "P3", "P2", "P4");
     }
 
     @Test
@@ -107,8 +112,8 @@ class StayChoicesTest {
 
         StayChoices.Result r = StayChoices.of(List.of(X), List.of(X, X), places, List.of(Interest.FOOD));
 
-        assertThat(names(r.diningByDay().get(0))).containsExactly("P1", "P2", "P3");
-        assertThat(names(r.diningByDay().get(1))).containsExactly("P1", "P2", "P3");
+        assertThat(dining(r.diningByDay().get(0))).containsExactly("P1", "P3", "P2", "P4");
+        assertThat(dining(r.diningByDay().get(1))).containsExactly("P1", "P3", "P2", "P4");
     }
 
     @Test
@@ -120,8 +125,8 @@ class StayChoicesTest {
 
         StayChoices.Result r = StayChoices.of(List.of(X, Y), List.of(X, X, Y), places, List.of());
 
-        assertThat(names(r.diningByDay().get(0))).containsExactly("P1", "P2", "P3");
-        assertThat(names(r.diningByDay().get(1))).containsExactly("P4", "P1", "P2");
-        assertThat(names(r.diningByDay().get(2))).containsExactly("P11", "P12");
+        assertThat(dining(r.diningByDay().get(0))).containsExactly("P1", "P3", "P2", "P4");
+        assertThat(dining(r.diningByDay().get(1))).containsExactly("P1", "P3", "P2", "P4");
+        assertThat(dining(r.diningByDay().get(2))).containsExactly("P11", "P12");
     }
 }

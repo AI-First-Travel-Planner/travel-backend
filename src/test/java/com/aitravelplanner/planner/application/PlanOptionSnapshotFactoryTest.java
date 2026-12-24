@@ -62,15 +62,18 @@ class PlanOptionSnapshotFactoryTest {
                 "isIntercityTravelDay", "activities", "legs", "diningOptions");
         assertThat(day.get("date").asText()).isEqualTo("2026-12-08");
         assertThat(day.get("dayIndex").asInt()).isEqualTo(1);
-        // TASK-028: ăn uống theo ngày (0210 rating 4.7 trước 0209 rating 4.1); hạng 1 dùng tính chi phí.
+        // TASK-080: 0210 (rating 4.7) là trưa, 0209 (4.1) là tối; hạng tính trong từng bữa; cả hai dùng tính tiền.
         JsonNode dining = day.get("diningOptions");
         assertThat(dining).hasSize(2);
-        assertThat(dining.get(0).fieldNames()).toIterable().containsExactlyInAnyOrder("rank", "place",
-                "isUsedForCost");
+        assertThat(dining.get(0).fieldNames()).toIterable().containsExactlyInAnyOrder("meal", "rank", "isSelected",
+                "place", "isUsedForCost");
+        assertThat(dining.get(0).get("meal").asText()).isEqualTo("lunch");
         assertThat(dining.get(0).get("place").get("id").asText()).isEqualTo("01900000-0000-7000-8000-0000000e0210");
+        assertThat(dining.get(0).get("isSelected").asBoolean()).isTrue();
         assertThat(dining.get(0).get("isUsedForCost").asBoolean()).isTrue();
-        assertThat(dining.get(1).get("rank").asInt()).isEqualTo(2);
-        assertThat(dining.get(1).get("isUsedForCost").asBoolean()).isFalse();
+        assertThat(dining.get(1).get("meal").asText()).isEqualTo("dinner");
+        assertThat(dining.get(1).get("rank").asInt()).isEqualTo(1);
+        assertThat(dining.get(1).get("isUsedForCost").asBoolean()).isTrue();
 
         JsonNode act = day.get("activities").get(0);
         assertThat(act.fieldNames()).toIterable().containsExactlyInAnyOrder("id", "date", "startTime", "endTime",

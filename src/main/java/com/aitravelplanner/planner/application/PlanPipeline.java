@@ -4,6 +4,7 @@ import com.aitravelplanner.costing.domain.CostCalculator;
 import com.aitravelplanner.costing.application.PlanCostInputs;
 import com.aitravelplanner.costing.domain.CostCalculator.Price;
 import com.aitravelplanner.costing.domain.CostEstimate;
+import com.aitravelplanner.costing.domain.MealSlots;
 import com.aitravelplanner.integrations.ai.PlannerModel;
 import com.aitravelplanner.integrations.ai.PlannerModel.Candidate;
 import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
@@ -858,22 +859,28 @@ public class PlanPipeline {
         return out;
     }
 
-    /** Gợi ý ăn uống theo ngày của chính phương án: ngày, toạ độ các địa điểm trong ngày (TASK-043 §6). */
-    private static List<List<Place>> dining(PlanningInput input, ScheduledPlan plan, Map<UUID, Place> candidates) {
+    /** Quán ăn uống theo ngày của chính phương án: ngày, giờ và toạ độ các hoạt động, bữa có trong ngày (TASK-080). */
+    private static List<List<DiningChoices.Choice>> dining(PlanningInput input, ScheduledPlan plan,
+                                                          Map<UUID, Place> candidates) {
         List<DiningChoices.Day> days = new ArrayList<>();
         for (ScheduledPlan.Day day : plan.days()) {
             days.add(new DiningChoices.Day(day.destinationId(), day.date(), day.activities().stream()
-                    .map(a -> candidates.get(a.place().id()))
-                    .filter(Objects::nonNull)
-                    .map(Place::coordinates)
-                    .toList()));
+                    .filter(a -> candidates.get(a.place().id()) != null)
+                    .map(a -> new DiningChoices.Stop(candidates.get(a.place().id()).coordinates(), a.startTime(),
+                            a.endTime()))
+                    .toList(), mealSlots(input, day.dayIndex())));
         }
         return DiningChoices.of(days, candidates.values(), input.interests());
     }
 
+    private static MealSlots mealSlots(PlanningInput input, int dayIndex) {
+        int calendarDays = (int) java.time.temporal.ChronoUnit.DAYS.between(input.startDate(), input.endDate()) + 1;
+        return MealSlots.of(dayIndex, calendarDays, input.departureTime(), input.returnTime());
+    }
+
     /**
      * Chi phí theo TASK-010, đầu vào dựng chung với lịch trình đã lưu ({@link PlanCostInputs}, TASK-016); lưu trú theo
-     * lựa chọn hạng 1 (TASK-028 FR-T028-4), ăn uống theo quán ăn đầu tiên (TASK-043 Q6).
+     * lựa chọn hạng 1 (TASK-028 FR-T028-4), ăn uống theo quán trưa, tối đang chọn (TASK-080).
      */
     private static CostEstimate cost(PlanningInput input, ScheduledPlan plan, Map<UUID, Place> candidates,
                                      StayChoices.Result stayChoices) {
@@ -888,8 +895,14 @@ public class PlanPipeline {
         Map<UUID, Price> lodging = new HashMap<>();
         stayChoices.lodging().forEach(l -> lodging.put(l.destinationId(),
                 PlanCostInputs.lodgingPrice(l.choices().isEmpty() ? null : l.choices().get(0))));
-        List<Price> dining = stayChoices.diningByDay().stream()
-                .map(d -> PlanCostInputs.diningPrice(DiningChoices.costChoice(d))).toList();
+        List<CostCalculator.DayDining> dining = new ArrayList<>();
+        for (int i = 0; i < plan.days().size(); i++) {
+            List<DiningChoices.Choice> day = i < stayChoices.diningByDay().size() ? stayChoices.diningByDay().get(i)
+                    : List.of();
+            dining.add(PlanCostInputs.dining(mealSlots(input, plan.days().get(i).dayIndex()),
+                    DiningChoices.selected(day, DiningChoices.Meal.LUNCH),
+                    DiningChoices.selected(day, DiningChoices.Meal.DINNER)));
+        }
         return CostCalculator.calculate(PlanCostInputs.of(days, lodging, dining, travelers, input.budgetVnd(), modes),
                 input.createdAt());
     }

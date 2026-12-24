@@ -318,7 +318,10 @@ class ItineraryEditIT {
         assertThat(JsonPath.<Integer>read(ok, "$.data.version")).isEqualTo(2);
         assertThat(JsonPath.<List<String>>read(ok, "$.data.days[0].diningOptions[*].place.id"))
                 .containsExactly(DINING_10, P09_DINING);
-        assertThat(JsonPath.<List<Integer>>read(ok, "$.data.days[0].diningOptions[*].rank")).containsExactly(1, 2);
+        // TASK-080: hạng tính trong từng bữa — quán thứ nhất trưa, thứ hai tối.
+        assertThat(JsonPath.<List<Integer>>read(ok, "$.data.days[0].diningOptions[*].rank")).containsExactly(1, 1);
+        assertThat(JsonPath.<List<String>>read(ok, "$.data.days[0].diningOptions[*].meal"))
+                .containsExactly("lunch", "dinner");
         assertThat(JsonPath.<List<String>>read(ok, "$.data.days[1].diningOptions[*].place.id"))
                 .containsExactly(P09_DINING);
         assertThat(JsonPath.<List<String>>read(ok, "$.data.lodgingOptions[0].choices[*].place.id"))

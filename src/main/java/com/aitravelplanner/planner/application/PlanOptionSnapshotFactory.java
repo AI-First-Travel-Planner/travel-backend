@@ -58,7 +58,7 @@ public class PlanOptionSnapshotFactory {
         option.warnings().forEach(w -> warnings.computeIfAbsent(w.activityId(), k -> new ArrayList<>()).add(w));
 
         List<Object> days = new ArrayList<>();
-        List<List<Place>> diningByDay = option.stayChoices().diningByDay();
+        List<List<DiningChoices.Choice>> diningByDay = option.stayChoices().diningByDay();
         for (ScheduledPlan.Day day : option.plan().days()) {
             List<Object> activities = new ArrayList<>();
             for (ScheduledPlan.Activity a : day.activities()) {
@@ -134,17 +134,19 @@ public class PlanOptionSnapshotFactory {
     }
 
     /**
-     * {@code DiningOption} §3.7: hạng theo thứ tự; {@code isUsedForCost} ở quán ăn đầu tiên, không ở quán cà phê,
-     * không có quán ăn ⇒ không lựa chọn nào (TASK-043 Q6).
+     * {@code DiningOption} §3.7 v0.13: trưa, tối, cà phê; {@code rank} từ 1 trong từng bữa; {@code isUsedForCost} ở quán
+     * trưa, tối đang chọn, không bao giờ ở cà phê (TASK-080).
      */
-    private static List<Object> dining(List<Place> places) {
+    private static List<Object> dining(List<DiningChoices.Choice> choices) {
         List<Object> out = new ArrayList<>();
-        Place costed = DiningChoices.costChoice(places);
-        for (int k = 0; k < places.size(); k++) {
+        Map<DiningChoices.Meal, Integer> ranks = new java.util.EnumMap<>(DiningChoices.Meal.class);
+        for (DiningChoices.Choice choice : choices) {
             Map<String, Object> c = new LinkedHashMap<>();
-            c.put("rank", k + 1);
-            c.put("place", PlaceResponse.from(places.get(k)));
-            c.put("isUsedForCost", places.get(k) == costed);
+            c.put("meal", choice.meal().value());
+            c.put("rank", ranks.merge(choice.meal(), 1, Integer::sum));
+            c.put("isSelected", choice.selected());
+            c.put("place", PlaceResponse.from(choice.place()));
+            c.put("isUsedForCost", choice.usedForCost());
             out.add(c);
         }
         return out;

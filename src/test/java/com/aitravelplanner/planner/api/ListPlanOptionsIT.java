@@ -235,6 +235,37 @@ class ListPlanOptionsIT {
                 UUID.fromString(jobId), "%excludesIntercityTransport%")).isZero();
     }
 
+    /** Ngày có 2 quán ăn và 1 quán cà phê, lưu trước v0.13 (không có {@code meal}, {@code isSelected}). */
+    static final String LEGACY_DINING = """
+            [{"rank":1,"place":{"id":"01900000-0000-7000-8000-0000000e0209","name":"Quán ăn mẫu 02-09","type":"dining"},
+              "isUsedForCost":true},
+             {"rank":2,"place":{"id":"01900000-0000-7000-8000-0000000eff98","name":"Cà phê mẫu","type":"dining"},
+              "isUsedForCost":false},
+             {"rank":3,"place":{"id":"01900000-0000-7000-8000-0000000e0210","name":"Quán ăn mẫu 02-10","type":"dining"},
+              "isUsedForCost":false}]""";
+
+    /** TASK-080 TC-10: bản chụp phương án cũ ⇒ trưa, tối, cà phê, đúng {@code isSelected}; {@code costEstimate} như đã lưu. */
+    @Test
+    void task080_tc10_legacySnapshot_mealsDerived_costEstimateKept() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L));
+        String before = options(jobId, TOKEN_USER_A, "").getContentAsString();
+        jdbc.update("UPDATE plan_option SET snapshot = jsonb_set(snapshot, '{days,0,diningOptions}', ?::jsonb) "
+                + "WHERE job_id = ?", LEGACY_DINING, UUID.fromString(jobId));
+
+        String json = options(jobId, TOKEN_USER_A, "").getContentAsString();
+
+        List<Map<String, Object>> day = JsonPath.read(json, "$.data[0].days[0].diningOptions");
+        assertThat(day).extracting(r -> r.get("meal")).containsExactly("lunch", "dinner", "cafe");
+        assertThat(day).extracting(r -> r.get("rank")).containsExactly(1, 1, 1);
+        assertThat(day).extracting(r -> r.get("isSelected")).containsExactly(true, true, true);
+        assertThat(day).extracting(r -> r.get("isUsedForCost")).containsExactly(true, true, false);
+        assertThat(day).extracting(r -> (Object) ((Map<?, ?>) r.get("place")).get("id")).containsExactly(
+                "01900000-0000-7000-8000-0000000e0209", "01900000-0000-7000-8000-0000000e0210",
+                "01900000-0000-7000-8000-0000000eff98");
+        assertThat((Object) JsonPath.read(json, "$.data[*].costEstimate"))
+                .isEqualTo(JsonPath.read(before, "$.data[*].costEstimate"));
+    }
+
     static int count(JdbcTemplate jdbc, String sql, Object... args) {
         Integer n = jdbc.queryForObject(sql, Integer.class, args);
         return n == null ? 0 : n;

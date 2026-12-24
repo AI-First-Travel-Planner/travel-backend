@@ -37,9 +37,9 @@ public final class StayChoices {
 
     /**
      * @param lodging     theo thứ tự điểm đến của chuyến
-     * @param diningByDay theo thứ tự ngày lịch, mỗi ngày theo hạng 1..n, tối đa 3
+     * @param diningByDay theo thứ tự ngày lịch, mỗi ngày trưa, tối, cà phê (TASK-080)
      */
-    public record Result(List<LodgingOptions> lodging, List<List<Place>> diningByDay) {
+    public record Result(List<LodgingOptions> lodging, List<List<DiningChoices.Choice>> diningByDay) {
 
         public Result {
             lodging = List.copyOf(lodging);
@@ -47,7 +47,7 @@ public final class StayChoices {
         }
 
         /** Cùng lưu trú, ăn uống tính riêng cho một phương án (TASK-043 FR-T043-1). */
-        public Result withDining(List<List<Place>> dining) {
+        public Result withDining(List<List<DiningChoices.Choice>> dining) {
             return new Result(lodging, dining);
         }
 
@@ -73,7 +73,7 @@ public final class StayChoices {
 
         // Chưa biết lịch của phương án: không xét giờ mở cửa, khoảng cách
         List<DiningChoices.Day> days = dayDestinations.stream()
-                .map(d -> new DiningChoices.Day(d, null, List.of())).toList();
+                .map(d -> DiningChoices.Day.of(d, null, List.of())).toList();
         return new Result(lodging, DiningChoices.of(days, places, interests));
     }
 

@@ -93,6 +93,10 @@ class ItineraryChoiceWriter {
                     choice.putObject("distance").putNull("meters").put("status", "unknown");
                 }
             }
+            if (!lodging) {
+                // diningPlaceIds chưa chia bữa: lưu như dòng cũ, lúc đọc suy ra bữa theo thứ tự (TASK-080 §6).
+                choice.remove(List.of("meal", "isSelected"));
+            }
             boolean uses = !costed && (lodging || !DiningChoices.isCafe(choice.path("place").path("name").asText(null)));
             costed |= uses;
             choice.put("rank", out.size() + 1).put("isUsedForCost", uses);

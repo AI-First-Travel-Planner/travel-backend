@@ -28,6 +28,9 @@ public final class GapFiller {
     static final LocalTime LUNCH_FROM = LocalTime.of(11, 0);
     static final LocalTime LUNCH_TO = LocalTime.of(14, 0);
     static final int LUNCH_MINUTES = 60;
+    /** Giờ ăn tối: giữ như bữa trưa (TASK-080 FR-T080-3). */
+    static final LocalTime DINNER_FROM = LocalTime.of(17, 0);
+    static final LocalTime DINNER_TO = LocalTime.of(21, 0);
 
     private final TripFrame frame;
     private final int bufferMins;
@@ -132,7 +135,7 @@ public final class GapFiller {
             // Id thật chỉ lấy khi chắc chắn chèn.
             trial.add(position, new Activity(place.id(), day.date(), start, start.plusMinutes(place.visitMinutes()),
                     place));
-            if (hasLunchBreak(acts) && !hasLunchBreak(trial)) {
+            if (losesBreak(acts, trial, LUNCH_FROM, LUNCH_TO) || losesBreak(acts, trial, DINNER_FROM, DINNER_TO)) {
                 continue;
             }
             return new Activity(activityIds.get(), day.date(), start, start.plusMinutes(place.visitMinutes()), place);
@@ -149,23 +152,31 @@ public final class GapFiller {
                 LocalTime.ofSecondOfDay(earliest), LocalTime.ofSecondOfDay(latest));
     }
 
-    /** Có ít nhất {@value #LUNCH_MINUTES} phút trống liền nhau trong 11:00–14:00, tính từ lúc tới nơi kế tiếp. */
-    private boolean hasLunchBreak(List<Activity> acts) {
-        int free = seconds(LUNCH_FROM);
+    /** Ngày đang có giờ ăn trong khung mà chèn xong thì mất. */
+    private boolean losesBreak(List<Activity> acts, List<Activity> trial, LocalTime from, LocalTime to) {
+        return hasBreak(acts, from, to) && !hasBreak(trial, from, to);
+    }
+
+    /**
+     * Có ít nhất {@value #LUNCH_MINUTES} phút trống liền nhau trong {@code from}–{@code to}, tính từ lúc tới nơi kế
+     * tiếp.
+     */
+    private boolean hasBreak(List<Activity> acts, LocalTime from, LocalTime to) {
+        int free = seconds(from);
         Activity before = null;
         for (Activity a : acts) {
             int arrival = before == null ? free
                     : seconds(before.endTime()) + legSeconds(legs, before.place(), a.place());
-            if (isLunchBreak(arrival, seconds(a.startTime()))) {
+            if (isBreak(arrival, seconds(a.startTime()), from, to)) {
                 return true;
             }
             before = before == null || a.endTime().isAfter(before.endTime()) ? a : before;
         }
-        return isLunchBreak(before == null ? free : seconds(before.endTime()), seconds(LUNCH_TO));
+        return isBreak(before == null ? free : seconds(before.endTime()), seconds(to), from, to);
     }
 
-    private static boolean isLunchBreak(int from, int to) {
-        return Math.min(to, seconds(LUNCH_TO)) - Math.max(from, seconds(LUNCH_FROM)) >= LUNCH_MINUTES * 60;
+    private static boolean isBreak(int start, int end, LocalTime from, LocalTime to) {
+        return Math.min(end, seconds(to)) - Math.max(start, seconds(from)) >= LUNCH_MINUTES * 60;
     }
 
     /** Hoạt động giữ lại có thể chồng nhau ⇒ khoảng trống tính từ hoạt động kết thúc muộn nhất. */

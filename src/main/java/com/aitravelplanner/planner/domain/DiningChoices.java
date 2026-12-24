@@ -1,6 +1,7 @@
 package com.aitravelplanner.planner.domain;
 
 import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.costing.domain.MealSlots;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.DataStatus;
 import com.aitravelplanner.place.domain.Place.PlaceType;
@@ -23,16 +24,18 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Gợi ý ăn uống cho từng ngày của một phương án, do code chọn, không hỏi AI (TASK-043 §6, OQ-BE-10). Hàm thuần.
- * Mỗi ngày: 2 quán ăn rồi 1 quán cà phê; quán biết chắc không mở giờ ăn xếp cuối. Trong một nhóm: quán phù hợp chưa
- * gợi ý ở ngày trước → mức khớp sở thích → đánh giá → quán không phải chuỗi → gần địa điểm trong ngày → {@code id}.
+ * Quán ăn uống của từng ngày trong một phương án, do code chọn, không hỏi AI (TASK-080 §6, OQ-BE-10). Hàm thuần. Mỗi
+ * ngày ba chỗ: trưa (1 đang chọn, 1 dự phòng), tối (1 đang chọn, 1 dự phòng), cà phê (2 đang chọn, 1 dự phòng). Trong
+ * một chỗ: quán biết chắc đóng ở bữa đó xếp cuối → quán phù hợp chưa gợi ý ở ngày trước → mức khớp sở thích → đánh giá
+ * → không phải chuỗi → gần → {@code id} (TASK-043). Một quán không lặp trong cùng ngày; thiếu quán thì để thiếu.
  */
 public final class DiningChoices {
 
-    static final int MAX_CHOICES = 3;
-    static final int RESTAURANTS_FIRST = 2;
-    static final int MEAL_MINUTES = 60;
-    private static final int[][] MEAL_WINDOWS = {{11 * 60, 14 * 60}, {17 * 60, 21 * 60}};
+    static final int CAFE_CHOICES = 3;
+    static final int CAFE_SELECTED = 2;
+    static final int MEAL_MINUTES = MealSlots.MEAL_MINUTES;
+    private static final int[] LUNCH_WINDOW = {11 * 60, 14 * 60};
+    private static final int[] DINNER_WINDOW = {17 * 60, 21 * 60};
     private static final List<String> CAFE_WORDS = List.of("coffee", "cafe", "ca phe", "caphe", "tra sua",
             "highlands", "starbucks");
     /** Q5: hằng số, thêm chuỗi = sửa danh sách và test. */
@@ -44,75 +47,191 @@ public final class DiningChoices {
     private DiningChoices() {
     }
 
-    /**
-     * Một ngày lịch của phương án.
-     *
-     * @param date                ngày, {@code null} ⇒ không xét giờ mở cửa
-     * @param activityCoordinates toạ độ các địa điểm trong ngày (kể cả địa điểm chèn thêm); rỗng ⇒ không xét khoảng cách
-     */
-    public record Day(UUID destinationId, LocalDate date, List<Place.Coordinates> activityCoordinates) {
+    /** Chỗ ăn uống trong ngày ({@code itinerary-api.md} §3.7 {@code meal}). */
+    public enum Meal {
+        LUNCH("lunch"), DINNER("dinner"), CAFE("cafe");
 
-        public Day {
-            Objects.requireNonNull(destinationId, "destinationId");
-            activityCoordinates = activityCoordinates == null ? List.of()
-                    : activityCoordinates.stream().filter(Objects::nonNull).toList();
+        private final String value;
+
+        Meal(String value) {
+            this.value = value;
+        }
+
+        public String value() {
+            return value;
+        }
+
+        /** Không khớp ⇒ {@code null}. */
+        public static Meal from(String value) {
+            for (Meal m : values()) {
+                if (m.value.equals(value)) {
+                    return m;
+                }
+            }
+            return null;
         }
     }
 
-    /** Theo thứ tự ngày, mỗi ngày theo hạng 1..n, tối đa 3. "Đã gợi ý" tính trong chính lần gọi này. */
-    public static List<List<Place>> of(List<Day> days, Collection<Place> places, List<Interest> interests) {
+    /** Một dòng quán của ngày; {@code selected} = đang chọn, còn lại là dự phòng. */
+    public record Choice(Meal meal, Place place, boolean selected) {
+
+        public Choice {
+            Objects.requireNonNull(meal, "meal");
+            Objects.requireNonNull(place, "place");
+        }
+
+        /** Quán dùng tính tiền: trưa, tối đang chọn; không bao giờ cà phê (AC-F23.4). */
+        public boolean usedForCost() {
+            return selected && meal != Meal.CAFE;
+        }
+    }
+
+    /** Một hoạt động trong ngày: toạ độ và giờ ({@code null} ⇒ không biết giờ). */
+    public record Stop(Place.Coordinates at, LocalTime start, LocalTime end) {
+    }
+
+    /**
+     * Một ngày lịch của phương án.
+     *
+     * @param date  ngày, {@code null} ⇒ không xét giờ mở cửa
+     * @param stops hoạt động trong ngày (kể cả địa điểm chèn thêm); rỗng ⇒ không xét khoảng cách
+     * @param slots bữa nào có trong ngày; {@code null} ⇒ đủ cả
+     */
+    public record Day(UUID destinationId, LocalDate date, List<Stop> stops, MealSlots slots) {
+
+        public Day {
+            Objects.requireNonNull(destinationId, "destinationId");
+            stops = stops == null ? List.of() : stops.stream().filter(s -> s != null && s.at() != null).toList();
+            slots = slots == null ? MealSlots.ALL : slots;
+        }
+
+        /** Không biết giờ hoạt động: cả ba chỗ đo khoảng cách tới mọi địa điểm trong ngày. */
+        public static Day of(UUID destinationId, LocalDate date, List<Place.Coordinates> activityCoordinates) {
+            return new Day(destinationId, date, activityCoordinates == null ? List.of()
+                    : activityCoordinates.stream().map(c -> new Stop(c, null, null)).toList(), MealSlots.ALL);
+        }
+    }
+
+    /** Theo thứ tự ngày; mỗi ngày trưa, tối, cà phê, trong từng chỗ theo hạng. "Đã gợi ý" tính trong lần gọi này. */
+    public static List<List<Choice>> of(List<Day> days, Collection<Place> places, List<Interest> interests) {
         Set<Interest> wanted = Set.copyOf(interests);
         Map<UUID, Set<UUID>> shown = new HashMap<>();
-        List<List<Place>> out = new ArrayList<>();
+        List<List<Choice>> out = new ArrayList<>();
         for (Day day : days) {
             List<Place> dining = places.stream()
                     .filter(p -> p.type() == PlaceType.DINING && day.destinationId().equals(p.destinationId()))
                     .toList();
             Set<UUID> before = shown.computeIfAbsent(day.destinationId(), d -> new HashSet<>());
-            List<Place> picked = pickDay(dining, day, before, wanted);
-            picked.forEach(p -> before.add(p.id()));
+            List<Choice> picked = pickDay(dining, day, before, wanted);
+            picked.forEach(c -> before.add(c.place().id()));
             out.add(picked);
         }
         return out;
     }
 
-    private static List<Place> pickDay(List<Place> dining, Day day, Set<UUID> shownBefore, Set<Interest> wanted) {
-        List<Place> restaurants = ranked(dining, p -> !isCafe(p.name()), day, shownBefore, wanted);
-        List<Place> cafes = ranked(dining, p -> isCafe(p.name()), day, shownBefore, wanted);
-        Predicate<Place> open = p -> !closedForMeals(p, day.date());
-        List<Place> openRestaurants = restaurants.stream().filter(open).toList();
-        List<Place> openCafes = cafes.stream().filter(open).toList();
+    private static List<Choice> pickDay(List<Place> dining, Day day, Set<UUID> shownBefore, Set<Interest> wanted) {
+        List<Place> restaurants = dining.stream().filter(p -> !isCafe(p.name())).toList();
+        List<Place> cafes = dining.stream().filter(p -> isCafe(p.name())).toList();
+        List<Place> lunch = day.slots().lunch() ? ranked(restaurants, shownBefore, wanted,
+                p -> closedAt(p, day.date(), LUNCH_WINDOW), lunchAnchors(day)) : List.of();
+        List<Place> dinner = day.slots().dinner() ? ranked(restaurants, shownBefore, wanted,
+                p -> closedAt(p, day.date(), DINNER_WINDOW), dinnerAnchors(day)) : List.of();
+        List<Place> cafe = day.slots().open() ? ranked(cafes, shownBefore, wanted,
+                p -> closedAllDay(p, day.date()), day.stops()) : List.of();
 
-        List<Place> out = new ArrayList<>(openRestaurants.stream().limit(RESTAURANTS_FIRST).toList());
-        openCafes.stream().limit(1).forEach(out::add);
-        List<Place> rest = new ArrayList<>();
-        rest.addAll(openRestaurants);
-        rest.addAll(openCafes);
-        rest.addAll(restaurants.stream().filter(open.negate()).toList());
-        rest.addAll(cafes.stream().filter(open.negate()).toList());
-        for (Place p : rest) {
-            if (out.size() >= MAX_CHOICES) {
-                break;
-            }
-            if (!out.contains(p)) {
-                out.add(p);
-            }
+        // Thứ tự chọn: trưa đang chọn → tối đang chọn → dự phòng trưa, tối (§6).
+        Set<UUID> used = new HashSet<>();
+        Place lunchSelected = next(lunch, used);
+        Place dinnerSelected = next(dinner, used);
+        Place lunchBackup = next(lunch, used);
+        Place dinnerBackup = next(dinner, used);
+        List<Choice> out = new ArrayList<>();
+        add(out, Meal.LUNCH, lunchSelected, true);
+        add(out, Meal.LUNCH, lunchBackup, false);
+        add(out, Meal.DINNER, dinnerSelected, true);
+        add(out, Meal.DINNER, dinnerBackup, false);
+        for (int k = 0; k < CAFE_CHOICES; k++) {
+            add(out, Meal.CAFE, next(cafe, used), k < CAFE_SELECTED);
         }
-        // Quán mở trước quán đóng; cùng nhóm mở/đóng: quán ăn trước cà phê (§6). Sắp xếp ổn định.
-        out.sort(Comparator.<Place, Boolean>comparing(p -> closedForMeals(p, day.date()))
-                .thenComparing(p -> isCafe(p.name())));
         return List.copyOf(out);
     }
 
-    /** Một nhóm quán (quán ăn hoặc cà phê), xếp theo §6. */
-    private static List<Place> ranked(List<Place> dining, Predicate<Place> kind, Day day, Set<UUID> shownBefore,
-                                      Set<Interest> wanted) {
-        List<Place> group = dining.stream().filter(kind).toList();
+    /** Quán đứng đầu chưa dùng trong ngày; hết ⇒ {@code null}. */
+    private static Place next(List<Place> ranked, Set<UUID> used) {
+        for (Place p : ranked) {
+            if (used.add(p.id())) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private static void add(List<Choice> out, Meal meal, Place place, boolean selected) {
+        if (place != null) {
+            out.add(new Choice(meal, place, selected));
+        }
+    }
+
+    /**
+     * Trưa: hoạt động ngay trước và ngay sau khoảng nghỉ trưa — khoảng trống trùng 11:00–14:00 nhiều nhất (đủ 60 phút
+     * thì lấy khoảng đầu tiên). Không biết giờ, hoặc không có khoảng nào trùng ⇒ mọi hoạt động.
+     */
+    private static List<Stop> lunchAnchors(Day day) {
+        if (day.stops().stream().anyMatch(s -> s.start() == null || s.end() == null)) {
+            return day.stops();
+        }
+        List<Stop> sorted = day.stops().stream().sorted(Comparator.comparing(Stop::start)).toList();
+        int from = MealSlots.LUNCH_FROM.toSecondOfDay();
+        int to = MealSlots.LUNCH_TO.toSecondOfDay();
+        int best = 0;
+        List<Stop> out = day.stops();
+        Stop before = null;
+        for (int k = 0; k <= sorted.size(); k++) {
+            Stop after = k < sorted.size() ? sorted.get(k) : null;
+            int gapStart = before == null ? from : before.end().toSecondOfDay();
+            int gapEnd = after == null ? to : after.start().toSecondOfDay();
+            int overlap = Math.min(gapEnd, to) - Math.max(gapStart, from);
+            if (overlap > best && !(before == null && after == null)) {
+                best = overlap;
+                out = new ArrayList<>();
+                if (before != null) {
+                    out.add(before);
+                }
+                if (after != null) {
+                    out.add(after);
+                }
+                if (overlap >= MEAL_MINUTES * 60) {
+                    break;
+                }
+            }
+            if (after != null && (before == null || after.end().isAfter(before.end()))) {
+                before = after;
+            }
+        }
+        return out;
+    }
+
+    /** Tối: hoạt động kết thúc muộn nhất; không biết giờ ⇒ mọi hoạt động. */
+    private static List<Stop> dinnerAnchors(Day day) {
+        if (day.stops().isEmpty() || day.stops().stream().anyMatch(s -> s.end() == null)) {
+            return day.stops();
+        }
+        return List.of(day.stops().stream().max(Comparator.comparing(Stop::end)).orElseThrow());
+    }
+
+    /** Một chỗ, xếp theo §6. */
+    private static List<Place> ranked(List<Place> group, Set<UUID> shownBefore, Set<Interest> wanted,
+                                      Predicate<Place> closed, List<Stop> anchors) {
         boolean anyMatch = group.stream().anyMatch(p -> matches(p, wanted) > 0);
         Map<UUID, Double> distance = new HashMap<>();
-        group.forEach(p -> distance.put(p.id(), distance(p, day)));
+        Map<UUID, Boolean> isClosed = new HashMap<>();
+        group.forEach(p -> {
+            distance.put(p.id(), distance(p, anchors));
+            isClosed.put(p.id(), closed.test(p));
+        });
         return group.stream()
-                .sorted(Comparator.<Place>comparingInt(p -> tier(p, anyMatch, shownBefore, wanted))
+                .sorted(Comparator.<Place, Boolean>comparing(p -> isClosed.get(p.id()))
+                        .thenComparingInt(p -> tier(p, anyMatch, shownBefore, wanted))
                         .thenComparingInt(p -> -matches(p, wanted))
                         .thenComparing(Place::rating, Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder()))
                         .thenComparing(p -> isChain(p.name()))
@@ -129,16 +248,16 @@ public final class DiningChoices {
         return shownBefore.contains(p.id()) ? 1 : 0;
     }
 
-    /** Đường chim bay ngắn nhất tới một địa điểm trong ngày; ngày không có toạ độ ⇒ 0 cho mọi quán; quán thiếu ⇒ cuối. */
-    private static double distance(Place p, Day day) {
-        if (day.activityCoordinates().isEmpty()) {
+    /** Đường chim bay ngắn nhất tới một mốc; không có mốc ⇒ 0 cho mọi quán; quán thiếu toạ độ ⇒ cuối. */
+    private static double distance(Place p, List<Stop> anchors) {
+        if (anchors.isEmpty()) {
             return 0;
         }
         if (p.coordinates() == null) {
             return Double.POSITIVE_INFINITY;
         }
         DayOrderOptimizer.Point at = point(p.coordinates());
-        return day.activityCoordinates().stream().mapToDouble(c -> DayOrderOptimizer.meters(at, point(c))).min()
+        return anchors.stream().mapToDouble(s -> DayOrderOptimizer.meters(at, point(s.at()))).min()
                 .orElse(Double.POSITIVE_INFINITY);
     }
 
@@ -153,7 +272,7 @@ public final class DiningChoices {
         return (int) place.interestTags().stream().distinct().filter(wanted::contains).count();
     }
 
-    /** Quán cà phê theo tên (Q2): chỉ để xếp thứ tự, không trả ra API. */
+    /** Quán cà phê theo tên (Q2): chỉ để chia chỗ, không trả ra API. */
     public static boolean isCafe(String name) {
         String n = normalize(name);
         return CAFE_WORDS.stream().anyMatch(n::contains);
@@ -170,32 +289,47 @@ public final class DiningChoices {
      * biết giờ, không có dòng của thứ đó, hoặc {@code date = null} ⇒ {@code false}.
      */
     public static boolean closedForMeals(Place place, LocalDate date) {
+        return closedAt(place, date, LUNCH_WINDOW, DINNER_WINDOW);
+    }
+
+    /** Biết chắc không mở đủ 60 phút liền nhau trong một trong các khung {@code windows} (phút trong ngày). */
+    static boolean closedAt(Place place, LocalDate date, int[]... windows) {
+        List<Place.DayHours> today = knownHours(place, date);
+        return today != null && today.stream().noneMatch(d -> !d.closed() && d.periods() != null
+                && d.periods().stream().anyMatch(p -> covers(p, windows)));
+    }
+
+    /** Biết chắc nghỉ cả ngày (quán cà phê, TASK-080 §6). */
+    static boolean closedAllDay(Place place, LocalDate date) {
+        List<Place.DayHours> today = knownHours(place, date);
+        return today != null && today.stream().noneMatch(d -> !d.closed() && d.periods() != null
+                && !d.periods().isEmpty());
+    }
+
+    /** Giờ của thứ đó khi biết chắc; ngày nghỉ riêng ⇒ rỗng; không biết ⇒ {@code null}. */
+    private static List<Place.DayHours> knownHours(Place place, LocalDate date) {
         Place.OpeningHours hours = place.openingHours();
         if (date == null || hours == null) {
-            return false;
+            return null;
         }
         if (hours.closedDates() != null && hours.closedDates().contains(date)) {
-            return true;
+            return List.of();
         }
         if (hours.status() != DataStatus.KNOWN || hours.weekly() == null) {
-            return false;
+            return null;
         }
         int dow = date.getDayOfWeek().getValue();
         List<Place.DayHours> today = hours.weekly().stream().filter(d -> d.dayOfWeek() == dow).toList();
-        if (today.isEmpty()) {
-            return false;
-        }
-        return today.stream().noneMatch(d -> !d.closed() && d.periods() != null
-                && d.periods().stream().anyMatch(DiningChoices::coversMeal));
+        return today.isEmpty() ? null : today;
     }
 
-    private static boolean coversMeal(Place.Period p) {
+    private static boolean covers(Place.Period p, int[]... windows) {
         int open = minutes(p.open());
         int close = minutes(p.close());
         if (close <= open) {
             close += 24 * 60;
         }
-        for (int[] w : MEAL_WINDOWS) {
+        for (int[] w : windows) {
             if (Math.min(close, w[1]) - Math.max(open, w[0]) >= MEAL_MINUTES) {
                 return true;
             }
@@ -207,9 +341,9 @@ public final class DiningChoices {
         return t.getHour() * 60 + t.getMinute();
     }
 
-    /** Quán dùng tính tiền ăn của ngày: quán ăn đầu tiên, không bao giờ quán cà phê; không có ⇒ {@code null} (Q6). */
-    public static Place costChoice(List<Place> day) {
-        return day.stream().filter(p -> !isCafe(p.name())).findFirst().orElse(null);
+    /** Quán đang chọn của một bữa; không có ⇒ {@code null}. */
+    public static Place selected(List<Choice> day, Meal meal) {
+        return day.stream().filter(c -> c.meal() == meal && c.selected()).map(Choice::place).findFirst().orElse(null);
     }
 
     private static String normalize(String name) {

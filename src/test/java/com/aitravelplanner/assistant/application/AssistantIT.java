@@ -210,8 +210,9 @@ class AssistantIT {
         DocumentContext saved = call(ItineraryTestSupport.putActivities(trip, TOKEN_USER_A, put(1, days)), 200);
         assertThat(saved.read("$.data.days[0].diningOptions[*].place.id", List.class))
                 .isEqualTo(List.of(DINING_10, DINING_9));
+        // TASK-080: quán ăn thứ nhất là trưa, thứ hai là tối, cả hai tính tiền.
         assertThat(saved.read("$.data.days[0].diningOptions[*].isUsedForCost", List.class))
-                .isEqualTo(List.of(true, false));
+                .isEqualTo(List.of(true, true));
         assertThat(saved.read("$.data.days[1].diningOptions[*].place.id", List.class)).isEqualTo(List.of(DINING_9));
         assertThat(saved.read("$.data.costEstimate.totalVnd", Long.class))
                 .isEqualTo(reply.read("$.data.proposal.cost.afterVnd", Long.class));
