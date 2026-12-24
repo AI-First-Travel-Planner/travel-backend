@@ -158,6 +158,30 @@
     {
       "key": "assistantPolls",
       "value": ""
+    },
+    {
+      "key": "notificationId",
+      "value": ""
+    },
+    {
+      "key": "notificationDeviceId",
+      "value": ""
+    },
+    {
+      "key": "mediaId",
+      "value": ""
+    },
+    {
+      "key": "mediaUploadUrl",
+      "value": ""
+    },
+    {
+      "key": "mediaUploadFields",
+      "value": ""
+    },
+    {
+      "key": "mediaUploadFileField",
+      "value": ""
     }
   ],
   "item": [
@@ -1645,7 +1669,8 @@
                   "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
                   "try { const v = pm.response.json().data.version; if (v !== undefined && v !== null) pm.collectionVariables.set(\"itineraryVersion\", v); } catch (e) {}",
                   "try { const v = pm.response.json().data.days[0].activities[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"activityId\", v); } catch (e) {}",
-                  "try { const v = JSON.stringify(pm.response.json().data.days.map(d => ({ date: d.date, activities: d.activities.map(a => ({ id: a.id, placeId: a.place.id, startTime: a.startTime, endTime: a.endTime, isPinned: a.isPinned })) }))); if (v !== undefined && v !== null) pm.collectionVariables.set(\"itineraryDays\", v); } catch (e) {}"
+                  "try { const v = JSON.stringify(pm.response.json().data.days.map(d => ({ date: d.date, activities: d.activities.map(a => ({ id: a.id, placeId: a.place.id, startTime: a.startTime, endTime: a.endTime, isPinned: a.isPinned })) }))); if (v !== undefined && v !== null) pm.collectionVariables.set(\"itineraryDays\", v); } catch (e) {}",
+                  "try { const d0 = pm.response.json().data.days[0]; const lunch = (d0.diningOptions || []).filter(o => o.meal === \"lunch\"); pm.collectionVariables.set(\"itineraryLunch\", JSON.stringify({ meal: \"lunch\", selectedPlaceIds: lunch.filter(o => o.isSelected).map(o => o.place.id), alternativePlaceIds: lunch.filter(o => !o.isSelected).map(o => o.place.id) })); } catch (e) {}"
                 ]
               }
             }
@@ -1803,6 +1828,205 @@
               }
             },
             "description": "itinerary-api §2.3. Phải gửi đủ mọi ngày của lịch trình (thiếu ⇒ 422 ITINERARY_DAYS_MISMATCH). `{{itineraryDays}}` do request \"Mở lịch trình\" lưu; sửa giờ, xoá hoạt động, hoặc thêm `{\"id\": null, ...}` để thử."
+          },
+          "response": []
+        },
+        {
+          "name": "Lưu quán theo bữa (meals)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} hoặc chưa mở lịch trình",
+                  "if (!pm.variables.get(\"planTripId\") || !pm.variables.get(\"itineraryDays\") || !pm.variables.get(\"itineraryLunch\")) { pm.execution.skipRequest(); }",
+                  "else { const days = JSON.parse(pm.variables.get(\"itineraryDays\")); days[0].meals = [JSON.parse(pm.variables.get(\"itineraryLunch\"))]; pm.variables.set(\"mealsDays\", JSON.stringify(days)); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "try { const v = pm.response.json().data.version; if (v !== undefined && v !== null) pm.collectionVariables.set(\"itineraryVersion\", v); } catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "activities"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{itineraryVersion}},\n  \"days\": {{mealsDays}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "itinerary-api §2.8 (TASK-081). Ngày 1 gửi lại bữa trưa đang có (`{{itineraryLunch}}` do \"Mở lịch trình\" lưu), các bữa khác không gửi nên giữ nguyên. Đổi quán: sửa `selectedPlaceIds`, `alternativePlaceIds`; hai danh sách rỗng ⇒ xoá quán của bữa đó. Trưa, tối: 1 đang chọn + 1 dự phòng; cà phê: 2 + 1."
+          },
+          "response": []
+        },
+        {
+          "name": "diningPlaceIds đã bỏ ⇒ 422",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} hoặc chưa mở lịch trình",
+                  "if (!pm.variables.get(\"planTripId\") || !pm.variables.get(\"itineraryDays\")) { pm.execution.skipRequest(); }",
+                  "else { const days = JSON.parse(pm.variables.get(\"itineraryDays\")); days[0].diningPlaceIds = []; pm.variables.set(\"legacyDays\", JSON.stringify(days)); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.expect(pm.response.code).to.be.oneOf([422]));",
+                  "pm.test(\"COMMON_VALIDATION_FAILED tại days[0].diningPlaceIds\", () => { const e = pm.response.json().error; pm.expect(e.code).to.eql(\"COMMON_VALIDATION_FAILED\"); pm.expect(e.details.fieldErrors.map(f => f.field)).to.include(\"days[0].diningPlaceIds\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "activities"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{itineraryVersion}},\n  \"days\": {{legacyDays}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "itinerary-api §2.8 v0.13 (TASK-081): `diningPlaceIds` đã bỏ, gửi lên ⇒ 422, lịch không đổi."
+          },
+          "response": []
+        },
+        {
+          "name": "Xem trước tối ưu lịch trình",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} (chạy request tạo nó trước)",
+                  "// Bỏ qua khi chưa có {{itineraryVersion}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"planTripId\") || !pm.variables.get(\"itineraryVersion\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/optimizations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "optimizations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{itineraryVersion}},\n  \"goal\": \"less_travel_time\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "itinerary-api §2.10. Chỉ xem trước, không ghi gì nên không gửi `Idempotency-Key`. `version` sai ⇒ 409; áp dụng đề xuất bằng §2.8."
           },
           "response": []
         }
@@ -3595,7 +3819,7 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"HTTP 200 hoặc 404\", () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+                      "pm.test(\"HTTP 201 (lần đầu), 200 hoặc 404\", () => pm.expect(pm.response.code).to.be.oneOf([201, 200, 404]));",
                       "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
                     ]
                   }
@@ -4307,6 +4531,610 @@
                 "{{assistantReplyId}}"
               ]
             }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Thông báo",
+      "item": [
+        {
+          "name": "Danh sách thông báo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "try { const v = pm.response.json().data[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"notificationId\", v); else pm.collectionVariables.unset(\"notificationId\"); } catch (e) { pm.collectionVariables.unset(\"notificationId\"); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/notification/notifications?unreadOnly=false&limit=20&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "notification",
+                "notifications?unreadOnly=false&limit=20&offset=0"
+              ]
+            },
+            "description": "notification-api §2.1. Lưu `notificationId` của thông báo đầu tiên (nếu có) cho request đánh dấu đã đọc."
+          },
+          "response": []
+        },
+        {
+          "name": "Đánh dấu một thông báo đã đọc",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{notificationId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"notificationId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/notification/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "notification",
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            },
+            "description": "notification-api §2.2. Tự bỏ qua khi tài khoản chưa có thông báo nào."
+          },
+          "response": []
+        },
+        {
+          "name": "Đánh dấu tất cả đã đọc",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/notification/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "notification",
+                "notifications",
+                "read-all"
+              ]
+            },
+            "description": "notification-api §2.3."
+          },
+          "response": []
+        },
+        {
+          "name": "Số thông báo chưa đọc",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/notification/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "notification",
+                "unread-count"
+              ]
+            },
+            "description": "notification-api §2.4."
+          },
+          "response": []
+        },
+        {
+          "name": "Xem cài đặt thông báo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/notification/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "notification",
+                "settings"
+              ]
+            },
+            "description": "notification-api §2.6. Hai công tắc `tripChanges`, `community`."
+          },
+          "response": []
+        },
+        {
+          "name": "Sửa cài đặt thông báo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/notification/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "notification",
+                "settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tripChanges\": true,\n  \"community\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "notification-api §2.6. Chỉ gửi công tắc cần đổi; field vắng giữ nguyên; `null`, không phải boolean hoặc field lạ ⇒ 422."
+          },
+          "response": []
+        },
+        {
+          "name": "Đăng ký máy nhận đẩy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"notificationDeviceId\")) pm.collectionVariables.set(\"notificationDeviceId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/notification/devices/{{notificationDeviceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "notification",
+                "devices",
+                "{{notificationDeviceId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fcmToken\": \"postman-fake-fcm-token\",\n  \"permission\": \"granted\",\n  \"platform\": \"android\",\n  \"appVersion\": \"1.0.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "notification-api §2.5. `deviceId` là UUID do app sinh, giữ cố định trên máy; lần đầu chạy script tự sinh. `fcmToken` ở đây là chuỗi giả, staging gửi FCM thật sẽ không tới máy nào."
+          },
+          "response": []
+        },
+        {
+          "name": "Gỡ máy nhận đẩy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{notificationDeviceId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"notificationDeviceId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/notification/devices/{{notificationDeviceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "notification",
+                "devices",
+                "{{notificationDeviceId}}"
+              ]
+            },
+            "description": "notification-api §2.5. Gọi lại sau khi đã gỡ ⇒ 404 NOTIFICATION_DEVICE_NOT_FOUND."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Ảnh (media)",
+      "item": [
+        {
+          "name": "Xin chữ ký tải ảnh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "try { const v = pm.response.json().data.mediaId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"mediaId\", typeof v === \"object\" ? JSON.stringify(v) : v); } catch (e) {}",
+                  "try { const v = pm.response.json().data.upload.url; if (v !== undefined && v !== null) pm.collectionVariables.set(\"mediaUploadUrl\", typeof v === \"object\" ? JSON.stringify(v) : v); } catch (e) {}",
+                  "try { const v = pm.response.json().data.upload.fields; if (v !== undefined && v !== null) pm.collectionVariables.set(\"mediaUploadFields\", typeof v === \"object\" ? JSON.stringify(v) : v); } catch (e) {}",
+                  "try { const v = pm.response.json().data.upload.fileField; if (v !== undefined && v !== null) pm.collectionVariables.set(\"mediaUploadFileField\", typeof v === \"object\" ? JSON.stringify(v) : v); } catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/media/uploads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "media",
+                "uploads"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"trip_cover\",\n  \"contentType\": \"image/png\",\n  \"sizeBytes\": 69\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "media-api §2.1. Lưu `mediaId`, `upload.url`, `upload.fields` cho bước tải byte. Chữ ký sống 15 phút, chỉ tải được một ảnh."
+          },
+          "response": []
+        },
+        {
+          "name": "Tải byte ảnh lên kho (bước của app)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{mediaUploadUrl}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"mediaUploadUrl\")) pm.execution.skipRequest();",
+                  "// Dựng form như app: mọi field trong upload.fields + tệp ảnh mẫu ở field upload.fileField",
+                  "const fields = JSON.parse(pm.collectionVariables.get(\"mediaUploadFields\") || \"{}\");",
+                  "const fd = Object.keys(fields).map(k => ({ key: k, value: String(fields[k]), type: \"text\" }));",
+                  "fd.push({ key: pm.collectionVariables.get(\"mediaUploadFileField\") || \"file\", type: \"file\", src: \"postman/mau-anh.png\" });",
+                  "pm.request.body.update({ mode: \"formdata\", formdata: fd });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{mediaUploadUrl}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Không phải endpoint của Backend: app tải thẳng lên `upload.url` (kho giả của Backend khi `INTEGRATION_MEDIA=mock`, Cloudinary trên staging). Gửi `postman/mau-anh.png`; đường dẫn tương đối tính từ thư mục travel-backend (newman chạy ở đó; Postman desktop cần đặt Settings → Working directory là thư mục travel-backend).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/mau-anh.png"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Báo đã tải xong ảnh",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{mediaId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"mediaId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 hoặc 409\", () => pm.expect(pm.response.code).to.be.oneOf([200, 409]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/media/uploads/{{mediaId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "media",
+                "uploads",
+                "{{mediaId}}",
+                "complete"
+              ]
+            },
+            "description": "media-api §2.2. 200 trả trạng thái `processing`/`ready`/`rejected`; 409 MEDIA_UPLOAD_MISSING khi bước tải byte chưa chạy hoặc lỗi (không lưu làm kết quả idempotency)."
+          },
+          "response": []
+        },
+        {
+          "name": "Xem trạng thái ảnh",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{mediaId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"mediaId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/media/{{mediaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "media",
+                "{{mediaId}}"
+              ]
+            },
+            "description": "media-api §2.3. Kiểm nội dung giả mất 2 giây; gọi lại để thấy `ready`."
+          },
+          "response": []
+        },
+        {
+          "name": "Bỏ ảnh chưa dùng",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{mediaId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"mediaId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 hoặc 404\", () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code < 300) pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/media/{{mediaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "media",
+                "{{mediaId}}"
+              ]
+            },
+            "description": "media-api §2.4. Gọi lại ⇒ 404 (app coi như đã xoá); ảnh đang được gắn ⇒ 409 MEDIA_IN_USE."
           },
           "response": []
         }
