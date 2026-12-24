@@ -24,6 +24,7 @@ import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.application.PlanOptionService;
+import com.aitravelplanner.itinerary.domain.ChoiceLists;
 import com.aitravelplanner.planner.domain.DiningChoices;
 import com.aitravelplanner.planner.domain.DiningRows;
 import com.aitravelplanner.trip.application.TripService;
@@ -308,10 +309,11 @@ public class ItineraryService {
      * Lịch trình nếu đổi như {@code variant}, chỉ để tính tiền, không lưu (TASK-079).
      *
      * @param activityPlaces địa điểm của các hoạt động theo từng ngày, đủ mọi ngày
-     * @param dining         danh sách quán mới, chỉ ngày có đổi
+     * @param dining         quán mới của những bữa có đổi, chỉ ngày có đổi (TASK-081)
      * @param lodging        danh sách nơi ở mới, chỉ điểm đến có đổi
      */
-    public record Variant(Map<LocalDate, List<UUID>> activityPlaces, Map<LocalDate, List<UUID>> dining,
+    public record Variant(Map<LocalDate, List<UUID>> activityPlaces,
+                          Map<LocalDate, Map<DiningChoices.Meal, ChoiceLists.MealPick>> dining,
                           Map<UUID, List<UUID>> lodging) {
     }
 
@@ -326,19 +328,11 @@ public class ItineraryService {
         for (ItineraryView.Day d : view.days()) {
             costDays.add(new PlanCostInputs.DayCost(d.destinationId(), variant.activityPlaces().get(d.date()).stream()
                     .map(id -> PlanCostInputs.ticketPrice(placeById.get(id))).toList()));
-            List<UUID> changed = variant.dining().get(d.date());
-            MealSlots slots = mealSlots(trip, d.dayIndex(), view.days().size());
-            if (changed == null) {
-                JsonNode rows = DiningRows.normalize(d.diningOptions());
-                dining.add(PlanCostInputs.dining(slots, selectedPlace(rows, DiningChoices.Meal.LUNCH, placeById, trip),
-                        selectedPlace(rows, DiningChoices.Meal.DINNER, placeById, trip)));
-            } else {
-                // Danh sách quán cũ (diningPlaceIds): quán ăn thứ nhất là trưa, thứ hai là tối, như dữ liệu cũ (§3.7).
-                List<Place> restaurants = changed.stream().map(placeById::get).filter(Objects::nonNull)
-                        .filter(p -> !DiningChoices.isCafe(p.name())).toList();
-                dining.add(PlanCostInputs.dining(slots, restaurants.isEmpty() ? null : restaurants.get(0),
-                        restaurants.size() < 2 ? null : restaurants.get(1)));
-            }
+            Map<DiningChoices.Meal, ChoiceLists.MealPick> changed = variant.dining().getOrDefault(d.date(), Map.of());
+            JsonNode rows = DiningRows.normalize(d.diningOptions());
+            dining.add(PlanCostInputs.dining(mealSlots(trip, d.dayIndex(), view.days().size()),
+                    previewPlace(rows, changed, DiningChoices.Meal.LUNCH, placeById, trip),
+                    previewPlace(rows, changed, DiningChoices.Meal.DINNER, placeById, trip)));
         }
         Map<UUID, Price> lodging = new HashMap<>();
         for (JsonNode o : view.lodgingOptions()) {
@@ -382,6 +376,16 @@ public class ItineraryService {
             log.warn("itinerary choice place missing tripId={} placeId={}", trip.id(), id);
         }
         return place;
+    }
+
+    /** Quán đang chọn của bữa sau khi đổi: bữa có đổi lấy quán đầu của danh sách mới, không có thì như đã lưu. */
+    private static Place previewPlace(JsonNode rows, Map<DiningChoices.Meal, ChoiceLists.MealPick> changed,
+                                      DiningChoices.Meal meal, Map<UUID, Place> placeById, Trip trip) {
+        ChoiceLists.MealPick pick = changed.get(meal);
+        if (pick == null) {
+            return selectedPlace(rows, meal, placeById, trip);
+        }
+        return pick.selected().isEmpty() ? null : placeById.get(pick.selected().get(0));
     }
 
     /** Bữa có trong ngày theo giờ đi, giờ về của chuyến (TASK-080 §6). */

@@ -1,13 +1,24 @@
 package com.aitravelplanner.itinerary.api.dto;
 
+import com.aitravelplanner.common.api.ApiError;
+import com.aitravelplanner.common.api.ApiException;
+import com.aitravelplanner.common.api.ErrorCode;
+import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.common.api.json.StrictBoolean;
 import com.aitravelplanner.itinerary.domain.ActivityEdits;
+import com.aitravelplanner.itinerary.domain.ChoiceLists;
+import com.aitravelplanner.planner.domain.DiningChoices;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
+import jakarta.validation.constraints.Pattern;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -21,9 +32,20 @@ import java.util.stream.Collectors;
 public record ActivitiesUpdateRequest(@NotNull Integer version, @NotNull List<@NotNull @Valid Day> days,
                                       Instant validUntil, List<@NotNull @Valid Stay> lodgingOptions) {
 
-    /** {@code diningPlaceIds} vắng ⇒ giữ quán của ngày; có ⇒ danh sách mới theo hạng (TASK-078). */
+    /**
+     * {@code meals} vắng ⇒ giữ quán của ngày; bữa không có trong mảng ⇒ giữ quán của bữa đó (TASK-081). {@code
+     * diningPlaceIds} của v0.12 đã bỏ: gửi lên ⇒ {@code 422 COMMON_VALIDATION_FAILED} tại field đó.
+     */
     public record Day(@NotNull String date, @NotNull List<@NotNull @Valid Activity> activities,
-                      List<@NotNull UUID> diningPlaceIds) {
+                      List<@NotNull @Valid Meal> meals, @Null(message = REMOVED) Object diningPlaceIds) {
+    }
+
+    static final String REMOVED = "diningPlaceIds đã bỏ, dùng meals";
+
+    /** Quán của một bữa: đang chọn theo thứ tự, rồi dự phòng. Hai danh sách rỗng ⇒ xoá mọi quán của bữa. */
+    public record Meal(@NotNull @Pattern(regexp = "lunch|dinner|cafe") String meal,
+                       @NotNull List<@NotNull UUID> selectedPlaceIds,
+                       @NotNull List<@NotNull UUID> alternativePlaceIds) {
     }
 
     /** Danh sách nơi ở mới của một điểm đến, theo hạng (TASK-078). */
@@ -40,10 +62,33 @@ public record ActivitiesUpdateRequest(@NotNull Integer version, @NotNull List<@N
                            Boolean isManuallyEdited) {
     }
 
-    /** Chỉ những ngày có gửi {@code diningPlaceIds}; khoá là {@code date} nguyên văn. */
-    public Map<String, List<UUID>> toDining() {
-        return days.stream().filter(d -> d.diningPlaceIds() != null)
-                .collect(Collectors.toMap(Day::date, Day::diningPlaceIds, (first, second) -> second));
+    /**
+     * Chỉ những ngày có gửi {@code meals}; khoá là {@code date} nguyên văn. Một bữa hai lần trong ngày ⇒ {@code 422
+     * COMMON_VALIDATION_FAILED} tại {@code days[i].meals}.
+     */
+    public Map<String, Map<DiningChoices.Meal, ChoiceLists.MealPick>> toDining() {
+        Map<String, Map<DiningChoices.Meal, ChoiceLists.MealPick>> out = new LinkedHashMap<>();
+        List<FieldErrorItem> errors = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            Day d = days.get(i);
+            if (d.meals() == null) {
+                continue;
+            }
+            Map<DiningChoices.Meal, ChoiceLists.MealPick> picks = new EnumMap<>(DiningChoices.Meal.class);
+            for (Meal m : d.meals()) {
+                if (picks.put(DiningChoices.Meal.from(m.meal()),
+                        new ChoiceLists.MealPick(m.selectedPlaceIds(), m.alternativePlaceIds())) != null) {
+                    errors.add(new FieldErrorItem("days[" + i + "].meals", ErrorCode.COMMON_VALIDATION_FAILED.name(),
+                            "Mỗi bữa chỉ gửi một lần"));
+                    break;
+                }
+            }
+            out.put(d.date(), picks);
+        }
+        if (!errors.isEmpty()) {
+            throw new ApiException(ErrorCode.COMMON_VALIDATION_FAILED, Map.of(ApiError.DETAIL_FIELD_ERRORS, errors));
+        }
+        return out;
     }
 
     public Map<UUID, List<UUID>> toLodging() {

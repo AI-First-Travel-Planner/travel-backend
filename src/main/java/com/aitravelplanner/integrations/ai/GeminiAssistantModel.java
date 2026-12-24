@@ -63,7 +63,8 @@ class GeminiAssistantModel implements AssistantModel {
         return new Reply(out.outcome(), out.text(),
                 nullSafe(out.suggestions()).map(s -> new Suggestion(ids.place(s.placeId()), s.reason())).toList(),
                 nullSafe(out.changes()).map(c -> new Change(c.operation(), ids.activity(c.activityId()),
-                        ids.place(c.placeId()), c.dayIndex(), time(c.startTime()), time(c.endTime()))).toList());
+                        ids.place(c.placeId()), c.dayIndex(), time(c.startTime()), time(c.endTime()), c.meal(),
+                        ids.place(c.replacedPlaceId()))).toList());
     }
 
     private static <T> Stream<T> nullSafe(List<T> list) {
@@ -90,7 +91,8 @@ class GeminiAssistantModel implements AssistantModel {
         String placeId = "id của địa điểm trong places, dạng p12; không phải tên";
         String activityId = "id của hoạt động trong trip.days, dạng a3; không phải tên";
         List<String> suggestionFields = List.of("placeId", "reason");
-        List<String> changeFields = List.of("operation", "activityId", "placeId", "dayIndex", "startTime", "endTime");
+        List<String> changeFields = List.of("operation", "activityId", "placeId", "dayIndex", "startTime", "endTime",
+                "meal", "replacedPlaceId");
         List<String> fields = List.of("outcome", "text", "suggestions", "changes");
         Map<String, Object> suggestion = Map.of("type", "OBJECT",
                 "properties", Map.of("placeId", Map.of("type", "STRING", "description", placeId), "reason", string),
@@ -100,7 +102,12 @@ class GeminiAssistantModel implements AssistantModel {
                         "activityId", Map.of("type", "STRING", "nullable", true, "description", activityId),
                         "placeId", Map.of("type", "STRING", "nullable", true, "description", placeId),
                         "dayIndex", Map.of("type", "INTEGER", "nullable", true),
-                        "startTime", time, "endTime", time),
+                        "startTime", time, "endTime", time,
+                        "meal", Map.of("type", "STRING", "nullable", true, "enum",
+                                Stream.of(Meal.values()).map(Enum::name).toList(),
+                                "description", "bữa của quán khi SET_DINING, REMOVE_DINING; null ở thao tác khác"),
+                        "replacedPlaceId", Map.of("type", "STRING", "nullable", true, "description",
+                                "id quán cà phê đang chọn bị thay (trong trip.days[].cafes); null khi thêm")),
                 "required", changeFields, "propertyOrdering", changeFields);
         return Map.of("type", "OBJECT",
                 "properties", Map.of("outcome", enumOf(Outcome.values()), "text", string,
@@ -119,6 +126,7 @@ class GeminiAssistantModel implements AssistantModel {
 
         private final Map<String, UUID> places = new HashMap<>();
         private final Map<String, UUID> activities = new HashMap<>();
+        private final Map<String, UUID> choices = new HashMap<>();
         /** Mô hình đôi khi chép tên thay mã; tên trùng nhau (quán chuỗi) ⇒ {@code null}, không đoán. */
         private final Map<String, UUID> placesByName = new HashMap<>();
 
@@ -129,6 +137,13 @@ class GeminiAssistantModel implements AssistantModel {
             return alias;
         }
 
+        /** Quán đang chọn của ngày: mã {@code q…} riêng để mã {@code p…} của {@code places} giữ nguyên. */
+        String addChoice(UUID id) {
+            String alias = "q" + (choices.size() + 1);
+            choices.put(alias, id);
+            return alias;
+        }
+
         String addActivity(UUID id) {
             String alias = "a" + (activities.size() + 1);
             activities.put(alias, id);
@@ -136,7 +151,8 @@ class GeminiAssistantModel implements AssistantModel {
         }
 
         UUID place(String alias) {
-            return alias == null ? null : places.getOrDefault(alias, placesByName.get(alias));
+            return alias == null ? null
+                    : places.getOrDefault(alias, choices.getOrDefault(alias, placesByName.get(alias)));
         }
 
         UUID activity(String alias) {
@@ -149,7 +165,8 @@ class GeminiAssistantModel implements AssistantModel {
 
         static InputWire from(Request r, Aliases ids) {
             Set<UUID> selected = r.trip() == null ? Set.of() : Stream.concat(
-                            r.trip().days().stream().flatMap(d -> Stream.of(d.dining(), d.cafe())),
+                            r.trip().days().stream().flatMap(d -> Stream.concat(Stream.of(d.lunch(), d.dinner()),
+                                    d.cafes().stream())),
                             r.trip().lodging().stream().map(Stay::choice))
                     .filter(java.util.Objects::nonNull).map(Choice::id).collect(Collectors.toSet());
             return new InputWire(r.today().toString(), r.now().format(HH_MM), r.question(),
@@ -173,14 +190,16 @@ class GeminiAssistantModel implements AssistantModel {
                     t.departureTime() == null ? null : t.departureTime().format(HH_MM),
                     t.returnTime() == null ? null : t.returnTime().format(HH_MM),
                     t.days().stream().filter(d -> d.activities() != null).map(d -> new DayWire(d.dayIndex(),
-                            d.date().toString(), d.destination(), ChoiceWire.from(d.dining()),
-                            ChoiceWire.from(d.cafe()),
+                            d.date().toString(), d.destination(), ChoiceWire.from(d.lunch(), ids),
+                            ChoiceWire.from(d.dinner(), ids),
+                            d.cafes().stream().map(c -> ChoiceWire.from(c, ids)).toList(),
                             d.activities().stream().map(a -> new ActivityWire(ids.addActivity(a.id()), a.name(),
                                     a.startTime().format(HH_MM), a.endTime().format(HH_MM), a.isPinned())).toList()))
                             .toList(),
                     noteOf(t.days().stream().filter(d -> d.activities() == null)
                             .map(d -> "ngày " + d.dayIndex()).toList()),
-                    t.lodging().stream().map(s -> new StayWire(s.destination(), ChoiceWire.from(s.choice()))).toList());
+                    t.lodging().stream().map(s -> new StayWire(s.destination(), ChoiceWire.from(s.choice(), null)))
+                            .toList());
         }
     }
 
@@ -190,17 +209,21 @@ class GeminiAssistantModel implements AssistantModel {
                 + " nhưng không gửi ở đây; không được nói các ngày này trống.";
     }
 
-    private record DayWire(int dayIndex, String date, String destination, ChoiceWire dining, ChoiceWire cafe,
-                           List<ActivityWire> activities) {
+    /** Quán đang chọn theo bữa (TASK-081): trưa, tối, cà phê. */
+    private record DayWire(int dayIndex, String date, String destination, ChoiceWire lunch, ChoiceWire dinner,
+                           List<ChoiceWire> cafes, List<ActivityWire> activities) {
     }
 
     private record StayWire(String destination, ChoiceWire selected) {
     }
 
-    private record ChoiceWire(String name, Long priceVnd) {
+    /** {@code id} chỉ có ở quán: để AI nêu quán cà phê bị thay, bị bỏ. */
+    private record ChoiceWire(@com.fasterxml.jackson.annotation.JsonInclude(
+            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) String id, String name, Long priceVnd) {
 
-        static ChoiceWire from(Choice c) {
-            return c == null ? null : new ChoiceWire(c.name(), c.priceVnd());
+        static ChoiceWire from(Choice c, Aliases ids) {
+            return c == null ? null
+                    : new ChoiceWire(ids == null ? null : ids.addChoice(c.id()), c.name(), c.priceVnd());
         }
     }
 
@@ -221,6 +244,6 @@ class GeminiAssistantModel implements AssistantModel {
     }
 
     private record ChangeWire(Operation operation, String activityId, String placeId, Integer dayIndex, String startTime,
-                              String endTime) {
+                              String endTime, Meal meal, String replacedPlaceId) {
     }
 }

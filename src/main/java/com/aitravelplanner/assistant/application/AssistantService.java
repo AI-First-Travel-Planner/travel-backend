@@ -156,13 +156,21 @@ public class AssistantService {
                 proposal(message.proposal()));
     }
 
-    /** Thêm {@code isExpired} theo đồng hồ máy chủ: App đọc lại ngay trước khi áp dụng (§3.4). */
+    /**
+     * Thêm {@code isExpired} theo đồng hồ máy chủ: App đọc lại ngay trước khi áp dụng (§3.4). Đề xuất lưu trước v0.2
+     * (ngày có {@code diningPlaceIds}) luôn hết hạn: {@code PUT …/activities} không còn nhận field đó (FR-T081-5).
+     */
     private JsonNode proposal(String stored) {
         if (stored == null) {
             return null;
         }
         ObjectNode node = read(stored, new TypeReference<>() { });
-        return node.put("isExpired", !clock.instant().isBefore(Instant.parse(node.path("expiresAt").asText())));
+        boolean legacy = false;
+        for (JsonNode day : node.path("days")) {
+            legacy |= day.hasNonNull("diningPlaceIds");
+        }
+        return node.put("isExpired", legacy
+                || !clock.instant().isBefore(Instant.parse(node.path("expiresAt").asText())));
     }
 
     private <T> T read(String value, TypeReference<T> type) {

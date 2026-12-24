@@ -6,6 +6,8 @@ import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.itinerary.domain.ActivityEdits;
+import com.aitravelplanner.itinerary.domain.ChoiceLists.MealPick;
+import com.aitravelplanner.planner.domain.DiningChoices.Meal;
 import com.aitravelplanner.itinerary.persistence.ItineraryActivityEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryActivityRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryDayEntity;
@@ -65,11 +67,11 @@ public class ItineraryEditService {
     /**
      * Một lần lưu.
      *
-     * @param dining     danh sách quán mới theo ngày, ngày vắng mặt ⇒ giữ nguyên (TASK-078)
+     * @param dining     quán mới theo bữa của từng ngày, ngày vắng mặt ⇒ giữ nguyên (TASK-081)
      * @param lodging    danh sách nơi ở mới theo điểm đến
      * @param validUntil hạn của đề xuất đang áp dụng, {@code null} khi sửa tay
      */
-    public record Edits(List<ActivityEdits.InDay> days, Map<String, List<UUID>> dining,
+    public record Edits(List<ActivityEdits.InDay> days, Map<String, Map<Meal, MealPick>> dining,
                         Map<UUID, List<UUID>> lodging, Instant validUntil) {
     }
 
@@ -167,8 +169,8 @@ public class ItineraryEditService {
             }
             ActivityEdits.Plan plan = (ActivityEdits.Plan) result;
             // Ngày đã qua kiểm định dạng ở trên
-            Map<LocalDate, List<UUID>> dining = new HashMap<>();
-            request.dining().forEach((date, ids) -> dining.put(LocalDate.parse(date), ids));
+            Map<LocalDate, Map<Meal, MealPick>> dining = new HashMap<>();
+            request.dining().forEach((date, picks) -> dining.put(LocalDate.parse(date), picks));
             choices.apply(dining, request.lodging(), itinerary, dayRows, active);
             Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
 

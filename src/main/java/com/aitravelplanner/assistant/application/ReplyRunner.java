@@ -14,6 +14,7 @@ import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.costing.application.PlanCostInputs;
 import com.aitravelplanner.costing.domain.CostEstimate;
+import com.aitravelplanner.costing.domain.MealSlots;
 import com.aitravelplanner.integrations.ai.AssistantModel;
 import com.aitravelplanner.integrations.ai.AssistantModel.AssistantModelException;
 import com.aitravelplanner.itinerary.application.ItineraryService;
@@ -21,6 +22,7 @@ import com.aitravelplanner.itinerary.application.ItineraryView;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.domain.DiningChoices;
+import com.aitravelplanner.planner.domain.DiningRows;
 import com.aitravelplanner.trip.application.DestinationService;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
@@ -151,6 +153,10 @@ public class ReplyRunner {
                 || RelevantDays.asksToChangeDining(question.content()))) {
             return ReplyContent.unsupported(UnsupportedReason.DAY_UNCLEAR, true, null);
         }
+        Set<DiningChoices.Meal> asked = RelevantDays.meals(question.content());
+        if (view != null && mealUnclear(question.content(), asked, view, trip, sentDays)) {
+            return ReplyContent.unsupported(UnsupportedReason.MEAL_UNCLEAR, true, null);
+        }
         Set<UUID> stayScope = view == null ? Set.of() : stayScope(question.content(), earlier, view, names, sentDays);
         if (view != null && stayScope.isEmpty() && RelevantDays.asksToChangeLodging(question.content())) {
             return ReplyContent.unsupported(UnsupportedReason.DESTINATION_UNCLEAR, true, null);
@@ -168,9 +174,10 @@ public class ReplyRunner {
                 trip == null ? null : tripInput(trip, view, names, sentDays, stayScope),
                 chosen.stream().map(p -> placeInput(p, names)).toList());
         ReplyJudge.Itinerary current = trip == null ? null : view == null ? ReplyJudge.Itinerary.NONE
-                : new ReplyJudge.Itinerary(view.version(), view.days().stream().map(ReplyRunner::draftDay).toList(),
+                : new ReplyJudge.Itinerary(view.version(), view.days().stream()
+                        .map(d -> draftDay(d, mealSlots(trip, d.dayIndex(), view.days().size()))).toList(),
                         stays(view), bounds(trip), ZoneId.of(trip.timezone()), sentDays, stayScope,
-                        PlaceRetrieval.asksCheaper(question.content()), ready -> cost(trip, view, ready));
+                        PlaceRetrieval.asksCheaper(question.content()), asked, ready -> cost(trip, view, ready));
         Map<UUID, Place> allowed = chosen.stream().collect(Collectors.toMap(Place::id, Function.identity()));
 
         requireTime(reply, 0);
@@ -236,8 +243,11 @@ public class ReplyRunner {
                 days.add(new AssistantModel.Day(d.dayIndex(), d.date(), names.get(d.destinationId()), !sent ? null
                         : d.activities().stream().map(a -> new AssistantModel.Activity(a.id(), a.place().name(),
                                 a.startTime(), a.endTime(), a.isPinned())).toList(),
-                        sent ? firstChoice(d.diningOptions(), false) : null,
-                        sent ? firstChoice(d.diningOptions(), true) : null));
+                        sent ? selected(d.diningOptions(), DiningChoices.Meal.LUNCH).stream().findFirst().orElse(null)
+                                : null,
+                        sent ? selected(d.diningOptions(), DiningChoices.Meal.DINNER).stream().findFirst().orElse(null)
+                                : null,
+                        sent ? selected(d.diningOptions(), DiningChoices.Meal.CAFE) : List.of()));
             }
             for (JsonNode s : view.lodgingOptions()) {
                 UUID destination = UUID.fromString(s.path("destinationId").asText());
@@ -250,14 +260,40 @@ public class ReplyRunner {
                 trip.endDate(), trip.departureTime(), trip.returnTime(), days, stays);
     }
 
-    /** Quán ăn hoặc quán cà phê đang chọn của một ngày. */
-    private static AssistantModel.Choice firstChoice(JsonNode dining, boolean cafe) {
-        for (JsonNode c : dining) {
-            if (DiningChoices.isCafe(c.at("/place/name").asText("")) == cafe) {
-                return choice(c);
+    /** Quán đang chọn của một bữa (TASK-081). */
+    private static List<AssistantModel.Choice> selected(JsonNode dining, DiningChoices.Meal meal) {
+        List<AssistantModel.Choice> out = new ArrayList<>();
+        for (JsonNode c : DiningRows.normalize(dining)) {
+            if (meal.value().equals(c.path("meal").asText(null)) && c.path("isSelected").asBoolean(false)) {
+                AssistantModel.Choice choice = choice(c);
+                if (choice != null) {
+                    out.add(choice);
+                }
             }
         }
-        return null;
+        return out;
+    }
+
+    /**
+     * Nhờ đổi quán ăn mà không nêu bữa, không gọi tên quán nào, và một ngày được nêu có cả trưa lẫn tối ⇒ hỏi lại bữa,
+     * không gọi AI (FR-T081-3).
+     */
+    private static boolean mealUnclear(String question, Set<DiningChoices.Meal> asked, ItineraryView view, Trip trip,
+                                       Set<Integer> sentDays) {
+        if (!asked.isEmpty() || !RelevantDays.asksToChangeDining(question)) {
+            return false;
+        }
+        List<ItineraryView.Day> days = view.days().stream().filter(d -> sentDays.contains(d.dayIndex())).toList();
+        List<String> names = new ArrayList<>();
+        days.forEach(d -> d.diningOptions().forEach(c -> names.add(c.at("/place/name").asText(""))));
+        return !RelevantDays.namesAny(question, names) && days.stream().anyMatch(d -> {
+            MealSlots slots = mealSlots(trip, d.dayIndex(), view.days().size());
+            return slots.lunch() && slots.dinner();
+        });
+    }
+
+    private static MealSlots mealSlots(Trip trip, int dayIndex, int calendarDays) {
+        return MealSlots.of(dayIndex, calendarDays, trip.departureTime(), trip.returnTime());
     }
 
     private static AssistantModel.Choice firstChoice(JsonNode choices) {
@@ -286,10 +322,8 @@ public class ReplyRunner {
     }
 
     private static RelevantDays.Day relevantDay(ItineraryView.Day d) {
-        String dining = choices(d.diningOptions()).stream().limit(1).map(ChangeDraft.Choice::name)
-                .filter(n -> !n.isBlank()).findFirst().orElse(null);
         return new RelevantDays.Day(d.dayIndex(), d.date(), d.activities().stream().map(a -> a.place().name()).toList(),
-                dining);
+                choices(d.diningOptions()).stream().map(ChangeDraft.Choice::name).toList());
     }
 
     /** Chuyến một điểm đến ⇒ điểm đó; nhiều điểm ⇒ điểm được gọi tên, không có thì điểm của những ngày được nêu. */
@@ -318,10 +352,9 @@ public class ReplyRunner {
                         || !c.before().place().id().equals(c.after().place().id()))
                 .flatMap(c -> Stream.of(c.before(), c.after())).filter(Objects::nonNull)
                 .forEach(s -> swapped.add(s.place().id()));
-        // Quán cà phê không tính vào tiền ăn (TASK-043 Q6) nên thiếu giá cũng không làm chênh lệch thành chưa biết
+        // Quán cà phê không tính vào tiền ăn (§3.8) nên thiếu giá cũng không làm chênh lệch thành chưa biết
         List<ChangeDraft.ChoiceChange> costed = ready.choices().stream()
-                .filter(c -> c.kind() != ChangeDraft.ChangeKind.CHANGE_DINING
-                        || !DiningChoices.isCafe(c.after().name())).toList();
+                .filter(c -> c.meal() != DiningChoices.Meal.CAFE).toList();
         for (ChangeDraft.ChoiceChange c : costed) {
             swapped.add(c.after().id());
             if (c.before() != null) {
@@ -364,10 +397,16 @@ public class ReplyRunner {
                 trip.returnTime() == null ? null : trip.endDate().atTime(trip.returnTime()));
     }
 
-    private static ChangeDraft.Day draftDay(ItineraryView.Day d) {
+    private static ChangeDraft.Day draftDay(ItineraryView.Day d, MealSlots slots) {
+        List<ChangeDraft.Dining> dining = new ArrayList<>();
+        for (JsonNode c : DiningRows.normalize(d.diningOptions())) {
+            dining.add(new ChangeDraft.Dining(DiningChoices.Meal.from(c.path("meal").asText(null)),
+                    UUID.fromString(c.at("/place/id").asText()), c.at("/place/name").asText(""),
+                    c.path("isSelected").asBoolean(false)));
+        }
         return new ChangeDraft.Day(d.dayIndex(), d.date(), d.destinationId(), d.activities().stream()
                 .map(a -> new ChangeDraft.Activity(a.id(), a.place(), a.startTime(), a.endTime(), a.isPinned()))
-                .toList(), choices(d.diningOptions()));
+                .toList(), dining, slots);
     }
 
     /** Đã kết thúc trước đó (quá hạn) ⇒ bỏ {@code content}. */

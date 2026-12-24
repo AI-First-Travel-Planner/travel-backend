@@ -2,7 +2,10 @@ package com.aitravelplanner.assistant.domain;
 
 import java.text.Normalizer;
 import java.time.DayOfWeek;
+import com.aitravelplanner.planner.domain.DiningChoices.Meal;
+
 import java.time.LocalDate;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -38,14 +41,44 @@ public final class RelevantDays {
     private static final Pattern SWAP_LODGING = Pattern.compile(
             SWAP + "(?:khach san|cho o|noi o|cho ngu|homestay|resort|hostel|nha nghi)\\b");
 
+    /** "ăn trưa", "bữa trưa", "trưa nay"; "tối nay", "ăn tối" — không lấy "tối" trần vì trùng "tôi" khi bỏ dấu. */
+    private static final Pattern LUNCH = Pattern.compile("\\btrua\\b");
+    private static final Pattern DINNER = Pattern.compile(
+            "\\b(?:an|bua|buoi|quan|com|nha hang|cho an|di an) toi\\b|\\btoi (?:nay|mai|hom)\\b"
+                    + "|\\btrua (?:va|hay|,|voi) toi\\b");
+    private static final Pattern CAFE = Pattern.compile("\\b(?:ca phe|cafe|caphe|coffee|cf|tra sua)\\b");
+
     private RelevantDays() {
+    }
+
+    /** Bữa người dùng nêu trong câu (TASK-081 FR-T081-2); rỗng khi không nêu. */
+    public static Set<Meal> meals(String question) {
+        String text = plain(question);
+        Set<Meal> out = EnumSet.noneOf(Meal.class);
+        if (LUNCH.matcher(text).find()) {
+            out.add(Meal.LUNCH);
+        }
+        if (DINNER.matcher(text).find()) {
+            out.add(Meal.DINNER);
+        }
+        if (CAFE.matcher(text).find()) {
+            out.add(Meal.CAFE);
+        }
+        return out;
+    }
+
+    /** Câu gọi đủ tên một trong các quán ({@code names}). */
+    public static boolean namesAny(String question, List<String> names) {
+        String text = plain(question);
+        return names.stream().filter(n -> n != null && !n.isBlank())
+                .anyMatch(n -> has(text, Pattern.quote(plain(n))));
     }
 
     /**
      * @param placeNames tên nơi của các hoạt động trong ngày
-     * @param dining     quán đang chọn; phải gọi đủ tên, vì "đổi quán ăn", "nhà hàng khác" không chỉ ra ngày nào
+     * @param dining     tên các quán của ngày; phải gọi đủ tên, vì "đổi quán ăn", "nhà hàng khác" không chỉ ra ngày nào
      */
-    public record Day(int index, LocalDate date, List<String> placeNames, String dining) {
+    public record Day(int index, LocalDate date, List<String> placeNames, List<String> dining) {
     }
 
     /**
@@ -128,7 +161,8 @@ public final class RelevantDays {
             add(out, days, d -> d == days.get(days.size() - 1));
         }
         add(out, days, d -> d.placeNames().stream().anyMatch(n -> mentions(text, plain(n)))
-                || d.dining() != null && has(text, Pattern.quote(plain(d.dining()))));
+                || d.dining().stream().filter(n -> n != null && !n.isBlank())
+                        .anyMatch(n -> has(text, Pattern.quote(plain(n)))));
         return out;
     }
 
