@@ -2035,6 +2035,13 @@
           "name": "OpenStreetMap",
           "updatedAt": "2026-12-01T20:58:13Z"
         }
+      },
+      "price": {
+        "amountVnd": 105000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.foody.vn/ha-noi/cosa-nostra"
+        }
       }
     },
     {
@@ -2688,6 +2695,13 @@
           "name": "nhập tay",
           "url": "https://dantri.com.vn/du-lich/bat-pho-thin-o-ha-noi-100000-dong-khach-than-dat-nhung-quan-van-dong-20261208115718377.htm"
         }
+      },
+      "price": {
+        "amountVnd": 100000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vtcnews.vn/pho-thin-lo-duc-co-tu-bao-gio-ar1056097.html"
+        }
       }
     },
     {
@@ -3207,6 +3221,996 @@
         "source": {
           "name": "nhập tay",
           "url": "https://visithanoi.hanoi.gov.vn/hanoi-accommodation/budget-places"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ha-noi-cha-ca-thang-long",
+      "type": "dining",
+      "name": "Chả Cá Thăng Long – 6B Đường Thành",
+      "coordinates": {
+        "lat": 21.032965,
+        "lng": 105.8461226
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.timeout.com/hanoi/restaurants/cha-ca-thang-long"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/cha-ca-thang-long"
+        }
+      },
+      "dishes": [
+        "Chả cá"
+      ],
+      "price": {
+        "amountVnd": 140000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.timeout.com/hanoi/restaurants/cha-ca-thang-long"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ha-noi-cha-ca-la-vong",
+      "type": "dining",
+      "name": "Chả Cá Lã Vọng – 14 Chả Cá",
+      "coordinates": {
+        "lat": 21.0356844,
+        "lng": 105.8491519
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://visithanoi.hanoi.gov.vn/kham-pha/mon-ngon/cha-ca-la-vong"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "17:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visithanoi.hanoi.gov.vn/kham-pha/mon-ngon/cha-ca-la-vong"
+        }
+      },
+      "dishes": [
+        "Chả cá"
+      ],
+      "price": {
+        "amountVnd": 225000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visithanoi.hanoi.gov.vn/kham-pha/mon-ngon/cha-ca-la-vong"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ha-noi-bun-cha-dac-kim",
+      "type": "dining",
+      "name": "Bún chả Đắc Kim – 1 Hàng Mành",
+      "coordinates": {
+        "lat": 21.0322599,
+        "lng": 105.8482188
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.vietnamairlines.com/at/vi/plan-book/travel/travel-guide/bun-cha-ha-noi"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "20:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/at/vi/plan-book/travel/travel-guide/bun-cha-ha-noi"
+        }
+      },
+      "dishes": [
+        "Bún chả",
+        "Nem cua bể"
+      ],
+      "price": {
+        "amountVnd": 95000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/at/vi/plan-book/travel/travel-guide/bun-cha-ha-noi"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ha-noi-bun-cha-hang-quat",
+      "type": "dining",
+      "name": "Bún chả Hàng Quạt – 74 Hàng Quạt",
+      "coordinates": {
+        "lat": 21.0324643,
+        "lng": 105.8489735
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://mia.vn/cam-nang-du-lich/mon-bun-cha-hang-quat-ha-noi-13833"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "14:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/mon-bun-cha-hang-quat-ha-noi-13833"
+        }
+      },
+      "dishes": [
+        "Bún chả"
+      ],
+      "price": {
+        "amountVnd": 45000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/mon-bun-cha-hang-quat-ha-noi-13833"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ha-noi-pho-ga-nguyet",
+      "type": "dining",
+      "name": "Phở gà Nguyệt – 5B Phủ Doãn",
+      "coordinates": {
+        "lat": 21.0302913,
+        "lng": 105.8476483
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://mia.vn/cam-nang-du-lich/thuong-thuc-pho-ga-nguyet-16024"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "13:00"
+              },
+              {
+                "open": "16:00",
+                "close": "00:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "13:00"
+              },
+              {
+                "open": "16:00",
+                "close": "00:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "13:00"
+              },
+              {
+                "open": "16:00",
+                "close": "00:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "13:00"
+              },
+              {
+                "open": "16:00",
+                "close": "00:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "13:00"
+              },
+              {
+                "open": "16:00",
+                "close": "00:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "13:00"
+              },
+              {
+                "open": "16:00",
+                "close": "00:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "13:00"
+              },
+              {
+                "open": "16:00",
+                "close": "00:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/pho-ga-nguyet"
+        }
+      },
+      "dishes": [
+        "Phở gà"
+      ],
+      "price": {
+        "amountVnd": 47500,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/thuong-thuc-pho-ga-nguyet-16024"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ha-noi-ca-phe-giang",
+      "type": "dining",
+      "name": "Cà phê Giảng – 39 Nguyễn Hữu Huân",
+      "coordinates": {
+        "lat": 21.033606,
+        "lng": 105.8546223
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://mia.vn/cam-nang-du-lich/ca-phe-giang-va-cau-chuyen-thuong-hieu-vuot-qua-bao-thang-tram-3109"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/ca-phe-giang-va-cau-chuyen-thuong-hieu-vuot-qua-bao-thang-tram-3109"
+        }
+      },
+      "dishes": [
+        "Cà phê trứng"
+      ],
+      "price": {
+        "amountVnd": 37500,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/ca-phe-giang-va-cau-chuyen-thuong-hieu-vuot-qua-bao-thang-tram-3109"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ha-noi-cafe-dinh",
+      "type": "dining",
+      "name": "Cafe Đinh – 13 Đinh Tiên Hoàng",
+      "coordinates": {
+        "lat": 21.0319988,
+        "lng": 105.8523858
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://vinwonders.com/vi/wonderpedia/news/cafe-trung-ha-noi/"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinwonders.com/vi/wonderpedia/news/cafe-trung-ha-noi/"
+        }
+      },
+      "dishes": [
+        "Cà phê trứng"
+      ],
+      "price": {
+        "amountVnd": 21000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinwonders.com/vi/wonderpedia/news/cafe-trung-ha-noi/"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ha-noi-cafe-pho-co",
+      "type": "dining",
+      "name": "Cafe Phố Cổ – 11 Hàng Gai",
+      "coordinates": {
+        "lat": 21.0322358,
+        "lng": 105.8510679
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://mia.vn/cam-nang-du-lich/quan-cafe-pho-co-ha-noi-17338"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/quan-cafe-pho-co-ha-noi-17338"
+        }
+      },
+      "dishes": [
+        "Cà phê trứng"
+      ],
+      "price": {
+        "amountVnd": 45000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/quan-cafe-pho-co-ha-noi-17338"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:ha-noi-the-note-coffee",
+      "type": "dining",
+      "name": "The Note Coffee – 64 Lương Văn Can",
+      "coordinates": {
+        "lat": 21.0316214,
+        "lng": 105.8508446
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.vietnamairlines.com/en/useful-information/travel-guide/cafe-hanoi"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "22:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/en/useful-information/travel-guide/cafe-hanoi"
+        }
+      },
+      "price": {
+        "amountVnd": 45000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/en/useful-information/travel-guide/cafe-hanoi"
         }
       }
     }

@@ -1,0 +1,166 @@
+{
+  "ngay": "2026-12-25",
+  "nguon": "tra web từng quán (trang của quán, cẩm nang du lịch, review có ghi giá); toạ độ quán mới lấy từ node OSM cùng tên và địa chỉ trong _ghi-chu/osm-viet-nam-poi-bao-cao",
+  "cachLam": "giá 1 người: nguồn ghi khoảng thì lấy giữa khoảng; nhà hàng lấy giá món chính, quán cà phê lấy giá 1 đồ uống; không có nguồn thì để trống; giờ mở cửa ghi theo nguồn ở gioUrl",
+  "gia_tri": [
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-pho-thin-13-lo-duc",
+      "name": "Phở Thìn – 13 Lò Đúc",
+      "field": "price",
+      "value": 100000,
+      "url": "https://vtcnews.vn/pho-thin-lo-duc-co-tu-bao-gio-ar1056097.html"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/995391083",
+      "name": "Cà phê Cosa Nostra",
+      "field": "price",
+      "value": 105000,
+      "url": "https://www.foody.vn/ha-noi/cosa-nostra"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6821692763",
+      "name": "Hoa Hiên",
+      "field": "price",
+      "value": 118500,
+      "url": "https://mia.vn/cam-nang-du-lich/hoa-hien-restaurant-hoi-an-nha-hang-dac-san-hoi-an-ven-song-hoai-282"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4706534566",
+      "name": "Orivy",
+      "field": "price",
+      "value": 180000,
+      "url": "https://wanderlog.com/place/details/93968/orivy-restaurant"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/631732355",
+      "name": "Thom's Sourdough Bakery & Coffee - Hoi An Ancient Town",
+      "field": "price",
+      "value": 78000,
+      "url": "https://food.grab.com/vn/vi/restaurant/thom%E2%80%99s-sourdough-bakery-coffee-old-town-delivery/5-C7ADR2JHEFTKR6"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5677701323",
+      "name": "Rosie's Cafe",
+      "field": "price",
+      "value": 30000,
+      "url": "https://mapstr.com/place/J6tvZjLdGWg"
+    }
+  ],
+  "them": [
+    {
+      "sourceRef": "manual:ha-noi-cha-ca-thang-long",
+      "type": "dining",
+      "name": "Chả Cá Thăng Long – 6B Đường Thành",
+      "gia": 140000,
+      "giaUrl": "https://www.timeout.com/hanoi/restaurants/cha-ca-thang-long",
+      "gioUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/cha-ca-thang-long",
+      "destination": "ha_noi"
+    },
+    {
+      "sourceRef": "manual:ha-noi-cha-ca-la-vong",
+      "type": "dining",
+      "name": "Chả Cá Lã Vọng – 14 Chả Cá",
+      "gia": 225000,
+      "giaUrl": "https://visithanoi.hanoi.gov.vn/kham-pha/mon-ngon/cha-ca-la-vong",
+      "gioUrl": "https://visithanoi.hanoi.gov.vn/kham-pha/mon-ngon/cha-ca-la-vong",
+      "destination": "ha_noi"
+    },
+    {
+      "sourceRef": "manual:ha-noi-bun-cha-dac-kim",
+      "type": "dining",
+      "name": "Bún chả Đắc Kim – 1 Hàng Mành",
+      "gia": 95000,
+      "giaUrl": "https://www.vietnamairlines.com/at/vi/plan-book/travel/travel-guide/bun-cha-ha-noi",
+      "gioUrl": "https://www.vietnamairlines.com/at/vi/plan-book/travel/travel-guide/bun-cha-ha-noi",
+      "destination": "ha_noi"
+    },
+    {
+      "sourceRef": "manual:ha-noi-bun-cha-hang-quat",
+      "type": "dining",
+      "name": "Bún chả Hàng Quạt – 74 Hàng Quạt",
+      "gia": 45000,
+      "giaUrl": "https://mia.vn/cam-nang-du-lich/mon-bun-cha-hang-quat-ha-noi-13833",
+      "gioUrl": "https://mia.vn/cam-nang-du-lich/mon-bun-cha-hang-quat-ha-noi-13833",
+      "destination": "ha_noi"
+    },
+    {
+      "sourceRef": "manual:ha-noi-pho-ga-nguyet",
+      "type": "dining",
+      "name": "Phở gà Nguyệt – 5B Phủ Doãn",
+      "gia": 47500,
+      "giaUrl": "https://mia.vn/cam-nang-du-lich/thuong-thuc-pho-ga-nguyet-16024",
+      "gioUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/pho-ga-nguyet",
+      "destination": "ha_noi"
+    },
+    {
+      "sourceRef": "manual:ha-noi-ca-phe-giang",
+      "type": "dining",
+      "name": "Cà phê Giảng – 39 Nguyễn Hữu Huân",
+      "gia": 37500,
+      "giaUrl": "https://mia.vn/cam-nang-du-lich/ca-phe-giang-va-cau-chuyen-thuong-hieu-vuot-qua-bao-thang-tram-3109",
+      "gioUrl": "https://mia.vn/cam-nang-du-lich/ca-phe-giang-va-cau-chuyen-thuong-hieu-vuot-qua-bao-thang-tram-3109",
+      "destination": "ha_noi"
+    },
+    {
+      "sourceRef": "manual:ha-noi-cafe-dinh",
+      "type": "dining",
+      "name": "Cafe Đinh – 13 Đinh Tiên Hoàng",
+      "gia": 21000,
+      "giaUrl": "https://vinwonders.com/vi/wonderpedia/news/cafe-trung-ha-noi/",
+      "gioUrl": "https://vinwonders.com/vi/wonderpedia/news/cafe-trung-ha-noi/",
+      "destination": "ha_noi"
+    },
+    {
+      "sourceRef": "manual:ha-noi-cafe-pho-co",
+      "type": "dining",
+      "name": "Cafe Phố Cổ – 11 Hàng Gai",
+      "gia": 45000,
+      "giaUrl": "https://mia.vn/cam-nang-du-lich/quan-cafe-pho-co-ha-noi-17338",
+      "gioUrl": "https://mia.vn/cam-nang-du-lich/quan-cafe-pho-co-ha-noi-17338",
+      "destination": "ha_noi"
+    },
+    {
+      "sourceRef": "manual:ha-noi-the-note-coffee",
+      "type": "dining",
+      "name": "The Note Coffee – 64 Lương Văn Can",
+      "gia": 45000,
+      "giaUrl": "https://www.vietnamairlines.com/en/useful-information/travel-guide/cafe-hanoi",
+      "gioUrl": "https://www.vietnamairlines.com/en/useful-information/travel-guide/cafe-hanoi",
+      "destination": "ha_noi"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-banh-mi-phuong",
+      "type": "dining",
+      "name": "Bánh mì Phượng – 2B Phan Châu Trinh",
+      "gia": 25000,
+      "giaUrl": "https://mia.vn/cam-nang-du-lich/xep-hang-mua-banh-mi-phuong-noi-tieng-o-pho-co-hoi-an-329",
+      "gioUrl": "https://mia.vn/cam-nang-du-lich/xep-hang-mua-banh-mi-phuong-noi-tieng-o-pho-co-hoi-an-329"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-cao-lau-thanh",
+      "type": "dining",
+      "name": "Cao lầu Thanh – 26 Thái Phiên",
+      "gia": 42500,
+      "giaUrl": "https://mia.vn/cam-nang-du-lich/top-6-quan-cao-lau-hoi-an-ngon-tru-danh-nhat-dinh-phai-thu-khi-den-pho-co-307",
+      "gioUrl": "https://mia.vn/cam-nang-du-lich/top-6-quan-cao-lau-hoi-an-ngon-tru-danh-nhat-dinh-phai-thu-khi-den-pho-co-307"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-faifo-coffee",
+      "type": "dining",
+      "name": "Faifo Coffee – 130 Trần Phú",
+      "gia": 65000,
+      "giaUrl": "https://www.vietnamairlines.com/vn/vi/plan-book/travel/travel-guide/coffee-hoi-an",
+      "gioUrl": null
+    }
+  ],
+  "ghiChu": "Faifo Coffee: nguồn chỉ ghi giờ thứ Hai–thứ Năm nên chưa ghi giờ mở cửa"
+}

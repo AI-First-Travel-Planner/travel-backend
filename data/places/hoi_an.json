@@ -2038,7 +2038,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://hoahienrestaurant.com"
+      "providerUrl": "https://hoahienrestaurant.com",
+      "price": {
+        "amountVnd": 118500,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/hoa-hien-restaurant-hoi-an-nha-hang-dac-san-hoi-an-ven-song-hoai-282"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/4920642221",
@@ -2525,7 +2532,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.orivy.com/"
+      "providerUrl": "https://www.orivy.com/",
+      "price": {
+        "amountVnd": 180000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://wanderlog.com/place/details/93968/orivy-restaurant"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/5061520126",
@@ -3102,7 +3116,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.rosiecafe.com/"
+      "providerUrl": "https://www.rosiecafe.com/",
+      "price": {
+        "amountVnd": 30000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mapstr.com/place/J6tvZjLdGWg"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/11645353169",
@@ -3490,7 +3511,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://thomsbakery.cafe"
+      "providerUrl": "https://thomsbakery.cafe",
+      "price": {
+        "amountVnd": 78000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://food.grab.com/vn/vi/restaurant/thom%E2%80%99s-sourdough-bakery-coffee-old-town-delivery/5-C7ADR2JHEFTKR6"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/7328214285",
@@ -3988,6 +4016,238 @@
         "source": {
           "name": "nhập tay",
           "url": "https://localtrips.org/en/products/ha-my-beach-da-nang"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hoi-an-banh-mi-phuong",
+      "type": "dining",
+      "name": "Bánh mì Phượng – 2B Phan Châu Trinh",
+      "coordinates": {
+        "lat": 15.8784841,
+        "lng": 108.3320081
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://mia.vn/cam-nang-du-lich/xep-hang-mua-banh-mi-phuong-noi-tieng-o-pho-co-hoi-an-329"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/xep-hang-mua-banh-mi-phuong-noi-tieng-o-pho-co-hoi-an-329"
+        }
+      },
+      "dishes": [
+        "Bánh mì thập cẩm"
+      ],
+      "price": {
+        "amountVnd": 25000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/xep-hang-mua-banh-mi-phuong-noi-tieng-o-pho-co-hoi-an-329"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hoi-an-cao-lau-thanh",
+      "type": "dining",
+      "name": "Cao lầu Thanh – 26 Thái Phiên",
+      "coordinates": {
+        "lat": 15.8816934,
+        "lng": 108.3283862
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://mia.vn/cam-nang-du-lich/top-6-quan-cao-lau-hoi-an-ngon-tru-danh-nhat-dinh-phai-thu-khi-den-pho-co-307"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "19:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "19:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/top-6-quan-cao-lau-hoi-an-ngon-tru-danh-nhat-dinh-phai-thu-khi-den-pho-co-307"
+        }
+      },
+      "dishes": [
+        "Cao lầu",
+        "Mì Quảng"
+      ],
+      "price": {
+        "amountVnd": 42500,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mia.vn/cam-nang-du-lich/top-6-quan-cao-lau-hoi-an-ngon-tru-danh-nhat-dinh-phai-thu-khi-den-pho-co-307"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:hoi-an-faifo-coffee",
+      "type": "dining",
+      "name": "Faifo Coffee – 130 Trần Phú",
+      "coordinates": {
+        "lat": 15.8772268,
+        "lng": 108.3281267
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.vietnamairlines.com/vn/vi/plan-book/travel/travel-guide/coffee-hoi-an"
+      },
+      "price": {
+        "amountVnd": 65000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamairlines.com/vn/vi/plan-book/travel/travel-guide/coffee-hoi-an"
         }
       }
     }
