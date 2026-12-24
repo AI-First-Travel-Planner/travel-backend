@@ -4988,6 +4988,239 @@
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/ben-bach-dang"
         }
       }
+    },
+    {
+      "sourceRef": "manual:tp-hcm-banh-xeo-46a",
+      "type": "dining",
+      "name": "Bánh Xèo 46A – 46A Đinh Công Tráng",
+      "coordinates": {
+        "lat": 10.7896047,
+        "lng": 106.6912995
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://www.foody.vn/ho-chi-minh/banh-xeo-46a-dinh-cong-trang"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "16:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "16:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "16:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "16:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "16:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "16:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "13:30"
+              },
+              {
+                "open": "16:00",
+                "close": "20:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.foody.vn/ho-chi-minh/banh-xeo-46a-dinh-cong-trang"
+        }
+      },
+      "dishes": [
+        "Bánh xèo"
+      ],
+      "price": {
+        "amountVnd": 37500,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.foody.vn/ho-chi-minh/banh-xeo-46a-dinh-cong-trang"
+        }
+      }
+    },
+    {
+      "sourceRef": "manual:tp-hcm-okkio-cafe",
+      "type": "dining",
+      "name": "OKKIO Cafe – 120 Lê Lợi",
+      "coordinates": {
+        "lat": 10.7725238,
+        "lng": 106.698948
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://foody.vn/ho-chi-minh/okkio-caffe"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:30",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://foody.vn/ho-chi-minh/okkio-caffe"
+        }
+      },
+      "price": {
+        "amountVnd": 60000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://foody.vn/ho-chi-minh/okkio-caffe"
+        }
+      }
     }
   ]
 }
