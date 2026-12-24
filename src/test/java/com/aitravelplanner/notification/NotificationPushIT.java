@@ -22,6 +22,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.sql.Timestamp;
+import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 
@@ -66,6 +68,15 @@ class NotificationPushIT {
 
     @Autowired
     NotificationCleanupJob cleanup;
+
+    /** Bộ gửi so hạn bằng đồng hồ này, không bằng {@code now()} của CSDL; giờ trong Docker có thể lệch máy (BUG-011). */
+    @Autowired
+    Clock clock;
+
+    /** Mốc theo đồng hồ của bộ gửi, lệch {@code seconds} giây. */
+    Timestamp dispatcherNow(long seconds) {
+        return Timestamp.from(clock.instant().plusSeconds(seconds));
+    }
 
     MockPushSender mock;
 
@@ -158,9 +169,9 @@ class NotificationPushIT {
         assertThat(outbox()).isEqualTo(1);
 
         // Đang có người giữ (hạn giữ chưa hết) ⇒ không nhận; hết hạn ⇒ nhận lại
-        jdbc.update("UPDATE push_outbox SET lease_until = now() + INTERVAL '30 seconds'");
+        jdbc.update("UPDATE push_outbox SET lease_until = ?", dispatcherNow(30));
         assertThat(dispatcher.dispatch()).isZero();
-        jdbc.update("UPDATE push_outbox SET lease_until = now() - INTERVAL '1 second'");
+        jdbc.update("UPDATE push_outbox SET lease_until = ?", dispatcherNow(-1));
         assertThat(dispatcher.dispatch()).isEqualTo(1);
         assertThat(outbox()).isZero();
         List<PushMessage> sent = mock.sent();
@@ -211,11 +222,12 @@ class NotificationPushIT {
         like(SHARED_1, TOKEN_USER_B).andExpect(status().isOk());
         dispatcher.dispatch();
         assertThat(count("SELECT count(*) FROM push_outbox WHERE attempts = 1 AND lease_until IS NULL "
-                + "AND next_attempt_at > now() + INTERVAL '20 seconds'")).isEqualTo(1);
+                + "AND next_attempt_at > ?", dispatcherNow(20))).isEqualTo(1);
         // Chưa tới hạn ⇒ không gửi lại
         assertThat(dispatcher.dispatch()).isZero();
 
-        jdbc.update("UPDATE push_outbox SET next_attempt_at = now(), created_at = now() - INTERVAL '61 minutes'");
+        jdbc.update("UPDATE push_outbox SET next_attempt_at = ?, created_at = ?", dispatcherNow(0),
+                dispatcherNow(-61 * 60));
         dispatcher.dispatch();
         assertThat(outbox()).isZero();
         assertThat(count("SELECT count(*) FROM notification_device")).isEqualTo(1);
