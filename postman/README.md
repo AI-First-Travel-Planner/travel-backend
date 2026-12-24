@@ -1,6 +1,6 @@
 # Postman cho travel-backend
 
-- `travel-backend.postman_collection.json`: 88 request, gồm 3 request của Trợ lý La Cà (TASK-073) và 85 request phủ 77 endpoint có tới 19/12/2026 (healthz + 76 endpoint `/api/app/v1`), auth Bearer `{{token}}` ở cấp collection. Folder: Account, Trip, Place, Lập lịch (SP-01), Lịch trình, Tuyến/bản đồ, Cộng đồng, Trợ lý La Cà, Dọn dẹp.
+- `travel-backend.postman_collection.json`: 104 request: 85 request phủ 77 endpoint có tới 19/12/2026 (healthz + 76 endpoint `/api/app/v1`), 3 request Trợ lý La Cà (TASK-073), 8 request Thông báo (TASK-068, 069), 5 request Ảnh (TASK-070, gồm một bước tải byte lên kho), Xem trước tối ưu lịch trình (TASK-071) và 2 request lưu quán theo bữa (TASK-081: `meals`, `diningPlaceIds` ⇒ 422). Auth Bearer `{{token}}` ở cấp collection. Folder: Account, Trip, Place, Lập lịch (SP-01), Lịch trình, Tuyến/bản đồ, Cộng đồng, Trợ lý La Cà, Thông báo, Ảnh (media), Dọn dẹp.
 - `local.postman_environment.json`: `baseUrl=http://localhost:8080`, `token=mock:user-a`.
 
 ## Import
@@ -36,7 +36,9 @@ Mặc định `INTEGRATION_IDENTITY=mock`, token dạng `mock:user-a`, `mock:use
   - Email liên hệ dùng `mock:phone-user-session`; gửi lại thư xác minh dùng `mock:user-unverified`.
   - **Dọn dẹp** tạo rồi xoá một tài khoản bằng `{{disposableToken}}` (mặc định `mock:google-new`), không đụng tài khoản chính. Danh tính đã xoá không dùng lại được, nên lần chạy sau trên cùng CSDL nhận `401 AUTH_SESSION_REVOKED` (test chấp nhận).
 - Chạy local với `INTEGRATION_PLACES=mock`: địa điểm mock không có trong bảng `place`, nên lưu, chấm sao địa điểm trả `404 COMMUNITY_PLACE_NOT_FOUND` (test chấp nhận); với dữ liệu thật thì `200`.
-- `newman` local: 84 request, 153 assertion, 0 lỗi (19/12/2026, `INTEGRATION_*=mock`).
+- Folder **Ảnh (media)** đi đủ ba bước như app: xin chữ ký → tải `postman/mau-anh.png` (PNG 1×1) lên `upload.url` → báo đã tải xong. Đường dẫn tệp tính từ thư mục travel-backend: newman chạy ở đó là được; Postman desktop cần đặt Settings → General → Working directory là thư mục travel-backend, nếu không bước tải byte lỗi và "Báo đã tải xong ảnh" trả `409 MEDIA_UPLOAD_MISSING` (test chấp nhận).
+- Folder **Thông báo**: "Đăng ký máy nhận đẩy" tự sinh `notificationDeviceId` lần đầu; `fcmToken` là chuỗi giả.
+- `newman` local: 103 request chạy, 1 tự bỏ qua, 188 assertion, 0 lỗi (25/12/2026, `INTEGRATION_AI=mock`, `INTEGRATION_PLACES=real`). "Chấm sao địa điểm" trả `201` lần đầu, `200` lần sau (community-api §PUT reviews/me).
 
 ## Staging (Railway)
 
