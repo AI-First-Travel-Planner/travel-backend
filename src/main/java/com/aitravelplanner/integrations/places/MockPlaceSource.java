@@ -5,8 +5,10 @@ import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.Coordinates;
 import com.aitravelplanner.place.domain.Place.DataStatus;
 import com.aitravelplanner.place.domain.Place.DayHours;
+import com.aitravelplanner.place.domain.Place.Introduction;
 import com.aitravelplanner.place.domain.Place.OpeningHours;
 import com.aitravelplanner.place.domain.Place.Period;
+import com.aitravelplanner.place.domain.Place.PlaceCategory;
 import com.aitravelplanner.place.domain.Place.PlacePrice;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.place.domain.Place.PriceUnit;
@@ -79,8 +81,8 @@ public class MockPlaceSource implements PlaceSource {
         String suffix = " " + dd + "-" + seq;
         OpeningHours attractionHours = everyDay(LocalTime.of(8, 0), LocalTime.of(17, 0));
         return switch (ss) {
-            case 1 -> attraction(id, destinationId, suffix, coordinates, attractionHours, duration(45), price(120000L),
-                    "4.6", 12850, List.of(Interest.CULTURE_HISTORY, Interest.PHOTOGRAPHY));
+            case 1 -> withDetail(attraction(id, destinationId, suffix, coordinates, attractionHours, duration(45),
+                    price(120000L), "4.6", 12850, List.of(Interest.CULTURE_HISTORY, Interest.PHOTOGRAPHY)), dd + seq);
             case 2 -> attraction(id, destinationId, suffix, coordinates,
                     new OpeningHours(DataStatus.UNKNOWN, null, List.of(), null, null), duration(60), price(50000L),
                     "4.2", 830, List.of(Interest.NATURE));
@@ -100,6 +102,15 @@ public class MockPlaceSource implements PlaceSource {
                     unknownPrice(PriceUnit.PER_PERSON), "4.7", 3300, duration(45));
             default -> throw new IllegalArgumentException("ss " + ss);
         };
+    }
+
+    /** Nơi mẫu duy nhất của mỗi điểm đến có địa chỉ, loại nơi, bài giới thiệu ({@code place-api.md} v0.2 §5). */
+    private static Place withDetail(Place p, String code) {
+        return new Place(p.id(), p.destinationId(), p.type(), p.name(), p.coordinates(), p.interestTags(), p.dishes(),
+                p.openingHours(), p.visitDuration(), p.price(), p.rating(), p.ratingCount(), p.providerUrl(),
+                p.source(), p.updatedAt(), "Số 1 Đường Mẫu " + code, PlaceCategory.LANDMARK,
+                new Introduction("Bài giới thiệu mẫu của địa điểm " + code + ".",
+                        "https://example.invalid/places/" + code));
     }
 
     private static Place attraction(UUID id, UUID destinationId, String suffix, Coordinates coordinates,

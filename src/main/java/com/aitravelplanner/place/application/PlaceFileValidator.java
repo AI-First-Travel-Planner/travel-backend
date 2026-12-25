@@ -1,6 +1,7 @@
 package com.aitravelplanner.place.application;
 
 import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.place.domain.Place.PlaceCategory;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 
 import java.math.BigDecimal;
@@ -38,6 +39,8 @@ public final class PlaceFileValidator {
     private static final int NAME_MAX = 255;
     private static final int SOURCE_NAME_MAX = 64;
     private static final int URL_MAX = 1024;
+    private static final int ADDRESS_MAX = 255;
+    private static final int INTRODUCTION_MAX = 1000;
 
     private PlaceFileValidator() {
     }
@@ -228,7 +231,39 @@ public final class PlaceFileValidator {
             checkSource(e.price().source(), ref, "price.source", true, errors);
         }
         if (e.providerUrl() != null) {
-            checkProviderUrl(e.providerUrl(), ref, errors);
+            checkUrl(e.providerUrl(), ref, "providerUrl", errors);
+        }
+        checkDetail(e, type, ref, errors);
+    }
+
+    /** Địa chỉ, loại nơi, bài giới thiệu (AC-BE-44.8, TASK-106) — đều không bắt buộc. */
+    private static void checkDetail(PlaceFile.Entry e, Optional<PlaceType> type, String ref, List<Issue> errors) {
+        if (e.address() != null) {
+            if (blank(e.address())) {
+                errors.add(new Issue(ref, "address", "trống — chưa có thì bỏ trường này"));
+            } else if (e.address().trim().length() > ADDRESS_MAX) {
+                errors.add(new Issue(ref, "address", "tối đa 255 ký tự"));
+            }
+        }
+        if (e.category() != null) {
+            if (PlaceCategory.parse(e.category()).isEmpty()) {
+                errors.add(new Issue(ref, "category", "giá trị lạ: " + e.category()));
+            } else if (type.isPresent() && type.get() != PlaceType.ATTRACTION) {
+                errors.add(new Issue(ref, "category", "chỉ dành cho attraction"));
+            }
+        }
+        if (e.introduction() != null) {
+            String text = e.introduction().text();
+            if (blank(text)) {
+                errors.add(new Issue(ref, "introduction.text", "bắt buộc"));
+            } else if (text.trim().length() > INTRODUCTION_MAX) {
+                errors.add(new Issue(ref, "introduction.text", "tối đa 1000 ký tự"));
+            }
+            if (blank(e.introduction().sourceUrl())) {
+                errors.add(new Issue(ref, "introduction.sourceUrl", "bắt buộc"));
+            } else {
+                checkUrl(e.introduction().sourceUrl(), ref, "introduction.sourceUrl", errors);
+            }
         }
     }
 
@@ -326,27 +361,27 @@ public final class PlaceFileValidator {
         }
     }
 
-    private static void checkProviderUrl(String url, String ref, List<Issue> errors) {
+    private static void checkUrl(String url, String ref, String field, List<Issue> errors) {
         if (url.length() > URL_MAX) {
-            errors.add(new Issue(ref, "providerUrl", "tối đa 1024 ký tự"));
+            errors.add(new Issue(ref, field, "tối đa 1024 ký tự"));
             return;
         }
         URI uri;
         try {
             uri = URI.create(url);
         } catch (IllegalArgumentException ex) {
-            errors.add(new Issue(ref, "providerUrl", "URL không hợp lệ"));
+            errors.add(new Issue(ref, field, "URL không hợp lệ"));
             return;
         }
         if (!"https".equalsIgnoreCase(uri.getScheme()) || blank(uri.getHost())) {
-            errors.add(new Issue(ref, "providerUrl", "phải là https"));
+            errors.add(new Issue(ref, field, "phải là https"));
         }
         String query = uri.getRawQuery();
         if (query != null) {
             for (String pair : query.split("&")) {
                 String key = pair.split("=", 2)[0].toLowerCase(Locale.ROOT);
                 if (key.startsWith("utm_") || key.startsWith("aff")) {
-                    errors.add(new Issue(ref, "providerUrl", "có tham số theo dõi: " + key));
+                    errors.add(new Issue(ref, field, "có tham số theo dõi: " + key));
                     break;
                 }
             }

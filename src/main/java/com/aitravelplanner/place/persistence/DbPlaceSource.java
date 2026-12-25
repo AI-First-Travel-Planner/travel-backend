@@ -6,8 +6,10 @@ import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.Coordinates;
 import com.aitravelplanner.place.domain.Place.DataStatus;
 import com.aitravelplanner.place.domain.Place.DayHours;
+import com.aitravelplanner.place.domain.Place.Introduction;
 import com.aitravelplanner.place.domain.Place.OpeningHours;
 import com.aitravelplanner.place.domain.Place.Period;
+import com.aitravelplanner.place.domain.Place.PlaceCategory;
 import com.aitravelplanner.place.domain.Place.PlacePrice;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.place.domain.Place.PriceUnit;
@@ -82,9 +84,14 @@ public class DbPlaceSource implements PlaceSource {
                 ? new PlacePrice(null, DataStatus.UNKNOWN, unit, true, null, null)
                 : new PlacePrice(r.priceAmountVnd(), DataStatus.KNOWN, unit, true, r.priceSource(), r.priceUpdatedAt());
 
+        PlaceCategory category = r.category() == null ? null : PlaceCategory.parse(r.category())
+                .orElseThrow(() -> new IllegalStateException("unknown place category in db: " + r.category()));
+        Introduction introduction = r.introductionText() == null ? null
+                : new Introduction(r.introductionText(), r.introductionSourceUrl());
+
         return new Place(r.id(), r.destinationId(), type, r.name(), coordinates, tags, dishes,
                 openingHours(r, periods, closedDates), visit, price, r.rating(), r.ratingCount(), r.providerUrl(),
-                r.source(), r.sourceUpdatedAt());
+                r.source(), r.sourceUpdatedAt(), r.address(), category, introduction);
     }
 
     private static OpeningHours openingHours(PlaceStore.StoredPlace r, List<PlaceStore.Period> periods,

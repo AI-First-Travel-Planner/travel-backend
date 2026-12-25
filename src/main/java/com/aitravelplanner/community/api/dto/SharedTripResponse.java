@@ -50,7 +50,7 @@ public record SharedTripResponse(UUID id, ProfileSummaryResponse author, boolean
         }
         return new PlaceResponse(p.id(), p.destinationId(), p.type(), p.name(), p.coordinates(), p.interestTags(),
                 p.dishes(), p.openingHours(), p.visitDuration(), null, p.rating(), p.ratingCount(), p.providerUrl(),
-                p.source(), p.updatedAt());
+                p.source(), p.updatedAt(), p.address(), p.category());
     }
 
     public record Destination(UUID id, String name) {

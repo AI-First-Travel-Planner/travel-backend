@@ -185,6 +185,7 @@ class SharedTripViewIT {
                 .andExpect(jsonPath("$.data.itinerary.days[0].activities[0].date").isEmpty())
                 .andExpect(jsonPath("$.data.itinerary.days[0].activities[0].place.price").isEmpty())
                 .andExpect(jsonPath("$.data.itinerary.days[0].activities[1].place.price").isEmpty())
+                .andExpect(jsonPath("$.data.itinerary.days[0].activities[0].place.category").value("landmark"))
                 .andExpect(jsonPath("$.data.itinerary.days[0].activities[0].startTime").value("09:00"));
     }
 

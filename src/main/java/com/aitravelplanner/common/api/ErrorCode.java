@@ -171,10 +171,13 @@ public enum ErrorCode {
             "Giá trị không có trong danh sách.",
             "Value is not in the allowed list."),
 
-    // --- place-api.md v0.1 §4 (TASK-008) ---
+    // --- place-api.md v0.2 §4 (TASK-008, TASK-106) ---
     PLACE_DESTINATION_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Không tìm thấy điểm đến.",
             "Destination not found."),
+    PLACE_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy địa điểm.",
+            "Place not found."),
     // Cũng là fieldErrors[].code tại type, q, limit, offset (contract chưa có mã riêng theo trường — TASK-008 §11)
     PLACE_QUERY_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
             "Điều kiện tìm kiếm chưa hợp lệ.",

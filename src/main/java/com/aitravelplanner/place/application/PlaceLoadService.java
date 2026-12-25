@@ -176,7 +176,10 @@ public class PlaceLoadService {
                 e.providerUrl(),
                 (oh == null ? DataStatus.UNKNOWN : DataStatus.KNOWN).value(),
                 oh == null ? null : oh.source().name(), oh == null ? null : updatedAt(oh.source()),
-                e.source().name(), updatedAt(e.source()));
+                e.source().name(), updatedAt(e.source()),
+                e.address() == null ? null : e.address().trim(), e.category(),
+                e.introduction() == null ? null : e.introduction().text().trim(),
+                e.introduction() == null ? null : e.introduction().sourceUrl());
     }
 
     private static Instant updatedAt(PlaceFile.Source s) {

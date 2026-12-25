@@ -41,9 +41,14 @@ public record PlaceFile(String destination, Bounds bounds, List<Entry> places) {
     public record Price(Long amountVnd, Source source) {
     }
 
+    /** {@code sourceUrl}: trang nguồn của bài, App mở ra ngoài (TASK-106). */
+    public record Introduction(String text, String sourceUrl) {
+    }
+
     public record Entry(String sourceRef, String type, String name, Coordinates coordinates,
                         List<String> interestTags, List<String> dishes, Source source, OpeningHours openingHours,
-                        VisitDuration visitDuration, Price price, String providerUrl) {
+                        VisitDuration visitDuration, Price price, String providerUrl, String address,
+                        String category, Introduction introduction) {
     }
 
     /** Lỗi đọc tệp: JSON hỏng, trường lạ, sai kiểu. {@code location} là đường dẫn JSON tới chỗ lỗi. */
