@@ -5159,6 +5159,57 @@
         }
       },
       "providerUrl": "https://www.mcdonalds.vn/cua-hang.html"
+    },
+    {
+      "sourceRef": "osm:way/1532345909",
+      "type": "dining",
+      "name": "An Miên Cafe",
+      "coordinates": {
+        "lat": 10.7973927,
+        "lng": 106.6868926
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1532345909",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/4158758194",
+      "type": "dining",
+      "name": "Nhà hàng Lamenda",
+      "coordinates": {
+        "lat": 10.7740352,
+        "lng": 106.6970177
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/4158758194",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/12942200546",
+      "type": "dining",
+      "name": "The Settlers Cafe",
+      "coordinates": {
+        "lat": 10.7923621,
+        "lng": 106.6889479
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12942200546",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
     }
   ]
 }

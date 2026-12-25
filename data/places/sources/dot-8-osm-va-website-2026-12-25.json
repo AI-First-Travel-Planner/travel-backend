@@ -1,6 +1,6 @@
 {
   "ngay": "2026-12-25",
-  "cachLam": "Định danh, toạ độ, loại lấy từ bản trích OpenStreetMap ngày 01/12/2026. Danh sách ứng viên ban đầu lấy từ kết quả tìm trên Google Maps và chỉ dùng để chọn nơi cần thêm; không lấy giá, đánh giá, giờ, toạ độ hay đường dẫn của Google Maps. Giờ mở cửa và website lấy từ trang của cơ sở hoặc cổng du lịch, đã mở lại ngày 25/12/2026 trừ khi ghi khác. Nơi ở thêm vào chưa có giá.",
+  "cachLam": "Định danh, toạ độ, loại lấy từ bản trích OpenStreetMap ngày 01/12/2026. Danh sách ứng viên ban đầu lấy từ kết quả tìm trên Google Maps và chỉ dùng để chọn nơi cần thêm; không lấy giá, đánh giá, giờ, toạ độ hay đường dẫn của Google Maps. Giờ mở cửa và website lấy từ trang của cơ sở hoặc cổng du lịch, đã mở lại ngày 25/12/2026 trừ khi ghi khác. Nơi ở thêm vào chưa có giá. Quán cà phê được ghi thêm chữ cà phê, cafe hoặc coffee trong tên để hệ thống không xếp vào bữa trưa, tối.",
   "them": [
     {
       "destination": "da_nang",
@@ -263,6 +263,126 @@
       "type": "lodging",
       "name": "Khách sạn Thuỳ Vân",
       "tenOsm": "Thuỳ Vân"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1160978717",
+      "type": "dining",
+      "name": "Cafe Gia Nguyễn",
+      "tenOsm": "Gia Nguyễn",
+      "ghiChu": "Giờ mở cửa để trống. Không mở được trang nguồn giờ mở cửa."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4352241691",
+      "type": "dining",
+      "name": "Phở Bắc 63",
+      "tenOsm": "Pho Bac 63",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4931152321",
+      "type": "dining",
+      "name": "Phú Hồng",
+      "tenOsm": "Phú Hồng",
+      "ghiChu": "Giờ mở cửa để trống. Các nguồn khác nhau về việc quán có nghỉ thứ Ba hay không."
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/1532345909",
+      "type": "dining",
+      "name": "An Miên Cafe",
+      "tenOsm": "An Miên",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4158758194",
+      "type": "dining",
+      "name": "Nhà hàng Lamenda",
+      "tenOsm": "Nhà Hàng Lamenda",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12942200546",
+      "type": "dining",
+      "name": "The Settlers Cafe",
+      "tenOsm": "The Settlers",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/6499373249",
+      "type": "dining",
+      "name": "Cafe Ô Cấp",
+      "tenOsm": "Cafe Ô Cấp",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13988744909",
+      "type": "dining",
+      "name": "Cariban Coffee",
+      "tenOsm": "Cariban Coffee",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13445853301",
+      "type": "dining",
+      "name": "Cơm Tấm Lọ Lem",
+      "tenOsm": "Com Tam Lo Lem",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5611412157",
+      "type": "dining",
+      "name": "Cà phê OrientKafe",
+      "tenOsm": "OrientKafe",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13441830301",
+      "type": "dining",
+      "name": "Quach's Seafood",
+      "tenOsm": "Quach's Seafood",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5621311786",
+      "type": "dining",
+      "name": "Quán Tre",
+      "tenOsm": "Quán Tre",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4443132691",
+      "type": "dining",
+      "name": "Cà phê Sơn Đăng Quán",
+      "tenOsm": "Sơn Đăng Quán",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13842065200",
+      "type": "dining",
+      "name": "Vivu Nướng",
+      "tenOsm": "Vivu Nướng",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2267874381",
+      "type": "dining",
+      "name": "Vuon Pho",
+      "tenOsm": "Vuon Pho",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
     }
   ],
   "dien": [
@@ -290,74 +410,11 @@
   ],
   "chuaNhap": [
     {
-      "destination": "da_lat",
-      "sourceRef": "osm:node/1160978717",
-      "type": "dining",
-      "name": "Gia Nguyễn",
-      "lyDo": "Không mở được trang nguồn giờ mở cửa."
-    },
-    {
-      "destination": "da_nang",
-      "sourceRef": "osm:node/4352241691",
-      "type": "dining",
-      "name": "Pho Bac 63",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
-      "destination": "da_nang",
-      "sourceRef": "osm:node/4931152321",
-      "type": "dining",
-      "name": "Phú Hồng",
-      "lyDo": "Các nguồn khác nhau về việc quán có nghỉ thứ Ba hay không."
-    },
-    {
-      "destination": "tp_hcm",
-      "sourceRef": "osm:way/1532345909",
-      "type": "dining",
-      "name": "An Miên",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
-      "destination": "tp_hcm",
-      "sourceRef": "osm:node/4158758194",
-      "type": "dining",
-      "name": "Nhà Hàng Lamenda",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
-      "destination": "tp_hcm",
-      "sourceRef": "osm:node/12942200546",
-      "type": "dining",
-      "name": "The Settlers",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
       "destination": "vung_tau",
       "sourceRef": "manual:vung-tau-hai-san-lam-duong",
       "type": "dining",
       "name": "Hải sản Lâm Đường – 125B Trần Phú",
       "lyDo": "Website lamduong.com.vn đang lỗi máy chủ, chưa điền."
-    },
-    {
-      "destination": "vung_tau",
-      "sourceRef": "osm:node/6499373249",
-      "type": "dining",
-      "name": "Cafe Ô Cấp",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
-      "destination": "vung_tau",
-      "sourceRef": "osm:node/13988744909",
-      "type": "dining",
-      "name": "Cariban Coffee",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
-      "destination": "vung_tau",
-      "sourceRef": "osm:node/13445853301",
-      "type": "dining",
-      "name": "Com Tam Lo Lem",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
     },
     {
       "destination": "vung_tau",
@@ -379,48 +436,6 @@
       "type": "attraction",
       "name": "Công viên Trần Hưng Đạo",
       "lyDo": "Chưa có thời lượng; công viên khu dân cư, cần xem có nên đưa vào lịch không."
-    },
-    {
-      "destination": "vung_tau",
-      "sourceRef": "osm:node/5611412157",
-      "type": "dining",
-      "name": "OrientKafe",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
-      "destination": "vung_tau",
-      "sourceRef": "osm:node/13441830301",
-      "type": "dining",
-      "name": "Quach's Seafood",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
-      "destination": "vung_tau",
-      "sourceRef": "osm:node/5621311786",
-      "type": "dining",
-      "name": "Quán Tre",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
-      "destination": "vung_tau",
-      "sourceRef": "osm:node/4443132691",
-      "type": "dining",
-      "name": "Sơn Đăng Quán",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
-      "destination": "vung_tau",
-      "sourceRef": "osm:node/13842065200",
-      "type": "dining",
-      "name": "Vivu Nướng",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
-    },
-    {
-      "destination": "vung_tau",
-      "sourceRef": "osm:node/2267874381",
-      "type": "dining",
-      "name": "Vuon Pho",
-      "lyDo": "Chưa có giờ mở cửa đủ tin cậy."
     }
   ]
 }

@@ -4235,6 +4235,159 @@
         "url": "https://www.openstreetmap.org/way/788089581",
         "updatedAt": "2026-12-01T20:58:13Z"
       }
+    },
+    {
+      "sourceRef": "osm:node/6499373249",
+      "type": "dining",
+      "name": "Cafe Ô Cấp",
+      "coordinates": {
+        "lat": 10.3324237,
+        "lng": 107.0733534
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/6499373249",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/13988744909",
+      "type": "dining",
+      "name": "Cariban Coffee",
+      "coordinates": {
+        "lat": 10.3376146,
+        "lng": 107.0853803
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13988744909",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/13445853301",
+      "type": "dining",
+      "name": "Cơm Tấm Lọ Lem",
+      "coordinates": {
+        "lat": 10.3407826,
+        "lng": 107.0838859
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13445853301",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/5611412157",
+      "type": "dining",
+      "name": "Cà phê OrientKafe",
+      "coordinates": {
+        "lat": 10.3711484,
+        "lng": 107.0590398
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5611412157",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/13441830301",
+      "type": "dining",
+      "name": "Quach's Seafood",
+      "coordinates": {
+        "lat": 10.3402224,
+        "lng": 107.088331
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13441830301",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/5621311786",
+      "type": "dining",
+      "name": "Quán Tre",
+      "coordinates": {
+        "lat": 10.3621657,
+        "lng": 107.0924388
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5621311786",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/4443132691",
+      "type": "dining",
+      "name": "Cà phê Sơn Đăng Quán",
+      "coordinates": {
+        "lat": 10.3353969,
+        "lng": 107.0788886
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/4443132691",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/13842065200",
+      "type": "dining",
+      "name": "Vivu Nướng",
+      "coordinates": {
+        "lat": 10.3493986,
+        "lng": 107.0916035
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13842065200",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/2267874381",
+      "type": "dining",
+      "name": "Vuon Pho",
+      "coordinates": {
+        "lat": 10.3530284,
+        "lng": 107.0645765
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/2267874381",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
     }
   ]
 }

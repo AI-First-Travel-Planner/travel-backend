@@ -5069,6 +5069,40 @@
         "url": "https://www.openstreetmap.org/node/5780635953",
         "updatedAt": "2026-12-01T20:58:13Z"
       }
+    },
+    {
+      "sourceRef": "osm:node/4352241691",
+      "type": "dining",
+      "name": "Phở Bắc 63",
+      "coordinates": {
+        "lat": 16.0762207,
+        "lng": 108.2155328
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/4352241691",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/4931152321",
+      "type": "dining",
+      "name": "Phú Hồng",
+      "coordinates": {
+        "lat": 16.0695853,
+        "lng": 108.2229138
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/4931152321",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
     }
   ]
 }
