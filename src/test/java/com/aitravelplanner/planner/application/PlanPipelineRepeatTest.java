@@ -2,18 +2,29 @@ package com.aitravelplanner.planner.application;
 
 import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.OptionChoice;
+import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
+import com.aitravelplanner.integrations.routes.RouteProfile;
+import com.aitravelplanner.integrations.routes.RouteProvider;
+import com.aitravelplanner.integrations.routes.RouteResult;
 import com.aitravelplanner.planner.application.PlanPipeline.PipelineResult;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.PlanValidator;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.ScheduledPlan.Activity;
+import com.aitravelplanner.routing.application.RoutingFakes;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.aitravelplanner.planner.application.PipelineFixtures.DA_NANG;
+import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
+import static com.aitravelplanner.planner.application.PipelineFixtures.placeService;
 import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
 import static com.aitravelplanner.planner.application.PlanPipelineGapTest.of;
 import static com.aitravelplanner.planner.application.PlanPipelineGapTest.run;
@@ -130,5 +141,85 @@ class PlanPipelineRepeatTest {
             assertThat(acts(o, 2)).containsExactly("0205 15:00-16:00");
             assertThat(o.plan().days().get(1).activities()).allMatch(Activity::pinned);
         });
+    }
+
+    /** Tuyến theo số thứ tự địa điểm Đà Nẵng mẫu; {@code slow} (vd "4-6") mất 150 phút hai chiều, còn lại 10 phút. */
+    static final class SlowLegRoutes implements RouteProvider {
+        final Set<String> asked = new HashSet<>();
+        private final String slow;
+
+        SlowLegRoutes(String slow) {
+            this.slow = slow;
+        }
+
+        @Override
+        public RouteResult route(BigDecimal fromLat, BigDecimal fromLng, BigDecimal toLat, BigDecimal toLng,
+                                 RouteProfile profile) {
+            int a = number(fromLat);
+            int b = number(toLat);
+            String leg = Math.min(a, b) + "-" + Math.max(a, b);
+            asked.add(leg);
+            // × 1,5 giờ nội thành (RoutingFakes.service)
+            return RouteResult.available(leg.equals(slow) ? 6_000 : 400, 5_000, "poly");
+        }
+
+        private static int number(BigDecimal lat) {
+            return lat.subtract(new BigDecimal("16.0544")).movePointRight(3).intValueExact();
+        }
+
+        @Override
+        public String dataVersion() {
+            return "v1";
+        }
+
+        @Override
+        public Instant sourceUpdatedAt() {
+            return Instant.EPOCH;
+        }
+    }
+
+    static GeneratedOption runWithRoutes(SlowLegRoutes routes, boolean catalogFill, OptionChoice option) {
+        PlanPipeline pipeline = new PlanPipeline(placeService(), req -> new PlannerResponse(List.of(option)),
+                RoutingFakes.service(routes), 15);
+        pipeline.setCatalogFill(catalogFill);
+        PipelineResult r = pipeline.run(TWO_DAYS, s -> { }, ids());
+        assertThat(r.options()).hasSize(1);
+        return r.options().get(0);
+    }
+
+    static List<String> places(GeneratedOption o, int dayIndex) {
+        return acts(o, dayIndex).stream().map(a -> a.substring(0, 4)).toList();
+    }
+
+    @Test
+    void replacementFitsBufferButRealRouteWouldPushOutActivity_nextExtraUsed() {
+        // 06 đóng cửa 17:00. Thay bằng 04: đệm 15 phút thì 06 vừa, tuyến thật 150 phút thì 06 bị đẩy ra ngoài.
+        SlowLegRoutes routes = new SlowLegRoutes("4-6");
+        GeneratedOption o = runWithRoutes(routes, false, option(
+                day(1, of("0201"), of(), of(), of()),
+                day(2, of(), of("0201", "0206"), of(), of("0204", "0202"))));
+
+        assertThat(routes.asked).contains("4-6");
+        assertThat(places(o, 2)).containsExactlyInAnyOrder("0202", "0206");
+    }
+
+    @Test
+    void replacementFromCatalog_realRouteWouldPushOutActivity_nextPlaceUsed() {
+        SlowLegRoutes routes = new SlowLegRoutes("2-6");
+        GeneratedOption o = runWithRoutes(routes, true, option(
+                day(1, of("0201"), of(), of(), of()),
+                day(2, of(), of("0201", "0206"), of(), of())));
+
+        assertThat(routes.asked).contains("2-6");
+        assertThat(places(o, 2)).contains("0204", "0206").doesNotContain("0201", "0202");
+    }
+
+    @Test
+    void noReplacementFitsRealRoute_repeatDropped_otherActivityKept() {
+        GeneratedOption o = runWithRoutes(new SlowLegRoutes("4-6"), false, option(
+                day(1, of("0201"), of(), of(), of()),
+                day(2, of(), of("0201", "0206"), of(), of("0204"))));
+
+        assertThat(acts(o, 2)).containsExactly("0206 12:00-14:00");
     }
 }
