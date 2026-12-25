@@ -103,7 +103,9 @@
           "name": "nhập tay",
           "url": "https://myhanoi.vn/vi/toanha48hangngan"
         }
-      }
+      },
+      "address": "48 Hàng Ngang, Hà Nội",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/6605457432",
@@ -126,7 +128,8 @@
           "name": "nhập tay",
           "url": "https://travelshelper.com/vietnam/hanoi/statue-of-lenin/"
         }
-      }
+      },
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:relation/16640104",
@@ -235,7 +238,9 @@
           "name": "nhập tay",
           "url": "https://myhanoi.vn/vi/denbakieu"
         }
-      }
+      },
+      "address": "Phố Đinh Tiên Hoàng, Hà Nội",
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:relation/19179452",
@@ -259,7 +264,8 @@
           "url": "https://www.vietnamtourism.com/en/places/hanoi/hai-ba-trung-temple",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:relation/21843768",
@@ -283,7 +289,8 @@
           "url": "https://willflyforfood.net/the-perfect-3-day-hanoi-itinerary",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
-      }
+      },
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:way/9566542",
@@ -308,7 +315,8 @@
           "url": "https://willflyforfood.net/the-perfect-3-day-hanoi-itinerary",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
-      }
+      },
+      "category": "bridge"
     },
     {
       "sourceRef": "osm:way/28912942",
@@ -332,6 +340,12 @@
           "url": "https://willflyforfood.net/the-perfect-3-day-hanoi-itinerary",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
+      },
+      "address": "40 Nhà Chung, Hà Nội",
+      "category": "temple_church",
+      "introduction": {
+        "text": "Nhà thờ chính tòa của Tổng giáo phận Hà Nội, tên chính thức là Nhà thờ Thánh Giuse. Đây là một trong những công trình tiêu biểu còn lại từ thời Pháp thuộc. Nhà thờ vẫn thường xuyên có thánh lễ của giáo dân.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_L%E1%BB%9Bn_H%C3%A0_N%E1%BB%99i"
       }
     },
     {
@@ -443,7 +457,9 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/cuoi-tuan-den-cong-vien-thu-le-tim-ve-ky-uc-tuoi-tho-2792"
         }
-      }
+      },
+      "address": "Đường Bưởi, Hà Nội",
+      "category": "park_nature"
     },
     {
       "sourceRef": "osm:way/37625751",
@@ -534,6 +550,12 @@
           "name": "nhập tay",
           "url": "https://govietnam.travel/destination/ho-chi-minh-mausoleum-complex-mausoleum-presidential-palace-stilt-house-one-pillar-pagoda/"
         }
+      },
+      "address": "1 Hùng Vương, Hà Nội",
+      "category": "landmark",
+      "introduction": {
+        "text": "Nơi gìn giữ thi hài Chủ tịch Hồ Chí Minh, nằm bên Quảng trường Ba Đình. Lăng khởi công ngày 2/9/1973 và khánh thành ngày 29/8/1975, mặt ngoài ốp đá granite xám. Các khu vườn xung quanh trồng hơn 250 loài cây từ nhiều vùng đất nước.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/L%C4%83ng_Ch%E1%BB%A7_t%E1%BB%8Bch_H%E1%BB%93_Ch%C3%AD_Minh"
       }
     },
     {
@@ -627,7 +649,9 @@
           "url": "https://www.nomadotravel.app/en/attractions/ho-chi-minh-museum",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
-      }
+      },
+      "address": "19 Ngọc Hà, Hà Nội",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:way/37629570",
@@ -650,7 +674,8 @@
           "name": "nhập tay",
           "url": "https://myhanoi.vn/vi/phuchutich"
         }
-      }
+      },
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:way/37933050",
@@ -673,6 +698,12 @@
           "name": "nhập tay",
           "url": "https://myhanoi.vn/vi/nhahatlonhanoi"
         }
+      },
+      "address": "1A Tràng Tiền, Hà Nội",
+      "category": "landmark",
+      "introduction": {
+        "text": "Nhà hát do người Pháp xây từ năm 1901 đến năm 1911, lấy mẫu từ nhà hát Opéra Garnier ở Paris nhưng nhỏ hơn. Tòa nhà mang dáng tân cổ điển Pháp, mái lợp ngói đá đen. Đến nay đây vẫn là nơi biểu diễn nghệ thuật.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Nh%C3%A0_h%C3%A1t_L%E1%BB%9Bn_H%C3%A0_N%E1%BB%99i"
       }
     },
     {
@@ -783,6 +814,12 @@
           "name": "nhập tay",
           "url": "https://hoalo.vn/Home/Ve"
         }
+      },
+      "address": "1 Hỏa Lò, Hà Nội",
+      "category": "museum",
+      "introduction": {
+        "text": "Nhà tù do người Pháp xây năm 1896 trên đất làng Hỏa Lò, nơi trước đó chuyên làm ấm và lò đất. Nơi này từng giam nhiều nhà cách mạng Việt Nam, về sau giam phi công Mỹ. Di tích được xếp hạng quốc gia năm 1997.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Nh%C3%A0_t%C3%B9_H%E1%BB%8Fa_L%C3%B2"
       }
     },
     {
@@ -888,6 +925,12 @@
           "name": "nhập tay",
           "url": "https://www.vme.org.vn/"
         }
+      },
+      "address": "Đường Nguyễn Văn Huyên, Hà Nội",
+      "category": "museum",
+      "introduction": {
+        "text": "Bảo tàng nghiên cứu, lưu giữ và trưng bày hiện vật về các dân tộc ở Việt Nam và một số nước khác. Ngoài trưng bày, bảo tàng còn có các hoạt động trình diễn văn hóa. Bảo tàng nằm trên đường Nguyễn Văn Huyên, đối diện công viên Nghĩa Đô.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_D%C3%A2n_t%E1%BB%99c_h%E1%BB%8Dc_Vi%E1%BB%87t_Nam"
       }
     },
     {
@@ -993,6 +1036,11 @@
           "url": "https://www.vietnamtourism.com/en/imperial-citadel-of-thang-long-a-complete-guide-to-hanoi-s-unesco-fortress",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
+      },
+      "category": "landmark",
+      "introduction": {
+        "text": "Quần thể di tích gắn với kinh thành Thăng Long qua nhiều triều đại. Cuộc khai quật bắt đầu cuối năm 2002 đã làm lộ các lớp kiến trúc và hiện vật chồng lên nhau, trải dài khoảng 13 thế kỷ.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Ho%C3%A0ng_th%C3%A0nh_Th%C4%83ng_Long"
       }
     },
     {
@@ -1025,6 +1073,11 @@
           "url": "https://www.vietnamtourism.com/en/tran-quoc-pagoda-in-hanoi-opening-hours-dress-code-and-what-to-see",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
+      },
+      "category": "temple_church",
+      "introduction": {
+        "text": "Ngôi chùa nằm trên hòn đảo phía đông Hồ Tây, có lịch sử gần 1.500 năm và được xem là chùa lâu đời nhất Hà Nội. Thời Lý, Trần, đây là trung tâm Phật giáo của kinh thành. Chùa được dời về vị trí hiện nay năm 1615.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Tr%E1%BA%A5n_Qu%E1%BB%91c"
       }
     },
     {
@@ -1137,7 +1190,9 @@
           "url": "https://www.vietnamtourism.com/en/places/hanoi/vietnamese-womens-museum",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
-      }
+      },
+      "address": "36 Lý Thường Kiệt, Hà Nội",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:way/178995262",
@@ -1246,6 +1301,11 @@
           "name": "nhập tay",
           "url": "https://banqldtdthanoi.vn/lien-he/lien-he-danh-thang/"
         }
+      },
+      "category": "temple_church",
+      "introduction": {
+        "text": "Ngôi đền trên đảo Ngọc giữa hồ Hoàn Kiếm, công trình hiện nay được dựng từ thế kỷ 19. Đền thờ Văn Xương Đế Quân, vị thần coi việc văn chương khoa cử, và Trần Hưng Đạo. Đây là di tích quốc gia đặc biệt.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_Ng%E1%BB%8Dc_S%C6%A1n"
       }
     },
     {
@@ -1278,7 +1338,9 @@
           "url": "https://www.vietnamtourism.com/en/places/hanoi/quan-su-pagoda",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
-      }
+      },
+      "address": "79 Quán Sứ, Hà Nội",
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:way/37933256",
@@ -1408,7 +1470,9 @@
           "url": "https://www.vietnamtourism.com/en/places/hanoi/national-museum-of-vietnamese-history",
           "updatedAt": "2026-12-07T00:00:00Z"
         }
-      }
+      },
+      "address": "1 Tràng Tiền, Hà Nội",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/8939472327",
@@ -1509,7 +1573,8 @@
           "name": "nhập tay",
           "url": "https://vietcetera.com/amp/vn/5-quan-ca-phe-ben-ho-tay"
         }
-      }
+      },
+      "address": "170 Từ Hoa, Hà Nội"
     },
     {
       "sourceRef": "osm:node/11521920518",
@@ -1626,7 +1691,8 @@
           "name": "OpenStreetMap",
           "updatedAt": "2026-12-01T20:58:13Z"
         }
-      }
+      },
+      "address": "36A Hoàng Cầu, Hà Nội"
     },
     {
       "sourceRef": "osm:node/2399239576",
@@ -1642,7 +1708,8 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "Phố Kim Mã, Hà Nội"
     },
     {
       "sourceRef": "osm:node/11883463169",
@@ -1726,7 +1793,8 @@
           "name": "OpenStreetMap",
           "updatedAt": "2026-12-01T20:58:13Z"
         }
-      }
+      },
+      "address": "20 ngách 31/46 Xuân Diệu, Hà Nội"
     },
     {
       "sourceRef": "osm:node/11254919076",
@@ -1765,7 +1833,8 @@
           "name": "nhập tay",
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
-      }
+      },
+      "address": "614 Lạc Long Quân, Hà Nội"
     },
     {
       "sourceRef": "osm:node/11649543053",
@@ -1781,7 +1850,8 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "81B Triệu Việt Vương, Hà Nội"
     },
     {
       "sourceRef": "osm:node/6142520285",
@@ -1932,7 +2002,8 @@
           "name": "nhập tay",
           "url": "https://sushila.vn/menu"
         }
-      }
+      },
+      "address": "78 Bùi Thị Xuân, Hà Nội"
     },
     {
       "sourceRef": "osm:way/1331658942",
@@ -2049,7 +2120,8 @@
           "name": "nhập tay",
           "url": "https://www.foody.vn/ha-noi/cosa-nostra"
         }
-      }
+      },
+      "address": "24 Tông Đản, Hà Nội"
     },
     {
       "sourceRef": "osm:node/13536421742",
@@ -2078,7 +2150,8 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "23B Hàng Hành, Hà Nội"
     },
     {
       "sourceRef": "osm:node/11564316621",
@@ -2092,7 +2165,8 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "19 Đặng Thùy Trâm, Hà Nội"
     },
     {
       "sourceRef": "osm:node/708488386",
@@ -2120,7 +2194,8 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "95 Triệu Việt Vương, Hà Nội"
     },
     {
       "sourceRef": "osm:node/7216005385",
@@ -2134,7 +2209,8 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "9 Tống Duy Tân, Hà Nội"
     },
     {
       "sourceRef": "osm:way/1582902103",
@@ -2248,7 +2324,12 @@
           "updatedAt": "2026-12-12T00:00:00Z"
         }
       },
-      "providerUrl": "https://vanmieu.gov.vn/vi/visitor-information"
+      "providerUrl": "https://vanmieu.gov.vn/vi/visitor-information",
+      "category": "landmark",
+      "introduction": {
+        "text": "Quần thể di tích gồm Văn Miếu, nơi thờ Khổng Tử, và Quốc Tử Giám, trường đại học đầu tiên của Việt Nam. Văn Miếu được dựng từ năm 1070, bên trong chia thành năm lớp sân nối nhau qua các cổng, nổi bật là Khuê Văn Các. Nhiều học sinh vẫn đến đây cầu may trước kỳ thi.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/V%C4%83n_Mi%E1%BA%BFu_%E2%80%93_Qu%E1%BB%91c_T%E1%BB%AD_Gi%C3%A1m"
+      }
     },
     {
       "sourceRef": "osm:relation/198437",
@@ -2360,6 +2441,11 @@
           "name": "nhập tay",
           "url": "https://myhanoi.vn/vi/hoguom"
         }
+      },
+      "category": "park_nature",
+      "introduction": {
+        "text": "Hồ nước ngọt tự nhiên rộng khoảng 12 ha ở trung tâm Hà Nội, nằm giữa khu phố cổ và khu phố do người Pháp quy hoạch. Tên hồ gắn với truyền thuyết vua Lê Lợi trả gươm thần cho Rùa Vàng. Trước kia hồ còn được gọi là Lục Thủy vì nước xanh quanh năm.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/H%E1%BB%93_Ho%C3%A0n_Ki%E1%BA%BFm"
       }
     },
     {
@@ -2386,6 +2472,11 @@
           "url": "https://vietpin.com/hanoi/column/en/hanoi-running-walking",
           "updatedAt": "2026-12-12T00:00:00Z"
         }
+      },
+      "category": "park_nature",
+      "introduction": {
+        "text": "Hồ tự nhiên lớn nhất Hà Nội, rộng hơn 500 ha với chu vi khoảng 14,8 km. Hồ là dấu vết dòng chảy cũ của sông Hồng. Trong lịch sử, hồ từng có các tên Lãng Bạc, Dâm Đàm.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/H%E1%BB%93_T%C3%A2y"
       }
     },
     {
@@ -2495,7 +2586,9 @@
           "name": "nhập tay",
           "url": "https://myhanoi.vn/vi/baotangmythuatvi"
         }
-      }
+      },
+      "address": "66 Nguyễn Thái Học, Hà Nội",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:way/207178320",
@@ -2603,7 +2696,9 @@
           "name": "nhập tay",
           "url": "https://myhanoi.vn/vi/denquanthanh"
         }
-      }
+      },
+      "address": "194 Quán Thánh, Hà Nội",
+      "category": "temple_church"
     },
     {
       "sourceRef": "manual:ha-noi-pho-thin-13-lo-duc",
@@ -2709,7 +2804,8 @@
           "name": "nhập tay",
           "url": "https://vtcnews.vn/pho-thin-lo-duc-co-tu-bao-gio-ar1056097.html"
         }
-      }
+      },
+      "address": "13 Lò Đúc, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-bun-cha-ta",
@@ -2818,7 +2914,8 @@
           "name": "nhập tay",
           "url": "https://hanoigo.hanoi.gov.vn/restaurant/bun-cha-ta-nguyen-huu-huan-street"
         }
-      }
+      },
+      "address": "21 Nguyễn Hữu Huân, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-banh-mi-25",
@@ -2926,7 +3023,8 @@
           "name": "nhập tay",
           "url": "https://hanoigo.hanoi.gov.vn/restaurant/banh-mi-25-hoan-kiem"
         }
-      }
+      },
+      "address": "25 Hàng Cá, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-banh-cuon-thanh-van",
@@ -3033,7 +3131,8 @@
           "name": "nhập tay",
           "url": "https://hanoigo.hanoi.gov.vn/restaurant/banh-cuon-gia-truyen-thanh-van-hang-ga-street"
         }
-      }
+      },
+      "address": "14 Hàng Gà, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-bun-cha-huong-lien",
@@ -3166,7 +3265,8 @@
           "name": "nhập tay",
           "url": "https://visithanoi.hanoi.gov.vn/kham-pha/dia-diem/bun-cha-huong-lien"
         }
-      }
+      },
+      "address": "24 Lê Văn Hưu, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-1a-tang-bat-ho",
@@ -3187,7 +3287,8 @@
           "name": "nhập tay",
           "url": "https://visithanoi.hanoi.gov.vn/hanoi-accommodation/budget-places"
         }
-      }
+      },
+      "address": "1A Tăng Bạt Hổ, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-la-palm-hotel",
@@ -3208,7 +3309,8 @@
           "name": "nhập tay",
           "url": "https://visithanoi.hanoi.gov.vn/hanoi-accommodation/budget-places"
         }
-      }
+      },
+      "address": "45 Hàng Bồ, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-vietnam-trade-union-hotel",
@@ -3229,7 +3331,8 @@
           "name": "nhập tay",
           "url": "https://visithanoi.hanoi.gov.vn/hanoi-accommodation/budget-places"
         }
-      }
+      },
+      "address": "14 Trần Bình Trọng, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-cha-ca-thang-long",
@@ -3333,7 +3436,8 @@
           "name": "nhập tay",
           "url": "https://www.timeout.com/hanoi/restaurants/cha-ca-thang-long"
         }
-      }
+      },
+      "address": "6B Đường Thành, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-cha-ca-la-vong",
@@ -3465,7 +3569,8 @@
           "name": "nhập tay",
           "url": "https://visithanoi.hanoi.gov.vn/kham-pha/mon-ngon/cha-ca-la-vong"
         }
-      }
+      },
+      "address": "14 Chả Cá, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-bun-cha-dac-kim",
@@ -3570,7 +3675,8 @@
           "name": "nhập tay",
           "url": "https://www.vietnamairlines.com/at/vi/plan-book/travel/travel-guide/bun-cha-ha-noi"
         }
-      }
+      },
+      "address": "1 Hàng Mành, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-bun-cha-hang-quat",
@@ -3674,7 +3780,8 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/mon-bun-cha-hang-quat-ha-noi-13833"
         }
-      }
+      },
+      "address": "74 Hàng Quạt, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-pho-ga-nguyet",
@@ -3806,7 +3913,8 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/thuong-thuc-pho-ga-nguyet-16024"
         }
-      }
+      },
+      "address": "5B Phủ Doãn, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-ca-phe-giang",
@@ -3910,7 +4018,8 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/ca-phe-giang-va-cau-chuyen-thuong-hieu-vuot-qua-bao-thang-tram-3109"
         }
-      }
+      },
+      "address": "39 Nguyễn Hữu Huân, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-cafe-dinh",
@@ -4014,7 +4123,8 @@
           "name": "nhập tay",
           "url": "https://vinwonders.com/vi/wonderpedia/news/cafe-trung-ha-noi/"
         }
-      }
+      },
+      "address": "13 Đinh Tiên Hoàng, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-cafe-pho-co",
@@ -4118,7 +4228,8 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/quan-cafe-pho-co-ha-noi-17338"
         }
-      }
+      },
+      "address": "11 Hàng Gai, Hà Nội"
     },
     {
       "sourceRef": "manual:ha-noi-the-note-coffee",
@@ -4219,7 +4330,8 @@
           "name": "nhập tay",
           "url": "https://www.vietnamairlines.com/en/useful-information/travel-guide/cafe-hanoi"
         }
-      }
+      },
+      "address": "64 Lương Văn Can, Hà Nội"
     }
   ]
 }

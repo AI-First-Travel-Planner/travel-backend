@@ -1,0 +1,2577 @@
+{
+  "ngay": "2026-12-26",
+  "cachLam": "Địa chỉ lấy số nhà, tên đường từ bản trích OpenStreetMap ngày 01/12/2026 (ODbL), từ địa chỉ đã có trong tên quán, hoặc từ trang ghi ở nguonDiaChi. Loại nơi do đội dự án phân loại theo place-api.md §3.1. Bài giới thiệu viết lại bằng lời của mình từ trang ghi ở introduction, chờ người duyệt. Không dùng dữ liệu Google Maps.",
+  "chuaPhanLoai": [
+    "Garnet Cellar Farden",
+    "Reo Có Gì",
+    "Ar Ti So",
+    "Casa Tan my",
+    "The Commons Thu Thiem"
+  ],
+  "diaDiem": [
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1164597191",
+      "name": "Thác Datanla",
+      "category": "park_nature",
+      "introduction": "https://vi.wikipedia.org/wiki/Th%C3%A1c_Datanla"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/5274759821",
+      "name": "Dinh III Bảo Đại",
+      "address": "1 Triệu Việt Vương, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/Dinh_III"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4135863789",
+      "name": "XQ Sử Quán Đà Lạt",
+      "address": "258 Mai Anh Đào, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1152350875",
+      "name": "Bảo tàng Lâm Đồng",
+      "category": "museum"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4299365893",
+      "name": "Coffee weasels plantation",
+      "category": "park_nature"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13072770501",
+      "name": "Làng Cổ Tích",
+      "category": "entertainment"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13953793101",
+      "name": "Memories +84 Gallery",
+      "address": "17 Phù Đổng Thiên Vương, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/1515399859",
+      "name": "Vườn dâu Công nghệ cao Bình Yên",
+      "address": "19A Mai Hắc Đế, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "park_nature"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/521598336",
+      "name": "French Quarter",
+      "address": "Đường Trần Hưng Đạo, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1152345096",
+      "name": "Dinh I Bảo Đại",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/Dinh_B%E1%BA%A3o_%C4%90%E1%BA%A1i"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/473771564",
+      "name": "Khu du lịch Thung Lũng Tình Yêu",
+      "address": "3-7 Mai Anh Đào, Đà Lạt",
+      "nguonDiaChi": "https://vi.wikipedia.org/wiki/Thung_l%C5%A9ng_T%C3%ACnh_Y%C3%AAu",
+      "category": "park_nature",
+      "introduction": "https://vi.wikipedia.org/wiki/Thung_l%C5%A9ng_T%C3%ACnh_Y%C3%AAu"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13057480901",
+      "name": "Reo 20° Chill in Dalat",
+      "category": "park_nature"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/9644488565",
+      "name": "3D World",
+      "category": "entertainment"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/5661470624",
+      "name": "Ga Đà Lạt",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/Ga_%C4%90%C3%A0_L%E1%BA%A1t"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4956621222",
+      "name": "Ngộ quán",
+      "category": "museum"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/361692317",
+      "name": "Museum Madam De Dalat",
+      "category": "museum"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/473088090",
+      "name": "Viện Khoa học sự sống (cơ sở 2)",
+      "category": "museum"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/3377406129",
+      "name": "Ga Trại Mát",
+      "category": "landmark"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6259080085",
+      "name": "Miniature Landmarks",
+      "category": "entertainment"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/14411212200",
+      "name": "Flower Fields",
+      "category": "park_nature"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4368051989",
+      "name": "Đường hầm điêu khắc",
+      "category": "landmark"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6175932386",
+      "name": "Cà phê Dõc Ga",
+      "address": "17/1 Nguyễn Trãi, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13420491001",
+      "name": "D'Lart Garden Drinking & Dining",
+      "address": "41 Đào Duy Từ, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/1304439984",
+      "name": "Highlands Coffee",
+      "address": "01-03 Hai Bà Trưng, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6253492986",
+      "name": "Emai italian restaurant",
+      "address": "1 Thi Sách, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12770400501",
+      "name": "Moto Laurie",
+      "address": "8 Ngô Thì Sĩ, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/8427516522",
+      "name": "Kyoudai Coffee",
+      "address": "427/7 Phan Đình Phùng, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12534048559",
+      "name": "Onion Coffee and Pastry Da Lat",
+      "address": "278 Phù Đổng Thiên Vương, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12753714622",
+      "name": "Tiệm nướng Trạm Dừng Chill",
+      "address": "111 Huỳnh Tấn Phát, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/5470270058",
+      "name": "Brew and Breakfast",
+      "address": "2 Trần Hưng Đạo, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6152514285",
+      "name": "Mỳ quảng Hội An",
+      "address": "14A Yersin, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6152463985",
+      "name": "Bánh căn Nhà Chung",
+      "address": "1 Nhà Chung, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13805380101",
+      "name": "Oh! My Kids Coffee",
+      "address": "23/9 Trần Phú, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/14302301501",
+      "name": "Bánh canh cá lóc",
+      "address": "2 hẻm 23 Trần Phú, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13433887401",
+      "name": "An Lạc Tâm",
+      "address": "40 Phạm Ngũ Lão, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4398906395",
+      "name": "Len's Cafe",
+      "address": "07 Nguyễn Chí Thanh, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/14124211072",
+      "name": "Carrot",
+      "address": "36 Bà Triệu, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4749866721",
+      "name": "Quán nướng số 1 - Đà Lạt",
+      "address": "1 Lê Hồng Phong, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/7092963885",
+      "name": "Vegan Heaven",
+      "address": "43 Nguyễn Văn Cừ, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12357866271",
+      "name": "CC Xanh Xanh",
+      "address": "15B Nguyễn Lương Bằng, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4674136990",
+      "name": "HomeFarm Homestay",
+      "address": "17/1 Triệu Việt Vương, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/7229668948",
+      "name": "Lyly’s house",
+      "address": "126 Xô Viết Nghệ Tĩnh, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6278073886",
+      "name": "Khách sạn Chuông",
+      "address": "42/11 Hà Huy Tập, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1152347479",
+      "name": "Khách sạn Mường Thanh Holiday Đà Lạt",
+      "address": "42 Phan Bội Châu, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13452791401",
+      "name": "The Green House Da Lat",
+      "address": "33 Bà Triệu, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/1308553136",
+      "name": "New Century Dalat Hotel",
+      "address": "14B Đống Đa, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/11222220477",
+      "name": "Da Lat Apartments",
+      "address": "1/5A Lê Hồng Phong, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12882413805",
+      "name": "Tiny Tigers Hostel",
+      "address": "4 Khu quy hoạch Hoàng Văn Thụ, Đà Lạt",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/473547263",
+      "name": "Vườn hoa Thành phố Đà Lạt",
+      "category": "park_nature"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/361692265",
+      "name": "Nhà thờ Domaine de Marie",
+      "address": "1 Ngô Quyền, Đà Lạt",
+      "nguonDiaChi": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_Domaine_de_Marie",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_Domaine_de_Marie"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/452519411",
+      "name": "Nhà thờ Con Gà Đà Lạt",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_%C4%90%C3%A0_L%E1%BA%A1t"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/1303837487",
+      "name": "Quảng trường Lâm Viên",
+      "address": "Đường Trần Quốc Toản, Đà Lạt",
+      "nguonDiaChi": "https://vi.wikipedia.org/wiki/Qu%E1%BA%A3ng_tr%C6%B0%E1%BB%9Dng_L%C3%A2m_Vi%C3%AAn",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/Qu%E1%BA%A3ng_tr%C6%B0%E1%BB%9Dng_L%C3%A2m_Vi%C3%AAn"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/1356287796",
+      "name": "Thiền viện Trúc Lâm Đà Lạt",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_%C4%90%C3%A0_L%E1%BA%A1t"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6165224585",
+      "name": "Khu du lịch Lá Phong",
+      "category": "park_nature"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:relation/2390139",
+      "name": "Hồ Xuân Hương",
+      "category": "park_nature",
+      "introduction": "https://vi.wikipedia.org/wiki/Xu%C3%A2n_H%C6%B0%C6%A1ng_(h%E1%BB%93_n%C6%B0%E1%BB%9Bc)"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/125165263",
+      "name": "Hồ Tuyền Lâm",
+      "category": "park_nature",
+      "introduction": "https://vi.wikipedia.org/wiki/H%E1%BB%93_Tuy%E1%BB%81n_L%C3%A2m"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "manual:da-lat-cafe-tung",
+      "name": "Cafe Tùng – 6 Khu Hòa Bình",
+      "address": "6 Khu Hòa Bình, Đà Lạt",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "manual:da-lat-an-cafe",
+      "name": "An Cafe – 63Bis Ba Tháng Hai",
+      "address": "63Bis Ba Tháng Hai, Đà Lạt",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/302872188",
+      "name": "Bảo tàng Nghệ thuật Điêu khắc Chăm Đà Nẵng",
+      "address": "Đường Bạch Đằng, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum",
+      "introduction": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_%C4%90i%C3%AAu_kh%E1%BA%AFc_Ch%C4%83m_%C4%90%C3%A0_N%E1%BA%B5ng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1368599361",
+      "name": "Bảo tàng Đà Nẵng",
+      "address": "42 Trần Phú, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1574932306",
+      "name": "Bảo tàng Mỹ thuật Đà Nẵng",
+      "address": "78 Lê Duẩn, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/8474743417",
+      "name": "Bảo tàng Phật giáo",
+      "address": "Đường Sư Vạn Hạnh, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11934169470",
+      "name": "Queen Cobra",
+      "category": "entertainment"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/846695791",
+      "name": "Trung tâm Văn hóa - Thể thao quận Thanh Khê",
+      "address": "Đường Hồ Tương, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "entertainment"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1474583779",
+      "name": "Nhà Trưng bày Hoàng Sa",
+      "address": "284 Hoàng Sa, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/204790989",
+      "name": "Chợ Cồn",
+      "address": "290 Hùng Vương, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "market_shopping",
+      "introduction": "https://vi.wikipedia.org/wiki/Ch%E1%BB%A3_C%E1%BB%93n"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7301996085",
+      "name": "Chợ đêm Helio",
+      "address": "Đường 2 Tháng 9, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "market_shopping"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5817580453",
+      "name": "Art in Paradise Da Nang 3D Museum",
+      "address": "Đường Trần Nhân Tông, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "entertainment"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14335313750",
+      "name": "Go Kart Đa Phước",
+      "category": "entertainment"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12404434601",
+      "name": "Khu Văn hóa Tâm linh Đà Sơn",
+      "category": "temple_church"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13734880501",
+      "name": "Tượng Phật Phước Lý",
+      "category": "temple_church"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11176025737",
+      "name": "Làng bích họa Đà Nẵng",
+      "category": "landmark"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/118691767",
+      "name": "Bảo tàng Quân khu 5",
+      "category": "museum"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5273999121",
+      "name": "Cầu Thuận Phước",
+      "category": "bridge",
+      "introduction": "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_Thu%E1%BA%ADn_Ph%C6%B0%E1%BB%9Bc"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/694831926",
+      "name": "Cầu Rồng",
+      "category": "bridge",
+      "introduction": "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_R%E1%BB%93ng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/303341669",
+      "name": "Bảo tàng Hồ Chí Minh",
+      "category": "museum"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7276380289",
+      "name": "Cầu Sông Hàn",
+      "category": "bridge",
+      "introduction": "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_S%C3%B4ng_H%C3%A0n"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12815941401",
+      "name": "Công viên Kỳ Quan Đà Nẵng",
+      "category": "entertainment"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5276547123",
+      "name": "Cầu Nguyễn Văn Trỗi",
+      "category": "bridge",
+      "introduction": "https://hoiandaytrip.com/nguyen-van-troi-bridge-da-nang/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5273998823",
+      "name": "Cầu Trần Thị Lý",
+      "category": "bridge"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13340074016",
+      "name": "Becoming Specialty Coffee",
+      "address": "74 Thi Sách, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12433230010",
+      "name": "Luk Lak",
+      "address": "28 Bạch Đằng, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12032859170",
+      "name": "Xóm Mới Garden Đà Nẵng",
+      "address": "222 Trần Phú, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14203033401",
+      "name": "Bánh Mì BÀ RY I Madam Ry",
+      "address": "36 Đào Tấn, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/10312895500",
+      "name": "Cardi Pizzeria",
+      "address": "124 Bạch Đằng, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11951128766",
+      "name": "Mì Cay SEOUL Hải Châu",
+      "address": "Lô B6-B7, đường 2 Tháng 9, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14104855301",
+      "name": "Highlands Coffee",
+      "address": "910A Ngô Quyền, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11276780187",
+      "name": "La Cabana - House of BBQ",
+      "address": "505 Trần Hưng Đạo, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13715453001",
+      "name": "TripleCoffee - Bánh Mỳ TôNy",
+      "address": "70 Phạm Tu, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5947469393",
+      "name": "Bao An Macrobiotic",
+      "address": "56 Hoàng Bích Sơn, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5026609321",
+      "name": "Diễm Hồng",
+      "address": "9 Nguyễn Tường Phổ, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4260382168",
+      "name": "The Amazing Taco | Tại Đà Nẵng",
+      "address": "29 Mỹ An 5, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12357498701",
+      "name": "Danasol - Eatery Cafe Workspace",
+      "address": "117 Đặng Vũ Hỷ, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/10768346405",
+      "name": "Bo De Tam;Bodhicitta",
+      "address": "117 Ung Văn Khiêm, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11906566069",
+      "name": "BaBaBa Japanese Restaurant",
+      "address": "333 Hồ Nghinh, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5699718559",
+      "name": "The Pizza Company",
+      "address": "Tầng trệt Coopmart, 478 Điện Biên Phủ, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5541654969",
+      "name": "Maison du Café",
+      "address": "216 Võ Nguyên Giáp, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14115263501",
+      "name": "Sita",
+      "address": "48 Trần Duy Chiến, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14184609501",
+      "name": "NBT coffee",
+      "address": "75-77-79 Tôn Đức Thắng, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4483622590",
+      "name": "Barney's Danang Backpacker's Hostel",
+      "address": "169 Trần Hưng Đạo, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4652657809",
+      "name": "Khách sạn Hải An",
+      "address": "1449 Nguyễn Tất Thành, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1331399604",
+      "name": "Khách sạn G8 Luxury",
+      "address": "59 Lê Duẩn, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/2985700733",
+      "name": "Sanouva Danang Hotel",
+      "address": "68 Phan Châu Trinh, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/316236720",
+      "name": "Tru by Hilton Da Nang City Centre",
+      "address": "15 Lê Duẩn, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/3628308493",
+      "name": "Fulmar Hotel",
+      "address": "11 Yên Bái, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/655921406",
+      "name": "Hilton Da Nang",
+      "address": "50 Bạch Đằng, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/2987525036",
+      "name": "Avora Hotel",
+      "address": "170 Bạch Đằng, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/2987527833",
+      "name": "Brilliant Hotel",
+      "address": "162 Bạch Đằng, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/404714309",
+      "name": "Nhà thờ Chính tòa Đà Nẵng",
+      "address": "156 Trần Phú, Đà Nẵng",
+      "nguonDiaChi": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_%C4%90%C3%A0_N%E1%BA%B5ng",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_%C4%90%C3%A0_N%E1%BA%B5ng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/486703049",
+      "name": "Chùa Linh Ứng Sơn Trà",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Linh_%E1%BB%A8ng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/1538334281",
+      "name": "Đỉnh Bàn Cờ",
+      "category": "park_nature",
+      "introduction": "https://dulichbana.com.vn/dinh-ban-co-da-nang-duong-di-va-luu-y-an-toan/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/204885903",
+      "name": "Chợ Hàn",
+      "category": "market_shopping",
+      "introduction": "https://vi.wikipedia.org/wiki/Ch%E1%BB%A3_H%C3%A0n"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1098017450",
+      "name": "Công viên nước Mikazuki 365",
+      "category": "entertainment"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:relation/19000664",
+      "name": "Bãi biển Mỹ Khê",
+      "category": "beach",
+      "introduction": "https://vi.wikipedia.org/wiki/B%C3%A3i_bi%E1%BB%83n_M%E1%BB%B9_Kh%C3%AA"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1204900824",
+      "name": "Bãi biển Non Nước",
+      "category": "beach",
+      "introduction": "https://vi.wikipedia.org/wiki/B%C3%A3i_bi%E1%BB%83n_Non_N%C6%B0%E1%BB%9Bc"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-banh-xeo-ba-duong",
+      "name": "Bánh xèo Bà Dưỡng – K280/23 Hoàng Diệu",
+      "address": "K280/23 Hoàng Diệu, Đà Nẵng",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-mi-quang-ech-bep-trang",
+      "name": "Mì Quảng Ếch Bếp Trang – 441 Ông Ích Khiêm",
+      "address": "441 Ông Ích Khiêm, Đà Nẵng",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-bun-mam-van",
+      "name": "Bún mắm Vân – K23/14 Trần Kế Xương",
+      "address": "K23/14 Trần Kế Xương, Đà Nẵng",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-danang-souvenirs-cafe",
+      "name": "Danang Souvenirs & Cafe – 34 Bạch Đằng",
+      "address": "34 Bạch Đằng, Đà Nẵng",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/572217540",
+      "name": "A La Carte Danang Beach",
+      "address": "200 Võ Nguyên Giáp, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1243635507",
+      "name": "Diamond Sea Hotel",
+      "address": "Đường Võ Nguyên Giáp, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693832643",
+      "name": "Hanami Hotel Danang",
+      "address": "Đường Hoàng Kế Viêm, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693816095",
+      "name": "Mercy Emerald Hotel",
+      "address": "Đường Nguyễn Văn Thoại, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1314407879",
+      "name": "Khách sạn Toàn Thắng",
+      "address": "Đường Nguyễn Văn Thoại, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5780635953",
+      "name": "Travidat Hotel",
+      "address": "20 Hà Bổng, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4931152321",
+      "name": "Phú Hồng",
+      "address": "19 Yên Bái, Đà Nẵng",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/445345255",
+      "name": "Nhà 48 phố Hàng Ngang",
+      "address": "48 Hàng Ngang, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/6605457432",
+      "name": "Tượng đài V.I. Lênin",
+      "category": "landmark"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:relation/16640104",
+      "name": "Đền Bà Kiệu",
+      "address": "Phố Đinh Tiên Hoàng, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:relation/19179452",
+      "name": "Đền Hai Bà Trưng",
+      "category": "temple_church"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:relation/21843768",
+      "name": "Phố đường tàu Hà Nội",
+      "category": "landmark"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/9566542",
+      "name": "Cầu Thê Húc",
+      "category": "bridge"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/28912942",
+      "name": "Nhà thờ Lớn",
+      "address": "40 Nhà Chung, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_L%E1%BB%9Bn_H%C3%A0_N%E1%BB%99i"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/28945667",
+      "name": "Công viên Thủ Lệ",
+      "address": "Đường Bưởi, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "park_nature"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/37625751",
+      "name": "Lăng Chủ tịch Hồ Chí Minh",
+      "address": "1 Hùng Vương, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/L%C4%83ng_Ch%E1%BB%A7_t%E1%BB%8Bch_H%E1%BB%93_Ch%C3%AD_Minh"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/37629143",
+      "name": "Bảo tàng Hồ Chí Minh",
+      "address": "19 Ngọc Hà, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/37629570",
+      "name": "Phủ Chủ tịch",
+      "category": "landmark"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/37933050",
+      "name": "Nhà hát Lớn Hà Nội",
+      "address": "1A Tràng Tiền, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/Nh%C3%A0_h%C3%A1t_L%E1%BB%9Bn_H%C3%A0_N%E1%BB%99i"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/340128580",
+      "name": "Nhà tù Hỏa Lò",
+      "address": "1 Hỏa Lò, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum",
+      "introduction": "https://vi.wikipedia.org/wiki/Nh%C3%A0_t%C3%B9_H%E1%BB%8Fa_L%C3%B2"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/339936730",
+      "name": "Bảo tàng Dân tộc học Việt Nam",
+      "address": "Đường Nguyễn Văn Huyên, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum",
+      "introduction": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_D%C3%A2n_t%E1%BB%99c_h%E1%BB%8Dc_Vi%E1%BB%87t_Nam"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/1582902152",
+      "name": "Hoàng thành Thăng Long",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/Ho%C3%A0ng_th%C3%A0nh_Th%C4%83ng_Long"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/220302249",
+      "name": "Chùa Trấn Quốc",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Tr%E1%BA%A5n_Qu%E1%BB%91c"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/704147278",
+      "name": "Bảo tàng Phụ nữ Việt Nam",
+      "address": "36 Lý Thường Kiệt, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/178995262",
+      "name": "Đền Ngọc Sơn",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_Ng%E1%BB%8Dc_S%C6%A1n"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/704134588",
+      "name": "Chùa Quán Sứ",
+      "address": "79 Quán Sứ, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/37933256",
+      "name": "Bảo tàng Lịch sử Quốc gia Việt Nam",
+      "address": "1 Tràng Tiền, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/8939472327",
+      "name": "TAYTA Coffee",
+      "address": "170 Từ Hoa, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/10114776452",
+      "name": "Skyline Coffee",
+      "address": "36A Hoàng Cầu, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/2399239576",
+      "name": "Ofukuro",
+      "address": "Phố Kim Mã, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11883463169",
+      "name": "Thích nhất mỳ",
+      "address": "20 ngách 31/46 Xuân Diệu, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/13884420696",
+      "name": "Highlands Coffee",
+      "address": "614 Lạc Long Quân, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11649543053",
+      "name": "Cafe Bánh Mỳ",
+      "address": "81B Triệu Việt Vương, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11591740420",
+      "name": "Sushila",
+      "address": "78 Bùi Thị Xuân, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/995391083",
+      "name": "Cà phê Cosa Nostra",
+      "address": "24 Tông Đản, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/5713788598",
+      "name": "The Artisan Lakeview Hotel",
+      "address": "23B Hàng Hành, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11564316621",
+      "name": "Nhà nghỉ Sao Mai",
+      "address": "19 Đặng Thùy Trâm, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/1238050541",
+      "name": "Camellia Residence Hanoi",
+      "address": "95 Triệu Việt Vương, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/7216005385",
+      "name": "RedDoorz @ Tong Duy Tan",
+      "address": "9 Tống Duy Tân, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/1582902103",
+      "name": "Văn Miếu – Quốc Tử Giám",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/V%C4%83n_Mi%E1%BA%BFu_%E2%80%93_Qu%E1%BB%91c_T%E1%BB%AD_Gi%C3%A1m"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:relation/198437",
+      "name": "Hồ Hoàn Kiếm (Hồ Gươm)",
+      "category": "park_nature",
+      "introduction": "https://vi.wikipedia.org/wiki/H%E1%BB%93_Ho%C3%A0n_Ki%E1%BA%BFm"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/9635863",
+      "name": "Hồ Tây",
+      "category": "park_nature",
+      "introduction": "https://vi.wikipedia.org/wiki/H%E1%BB%93_T%C3%A2y"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/1582902098",
+      "name": "Bảo tàng Mỹ thuật Việt Nam",
+      "address": "66 Nguyễn Thái Học, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/207178320",
+      "name": "Đền Quán Thánh",
+      "address": "194 Quán Thánh, Hà Nội",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-pho-thin-13-lo-duc",
+      "name": "Phở Thìn – 13 Lò Đúc",
+      "address": "13 Lò Đúc, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-bun-cha-ta",
+      "name": "Bún Chả Ta – 21 Nguyễn Hữu Huân",
+      "address": "21 Nguyễn Hữu Huân, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-banh-mi-25",
+      "name": "Bánh Mì 25 – 25 Hàng Cá",
+      "address": "25 Hàng Cá, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-banh-cuon-thanh-van",
+      "name": "Bánh cuốn Thanh Vân – 14 Hàng Gà",
+      "address": "14 Hàng Gà, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-bun-cha-huong-lien",
+      "name": "Bún chả Hương Liên – 24 Lê Văn Hưu",
+      "address": "24 Lê Văn Hưu, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-1a-tang-bat-ho",
+      "name": "Khách sạn 1A Tăng Bạt Hổ",
+      "address": "1A Tăng Bạt Hổ, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-la-palm-hotel",
+      "name": "La Palm Hotel – 45 Hàng Bồ",
+      "address": "45 Hàng Bồ, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-vietnam-trade-union-hotel",
+      "name": "Khách sạn Công đoàn Việt Nam – 14 Trần Bình Trọng",
+      "address": "14 Trần Bình Trọng, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-cha-ca-thang-long",
+      "name": "Chả Cá Thăng Long – 6B Đường Thành",
+      "address": "6B Đường Thành, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-cha-ca-la-vong",
+      "name": "Chả Cá Lã Vọng – 14 Chả Cá",
+      "address": "14 Chả Cá, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-bun-cha-dac-kim",
+      "name": "Bún chả Đắc Kim – 1 Hàng Mành",
+      "address": "1 Hàng Mành, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-bun-cha-hang-quat",
+      "name": "Bún chả Hàng Quạt – 74 Hàng Quạt",
+      "address": "74 Hàng Quạt, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-pho-ga-nguyet",
+      "name": "Phở gà Nguyệt – 5B Phủ Doãn",
+      "address": "5B Phủ Doãn, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-ca-phe-giang",
+      "name": "Cà phê Giảng – 39 Nguyễn Hữu Huân",
+      "address": "39 Nguyễn Hữu Huân, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-cafe-dinh",
+      "name": "Cafe Đinh – 13 Đinh Tiên Hoàng",
+      "address": "13 Đinh Tiên Hoàng, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-cafe-pho-co",
+      "name": "Cafe Phố Cổ – 11 Hàng Gai",
+      "address": "11 Hàng Gai, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-the-note-coffee",
+      "name": "The Note Coffee – 64 Lương Văn Can",
+      "address": "64 Lương Văn Can, Hà Nội",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/39268284",
+      "name": "Chùa Cầu",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_C%E1%BA%A7u"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/10709738006",
+      "name": "Làng mộc Kim Bồng",
+      "category": "landmark"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/12344125229",
+      "name": "Di San Vô Giá",
+      "address": "26 Phan Bội Châu, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/565592419",
+      "name": "Bảo tàng Hội An",
+      "address": "10B Trần Hưng Đạo, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6099308589",
+      "name": "Chợ đêm Nguyễn Hoàng",
+      "address": "Đường Nguyễn Hoàng, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "market_shopping"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/35952591",
+      "name": "Chợ vải Hội An",
+      "category": "market_shopping"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/7127464285",
+      "name": "Bảo tàng Nghề y truyền thống Hội An",
+      "category": "museum"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5513474821",
+      "name": "Terracotta Park",
+      "category": "museum"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11896339273",
+      "name": "CSO Gallery",
+      "address": "229 Cửa Đại, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/448044645",
+      "name": "Hội quán Triều Châu",
+      "address": "157 Nguyễn Duy Hiệu, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church",
+      "introduction": "https://www.originvietnam.com/destinations/chaozhou-assembly-hall/"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/2092582385",
+      "name": "Hội quán Hải Nam",
+      "address": "10 Trần Phú, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Ph%E1%BB%91_c%E1%BB%95_H%E1%BB%99i_An"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/631064893",
+      "name": "Quan Công Miếu",
+      "address": "24 Trần Phú, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Ph%E1%BB%91_c%E1%BB%95_H%E1%BB%99i_An"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/2076856032",
+      "name": "Bảo tàng Gốm sứ Mậu dịch",
+      "address": "80 Trần Phú, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/2076855954",
+      "name": "Nhà cổ Quân Thắng",
+      "address": "77 Trần Phú, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark",
+      "introduction": "https://quangnamtourism.com.vn/nha-co-quan-thang-hoi-an/"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5674096859",
+      "name": "Diệp Đồng Nguyên",
+      "address": "58 Nguyễn Thái Học, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/2076855866",
+      "name": "Nhà cổ Đức An",
+      "address": "129 Trần Phú, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6627739386",
+      "name": "Casa Tan my",
+      "address": "101 Nguyễn Thái Học, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/565300448",
+      "name": "Hội quán Quảng Triệu",
+      "address": "176 Trần Phú, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church",
+      "introduction": "https://mytour.danang.vn/hoi-an-di-san-song-tu-kien-truc-tin-nguong-tam-linh-den-lang-que-va-am-thuc-rieng"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4279640089",
+      "name": "Nhà cổ Phùng Hưng",
+      "address": "4 Nguyễn Thị Minh Khai, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark",
+      "introduction": "https://daivietourist.vn/nha-co-phung-hung/"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/13797708575",
+      "name": "Hoi An Basket Boat",
+      "category": "entertainment"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4171971589",
+      "name": "Làng gốm Thanh Hà",
+      "address": "Phạm Phán, Thanh Hà, Hội An",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11259291337",
+      "name": "Hội quán Phước Kiến",
+      "address": "46 Trần Phú, Hội An",
+      "nguonDiaChi": "https://mytour.danang.vn/hoi-an-di-san-song-tu-kien-truc-tin-nguong-tam-linh-den-lang-que-va-am-thuc-rieng",
+      "category": "temple_church",
+      "introduction": "https://danangfantasticity.com/ja/hoi-quan-phuc-kien"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4171964292",
+      "name": "Bãi biển Cửa Đại",
+      "category": "beach",
+      "introduction": "https://vi.wikipedia.org/wiki/B%C3%A3i_bi%E1%BB%83n_C%E1%BB%ADa_%C4%90%E1%BA%A1i"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/10304039134",
+      "name": "Caddilac Bar & Grill",
+      "address": "225 Cửa Đại, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/13654762201",
+      "name": "Long's Kitchen Restaurant & Cooking Class",
+      "address": "9A Lạc Long Quân, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5923288385",
+      "name": "Firefly Restaurant & Bar",
+      "address": "174 Trần Nhân Tông, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11795856089",
+      "name": "Nghé Coffee Hội An",
+      "address": "Hẻm 32 Lê Thánh Tông, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6821692763",
+      "name": "Hoa Hiên",
+      "address": "35 Trần Quang Khải, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4920642221",
+      "name": "Havana",
+      "address": "476 Cửa Đại, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6251697585",
+      "name": "NOURISH eatery",
+      "address": "220A Nguyễn Duy Hiệu, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/1245731730",
+      "name": "Missteak Hoi An",
+      "address": "117 Trần Quang Khải, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/13164974235",
+      "name": "Bikini Bottom Express Hoi An Riverside",
+      "address": "115 Trần Quang Khải, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4706534566",
+      "name": "Orivy",
+      "address": "546 Cửa Đại, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5061520126",
+      "name": "Annien",
+      "address": "471/7 Cửa Đại, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/10959238968",
+      "name": "Thom's Sourdough Bakery & Coffee - Tan Thanh Beach",
+      "address": "41 Nguyễn Phan Vinh, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/7055486785",
+      "name": "Mango Rooms",
+      "address": "37 Phan Bội Châu, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4883744921",
+      "name": "dau bep banh mi",
+      "address": "10/14 Bạch Đằng, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/10536187009",
+      "name": "Dudu Cafe Hoi An",
+      "address": "11 Trần Phú, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5677701323",
+      "name": "Rosie's Cafe",
+      "address": "2 Mạc Đĩnh Chi, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11645353169",
+      "name": "7 Bridges Hoi An Craft Beer Tap Room",
+      "address": "36 Trần Phú, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4225643190",
+      "name": "Phố Xưa",
+      "address": "35 Phan Châu Trinh, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/7208591085",
+      "name": "Tiệm bánh Meraki",
+      "address": "49/9 Trần Hưng Đạo, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/631732355",
+      "name": "Thom's Sourdough Bakery & Coffee - Hoi An Ancient Town",
+      "address": "146 Nguyễn Trường Tộ, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/7328214285",
+      "name": "Ha Ho House for rent",
+      "address": "Thôn Thanh Đông, Cẩm Thanh, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4355467392",
+      "name": "Jessica's House (Mina Le villa)",
+      "address": "Đường Nguyễn Duy Hiệu, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4732369021",
+      "name": "Hoi An Lazy Bear Hostel",
+      "address": "22/11 Tống Văn Sương, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/12964065855",
+      "name": "Karma Song Hoai",
+      "address": "83/19 Nguyễn Duy Hiệu, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/3098817943",
+      "name": "Lantern Boutique Hoi An",
+      "address": "330 Cửa Đại, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4510545591",
+      "name": "Phuc Thao Villa",
+      "address": "119A Trần Nhật Duật, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5447310430",
+      "name": "Hoi An Ancient House Resort & Spa",
+      "address": "377 Cửa Đại, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/13537125069",
+      "name": "Sen Village Hoi An",
+      "address": "488 Cửa Đại, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/3128739956",
+      "name": "Le Pavillion Gallery Hotel & Spa",
+      "address": "288 Nguyễn Duy Hiệu, Hội An",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/565186618",
+      "name": "Đình Cẩm Phô",
+      "category": "temple_church"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/631074714",
+      "name": "Bảo tàng Văn hóa Dân gian Hội An",
+      "category": "museum"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-bai-bien-an-bang",
+      "name": "Bãi biển An Bàng",
+      "category": "beach",
+      "introduction": "https://vi.wikipedia.org/wiki/B%C3%A3i_bi%E1%BB%83n_An_B%C3%A0ng"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-bai-bien-ha-my",
+      "name": "Bãi biển Hà My",
+      "category": "beach"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-banh-mi-phuong",
+      "name": "Bánh mì Phượng – 2B Phan Châu Trinh",
+      "address": "2B Phan Châu Trinh, Hội An",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-cao-lau-thanh",
+      "name": "Cao lầu Thanh – 26 Thái Phiên",
+      "address": "26 Thái Phiên, Hội An",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-faifo-coffee",
+      "name": "Faifo Coffee – 130 Trần Phú",
+      "address": "130 Trần Phú, Hội An",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/39598493",
+      "name": "Dinh Độc Lập",
+      "address": "135 Nam Kỳ Khởi Nghĩa, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/Dinh_%C4%90%E1%BB%99c_L%E1%BA%ADp"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/186249226",
+      "name": "Bảo tàng Chứng tích Chiến tranh",
+      "address": "28 Võ Văn Tần, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum",
+      "introduction": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_Ch%E1%BB%A9ng_t%C3%ADch_chi%E1%BA%BFn_tranh"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/341504305",
+      "name": "Trụ sở Ủy ban nhân dân Thành phố Hồ Chí Minh",
+      "address": "86 Lê Thánh Tôn, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/Tr%E1%BB%A5_s%E1%BB%9F_%E1%BB%A6y_ban_nh%C3%A2n_d%C3%A2n_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4110078089",
+      "name": "Bảo tàng FITO",
+      "address": "41 Hoàng Dư Khương, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/39514795",
+      "name": "Chợ Bến Thành",
+      "address": "Công trường Quách Thị Trang, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "market_shopping",
+      "introduction": "https://vi.wikipedia.org/wiki/Ch%E1%BB%A3_B%E1%BA%BFn_Th%C3%A0nh"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/39514793",
+      "name": "Bưu điện Trung tâm Sài Gòn",
+      "address": "2 Công trường Công xã Paris, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/B%C6%B0u_%C4%91i%E1%BB%87n_S%C3%A0i_G%C3%B2n"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13336584701",
+      "name": "Bảo tàng Nghệ thuật Quang San",
+      "address": "Đường Nguyễn Văn Hưởng, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/808022726",
+      "name": "Bảo tàng Hồ Chí Minh",
+      "category": "museum"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/801710792",
+      "name": "Nhà hát Thành phố",
+      "address": "7 Công trường Lam Sơn, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/Nh%C3%A0_h%C3%A1t_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/377308558",
+      "name": "Công viên Nước Đầm Sen",
+      "address": "3 Hòa Bình, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "entertainment"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/14014006893",
+      "name": "The Commons Thu Thiem",
+      "address": "33/10 Lương Định Của, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11040495502",
+      "name": "Annam Gallery",
+      "address": "371/4 Hai Bà Trưng, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/669863010",
+      "name": "Hội quán Phước An",
+      "category": "temple_church"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/802157425",
+      "name": "Bảo tàng Mỹ thuật Thành phố Hồ Chí Minh",
+      "address": "97A Phó Đức Chính, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum",
+      "introduction": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_M%E1%BB%B9_thu%E1%BA%ADt_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/802105071",
+      "name": "Bảo tàng Thành phố Hồ Chí Minh",
+      "address": "Đường Lý Tự Trọng, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/165518961",
+      "name": "Trưng bày Từ Dinh Norodom đến Dinh Độc Lập",
+      "address": "106 Nguyễn Du, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/801950766",
+      "name": "Nhà thờ Đức Bà Sài Gòn",
+      "address": "1 Công trường Công xã Paris, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_%C4%90%E1%BB%A9c_B%C3%A0_S%C3%A0i_G%C3%B2n"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/807577737",
+      "name": "Điện thờ Phật mẫu Thái Hoà",
+      "category": "temple_church"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/165887838",
+      "name": "Bảo tàng Chiến dịch Hồ Chí Minh",
+      "address": "2 Lê Duẩn, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/612178010",
+      "name": "Nhà thờ Cầu Kho",
+      "category": "temple_church"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12901443422",
+      "name": "Vân Đường Phủ (Nhà cụ Vương Hồng Sển)",
+      "address": "11 Nguyễn Thiện Thuật, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11343699081",
+      "name": "CBES Mini Museum",
+      "address": "7 đường M, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "museum"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13253059391",
+      "name": "Điểm ngắm cảnh tại Landmark 81",
+      "category": "landmark"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12470978272",
+      "name": "O Plant Based",
+      "address": "69/4 Tôn Thất Đạm, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13124776413",
+      "name": "Sova Café Ho Chi Minh",
+      "address": "119 Tôn Thất Đạm, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11104600819",
+      "name": "Starbucks",
+      "address": "2 Ngô Đức Kế, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/1770305118",
+      "name": "Cà Phê Ciao",
+      "address": "74-76 Nguyễn Huệ, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12221756501",
+      "name": "Mang's Mania Vegan Restaurant",
+      "address": "86 Nguyễn Huệ, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4245717091",
+      "name": "Nhà hàng L'usine",
+      "address": "70B Lê Lợi, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11915761969",
+      "name": "Bánh Mì Xanh – Trần Hưng Đạo",
+      "address": "28 Trần Hưng Đạo, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12759088201",
+      "name": "Quán Bụi",
+      "address": "222-224 Lê Thánh Tôn, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6909743962",
+      "name": "Cà Phê Mùa Hè",
+      "address": "115 Hai Bà Trưng, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6235215186",
+      "name": "Quán Bụi",
+      "address": "39 Lý Tự Trọng, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13255356828",
+      "name": "iVegan Supershop",
+      "address": "29 Lê Anh Xuân, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4151538489",
+      "name": "Baskin-Robbins",
+      "address": "32 Bùi Viện, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11909342969",
+      "name": "Ba Xa Chi nhánh Pasteur",
+      "address": "178/4 Pasteur, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4635264574",
+      "name": "Nhà Hàng Non La Guys",
+      "address": "24 hẻm 40 Bùi Viện, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/14197423637",
+      "name": "Every Half Coffee Roasters - Ngô Văn Năm",
+      "address": "19A Ngô Văn Năm, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/801950748",
+      "name": "Highlands Bưu Điện Thành Phố",
+      "address": "02 Công trường Công xã Paris, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13319722322",
+      "name": "SOBO Coffee & Matcha",
+      "address": "135 Nguyễn Du, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/5983038307",
+      "name": "Cà Phê Nhà Hàng Journeys Sandwich",
+      "address": "21 Nguyễn Văn Tráng, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/10288742609",
+      "name": "Bánh Mì Huynh Hoa",
+      "address": "26 Lê Thị Riêng, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6315683496",
+      "name": "Nhà hàng Công Đoàn",
+      "address": "85-87 Cách Mạng Tháng Tám, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4143264008",
+      "name": "KnK Inn (Homestay) Sports Pub Rooftop Garden",
+      "address": "96 Đề Thám, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6122963355",
+      "name": "YÊN Living Binh Thanh",
+      "address": "57B hẻm 30 Nguyễn Cửu Vân, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13005226801",
+      "name": "G9 Homestay",
+      "address": "212B/68 Nguyễn Trãi, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13475939981",
+      "name": "Signy House",
+      "address": "15B Trần Khánh Dư, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6361692985",
+      "name": "Nhà Khách QMQ",
+      "address": "1/31 Phó Đức Chính, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/741084351",
+      "name": "Hilton Saigon",
+      "address": "11 Công trường Mê Linh, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/39598474",
+      "name": "Khách sạn Rex Sài Gòn",
+      "address": "141 Nguyễn Huệ, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/802105003",
+      "name": "Cochin Sang Hotel",
+      "address": "28-30 Nguyễn An Ninh, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4530261654",
+      "name": "Khách sạn Anpha Boutique",
+      "address": "202 Lê Thánh Tôn, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/1221686026",
+      "name": "Chùa Giác Lâm",
+      "address": "565 Lạc Long Quân, TP.HCM",
+      "nguonDiaChi": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Gi%C3%A1c_L%C3%A2m",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Gi%C3%A1c_L%C3%A2m"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/1272651080",
+      "name": "Chùa Ngọc Hoàng",
+      "address": "73 Mai Thị Lựu, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Ng%E1%BB%8Dc_Ho%C3%A0ng"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/500888743",
+      "name": "Công viên Tao Đàn",
+      "category": "park_nature"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/32735038",
+      "name": "Thảo Cầm Viên Sài Gòn",
+      "address": "2 Nguyễn Bỉnh Khiêm, TP.HCM",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "park_nature",
+      "introduction": "https://vi.wikipedia.org/wiki/Th%E1%BA%A3o_C%E1%BA%A7m_Vi%C3%AAn_S%C3%A0i_G%C3%B2n"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11775511388",
+      "name": "Phố đi bộ Nguyễn Huệ",
+      "category": "landmark"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:relation/17583696",
+      "name": "Công viên Gia Định",
+      "category": "park_nature"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/472074784",
+      "name": "Công viên Bến Bạch Đằng",
+      "category": "park_nature"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "manual:tp-hcm-banh-xeo-46a",
+      "name": "Bánh Xèo 46A – 46A Đinh Công Tráng",
+      "address": "46A Đinh Công Tráng, TP.HCM",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "manual:tp-hcm-okkio-cafe",
+      "name": "OKKIO Cafe – 120 Lê Lợi",
+      "address": "120 Lê Lợi, TP.HCM",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7403730668",
+      "name": "Hồ Mây Park",
+      "category": "entertainment"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/220753354",
+      "name": "Bạch Dinh",
+      "address": "4 Trần Phú, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/B%E1%BA%A1ch_Dinh"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/791795169",
+      "name": "Nhà thờ Vũng Tàu",
+      "address": "6 Thống Nhất, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/220617822",
+      "name": "Công viên Bãi Trước",
+      "address": "38 Quang Trung, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "park_nature"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/6522497649",
+      "name": "Hầm Thủy Lôi",
+      "address": "444 Trần Phú, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "landmark"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/259518443",
+      "name": "Niết Bàn Tịnh Xá",
+      "address": "66/7 Hạ Long, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Ni%E1%BA%BFt_B%C3%A0n_T%E1%BB%8Bnh_X%C3%A1"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2297147235",
+      "name": "Đài Liệt sĩ",
+      "category": "landmark"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/744059371",
+      "name": "Di tích nhà má Tám Nhung",
+      "category": "museum"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4898430958",
+      "name": "Bãi tắm Thủy Tiên",
+      "category": "beach"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/1276258153",
+      "name": "Thích Ca Phật Đài",
+      "category": "temple_church",
+      "introduction": "https://vi.wikipedia.org/wiki/Th%C3%ADch_Ca_Ph%E1%BA%ADt_%C4%90%C3%A0i"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5606336362",
+      "name": "Bảo tàng Vũ khí cổ Robert Taylor",
+      "address": "98 Trần Hưng Đạo, Vũng Tàu",
+      "nguonDiaChi": "https://govietnam.travel/destination/bao-tang-vu-khi-co-robert-taylor-vung-tau/",
+      "category": "museum",
+      "introduction": "https://govietnam.travel/destination/bao-tang-vu-khi-co-robert-taylor-vung-tau/"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7409782792",
+      "name": "Đường Sách Vũng Tàu",
+      "category": "market_shopping"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/580493869",
+      "name": "Bảo tàng Bà Rịa-Vũng Tàu",
+      "category": "museum"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7370659921",
+      "name": "Cáp treo Vũng Tàu",
+      "category": "entertainment"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/10291730841",
+      "name": "Ancient Artillary Battlefield",
+      "category": "landmark"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/235008112",
+      "name": "Tượng Chúa Kitô Vua",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/T%C6%B0%E1%BB%A3ng_Ch%C3%BAa_Kit%C3%B4_Vua_(V%C5%A9ng_T%C3%A0u)"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/743778517",
+      "name": "Miếu bà Hàng Tre",
+      "category": "temple_church"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/580153469",
+      "name": "Hội thánh Tin lành Bình Giã",
+      "category": "temple_church"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/235858799",
+      "name": "Chùa Linh Quang Tịnh Xá",
+      "category": "temple_church"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/235858801",
+      "name": "Thánh thất Thắng Tam",
+      "category": "temple_church"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/595963444",
+      "name": "Vạn Phước Tự",
+      "category": "temple_church"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790787160",
+      "name": "Nhà thờ Nam Đồng",
+      "category": "temple_church"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790983273",
+      "name": "Đình thần Thắng Nhứt",
+      "category": "temple_church"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/10536237909",
+      "name": "Dâu Tây Shop - Ăn Vặt & Sữa Chua",
+      "address": "215/5 Xô Viết Nghệ Tĩnh, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13441773301",
+      "name": "Ông Già Cali - Hủ Tiếu Mực",
+      "address": "3 Lê Hồng Phong, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11181063934",
+      "name": "xăng-ti-mét (cà và trà)",
+      "address": "04 Lý Tự Trọng, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/1535117467",
+      "name": "Emily's Kitchen",
+      "address": "100 Phan Chu Trinh, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/10031937862",
+      "name": "SOLsoy - Trà Sữa Đậu Nhà Bà Tư",
+      "address": "139/31 Phan Chu Trinh, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5442338924",
+      "name": "Augusta Coffee",
+      "address": "357 Thống Nhất, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4892992723",
+      "name": "Bún Bò Huế Hương Giang",
+      "address": "09 Lê Văn Lộc, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4455286890",
+      "name": "Highlands Coffee",
+      "address": "304 Lê Hồng Phong, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4907557722",
+      "name": "Phở Hà Nội",
+      "address": "280 Trương Công Định, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2940277601",
+      "name": "Pizza Hut Ba Cu",
+      "address": "256 Ba Cu, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/1324035536",
+      "name": "No.96 Deli",
+      "address": "104 Trần Hưng Đạo, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5400353821",
+      "name": "Anh Anh",
+      "address": "31A Ba Cu, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4247661690",
+      "name": "Highlands Coffee",
+      "address": "54 Trần Hưng Đạo, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/585596034",
+      "name": "The Coffee House",
+      "address": "5 Ba Cu, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/12625464944",
+      "name": "Chay Tâm Từ",
+      "address": "119/3 Hoàng Hoa Thám, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/14305986001",
+      "name": "Quan Âm Liên Thọ",
+      "address": "36 Hoàng Hoa Thám, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4844807706",
+      "name": "Bánh cuốn Nam Định",
+      "address": "Đường Lê Văn Lộc, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/787836722",
+      "name": "Booking Căn Hộ Vũng Tàu",
+      "address": "275 Lê Hồng Phong, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/259731488",
+      "name": "Petro House",
+      "address": "63 Trần Hưng Đạo, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/612283146",
+      "name": "Green hotel",
+      "address": "147C Thùy Vân, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/796932653",
+      "name": "The Wind Boutique Hotel",
+      "address": "98 Phan Chu Trinh, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7293853985",
+      "name": "Vũng Tàu Homestay",
+      "address": "23D Thùy Vân, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5596865383",
+      "name": "Lam Đường",
+      "address": "2B Thùy Vân, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7118673492",
+      "name": "Khách sạn Kim Ngân",
+      "address": "243 Lê Hồng Phong, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/1082236685",
+      "name": "Annata Beach Hotel",
+      "address": "165 Thùy Vân, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/229301316",
+      "name": "Hải đăng Vũng Tàu",
+      "category": "landmark",
+      "introduction": "https://vi.wikipedia.org/wiki/H%E1%BA%A3i_%C4%91%C4%83ng_V%C5%A9ng_T%C3%A0u"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2435353682",
+      "name": "Mũi Nghinh Phong",
+      "category": "park_nature",
+      "introduction": "https://vi.wikipedia.org/wiki/M%C5%A9i_Nghinh_Phong"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/222906164",
+      "name": "Bãi Dứa",
+      "category": "beach"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/234800751",
+      "name": "Bãi Sau (Bãi Thùy Vân)",
+      "category": "beach",
+      "introduction": "https://vi.wikipedia.org/wiki/B%C3%A3i_Sau"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/895756059",
+      "name": "Bãi Dâu",
+      "category": "beach",
+      "introduction": "https://vi.wikipedia.org/wiki/B%C3%A3i_D%C3%A2u"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "manual:vung-tau-banh-khot-goc-vu-sua",
+      "name": "Bánh khọt Gốc Vú Sữa – 14 Nguyễn Trường Tộ",
+      "address": "14 Nguyễn Trường Tộ, Vũng Tàu",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "manual:vung-tau-hai-san-lam-duong",
+      "name": "Hải sản Lâm Đường – 125B Trần Phú",
+      "address": "125B Trần Phú, Vũng Tàu",
+      "nguonDiaChi": "tên địa điểm đã nhập"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5215704422",
+      "name": "Lightroom Coffee",
+      "address": "Đường Hải Đăng, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/788644896",
+      "name": "Khách sạn Romeliess",
+      "address": "31-33 Thùy Vân, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5611412157",
+      "name": "Cà phê OrientKafe",
+      "address": "166 Trần Phú, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13842065200",
+      "name": "Vivu Nướng",
+      "address": "428 Lê Hồng Phong, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2267874381",
+      "name": "Vuon Pho",
+      "address": "28 Trần Phú, Vũng Tàu",
+      "nguonDiaChi": "OpenStreetMap"
+    }
+  ]
+}

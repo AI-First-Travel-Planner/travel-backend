@@ -114,6 +114,12 @@
           "name": "nhập tay",
           "url": "https://danangfantasticity.com/en/bao-tang-dieu-khac-cham"
         }
+      },
+      "address": "Đường Bạch Đằng, Đà Nẵng",
+      "category": "museum",
+      "introduction": {
+        "text": "Bảo tàng trưng bày hiện vật Chăm quy mô nhất Việt Nam, do Trường Viễn Đông Bác Cổ của Pháp lập nên. Các tác phẩm điêu khắc ở đây được tìm thấy tại tháp và thành lũy Chăm ở duyên hải miền Trung và Tây Nguyên.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_%C4%90i%C3%AAu_kh%E1%BA%AFc_Ch%C4%83m_%C4%90%C3%A0_N%E1%BA%B5ng"
       }
     },
     {
@@ -223,7 +229,9 @@
           "name": "nhập tay",
           "url": "https://www.traveloka.com/vi-vn/activities/vietnam/product/skip-the-line-da-nang-museum-ticket-6283963567897"
         }
-      }
+      },
+      "address": "42 Trần Phú, Đà Nẵng",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:way/1574932306",
@@ -333,7 +341,9 @@
           "name": "nhập tay",
           "url": "https://queenbus.com.vn/bao-tang-my-thuat-da-nang"
         }
-      }
+      },
+      "address": "78 Lê Duẩn, Đà Nẵng",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/8474743417",
@@ -435,7 +445,9 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "address": "Đường Sư Vạn Hạnh, Đà Nẵng",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/11934169470",
@@ -531,7 +543,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:way/846695791",
@@ -627,7 +640,9 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "Đường Hồ Tương, Đà Nẵng",
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:way/1474583779",
@@ -767,7 +782,9 @@
           "url": "https://danangfantasticity.com/en/kham-pha/nha-trung-bay-hoang-sa",
           "updatedAt": "2026-12-13T08:57:15Z"
         }
-      }
+      },
+      "address": "284 Hoàng Sa, Đà Nẵng",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:way/204790989",
@@ -877,6 +894,12 @@
           "name": "nhập tay",
           "url": "https://www.vietnamtourism.com/vi/cho-con-o-da-nang-xem-gi-an-gi-va-can-biet-gi-truoc-khi-di"
         }
+      },
+      "address": "290 Hùng Vương, Đà Nẵng",
+      "category": "market_shopping",
+      "introduction": {
+        "text": "Chợ lâu đời ở trung tâm Đà Nẵng, có tên từ thập niên 1940 vì nằm trên một cồn đất cao. Chợ được xây lại ba tầng năm 1984 và từng mang tên Trung tâm Thương nghiệp Đà Nẵng, nhưng người dân vẫn quen gọi là chợ Cồn.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Ch%E1%BB%A3_C%E1%BB%93n"
       }
     },
     {
@@ -981,7 +1004,9 @@
           "name": "nhập tay",
           "url": "https://www.nomadotravel.app/vi/attractions/helio-night-market"
         }
-      }
+      },
+      "address": "Đường 2 Tháng 9, Đà Nẵng",
+      "category": "market_shopping"
     },
     {
       "sourceRef": "osm:node/5817580453",
@@ -1012,7 +1037,9 @@
           "name": "nhập tay",
           "url": "https://www.vietnamairlines.com/vn/vi/plan-book/travel/travel-guide/bao-tang-3d-art-in-paradise"
         }
-      }
+      },
+      "address": "Đường Trần Nhân Tông, Đà Nẵng",
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:node/14335313750",
@@ -1036,7 +1063,8 @@
           "name": "nhập tay",
           "url": "https://phanvantravel.com/gia-ve-go-kart-da-nang"
         }
-      }
+      },
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:node/12404434601",
@@ -1059,7 +1087,8 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:node/13734880501",
@@ -1076,7 +1105,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:node/11176025737",
@@ -1101,7 +1131,8 @@
           "name": "nhập tay",
           "url": "https://nestahotel.com.vn/blog/lang-bich-hoa-da-nang/"
         }
-      }
+      },
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:way/118691767",
@@ -1125,7 +1156,8 @@
           "name": "nhập tay",
           "url": "https://danangwander.com/diem-den/kham-pha-bao-tang-ho-chi-minh-o-da-nang-di-san-lich-su-day-an-tuong/"
         }
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/5273999121",
@@ -1149,6 +1181,11 @@
           "name": "nhập tay",
           "url": "https://hoiandaytrip.com/thuan-phuoc-bridge-da-nang"
         }
+      },
+      "category": "bridge",
+      "introduction": {
+        "text": "Cầu treo dây võng ở cửa sông Hàn, nơi sông đổ ra vịnh Đà Nẵng. Cầu khởi công năm 2003 và khánh thành ngày 19/7/2009, nối đường Nguyễn Tất Thành với phía Sơn Trà.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_Thu%E1%BA%ADn_Ph%C6%B0%E1%BB%9Bc"
       }
     },
     {
@@ -1180,6 +1217,11 @@
           "name": "nhập tay",
           "url": "https://govietnam.travel/destination/da-nang-city-cluster-dragon-bridge-cham-sculpture-museum-han-market/"
         }
+      },
+      "category": "bridge",
+      "introduction": {
+        "text": "Cây cầu dài 666 m bắc qua sông Hàn, có dáng một con rồng và thông xe ngày 29/3/2013. Rồng có thể phun lửa và phun nước vào các tối cuối tuần và ngày lễ. Cầu nối thẳng từ hướng sân bay ra các bãi biển phía đông.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_R%E1%BB%93ng"
       }
     },
     {
@@ -1204,7 +1246,8 @@
           "name": "nhập tay",
           "url": "https://danangwander.com/diem-den/kham-pha-bao-tang-ho-chi-minh-o-da-nang-di-san-lich-su-day-an-tuong/"
         }
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/7276380289",
@@ -1234,6 +1277,11 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
+      },
+      "category": "bridge",
+      "introduction": {
+        "text": "Cây cầu xoay đầu tiên do kỹ sư và công nhân Việt Nam tự thiết kế, thi công. Cầu dài 487,7 m, nối đường Lê Duẩn ở bờ tây với đường Phạm Văn Đồng ở bờ đông sông Hàn.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_S%C3%B4ng_H%C3%A0n"
       }
     },
     {
@@ -1259,7 +1307,8 @@
           "name": "nhập tay",
           "url": "https://daivietourist.vn/cong-vien-ky-quan-the-gioi-da-nang/"
         }
-      }
+      },
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:node/5276547123",
@@ -1284,6 +1333,11 @@
           "name": "nhập tay",
           "url": "https://hoiandaytrip.com/nguyen-van-troi-bridge-da-nang/"
         }
+      },
+      "category": "bridge",
+      "introduction": {
+        "text": "Cây cầu được một liên danh nhà thầu Mỹ xây năm 1965, là cầu lâu đời nhất bắc qua sông Hàn tại Đà Nẵng. Cầu dài khoảng 514 m và nay dành cho người đi bộ.",
+        "sourceUrl": "https://hoiandaytrip.com/nguyen-van-troi-bridge-da-nang/"
       }
     },
     {
@@ -1308,7 +1362,8 @@
           "name": "nhập tay",
           "url": "https://intour.com.vn/cam-nang-du-lich/cau-tran-thi-ly-da-nang.html"
         }
-      }
+      },
+      "category": "bridge"
     },
     {
       "sourceRef": "osm:node/13340074016",
@@ -1405,7 +1460,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://share.google/ycQOaQBwfVO149Pca"
+      "providerUrl": "https://share.google/ycQOaQBwfVO149Pca",
+      "address": "74 Thi Sách, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/12433230010",
@@ -1509,7 +1565,8 @@
           "name": "nhập tay",
           "url": "https://autoreserve.com/en/restaurants/vaks8714r6qTgjb3a2zj"
         }
-      }
+      },
+      "address": "28 Bạch Đằng, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/12032859170",
@@ -1614,7 +1671,8 @@
           "url": "https://xommoigarden.com/vi/da-nang",
           "updatedAt": "2026-12-10T00:00:00Z"
         }
-      }
+      },
+      "address": "222 Trần Phú, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/14203033401",
@@ -1711,7 +1769,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://banhmibary.vn/"
+      "providerUrl": "https://banhmibary.vn/",
+      "address": "36 Đào Tấn, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/10312895500",
@@ -1808,7 +1867,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://cardipizzeria.com/"
+      "providerUrl": "https://cardipizzeria.com/",
+      "address": "124 Bạch Đằng, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/11951128766",
@@ -1905,7 +1965,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://micayseoul.com/"
+      "providerUrl": "https://micayseoul.com/",
+      "address": "Lô B6-B7, đường 2 Tháng 9, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/14104855301",
@@ -2009,7 +2070,8 @@
           "name": "nhập tay",
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
-      }
+      },
+      "address": "910A Ngô Quyền, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/11276780187",
@@ -2106,7 +2168,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://lacabana.vn"
+      "providerUrl": "https://lacabana.vn",
+      "address": "505 Trần Hưng Đạo, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/13715453001",
@@ -2203,7 +2266,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://r.grab.com/g/6-20260813_094412_EB642E25EDCA4E7D96C03963AFD91968_MEXMPS-5-C4JDJUCYATMDSA"
+      "providerUrl": "https://r.grab.com/g/6-20260813_094412_EB642E25EDCA4E7D96C03963AFD91968_MEXMPS-5-C4JDJUCYATMDSA",
+      "address": "70 Phạm Tu, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/5947469393",
@@ -2300,7 +2364,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://thucduongbaoan.com.vn/"
+      "providerUrl": "https://thucduongbaoan.com.vn/",
+      "address": "56 Hoàng Bích Sơn, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/5026609321",
@@ -2396,7 +2461,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "9 Nguyễn Tường Phổ, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/4260382168",
@@ -2493,7 +2559,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.theamazingtaco.com"
+      "providerUrl": "https://www.theamazingtaco.com",
+      "address": "29 Mỹ An 5, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/12357498701",
@@ -2597,7 +2664,8 @@
           "name": "nhập tay",
           "url": "https://restaurantguru.com/Je-maime-cafe-and-eatery-Da-Nang"
         }
-      }
+      },
+      "address": "117 Đặng Vũ Hỷ, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/10768346405",
@@ -2689,7 +2757,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.facebook.com/bodhicittavegan"
+      "providerUrl": "https://www.facebook.com/bodhicittavegan",
+      "address": "117 Ung Văn Khiêm, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/11906566069",
@@ -2786,7 +2855,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.bababajapan.com"
+      "providerUrl": "https://www.bababajapan.com",
+      "address": "333 Hồ Nghinh, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/5699718559",
@@ -2883,7 +2953,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://thepizzacompany.vn/"
+      "providerUrl": "https://thepizzacompany.vn/",
+      "address": "Tầng trệt Coopmart, 478 Điện Biên Phủ, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/5699726168",
@@ -3077,7 +3148,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://facebook/bellemaisoncafe"
+      "providerUrl": "https://facebook/bellemaisoncafe",
+      "address": "216 Võ Nguyên Giáp, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/14115263501",
@@ -3174,7 +3246,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.facebook.com/sitavegetarian/"
+      "providerUrl": "https://www.facebook.com/sitavegetarian/",
+      "address": "48 Trần Duy Chiến, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/14184609501",
@@ -3270,7 +3343,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "75-77-79 Tôn Đức Thắng, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/4483622590",
@@ -3364,7 +3438,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "169 Trần Hưng Đạo, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/4652657809",
@@ -3380,7 +3455,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://fb.com/haianhotel"
+      "providerUrl": "https://fb.com/haianhotel",
+      "address": "1449 Nguyễn Tất Thành, Đà Nẵng"
     },
     {
       "sourceRef": "osm:way/1331399604",
@@ -3403,7 +3479,8 @@
           "name": "nhập tay",
           "url": "https://www.expedia.com.vn/Da-Nang-Khach-San-GIC-LAND-LUXURY-HOTEL-AND-SPA.h39032150.Thong-tin-khach-san?equalTargetTab=tab-4"
         }
-      }
+      },
+      "address": "59 Lê Duẩn, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/2985700733",
@@ -3426,7 +3503,8 @@
           "name": "nhập tay",
           "url": "https://viethotels.com/st_hotel/sanouva-da-nang-hotel-daily-afternoon-tea-inclusive-1077611/"
         }
-      }
+      },
+      "address": "68 Phan Châu Trinh, Đà Nẵng"
     },
     {
       "sourceRef": "osm:way/316236720",
@@ -3442,7 +3520,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.hilton.com/en/hotels/daddyru-tru-da-nang-city-centre/"
+      "providerUrl": "https://www.hilton.com/en/hotels/daddyru-tru-da-nang-city-centre/",
+      "address": "15 Lê Duẩn, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/3628308493",
@@ -3458,7 +3537,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.fulmarhotel.com/"
+      "providerUrl": "https://www.fulmarhotel.com/",
+      "address": "11 Yên Bái, Đà Nẵng"
     },
     {
       "sourceRef": "osm:way/655921406",
@@ -3474,7 +3554,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.hilton.com/en/hotels/daddvhi-hilton-da-nang/"
+      "providerUrl": "https://www.hilton.com/en/hotels/daddvhi-hilton-da-nang/",
+      "address": "50 Bạch Đằng, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/2987525036",
@@ -3497,7 +3578,8 @@
           "name": "nhập tay",
           "url": "https://www.expedia.com.vn/Da-Nang-Khach-San-Avora-Hotel.h17804096.Thong-tin-khach-san?rfrr=HOT.HIS.question.link.click"
         }
-      }
+      },
+      "address": "170 Bạch Đằng, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/2987527833",
@@ -3520,7 +3602,8 @@
           "name": "nhập tay",
           "url": "https://triphunter.vn/places/da-nang/items/brilliant-hotel"
         }
-      }
+      },
+      "address": "162 Bạch Đằng, Đà Nẵng"
     },
     {
       "sourceRef": "osm:way/404714309",
@@ -3544,6 +3627,12 @@
           "name": "nhập tay",
           "url": "https://chungtatravel.com/vi/blogs/attractions/da-nang-cathedral"
         }
+      },
+      "address": "156 Trần Phú, Đà Nẵng",
+      "category": "temple_church",
+      "introduction": {
+        "text": "Nhà thờ chính tòa của giáo phận Đà Nẵng trên đường Trần Phú. Người dân quen gọi là Nhà thờ Con Gà vì trên đỉnh tháp chuông có hình con gà. Tên ban đầu là Nhà thờ Tourane, theo tên cũ của Đà Nẵng.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_%C4%90%C3%A0_N%E1%BA%B5ng"
       }
     },
     {
@@ -3653,6 +3742,11 @@
           "name": "nhập tay",
           "url": "https://thangnghiem.vn/tin-tuc/chua-linh-ung-bai-but-son-tra-gio-mo-cua-duong-di-luu-y-rinf"
         }
+      },
+      "category": "temple_church",
+      "introduction": {
+        "text": "Ngôi chùa ở Bãi Bụt, lưng chừng núi trên bán đảo Sơn Trà. Đà Nẵng có ba chùa cùng tên Linh Ứng, chùa ở Sơn Trà là chùa lớn nhất và xây sau cùng, khánh thành ngày 30/7/2010.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Linh_%E1%BB%A8ng"
       }
     },
     {
@@ -3684,6 +3778,11 @@
           "name": "nhập tay",
           "url": "https://dulichbana.com.vn/dinh-ban-co-da-nang-duong-di-va-luu-y-an-toan/"
         }
+      },
+      "category": "park_nature",
+      "introduction": {
+        "text": "Điểm ngắm cảnh trên bán đảo Sơn Trà, cách trung tâm Đà Nẵng khoảng 10 km. Trời quang có thể nhìn thấy thành phố, sông Hàn, cảng Tiên Sa và bờ biển. Tên gọi đến từ truyền thuyết hai vị tiên thường xuống đây đánh cờ; đoạn cuối phải leo cầu thang khá dốc.",
+        "sourceUrl": "https://dulichbana.com.vn/dinh-ban-co-da-nang-duong-di-va-luu-y-an-toan/"
       }
     },
     {
@@ -3795,6 +3894,11 @@
           "name": "nhập tay",
           "url": "https://dulichbana.com.vn/2026/09/07/cho-han-da-nang-ban-gi-kinh-nghiem-mua-sam-khong-bi-ho/"
         }
+      },
+      "category": "market_shopping",
+      "introduction": {
+        "text": "Khu chợ ở trung tâm Đà Nẵng, hình thành từ năm 1940 và được xây mới thành hai tầng từ năm 1989. Chợ nằm giữa các đường Trần Phú, Bạch Đằng, Hùng Vương, Nguyễn Thái Học, không xa cầu Sông Hàn.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Ch%E1%BB%A3_H%C3%A0n"
       }
     },
     {
@@ -3897,7 +4001,8 @@
           "name": "nhập tay",
           "url": "https://mikazuki.com.vn/vn/du-lich-5-ngay-4-dem-da-nang.html"
         }
-      }
+      },
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:relation/19000664",
@@ -4009,6 +4114,11 @@
           "name": "nhập tay",
           "url": "https://heritagevietnamairlines.com/dia-diem-du-lich-noi-tieng-da-nang-phan-1/"
         }
+      },
+      "category": "beach",
+      "introduction": {
+        "text": "Bãi biển ở khu trung tâm Đà Nẵng và là một trong những bãi tắm nhộn nhịp nhất thành phố. Trước năm 1975, một phần bãi do quân đội Mỹ quản lý làm nơi nghỉ ngơi cho binh lính.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/B%C3%A3i_bi%E1%BB%83n_M%E1%BB%B9_Kh%C3%AA"
       }
     },
     {
@@ -4120,6 +4230,11 @@
           "name": "nhập tay",
           "url": "https://www.vietnamairlines.com/ca/vi/plan-book/travel/travel-guide/dia-diem-check-in-da-nang"
         }
+      },
+      "category": "beach",
+      "introduction": {
+        "text": "Bãi biển dài khoảng 5 km gần Ngũ Hành Sơn, phía nam giáp vùng biển Điện Ngọc. Bãi có cát trắng mịn, độ dốc thoải và sóng êm.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/B%C3%A3i_bi%E1%BB%83n_Non_N%C6%B0%E1%BB%9Bc"
       }
     },
     {
@@ -4225,7 +4340,8 @@
           "name": "nhập tay",
           "url": "https://www.foody.vn/da-nang/banh-xeo-ba-duong"
         }
-      }
+      },
+      "address": "K280/23 Hoàng Diệu, Đà Nẵng"
     },
     {
       "sourceRef": "manual:da-nang-mi-quang-ech-bep-trang",
@@ -4329,7 +4445,8 @@
           "name": "nhập tay",
           "url": "https://vinwonders.com/vi/wonderpedia/news/top-14-quan-mi-quang-ech-da-nang/"
         }
-      }
+      },
+      "address": "441 Ông Ích Khiêm, Đà Nẵng"
     },
     {
       "sourceRef": "manual:da-nang-bun-mam-van",
@@ -4433,7 +4550,8 @@
           "name": "nhập tay",
           "url": "https://foody.vn/da-nang/bun-mam-van-tran-ke-xuong"
         }
-      }
+      },
+      "address": "K23/14 Trần Kế Xương, Đà Nẵng"
     },
     {
       "sourceRef": "manual:da-nang-danang-souvenirs-cafe",
@@ -4534,7 +4652,8 @@
           "name": "nhập tay",
           "url": "https://www.foody.vn/da-nang/danang-souvenirs-cafe"
         }
-      }
+      },
+      "address": "34 Bạch Đằng, Đà Nẵng"
     },
     {
       "sourceRef": "osm:way/572217540",
@@ -4550,7 +4669,8 @@
         "url": "https://www.openstreetmap.org/way/572217540",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "providerUrl": "https://alacartedanangbeach.com/"
+      "providerUrl": "https://alacartedanangbeach.com/",
+      "address": "200 Võ Nguyên Giáp, Đà Nẵng"
     },
     {
       "sourceRef": "osm:way/1181331958",
@@ -4707,7 +4827,8 @@
         "url": "https://www.openstreetmap.org/way/1243635507",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "providerUrl": "https://diamondseahotel.com/vi"
+      "providerUrl": "https://diamondseahotel.com/vi",
+      "address": "Đường Võ Nguyên Giáp, Đà Nẵng"
     },
     {
       "sourceRef": "osm:way/1243635506",
@@ -4738,7 +4859,8 @@
         "url": "https://www.openstreetmap.org/way/693832643",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "providerUrl": "https://hanamihotel.com/"
+      "providerUrl": "https://hanamihotel.com/",
+      "address": "Đường Hoàng Kế Viêm, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/4352309392",
@@ -4849,7 +4971,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/way/693816095",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "Đường Nguyễn Văn Thoại, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/12830575022",
@@ -5038,7 +5161,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/way/1314407879",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "Đường Nguyễn Văn Thoại, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/12841142107",
@@ -5068,7 +5192,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/5780635953",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "20 Hà Bổng, Đà Nẵng"
     },
     {
       "sourceRef": "osm:node/4352241691",
@@ -5102,7 +5227,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/4931152321",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "19 Yên Bái, Đà Nẵng"
     }
   ]
 }
