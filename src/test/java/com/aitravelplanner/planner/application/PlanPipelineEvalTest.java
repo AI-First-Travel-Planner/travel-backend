@@ -320,6 +320,27 @@ class PlanPipelineEvalTest {
         });
     }
 
+    /**
+     * BUG-012 EVAL (rule 07, EVAL-02): {@code eval-repeat.json}, 3 ngày, AI chọn một địa điểm cho cả 3 ngày ⇒ phương án
+     * hợp lệ, không địa điểm nào lặp, ngày nào cũng có hoạt động.
+     */
+    @Test
+    void evalRepeat_samePlaceEveryDay_noPlaceRepeated_allValid() throws IOException {
+        PlannerResponse repeat = JSON.readValue(Path.of("evals/fixtures/planner/eval-repeat.json").toFile(),
+                PlannerResponse.class);
+        PlanningInput in = input(9_000_000L, 3, DA_NANG);
+
+        PipelineResult r = new PlanPipeline(placeService(), req -> repeat, 15).run(in, s -> { }, ids());
+
+        assertThat(r.options()).singleElement().satisfies(o -> {
+            assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
+            assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+            assertThat(o.plan().days()).hasSize(3).allSatisfy(d -> assertThat(d.activities()).isNotEmpty());
+            assertThat(o.plan().days()).flatExtracting(d -> d.activities()).extracting(a -> a.place().id())
+                    .doesNotHaveDuplicates();
+        });
+    }
+
     /** Tổng quãng đường đường chim bay (mét) qua các địa điểm theo thứ tự. */
     static double haversine(java.util.List<UUID> ids, java.util.Map<UUID, com.aitravelplanner.place.domain.Place> places) {
         double total = 0;
