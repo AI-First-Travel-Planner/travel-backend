@@ -1,9 +1,9 @@
 {
-  "_comment": "EVAL-02 + lấp khoảng trống giữa ngày (TASK-042). Đầu ra AI cố định cho chuyến 2 ngày Đà Nẵng. Cả hai ngày buổi sáng chỉ có địa điểm 01 (08:00-08:45), địa điểm kế tiếp ở buổi chiều từ 12:00, nên trống 180 phút. Ngày 1 có địa điểm dự phòng 02 (60 phút), ngày 2 có 06 (120 phút), đều vừa khoảng trống. Kết quả: cả hai được chèn, không còn khoảng trống từ 120 phút.",
+  "_comment": "EVAL-02 + lấp khoảng trống giữa ngày (TASK-042). Đầu ra AI cố định cho chuyến 2 ngày Đà Nẵng, Hội An. Cả hai ngày buổi sáng chỉ có địa điểm 01 (08:00-08:45), địa điểm kế tiếp ở buổi chiều từ 12:00, nên trống 180 phút. Ngày 1 có địa điểm dự phòng 02 (60 phút), ngày 2 có 06 (120 phút), đều vừa khoảng trống. Kết quả: cả hai được chèn, không còn khoảng trống từ 120 phút.",
   "options": [
     { "days": [
       { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0201"], "afternoon": ["01900000-0000-7000-8000-0000000e0204"], "evening": [], "extra": ["01900000-0000-7000-8000-0000000e0202"] },
-      { "dayIndex": 2, "morning": ["01900000-0000-7000-8000-0000000e0201"], "afternoon": ["01900000-0000-7000-8000-0000000e0205"], "evening": [], "extra": ["01900000-0000-7000-8000-0000000e0206"] }
+      { "dayIndex": 2, "morning": ["01900000-0000-7000-8000-0000000e0301"], "afternoon": ["01900000-0000-7000-8000-0000000e0305"], "evening": [], "extra": ["01900000-0000-7000-8000-0000000e0306"] }
     ] }
   ]
 }

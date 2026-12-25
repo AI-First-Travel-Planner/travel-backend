@@ -272,14 +272,14 @@ class PlanPipelineEvalTest {
     }
 
     /**
-     * TASK-042 §10 EVAL (rule 07, EVAL-02): {@code eval-gaps.json}, 2 ngày Đà Nẵng, mỗi ngày trống 180 phút trước 12:00
+     * TASK-042 §10 EVAL (rule 07, EVAL-02): {@code eval-gaps.json}, 2 ngày Đà Nẵng, Hội An, mỗi ngày trống 180 phút trước 12:00
      * và có địa điểm dự phòng vừa ⇒ phương án hợp lệ, không còn khoảng trống từ 120 phút (AC-BE-23.10).
      */
     @Test
     void evalGaps_extraFillsMorningGap_noGapFrom120Minutes_allValid() throws IOException {
         PlannerResponse gaps = JSON.readValue(Path.of("evals/fixtures/planner/eval-gaps.json").toFile(),
                 PlannerResponse.class);
-        PlanningInput in = input(9_000_000L, 2, DA_NANG);
+        PlanningInput in = input(9_000_000L, 2, DA_NANG, PipelineFixtures.HOI_AN);
 
         PipelineResult r = new PlanPipeline(placeService(), req -> gaps, 15).run(in, s -> { }, ids());
 
