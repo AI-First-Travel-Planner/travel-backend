@@ -1,0 +1,74 @@
+{
+  "ngay": "2026-12-25",
+  "cachLam": "Thời lượng tham khảo lấy từ trang du lịch, Bình duyệt từng số ngày 25/12/2026. Đây là số có nguồn, không phải mức theo loại địa điểm của CR-012.",
+  "thoiLuong": [
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7301996085",
+      "name": "Chợ đêm Helio",
+      "minutes": 90,
+      "sourceUrl": "https://www.nomadotravel.app/vi/attractions/helio-night-market",
+      "rangeMinutes": [
+        90,
+        150
+      ],
+      "ghiChu": "Nguồn thứ hai ghi khoảng 1,5 giờ: https://offpeaktrip.com/en/guide/danang/helio-night-market"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5273999121",
+      "name": "Cầu Thuận Phước",
+      "minutes": 30,
+      "sourceUrl": "https://hoiandaytrip.com/thuan-phuoc-bridge-da-nang",
+      "rangeMinutes": [
+        15,
+        30
+      ],
+      "ghiChu": "Chỉ có một nguồn."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5276547123",
+      "name": "Cầu Nguyễn Văn Trỗi",
+      "minutes": 30,
+      "sourceUrl": "https://hoiandaytrip.com/nguyen-van-troi-bridge-da-nang/",
+      "rangeMinutes": [
+        20,
+        30
+      ],
+      "ghiChu": "Chỉ có một nguồn."
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6099308589",
+      "name": "Chợ đêm Nguyễn Hoàng",
+      "minutes": 90,
+      "sourceUrl": "https://vinpearl.com/en/hoi-an-night-market-explore-vibrant-nightlife-inside-an-ancient-town",
+      "rangeMinutes": [
+        120,
+        180
+      ],
+      "ghiChu": "Nguồn chính gồm cả ăn uống và dạo sông Hoài; nguồn thứ hai ghi ít nhất 30 phút: https://hoiandaytrip.com/hoi-an-night-market/. Chọn 90 phút vì bữa tối đã được chừa giờ riêng."
+    }
+  ],
+  "gioMoCua": [
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7301996085",
+      "name": "Chợ đêm Helio",
+      "open": "17:30",
+      "close": "22:30",
+      "sourceUrl": "https://vinwonders.com/vi/wonderpedia/news/review-cho-dem-helio/",
+      "ghiChu": "Nguồn thứ hai ghi cùng giờ: https://190travel.com/vi-vn/blog/cho-dem-helio-da-nang. Có nguồn ghi chợ từng chỉ mở từ thứ Sáu đến Chủ nhật; cần đối chiếu fanpage của chợ."
+    }
+  ],
+  "bo": [
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/879519246",
+      "name": "Phố đi bộ đêm Kỳ đài Quang Trung",
+      "lyDo": "Gần như đã ngừng hoạt động, hầu hết gian hàng đã đóng (Báo Văn Hóa, 17/04/2026).",
+      "sourceUrl": "https://baovanhoa.vn/du-lich/bai-1-tu-tram-hoa-khoe-sac-den-som-no-toi-tan-220121.html"
+    }
+  ]
+}
