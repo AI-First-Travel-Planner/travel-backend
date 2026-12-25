@@ -34,7 +34,8 @@ public class PlaceStore {
                       String visitSource, Instant visitUpdatedAt, Long priceAmountVnd, String priceUnit,
                       String priceSource, Instant priceUpdatedAt, String providerUrl, String openingHoursStatus,
                       String openingHoursSource, Instant openingHoursUpdatedAt, String source,
-                      Instant sourceUpdatedAt) {
+                      Instant sourceUpdatedAt, String address, String category, String introductionText,
+                      String introductionSourceUrl) {
     }
 
     /** {@code open}, {@code close} là {@code null} khi {@code closed}. */
@@ -97,10 +98,11 @@ public class PlaceStore {
                         + "visit_minutes, visit_source, visit_updated_at, price_amount_vnd, price_unit, price_source, "
                         + "price_updated_at, rating, rating_count, provider_url, opening_hours_status, "
                         + "opening_hours_source, opening_hours_updated_at, source, source_updated_at, created_at, "
-                        + "updated_at) VALUES (?, ?, ?, ?, ?, "
+                        + "updated_at, address, category, introduction_text, introduction_source_url) VALUES (?, ?, ?, ?, ?, "
                         + "CASE WHEN ?::float8 IS NULL THEN NULL "
                         + "ELSE ST_SetSRID(ST_MakePoint(?::float8, ?::float8), 4326)::geography END, "
-                        + "?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?) "
+                        + "?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, "
+                        + "?, ?, ?, ?) "
                         + "ON CONFLICT (id) DO UPDATE SET type = EXCLUDED.type, name = EXCLUDED.name, "
                         + "location = EXCLUDED.location, interest_tags = EXCLUDED.interest_tags, "
                         + "dishes = EXCLUDED.dishes, visit_minutes = EXCLUDED.visit_minutes, "
@@ -112,7 +114,9 @@ public class PlaceStore {
                         + "opening_hours_source = EXCLUDED.opening_hours_source, "
                         + "opening_hours_updated_at = EXCLUDED.opening_hours_updated_at, source = EXCLUDED.source, "
                         + "source_updated_at = EXCLUDED.source_updated_at, updated_at = EXCLUDED.updated_at, "
-                        + "retired_at = NULL",
+                        + "address = EXCLUDED.address, category = EXCLUDED.category, "
+                        + "introduction_text = EXCLUDED.introduction_text, "
+                        + "introduction_source_url = EXCLUDED.introduction_source_url, retired_at = NULL",
                 rows, 500, (ps, r) -> {
                     Connection con = ps.getConnection();
                     int i = 1;
@@ -140,7 +144,11 @@ public class PlaceStore {
                     ps.setString(i++, r.source());
                     setInstant(ps, i++, r.sourceUpdatedAt());
                     ps.setTimestamp(i++, Timestamp.from(now));
-                    ps.setTimestamp(i, Timestamp.from(now));
+                    ps.setTimestamp(i++, Timestamp.from(now));
+                    ps.setString(i++, r.address());
+                    ps.setString(i++, r.category());
+                    ps.setString(i++, r.introductionText());
+                    ps.setString(i, r.introductionSourceUrl());
                 });
     }
 
@@ -199,7 +207,8 @@ public class PlaceStore {
                               String priceSource, Instant priceUpdatedAt, java.math.BigDecimal rating,
                               Integer ratingCount, String providerUrl, String openingHoursStatus,
                               String openingHoursSource, Instant openingHoursUpdatedAt, String source,
-                              Instant sourceUpdatedAt) {
+                              Instant sourceUpdatedAt, String address, String category,
+                              String introductionText, String introductionSourceUrl) {
     }
 
     /** Địa điểm chưa ẩn của điểm đến — một câu truy vấn. */
@@ -217,7 +226,7 @@ public class PlaceStore {
                 + "ST_X(location::geometry) AS lng, interest_tags, dishes, visit_minutes, visit_source, "
                 + "visit_updated_at, price_amount_vnd, price_unit, price_source, price_updated_at, rating, rating_count, "
                 + "provider_url, opening_hours_status, opening_hours_source, opening_hours_updated_at, source, "
-                + "source_updated_at FROM place WHERE destination_id = ?"
+                + "source_updated_at, address, category, introduction_text, introduction_source_url FROM place WHERE destination_id = ?"
                 + (includeRetired ? "" : " AND retired_at IS NULL") + " ORDER BY id", (rs, i) -> new StoredPlace(
                 rs.getObject("id", UUID.class), rs.getObject("destination_id", UUID.class), rs.getString("type"),
                 rs.getString("name"), rs.getObject("lat", Double.class), rs.getObject("lng", Double.class),
@@ -228,7 +237,8 @@ public class PlaceStore {
                 rs.getBigDecimal("rating"), rs.getObject("rating_count", Integer.class), rs.getString("provider_url"),
                 rs.getString("opening_hours_status"), rs.getString("opening_hours_source"),
                 instant(rs.getTimestamp("opening_hours_updated_at")), rs.getString("source"),
-                instant(rs.getTimestamp("source_updated_at"))), destinationId);
+                instant(rs.getTimestamp("source_updated_at")), rs.getString("address"), rs.getString("category"),
+                rs.getString("introduction_text"), rs.getString("introduction_source_url")), destinationId);
     }
 
     /** Giờ mở cửa của mọi địa điểm thuộc điểm đến — một câu truy vấn. */

@@ -1228,7 +1228,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "try { const v = pm.response.json().data[0].id; if (v) pm.collectionVariables.set(\"placeId\", v); } catch (e) {}"
                 ]
               }
             }
@@ -1271,6 +1272,93 @@
               ]
             },
             "description": "type: attraction | lodging | dining (tuỳ chọn). q: 2–100 ký tự (tuỳ chọn, bật lên để thử). limit 1–50, offset ≥ 0."
+          },
+          "response": []
+        },
+        {
+          "name": "Chi tiết địa điểm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test(\"có place và introduction\", () => pm.expect(pm.response.json().data).to.have.all.keys(\"place\", \"introduction\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/place/places/{{placeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "place",
+                "places",
+                "{{placeId}}"
+              ]
+            },
+            "description": "Cần `placeId` từ request tìm địa điểm ở trên. `address`, `category`, `introduction` là `null` khi chưa có dữ liệu."
+          },
+          "response": []
+        },
+        {
+          "name": "Nơi gần đó",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test(\"trong 15 km\", () => pm.response.json().data.forEach(n => pm.expect(n.distanceMeters).to.be.at.most(15000)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/place/places/{{placeId}}/nearby?type=dining&limit=10&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "place",
+                "places",
+                "{{placeId}}",
+                "nearby"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "dining"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Nơi trong 15 km theo đường chim bay, gần trước."
           },
           "response": []
         }

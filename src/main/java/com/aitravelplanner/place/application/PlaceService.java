@@ -5,6 +5,7 @@ import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.integrations.places.PlaceSource;
+import com.aitravelplanner.place.domain.GeoDistance;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.trip.application.DestinationService;
@@ -32,6 +33,9 @@ public class PlaceService {
 
     static final int DEFAULT_LIMIT = 20;
     static final int MAX_LIMIT = 50;
+    static final int NEARBY_DEFAULT_LIMIT = 10;
+    static final int NEARBY_MAX_LIMIT = 30;
+    static final int NEARBY_RADIUS_METERS = 15_000;
     static final int Q_MIN = 2;
     static final int Q_MAX = 100;
 
@@ -54,6 +58,12 @@ public class PlaceService {
     }
 
     public record Page(List<Place> items, int limit, int offset, long total) {
+    }
+
+    public record Nearby(Place place, int distanceMeters) {
+    }
+
+    public record NearbyPage(List<Nearby> items, int limit, int offset, long total) {
     }
 
     /** Mọi địa điểm của một điểm đến (ứng viên cho planner). */
@@ -113,32 +123,17 @@ public class PlaceService {
         UUID destination = resolveDestination(destinationId);
 
         List<FieldErrorItem> errors = new ArrayList<>();
-        Optional<PlaceType> placeType = Optional.empty();
-        if (type != null) {
-            placeType = PlaceType.parse(type);
-            if (placeType.isEmpty()) {
-                errors.add(error("type", "Loại địa điểm phải là attraction, lodging hoặc dining."));
-            }
-        }
+        Optional<PlaceType> typeFilter = parseType(type, errors);
         if (q != null) {
             int length = q.codePointCount(0, q.length());
             if (length < Q_MIN || length > Q_MAX) {
                 errors.add(error("q", "Từ khoá tìm kiếm từ 2 đến 100 ký tự."));
             }
         }
-        Integer limitValue = parseInt(limit, DEFAULT_LIMIT);
-        if (limitValue == null || limitValue < 1 || limitValue > MAX_LIMIT) {
-            errors.add(error("limit", "limit phải là số nguyên từ 1 đến 50."));
-        }
-        Integer offsetValue = parseInt(offset, 0);
-        if (offsetValue == null || offsetValue < 0) {
-            errors.add(error("offset", "offset phải là số nguyên không âm."));
-        }
-        if (!errors.isEmpty()) {
-            throw new ApiException(ErrorCode.PLACE_QUERY_INVALID, Map.of(ApiError.DETAIL_FIELD_ERRORS, errors));
-        }
+        Integer limitValue = parseLimit(limit, DEFAULT_LIMIT, MAX_LIMIT, errors);
+        Integer offsetValue = parseOffset(offset, errors);
+        rejectIfAny(errors);
 
-        Optional<PlaceType> typeFilter = placeType;
         String needle = q == null ? null : normalize(q);
         List<Place> matched = source.placesOf(destination).stream()
                 .filter(p -> typeFilter.isEmpty() || p.type() == typeFilter.get())
@@ -150,6 +145,51 @@ public class PlaceService {
         int from = Math.min(offsetValue, matched.size());
         int to = Math.min(from + limitValue, matched.size());
         return new Page(matched.subList(from, to), limitValue, offsetValue, matched.size());
+    }
+
+    /** {@code GET /place/places/{placeId}} (§2.2). Không có, sai dạng hoặc đã ẩn ⇒ {@code 404 PLACE_NOT_FOUND}. */
+    public Place detail(String placeId) {
+        UUID id;
+        try {
+            id = UUID.fromString(placeId);
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(ErrorCode.PLACE_NOT_FOUND);
+        }
+        return activePlace(id).orElseThrow(() -> new ApiException(ErrorCode.PLACE_NOT_FOUND));
+    }
+
+    /**
+     * {@code GET /place/places/{placeId}/nearby} (§2.3): nơi đang dùng trong 15 km đường chim bay, mọi điểm đến, gần
+     * trước rồi theo id. Nơi đang mở thiếu toạ độ ⇒ rỗng. Địa điểm kiểm trước tham số.
+     */
+    public NearbyPage nearby(String placeId, String type, String limit, String offset) {
+        Place center = detail(placeId);
+
+        List<FieldErrorItem> errors = new ArrayList<>();
+        Optional<PlaceType> typeFilter = parseType(type, errors);
+        Integer limitValue = parseLimit(limit, NEARBY_DEFAULT_LIMIT, NEARBY_MAX_LIMIT, errors);
+        Integer offsetValue = parseOffset(offset, errors);
+        rejectIfAny(errors);
+
+        List<Nearby> found = new ArrayList<>();
+        if (center.coordinates() != null) {
+            for (Destination d : destinations.all()) {
+                for (Place p : source.placesOf(d.id())) {
+                    if (p.id().equals(center.id()) || p.coordinates() == null
+                            || (typeFilter.isPresent() && p.type() != typeFilter.get())) {
+                        continue;
+                    }
+                    double meters = GeoDistance.meters(center.coordinates(), p.coordinates());
+                    if (meters <= NEARBY_RADIUS_METERS) {
+                        found.add(new Nearby(p, (int) Math.round(meters)));
+                    }
+                }
+            }
+        }
+        found.sort(Comparator.comparingInt(Nearby::distanceMeters).thenComparing(n -> n.place().id()));
+        int from = Math.min(offsetValue, found.size());
+        int to = Math.min(from + limitValue, found.size());
+        return new NearbyPage(List.copyOf(found.subList(from, to)), limitValue, offsetValue, found.size());
     }
 
     /** Chữ thường → bỏ dấu tiếng Việt → {@code đ} thành {@code d} (⏳ AC-BE-40.6). */
@@ -170,6 +210,39 @@ public class PlaceService {
             throw new ApiException(ErrorCode.PLACE_DESTINATION_NOT_FOUND);
         }
         return id;
+    }
+
+    private static Optional<PlaceType> parseType(String type, List<FieldErrorItem> errors) {
+        if (type == null) {
+            return Optional.empty();
+        }
+        Optional<PlaceType> parsed = PlaceType.parse(type);
+        if (parsed.isEmpty()) {
+            errors.add(error("type", "Loại địa điểm phải là attraction, lodging hoặc dining."));
+        }
+        return parsed;
+    }
+
+    private static Integer parseLimit(String raw, int defaultValue, int max, List<FieldErrorItem> errors) {
+        Integer value = parseInt(raw, defaultValue);
+        if (value == null || value < 1 || value > max) {
+            errors.add(error("limit", "limit phải là số nguyên từ 1 đến " + max + "."));
+        }
+        return value;
+    }
+
+    private static Integer parseOffset(String raw, List<FieldErrorItem> errors) {
+        Integer value = parseInt(raw, 0);
+        if (value == null || value < 0) {
+            errors.add(error("offset", "offset phải là số nguyên không âm."));
+        }
+        return value;
+    }
+
+    private static void rejectIfAny(List<FieldErrorItem> errors) {
+        if (!errors.isEmpty()) {
+            throw new ApiException(ErrorCode.PLACE_QUERY_INVALID, Map.of(ApiError.DETAIL_FIELD_ERRORS, errors));
+        }
     }
 
     private static Integer parseInt(String raw, int defaultValue) {
