@@ -2,6 +2,7 @@ package com.aitravelplanner.routing.application;
 
 import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.integrations.routes.RouteProfile;
+import com.aitravelplanner.integrations.routes.RouteQuotaExceededException;
 import com.aitravelplanner.integrations.routes.RouteResult;
 import com.aitravelplanner.integrations.routes.RouteUnavailableException;
 import com.aitravelplanner.place.domain.Place;
@@ -50,6 +51,8 @@ public final class JobRoutes {
     private final Map<List<UUID>, Resolved> memo = new HashMap<>();
     private final Set<String> downSources = new HashSet<>();
     private int calls;
+    private int vehicleRequests;
+    private boolean quotaReached;
 
     JobRoutes(RouteService routes, TransportMode effectiveMode) {
         this.routes = routes;
@@ -72,9 +75,22 @@ public final class JobRoutes {
         return memo.computeIfAbsent(List.of(from.id(), to.id()), k -> resolve(from, to));
     }
 
-    /** Số lần gọi {@link RouteService#route} (để log). */
+    /** Số lần gọi {@link RouteService#route}, kể cả khi lấy từ lưu đệm (để log). */
     public int calls() {
         return calls;
+    }
+
+    /**
+     * Số yêu cầu tuyến xe (xe máy, ô tô) đã gửi tới nhà cung cấp trong job, không tính lưu đệm và lần bị chặn vì đủ
+     * ngưỡng trong ngày (TASK-105 FR-T105-7).
+     */
+    public int vehicleRequests() {
+        return vehicleRequests;
+    }
+
+    /** Job có bị chặn vì đã gọi đủ ngưỡng trong ngày hay không. */
+    public boolean quotaReached() {
+        return quotaReached;
     }
 
     private Resolved resolve(Place from, Place to) {
@@ -112,8 +128,16 @@ public final class JobRoutes {
         }
         calls++;
         try {
-            return routes.route(from, to, profile);
+            return routes.route(from, to, profile, () -> {
+                if (profile != RouteProfile.PEDESTRIAN) {
+                    vehicleRequests++;
+                }
+            });
         } catch (RouteUnavailableException e) {
+            if (e instanceof RouteQuotaExceededException) {
+                quotaReached = true;
+                vehicleRequests--;
+            }
             downSources.add(source);
             log.warn("route provider unavailable fromPlace={} toPlace={} profile={}: {}", from.id(), to.id(),
                     profile.value(), e.getMessage());

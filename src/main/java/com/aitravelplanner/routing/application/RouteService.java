@@ -49,6 +49,11 @@ public class RouteService {
      * @throws RouteUnavailableException khi dịch vụ không trả lời được
      */
     public RouteResult route(Place from, Place to, RouteProfile profile) {
+        return route(from, to, profile, () -> { });
+    }
+
+    /** Như trên; {@code beforeProvider} chạy ngay trước khi hỏi nhà cung cấp, không chạy khi có trong lưu đệm. */
+    RouteResult route(Place from, Place to, RouteProfile profile, Runnable beforeProvider) {
         Place.Coordinates a = Objects.requireNonNull(from.coordinates(), "from.coordinates");
         Place.Coordinates b = Objects.requireNonNull(to.coordinates(), "to.coordinates");
         String version = provider.dataVersion(profile);
@@ -56,6 +61,7 @@ public class RouteService {
         if (cached.isPresent() && sameCoordinates(cached.get(), a, b)) {
             return cached.get().result();
         }
+        beforeProvider.run();
         RouteResult result = provider.route(a.lat(), a.lng(), b.lat(), b.lng(), profile);
         if (result.status() == RouteResult.Status.ESTIMATED) {
             return result;

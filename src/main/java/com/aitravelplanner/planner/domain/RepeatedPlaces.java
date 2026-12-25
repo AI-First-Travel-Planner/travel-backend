@@ -9,22 +9,28 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 /**
  * Bỏ địa điểm AI chọn lại trong cùng phương án (BUG-012). Giữ lần đầu xếp được giờ; lần lặp ở ngày sau hoặc cùng ngày
- * được thay tại chỗ bằng địa điểm dự phòng AI đề xuất nếu xếp vừa, không thì bỏ. Ngày sẽ không còn hoạt động nào thì giữ
- * nguyên. Hàm thuần: chỉ chọn địa điểm trong đầu ra AI, giờ do bộ xếp giờ quyết.
+ * được thay tại chỗ bằng địa điểm dự phòng AI đề xuất, hết thì địa điểm trong danh mục (TASK-105), nếu xếp vừa mà không
+ * làm mất hoạt động khác; không thì bỏ. Ngày sẽ không còn hoạt động nào thì giữ nguyên. Chỉ chọn địa điểm được đưa vào,
+ * giờ do bộ xếp giờ quyết.
  */
 public final class RepeatedPlaces {
 
     private final List<DaySelection> days;
     private final List<List<SchedulablePlace>> extras;
+    private final List<List<SchedulablePlace>> catalog;
     private final Set<UUID> own;
     private final List<Set<UUID>> others;
+    private final UnaryOperator<List<DaySelection>> order;
+    private final Function<List<DaySelection>, ScheduledPlan> estimate;
     private final Function<List<DaySelection>, ScheduledPlan> schedule;
     private final List<UUID> replacements = new ArrayList<>();
 
-    /** @param replacements id địa điểm dự phòng đã thay vào, theo thứ tự ngày */
+    /** @param replacements id địa điểm đã thay vào, theo thứ tự ngày */
     public record Result(List<DaySelection> days, List<UUID> replacements) {
 
         public Result {
@@ -33,30 +39,42 @@ public final class RepeatedPlaces {
         }
     }
 
-    private RepeatedPlaces(List<DaySelection> days, List<List<SchedulablePlace>> extras, Set<UUID> own,
-                           List<Set<UUID>> others, Function<List<DaySelection>, ScheduledPlan> schedule) {
+    private RepeatedPlaces(List<DaySelection> days, List<List<SchedulablePlace>> extras,
+                           List<List<SchedulablePlace>> catalog, Set<UUID> own, List<Set<UUID>> others,
+                           UnaryOperator<List<DaySelection>> order,
+                           Function<List<DaySelection>, ScheduledPlan> estimate,
+                           Function<List<DaySelection>, ScheduledPlan> schedule) {
         this.days = new ArrayList<>(days);
         this.extras = extras;
+        this.catalog = catalog;
         this.own = new HashSet<>(own);
         this.others = others;
+        this.order = order;
+        this.estimate = estimate;
         this.schedule = schedule;
     }
 
     /**
      * @param extras   địa điểm dự phòng theo ngày, phần tử thứ i là ngày {@code i + 1}, theo độ ưu tiên
+     * @param catalog  địa điểm trong danh mục theo ngày, dùng sau {@code extras}
      * @param own      mọi địa điểm đã chọn của phương án này
      * @param others   bộ địa điểm của từng phương án còn lại, để không làm hai phương án giống nhau hơn (TASK-042)
-     * @param schedule xếp thử giờ, không gọi tuyến; các ngày xếp độc lập
+     * @param order    sắp thứ tự trong buổi như phương án thật (TASK-040); các ngày độc lập
+     * @param estimate xếp giờ với cận dưới thời gian chặng, không gọi tuyến: chỉ để loại sớm địa điểm thay
+     * @param schedule xếp giờ như phương án thật, có tuyến; các ngày xếp độc lập
      * @return rỗng khi không có gì để đổi
      */
-    public static Optional<Result> drop(List<DaySelection> days, List<List<SchedulablePlace>> extras, Set<UUID> own,
+    public static Optional<Result> drop(List<DaySelection> days, List<List<SchedulablePlace>> extras,
+                                        List<List<SchedulablePlace>> catalog, Set<UUID> own,
                                         List<Set<UUID>> others,
+                                        UnaryOperator<List<DaySelection>> order,
+                                        Function<List<DaySelection>, ScheduledPlan> estimate,
                                         Function<List<DaySelection>, ScheduledPlan> schedule) {
         List<UUID> chosen = days.stream().flatMap(d -> d.places().stream()).map(SchedulablePlace::id).toList();
         if (new HashSet<>(chosen).size() == chosen.size()) {
             return Optional.empty();
         }
-        return new RepeatedPlaces(days, extras, own, others, schedule).run();
+        return new RepeatedPlaces(days, extras, catalog, own, others, order, estimate, schedule).run();
     }
 
     private Optional<Result> run() {
@@ -110,10 +128,13 @@ public final class RepeatedPlaces {
         }
     }
 
-    /** Thử lần lượt địa điểm dự phòng; nhận khi nó được xếp giờ và không đẩy hoạt động nào khác ra ngoài. */
+    /**
+     * Thử lần lượt địa điểm dự phòng; nhận khi trên lịch có tuyến thật nó được xếp giờ và mọi hoạt động đang có của ngày
+     * vẫn còn.
+     */
     private boolean replace(int i, int position, DaySlot slot) {
         DaySelection current = days.get(i);
-        int activities = allActivities(i).size();
+        Set<UUID> keep = placeIds(allActivities(i));
         for (SchedulablePlace extra : pool(i)) {
             if (own.contains(extra.id()) || extra.visitMinutes() == null
                     || others.stream().anyMatch(o -> OptionDiversity.wouldBeTooSimilar(own, o, extra.id()))) {
@@ -124,8 +145,9 @@ public final class RepeatedPlaces {
             places.add(position, extra);
             slots.add(position, slot);
             days.set(i, with(current, places, slots));
-            List<Activity> trial = allActivities(i);
-            if (trial.size() > activities && trial.stream().anyMatch(a -> a.place().id().equals(extra.id()))) {
+            Set<UUID> needed = new HashSet<>(keep);
+            needed.add(extra.id());
+            if (mayFit(i, needed) && placeIds(allActivities(i)).containsAll(needed)) {
                 own.add(extra.id());
                 replacements.add(extra.id());
                 return true;
@@ -135,7 +157,26 @@ public final class RepeatedPlaces {
         return false;
     }
 
-    /** Dự phòng của chính ngày đó, rồi của ngày khác cùng điểm đến theo thứ tự ngày (như TASK-104). */
+    /**
+     * Loại sớm, không gọi tuyến: chỉ xếp các địa điểm cần có, theo đúng thứ tự của lịch thật, với cận dưới thời gian
+     * chặng. Không đủ chỗ ở đây thì lịch có tuyến thật cũng không đủ, nên không loại nhầm địa điểm vừa.
+     */
+    private boolean mayFit(int i, Set<UUID> needed) {
+        List<DaySelection> trial = new ArrayList<>(order.apply(days));
+        DaySelection day = trial.get(i);
+        List<SchedulablePlace> places = new ArrayList<>();
+        List<DaySlot> slots = new ArrayList<>();
+        for (int k = 0; k < day.places().size(); k++) {
+            if (needed.contains(day.places().get(k).id())) {
+                places.add(day.places().get(k));
+                slots.add(day.slots().get(k));
+            }
+        }
+        trial.set(i, with(day, places, slots));
+        return placeIds(estimate.apply(trial).days().get(i).activities()).containsAll(needed);
+    }
+
+    /** Dự phòng của chính ngày đó, rồi của ngày khác cùng điểm đến theo thứ tự ngày (như TASK-104), rồi danh mục. */
     private List<SchedulablePlace> pool(int i) {
         List<SchedulablePlace> out = new ArrayList<>(extras.get(i));
         for (int j = 0; j < days.size(); j++) {
@@ -143,11 +184,16 @@ public final class RepeatedPlaces {
                 out.addAll(extras.get(j));
             }
         }
+        out.addAll(catalog.get(i));
         return out;
     }
 
+    private static Set<UUID> placeIds(List<Activity> activities) {
+        return activities.stream().map(a -> a.place().id()).collect(Collectors.toSet());
+    }
+
     private List<Activity> allActivities(int i) {
-        return schedule.apply(days).days().get(i).activities();
+        return schedule.apply(order.apply(days)).days().get(i).activities();
     }
 
     private List<Activity> chosenActivities(int i) {

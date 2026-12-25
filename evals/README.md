@@ -22,6 +22,7 @@ Bộ đánh giá AI của afp-backend (rule 07).
 - `planner/eval-gaps.json` — chuyến 2 ngày Đà Nẵng, Hội An, mỗi ngày trống 180 phút trước 12:00 và có `extra` vừa giờ; kết quả không còn khoảng trống từ 120 phút, 100% qua bộ kiểm (AC-BE-23.10). Case `evalGaps_…` trong `PlanPipelineEvalTest`. TASK-042.
 - `planner/eval-day-end.json` — chuyến 2 ngày Đà Nẵng, Hội An, mỗi ngày hết lịch lúc 13:30 và có `extra` vừa giờ; kết quả không ngày nào hết lịch trước 15:00, 100% qua bộ kiểm (AC-BE-23.11). Case `evalDayEnd_…` trong `PlanPipelineEvalTest`. TASK-104.
 - `planner/eval-repeat.json` — chuyến 3 ngày Đà Nẵng, AI chọn cùng một địa điểm cho cả 3 ngày; kết quả không địa điểm nào lặp, ngày nào cũng có hoạt động, 100% qua bộ kiểm. Case `evalRepeat_…` trong `PlanPipelineEvalTest`. BUG-012.
+- `planner/eval-catalog.json` — chuyến 2 ngày Đà Nẵng, Hội An, địa điểm dự phòng AI đều trùng địa điểm đã chọn; kết quả mỗi ngày được bù 2 địa điểm chưa dùng trong danh mục, không ngày nào hết lịch trước 15:00, 100% qua bộ kiểm (AC-BE-23.12). Case `evalCatalog_…` trong `PlanPipelineEvalTest`. TASK-105.
 - `assistant/cases.json` — đầu ra AI cố định của Trợ lý La Cà cho một chuyến 2 ngày Đà Nẵng, mỗi case ghi kết quả mong đợi. TASK-073.
 
 Thêm fixture: một file một kịch bản, ghi mục đích ở `_comment`, dùng ID của `MockPlaceSource` (`01900000-0000-7000-8000-0000000e{DD}{SS}`).

@@ -52,7 +52,7 @@ public class VietmapRouteProvider implements RouteProvider {
                              RouteProfile profile) {
         String vehicle = vehicle(profile);
         if (!acquire()) {
-            throw new RouteUnavailableException("vietmap daily limit reached (" + dailyLimit + ")");
+            throw new RouteQuotaExceededException("vietmap daily limit reached (" + dailyLimit + ")");
         }
         byte[] response;
         try {

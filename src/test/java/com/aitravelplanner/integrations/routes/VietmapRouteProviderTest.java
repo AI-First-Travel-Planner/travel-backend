@@ -253,7 +253,7 @@ class VietmapRouteProviderTest {
                 .isInstanceOf(RouteUnavailableException.class);
         status = 200;
         assertThatThrownBy(() -> p.route(LAT_A, LNG_A, LAT_B, LNG_B, RouteProfile.AUTO))
-                .isInstanceOf(RouteUnavailableException.class);
+                .isInstanceOf(RouteQuotaExceededException.class);
         assertThat(seenQueries).hasSize(2);
 
         clock.now = Instant.parse("2026-12-09T17:00:00Z"); // 00:00 ngày 10/12 giờ Việt Nam
