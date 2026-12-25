@@ -1,0 +1,200 @@
+{
+  "ngay": "2026-12-25",
+  "cachLam": "Bình tra nguồn, Bình duyệt danh sách ngày 25/12/2026. Trang nguồn của từng điểm đã mở lại và khớp số phút trước khi nhập. Đây là số có nguồn, không phải mức theo loại địa điểm của CR-012.",
+  "thoiLuong": [
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4299365893",
+      "name": "Coffee weasels plantation",
+      "minutes": 60,
+      "sourceUrl": "https://tripmap.vn/news-ca_phe_chon_da_lat_ly_ca_phe_dat_nhat_di_qua_bung_chon-7514dda2.html",
+      "rangeMinutes": [
+        60,
+        60
+      ],
+      "ghiChu": "Tham quan trại cà phê chồn Trại Hầm, 135E Hoàng Hoa Thám."
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/521598336",
+      "name": "French Quarter",
+      "minutes": 90,
+      "sourceUrl": "https://buulong.com.vn/lang-biet-thu-co-da-lat.html",
+      "rangeMinutes": [
+        60,
+        120
+      ],
+      "ghiChu": "Đi bộ ngắm cụm biệt thự Pháp dọc đường Trần Hưng Đạo."
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/361692317",
+      "name": "Museum Madam De Dalat",
+      "minutes": 120,
+      "sourceUrl": "https://lamdongtours.com/dia-diem-du-lich-da-lat/cong-trinh-kien-truc/biet-dien-tran-le-xuan/",
+      "rangeMinutes": [
+        90,
+        150
+      ],
+      "ghiChu": "Tham quan biệt điện và khu Mộc bản ở Madame de Dalat, 2 Yết Kiêu."
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/473088090",
+      "name": "Viện Khoa học sự sống (cơ sở 2)",
+      "minutes": 75,
+      "sourceUrl": "https://hoadalattravel.vn/dia-diem-du-lich/phan-vien-sinh-hoc/",
+      "rangeMinutes": [
+        60,
+        90
+      ],
+      "ghiChu": "Xem khu Bảo tàng Sinh học Tây Nguyên trong cơ sở 116 Xô Viết Nghệ Tĩnh."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12815941401",
+      "name": "Công viên Kỳ Quan Đà Nẵng",
+      "minutes": 40,
+      "sourceUrl": "https://daivietourist.vn/cong-vien-ky-quan-the-gioi-da-nang/",
+      "rangeMinutes": [
+        30,
+        45
+      ],
+      "ghiChu": "Chụp ảnh các mô hình tại Công viên Kỳ Quan, Wyndham Golden Bay."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5273998823",
+      "name": "Cầu Trần Thị Lý",
+      "minutes": 25,
+      "sourceUrl": "https://intour.com.vn/cam-nang-du-lich/cau-tran-thi-ly-da-nang.html",
+      "rangeMinutes": [
+        20,
+        30
+      ],
+      "ghiChu": "Ngắm và chụp toàn cảnh cầu Trần Thị Lý."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11176025737",
+      "name": "Làng bích họa Đà Nẵng",
+      "minutes": 60,
+      "sourceUrl": "https://nestahotel.com.vn/blog/lang-bich-hoa-da-nang/",
+      "rangeMinutes": [
+        60,
+        120
+      ],
+      "ghiChu": "Dạo và chụp ảnh tại hẻm bích họa 75 Nguyễn Văn Linh."
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/6605457432",
+      "name": "Tượng đài V.I. Lênin",
+      "minutes": 20,
+      "sourceUrl": "https://travelshelper.com/vietnam/hanoi/statue-of-lenin/",
+      "rangeMinutes": [
+        15,
+        30
+      ],
+      "ghiChu": "Dừng ngắm tượng và chụp ảnh ở vườn hoa Lênin trên đường Điện Biên Phủ."
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4171964292",
+      "name": "Bãi biển Cửa Đại",
+      "minutes": 90,
+      "sourceUrl": "https://vietmapper.com/attractions/cua-dai-beach/",
+      "rangeMinutes": [
+        60,
+        120
+      ],
+      "ghiChu": "Dừng ngắm, đi dạo và chụp ảnh tại bãi biển Cửa Đại."
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11896339273",
+      "name": "CSO Gallery",
+      "minutes": 60,
+      "sourceUrl": "https://vikatravel.net/ve-vui-choi/ve-tham-quan-cso-gallery-hoi-an-bao-tang-truyen-kieu-tem-va-tien-xu",
+      "rangeMinutes": [
+        45,
+        90
+      ],
+      "ghiChu": "Xem triển lãm CSO Gallery, 229 Cửa Đại."
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/448044645",
+      "name": "Hội quán Triều Châu",
+      "minutes": 20,
+      "sourceUrl": "https://www.originvietnam.com/destinations/chaozhou-assembly-hall/",
+      "rangeMinutes": [
+        20,
+        30
+      ],
+      "ghiChu": "Xem các phần chính của Hội quán Triều Châu, 157 Nguyễn Duy Hiệu."
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4171971589",
+      "name": "Làng gốm Thanh Hà",
+      "minutes": 90,
+      "sourceUrl": "https://govietnam.travel/en/experience/thanh-ha-pottery-workshop-hoi-an-en/",
+      "rangeMinutes": [
+        60,
+        120
+      ],
+      "ghiChu": "Dạo làng gốm Thanh Hà và trải nghiệm nặn gốm."
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/341504305",
+      "name": "Trụ sở Ủy ban nhân dân Thành phố Hồ Chí Minh",
+      "minutes": 20,
+      "sourceUrl": "https://hdvlocal.com/blogs/du-lich/tru-so-ubnd-tp-hcm",
+      "rangeMinutes": [
+        15,
+        30
+      ],
+      "ghiChu": "Ngắm mặt tiền Trụ sở UBND TP.HCM từ khu vực công cộng, 86 Lê Thánh Tôn."
+    }
+  ],
+  "khongNhap": [
+    {
+      "name": "3D World",
+      "lyDo": "Không mở được trang nguồn dalat.vn để kiểm."
+    },
+    {
+      "name": "Điểm ngắm cảnh tại Landmark 81",
+      "lyDo": "Trang nguồn Klook chặn truy cập, chưa kiểm được."
+    },
+    {
+      "name": "Cầu Sông Hàn",
+      "lyDo": "60 phút trong nguồn là khung đi dạo bờ sông của một lịch mẫu, không phải thời lượng ở cầu."
+    },
+    {
+      "name": "Đầu Cầu Rồng, Đuôi Cầu Rồng",
+      "lyDo": "Trùng nơi với Cầu Rồng đã có thời lượng."
+    },
+    {
+      "name": "Miniature Landmarks",
+      "lyDo": "Nằm trong Khu du lịch Thung Lũng Tình Yêu đã có thời lượng."
+    },
+    {
+      "name": "Trưng bày Từ Dinh Norodom đến Dinh Độc Lập",
+      "lyDo": "Nằm trong khu Dinh Độc Lập đã có thời lượng."
+    },
+    {
+      "name": "Reo 20° Chill in Dalat",
+      "lyDo": "Số phút là của tour chèo đặt trước."
+    },
+    {
+      "name": "Ga Trại Mát",
+      "lyDo": "Số phút phụ thuộc giờ tàu."
+    },
+    {
+      "name": "Cáp treo Vũng Tàu",
+      "lyDo": "5 phút là thời gian đi một chiều, không phải một lượt tham quan."
+    }
+  ]
+}

@@ -1097,6 +1097,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://nestahotel.com.vn/blog/lang-bich-hoa-da-nang/"
+        }
       }
     },
     {
@@ -1276,6 +1283,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 40,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://daivietourist.vn/cong-vien-ky-quan-the-gioi-da-nang/"
+        }
       }
     },
     {
@@ -1318,6 +1332,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 25,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://intour.com.vn/cam-nang-du-lich/cau-tran-thi-ly-da-nang.html"
+        }
       }
     },
     {

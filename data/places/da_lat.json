@@ -596,6 +596,13 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://tripmap.vn/news-ca_phe_chon_da_lat_ly_ca_phe_dat_nhat_di_qua_bung_chon-7514dda2.html"
+        }
       }
     },
     {
@@ -1024,6 +1031,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://buulong.com.vn/lang-biet-thu-co-da-lat.html"
+        }
       }
     },
     {
@@ -1455,6 +1469,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://lamdongtours.com/dia-diem-du-lich-da-lat/cong-trinh-kien-truc/biet-dien-tran-le-xuan/"
+        }
       }
     },
     {
@@ -1472,6 +1493,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 75,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hoadalattravel.vn/dia-diem-du-lich/phan-vien-sinh-hoc/"
+        }
       }
     },
     {

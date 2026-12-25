@@ -313,7 +313,14 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://vpub.hochiminhcity.gov.vn/"
+      "providerUrl": "https://vpub.hochiminhcity.gov.vn/",
+      "visitDuration": {
+        "minutes": 20,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hdvlocal.com/blogs/du-lich/tru-so-ubnd-tp-hcm"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/4110078089",
