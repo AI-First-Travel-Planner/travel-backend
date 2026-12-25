@@ -1,0 +1,9 @@
+{
+  "_comment": "EVAL-02 + lấp khoảng trống cuối ngày (TASK-104). Đầu ra AI cố định cho chuyến 2 ngày Đà Nẵng, Hội An. Mỗi ngày có 01, 02 buổi sáng và 04 buổi chiều (12:00-13:30), không có khoảng trống giữa ngày từ 120 phút, nên hết lịch lúc 13:30. Mỗi ngày có địa điểm dự phòng 06 (120 phút) vừa sau 13:30. Kết quả: cả hai được chèn, không ngày nào hết lịch trước 15:00.",
+  "options": [
+    { "days": [
+      { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0201", "01900000-0000-7000-8000-0000000e0202"], "afternoon": ["01900000-0000-7000-8000-0000000e0204"], "evening": [], "extra": ["01900000-0000-7000-8000-0000000e0206"] },
+      { "dayIndex": 2, "morning": ["01900000-0000-7000-8000-0000000e0301", "01900000-0000-7000-8000-0000000e0302"], "afternoon": ["01900000-0000-7000-8000-0000000e0304"], "evening": [], "extra": ["01900000-0000-7000-8000-0000000e0306"] }
+    ] }
+  ]
+}

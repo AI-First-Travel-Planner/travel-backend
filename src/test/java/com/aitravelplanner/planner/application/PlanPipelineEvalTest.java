@@ -297,6 +297,29 @@ class PlanPipelineEvalTest {
         });
     }
 
+    /**
+     * TASK-104 §10 EVAL (rule 07, EVAL-02): {@code eval-day-end.json}, 2 ngày, mỗi ngày hết lịch lúc 13:30 và có địa điểm
+     * dự phòng vừa ⇒ phương án hợp lệ, không ngày nào hết lịch trước 15:00 (AC-BE-23.11).
+     */
+    @Test
+    void evalDayEnd_extraFillsAfternoon_noDayEndsBefore1500_allValid() throws IOException {
+        PlannerResponse early = JSON.readValue(Path.of("evals/fixtures/planner/eval-day-end.json").toFile(),
+                PlannerResponse.class);
+        PlanningInput in = input(9_000_000L, 2, DA_NANG, PipelineFixtures.HOI_AN);
+
+        PipelineResult r = new PlanPipeline(placeService(), req -> early, 15).run(in, s -> { }, ids());
+
+        assertThat(r.options()).singleElement().satisfies(o -> {
+            assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
+            assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+            assertThat(o.plan().days()).hasSize(2).allSatisfy(d -> {
+                assertThat(d.activities()).hasSize(4);
+                assertThat(d.activities().get(3).endTime()).as("ngày %d", d.dayIndex())
+                        .isAfterOrEqualTo(java.time.LocalTime.of(15, 0));
+            });
+        });
+    }
+
     /** Tổng quãng đường đường chim bay (mét) qua các địa điểm theo thứ tự. */
     static double haversine(java.util.List<UUID> ids, java.util.Map<UUID, com.aitravelplanner.place.domain.Place> places) {
         double total = 0;
