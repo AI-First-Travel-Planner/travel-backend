@@ -272,14 +272,14 @@ class PlanPipelineEvalTest {
     }
 
     /**
-     * TASK-042 §10 EVAL (rule 07, EVAL-02): {@code eval-gaps.json}, 2 ngày Đà Nẵng, mỗi ngày trống 180 phút trước 12:00
+     * TASK-042 §10 EVAL (rule 07, EVAL-02): {@code eval-gaps.json}, 2 ngày Đà Nẵng, Hội An, mỗi ngày trống 180 phút trước 12:00
      * và có địa điểm dự phòng vừa ⇒ phương án hợp lệ, không còn khoảng trống từ 120 phút (AC-BE-23.10).
      */
     @Test
     void evalGaps_extraFillsMorningGap_noGapFrom120Minutes_allValid() throws IOException {
         PlannerResponse gaps = JSON.readValue(Path.of("evals/fixtures/planner/eval-gaps.json").toFile(),
                 PlannerResponse.class);
-        PlanningInput in = input(9_000_000L, 2, DA_NANG);
+        PlanningInput in = input(9_000_000L, 2, DA_NANG, PipelineFixtures.HOI_AN);
 
         PipelineResult r = new PlanPipeline(placeService(), req -> gaps, 15).run(in, s -> { }, ids());
 
@@ -317,6 +317,27 @@ class PlanPipelineEvalTest {
                 assertThat(d.activities().get(3).endTime()).as("ngày %d", d.dayIndex())
                         .isAfterOrEqualTo(java.time.LocalTime.of(15, 0));
             });
+        });
+    }
+
+    /**
+     * BUG-012 EVAL (rule 07, EVAL-02): {@code eval-repeat.json}, 3 ngày, AI chọn một địa điểm cho cả 3 ngày ⇒ phương án
+     * hợp lệ, không địa điểm nào lặp, ngày nào cũng có hoạt động.
+     */
+    @Test
+    void evalRepeat_samePlaceEveryDay_noPlaceRepeated_allValid() throws IOException {
+        PlannerResponse repeat = JSON.readValue(Path.of("evals/fixtures/planner/eval-repeat.json").toFile(),
+                PlannerResponse.class);
+        PlanningInput in = input(9_000_000L, 3, DA_NANG);
+
+        PipelineResult r = new PlanPipeline(placeService(), req -> repeat, 15).run(in, s -> { }, ids());
+
+        assertThat(r.options()).singleElement().satisfies(o -> {
+            assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
+            assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+            assertThat(o.plan().days()).hasSize(3).allSatisfy(d -> assertThat(d.activities()).isNotEmpty());
+            assertThat(o.plan().days()).flatExtracting(d -> d.activities()).extracting(a -> a.place().id())
+                    .doesNotHaveDuplicates();
         });
     }
 

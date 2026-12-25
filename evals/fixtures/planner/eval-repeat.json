@@ -1,0 +1,10 @@
+{
+  "_comment": "EVAL-02 + bỏ địa điểm lặp giữa các ngày (BUG-012). Đầu ra AI cố định cho chuyến 3 ngày Đà Nẵng, giống chuyến EV01-07 của EVAL-01: AI chọn 01 cho cả 3 ngày, dù mỗi ngày đều có địa điểm dự phòng chưa dùng (06, 02). Kết quả: 01 chỉ còn ở ngày 1, ngày 2 và 3 dùng địa điểm dự phòng, không địa điểm nào lặp.",
+  "options": [
+    { "days": [
+      { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0201"], "afternoon": ["01900000-0000-7000-8000-0000000e0204"], "evening": [], "extra": [] },
+      { "dayIndex": 2, "morning": ["01900000-0000-7000-8000-0000000e0201"], "afternoon": ["01900000-0000-7000-8000-0000000e0205"], "evening": [], "extra": ["01900000-0000-7000-8000-0000000e0206"] },
+      { "dayIndex": 3, "morning": ["01900000-0000-7000-8000-0000000e0201"], "afternoon": [], "evening": [], "extra": ["01900000-0000-7000-8000-0000000e0202"] }
+    ] }
+  ]
+}
