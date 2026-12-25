@@ -890,6 +890,91 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:30",
+                "close": "22:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:30",
+                "close": "22:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinwonders.com/vi/wonderpedia/news/review-cho-dem-helio/"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.nomadotravel.app/vi/attractions/helio-night-market"
+        }
       }
     },
     {
@@ -1053,6 +1138,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hoiandaytrip.com/thuan-phuoc-bridge-da-nang"
+        }
       }
     },
     {
@@ -1202,6 +1294,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hoiandaytrip.com/nguyen-van-troi-bridge-da-nang/"
+        }
       }
     },
     {
