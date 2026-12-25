@@ -16,14 +16,18 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Lấp khoảng trống dài giữa hai hoạt động bằng địa điểm dự phòng AI đề xuất (TASK-042, AC-BE-23.10). Hàm thuần: AI
- * chọn địa điểm, ở đây quyết có chèn không và lúc mấy giờ. Không dời, không bỏ hoạt động đã có.
+ * Lấp khoảng trống dài giữa hai hoạt động (TASK-042, AC-BE-23.10) và sau hoạt động cuối ngày (TASK-104, AC-BE-23.11)
+ * bằng địa điểm dự phòng AI đề xuất. Hàm thuần: AI chọn địa điểm, ở đây quyết có chèn không và lúc mấy giờ. Không dời,
+ * không bỏ hoạt động đã có.
  */
 public final class GapFiller {
 
     /** Trống từ mức này (đã trừ chặng) thì lấp (Bình chốt 12/12/2026). */
     static final int MIN_GAP_MINUTES = 120;
+    /** Tính chung giữa ngày và cuối ngày (TASK-104 FR-T104-4). */
     static final int MAX_INSERTED_PER_DAY = 2;
+    /** Hoạt động cuối xong trước giờ này thì lấp cuối ngày (TASK-104 FR-T104-1). */
+    static final LocalTime DAY_END_BEFORE = LocalTime.of(17, 0);
     /** Giờ ăn trưa: giữ ít nhất {@value #LUNCH_MINUTES} phút trống liền nhau trong khoảng này (FR-T042-3b). */
     static final LocalTime LUNCH_FROM = LocalTime.of(11, 0);
     static final LocalTime LUNCH_TO = LocalTime.of(14, 0);
@@ -78,8 +82,64 @@ public final class GapFiller {
         for (int i = 0; i < plan.days().size(); i++) {
             days.add(filler.fillDay(plan.days().get(i), extras.get(i)));
         }
-        return new Result(filler.inserted.isEmpty() ? plan
-                : new ScheduledPlan(days, plan.unscheduledSuggestions(), plan.dropped()), filler.inserted);
+        return filler.result(plan, days);
+    }
+
+    /**
+     * Chèn địa điểm dự phòng sau hoạt động cuối của ngày hết lịch sớm (TASK-104). Chạy sau {@link #fill}. Địa điểm lấy
+     * từ {@code extras} của chính ngày đó, rồi của các ngày khác cùng điểm đến theo thứ tự ngày. Tham số như
+     * {@link #fill}.
+     *
+     * @param midDay id địa điểm {@link #fill} đã chèn vào phương án này, tính chung vào giới hạn mỗi ngày
+     */
+    public static Result fillDayEnds(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> extras,
+                                     Set<UUID> midDay, int unknownLegBufferMins, LegTimes estimate, LegTimes legs,
+                                     Set<UUID> own, List<Set<UUID>> others, Supplier<UUID> activityIds) {
+        GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, own, others, activityIds);
+        List<Day> days = new ArrayList<>();
+        for (int i = 0; i < plan.days().size(); i++) {
+            Day day = plan.days().get(i);
+            List<SchedulablePlace> pool = new ArrayList<>(extras.get(i));
+            for (int j = 0; j < plan.days().size(); j++) {
+                if (j != i && plan.days().get(j).destinationId().equals(day.destinationId())) {
+                    pool.addAll(extras.get(j));
+                }
+            }
+            int count = (int) day.activities().stream().filter(a -> midDay.contains(a.place().id())).count();
+            days.add(filler.fillDayEnd(day, pool, count));
+        }
+        return filler.result(plan, days);
+    }
+
+    private Result result(ScheduledPlan plan, List<Day> days) {
+        return new Result(inserted.isEmpty() ? plan
+                : new ScheduledPlan(days, plan.unscheduledSuggestions(), plan.dropped()), inserted);
+    }
+
+    private Day fillDayEnd(Day day, List<SchedulablePlace> extras, int alreadyInserted) {
+        Optional<DayWindow> window = frame.windowOf(day.dayIndex());
+        if (window.isEmpty() || day.activities().isEmpty()) {
+            return day;
+        }
+        int to = seconds(window.get().end());
+        List<Activity> acts = sorted(day);
+        int count = alreadyInserted;
+        while (count < MAX_INSERTED_PER_DAY) {
+            Activity last = latestEnding(acts);
+            if (!last.endTime().isBefore(DAY_END_BEFORE) || to - seconds(last.endTime()) < MIN_GAP_MINUTES * 60) {
+                break;
+            }
+            Activity found = firstFitting(day, acts, acts.size(), last, null, extras, dayStart(day, window.get()), to);
+            if (found == null) {
+                break;
+            }
+            acts.add(found);
+            own.add(found.place().id());
+            inserted.add(found.place().id());
+            count++;
+        }
+        return count == alreadyInserted ? day
+                : new Day(day.date(), day.dayIndex(), day.destinationId(), acts, day.intercityLeg());
     }
 
     private Day fillDay(Day day, List<SchedulablePlace> extras) {
@@ -87,14 +147,9 @@ public final class GapFiller {
         if (window.isEmpty() || extras.isEmpty()) {
             return day;
         }
-        int from = seconds(window.get().start());
-        if (day.intercityLeg() != null) {
-            Integer travel = day.intercityLeg().durationMinutes();
-            from += 60 * (travel != null ? travel : bufferMins);
-        }
+        int from = dayStart(day, window.get());
         int to = seconds(window.get().end());
-        List<Activity> acts = new ArrayList<>(day.activities());
-        acts.sort(Comparator.comparing(Activity::startTime).thenComparing(Activity::endTime));
+        List<Activity> acts = sorted(day);
         int count = 0;
         int i = 1;
         while (i < acts.size() && count < MAX_INSERTED_PER_DAY) {
@@ -119,6 +174,23 @@ public final class GapFiller {
                 : new Day(day.date(), day.dayIndex(), day.destinationId(), acts, day.intercityLeg());
     }
 
+    /** Đầu khung giờ ngày, sau chặng liên tỉnh nếu có. */
+    private int dayStart(Day day, DayWindow window) {
+        int from = seconds(window.start());
+        if (day.intercityLeg() != null) {
+            Integer travel = day.intercityLeg().durationMinutes();
+            from += 60 * (travel != null ? travel : bufferMins);
+        }
+        return from;
+    }
+
+    private static List<Activity> sorted(Day day) {
+        List<Activity> acts = new ArrayList<>(day.activities());
+        acts.sort(Comparator.comparing(Activity::startTime).thenComparing(Activity::endTime));
+        return acts;
+    }
+
+    /** @param after hoạt động kế tiếp; {@code null} khi chèn vào cuối ngày */
     private Activity firstFitting(Day day, List<Activity> acts, int position, Activity before, Activity after,
                                   List<SchedulablePlace> extras, int from, int to) {
         for (SchedulablePlace place : extras) {
@@ -147,7 +219,8 @@ public final class GapFiller {
     private LocalTime start(Day day, Activity before, Activity after, SchedulablePlace place, LegTimes times, int from,
                             int to) {
         int earliest = Math.max(from, seconds(before.endTime()) + legSeconds(times, before.place(), place));
-        int latest = Math.min(to, seconds(after.startTime()) - legSeconds(times, place, after.place()));
+        int latest = after == null ? to
+                : Math.min(to, seconds(after.startTime()) - legSeconds(times, place, after.place()));
         return earliest >= latest ? null : PlanScheduler.findStart(place, day.date(),
                 LocalTime.ofSecondOfDay(earliest), LocalTime.ofSecondOfDay(latest));
     }

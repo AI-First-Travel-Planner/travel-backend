@@ -225,9 +225,9 @@ public class PlanPipeline {
             if (!seenPlans.add(scheduleKey(plan))) {
                 continue; // khác nhau ở đầu ra AI nhưng giống hệt sau khi lọc và xếp giờ ⇒ giữ một (BRULE-ATP-10)
             }
-            drafts.add(new Draft(optionIndex, plan, placeIds, extras));
+            drafts.add(new Draft(optionIndex, plan, placeIds, extras, Set.of()));
         }
-        int insertedPlaces = fillGaps(frame, drafts, candidates, legTimes, jobRoutes != null, activityIds);
+        FillCounts inserted = fillGaps(frame, drafts, candidates, legTimes, jobRoutes != null, activityIds);
         for (Draft draft : drafts) {
             ScheduledPlan plan = draft.plan();
             PlanValidator.ValidationResult result = validator.validate(frame, plan, input.retained());
@@ -261,44 +261,68 @@ public class PlanPipeline {
                 })
                 .toList();
         log.info("plan pipeline tripId={} candidates={} rejected={} options={} routeCalls={} reorderedDays={}"
-                        + " insertedPlaces={}",
+                        + " insertedPlaces={} insertedDayEnd={}",
                 input.tripId(), candidates.size(), rejected.size(), options.size(),
-                jobRoutes == null ? 0 : jobRoutes.calls(), reorderedDays[0], insertedPlaces);
+                jobRoutes == null ? 0 : jobRoutes.calls(), reorderedDays[0], inserted.midDay(), inserted.dayEnd());
         return new PipelineResult(options, rejected, runLog);
     }
 
-    /** Một phương án đã xếp giờ, chưa qua bộ kiểm. {@code placeIds}: địa điểm chính sau khi lọc, cộng địa điểm đã chèn. */
+    /**
+     * Một phương án đã xếp giờ, chưa qua bộ kiểm. {@code placeIds}: địa điểm chính sau khi lọc, cộng địa điểm đã chèn
+     * ({@code inserted}).
+     */
     private record Draft(int optionIndex, ScheduledPlan plan, Set<UUID> placeIds,
-                         List<List<SchedulablePlace>> extras) {
+                         List<List<SchedulablePlace>> extras, Set<UUID> inserted) {
+    }
+
+    /** Số địa điểm dự phòng đã chèn, chỉ ghi log. */
+    private record FillCounts(int midDay, int dayEnd) {
+    }
+
+    private interface GapFill {
+        GapFiller.Result apply(Draft draft, List<Set<UUID>> others);
     }
 
     /**
-     * Chèn địa điểm dự phòng vào khoảng trống của từng phương án, theo thứ tự AI trả (TASK-042). Bản đã chèn trùng hệt
-     * lịch của phương án khác ⇒ giữ bản chưa chèn, để không mất phương án nào (BRULE-ATP-10).
-     *
-     * @return số địa điểm đã chèn
+     * Chèn địa điểm dự phòng vào khoảng trống giữa ngày của mọi phương án (TASK-042), rồi mới tới cuối ngày (TASK-104),
+     * để lấp cuối ngày không đổi kết quả lấp giữa ngày.
      */
-    private int fillGaps(TripFrame frame, List<Draft> drafts, Map<UUID, Place> candidates, LegTimes legTimes,
+    private FillCounts fillGaps(TripFrame frame, List<Draft> drafts, Map<UUID, Place> candidates, LegTimes legTimes,
                          boolean routesAvailable, Supplier<UUID> activityIds) {
         LegTimes estimate = routesAvailable ? (a, b) -> optimisticMinutes(candidates.get(a.id()),
                 candidates.get(b.id())) : LegTimes.UNKNOWN;
-        int inserted = 0;
+        int midDay = fillEach(drafts, (draft, others) -> GapFiller.fill(frame, draft.plan(), draft.extras(),
+                unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
+        int dayEnd = fillEach(drafts, (draft, others) -> GapFiller.fillDayEnds(frame, draft.plan(), draft.extras(),
+                draft.inserted(), unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
+        return new FillCounts(midDay, dayEnd);
+    }
+
+    /**
+     * Áp một lượt chèn cho từng phương án, theo thứ tự AI trả. Bản đã chèn trùng hệt lịch của phương án khác ⇒ giữ bản
+     * trước lượt này, để không mất phương án nào (BRULE-ATP-10).
+     *
+     * @return số địa điểm đã chèn
+     */
+    private static int fillEach(List<Draft> drafts, GapFill fill) {
+        int count = 0;
         for (int i = 0; i < drafts.size(); i++) {
             Draft draft = drafts.get(i);
             List<Draft> others = new ArrayList<>(drafts);
             others.remove(i);
-            GapFiller.Result filled = GapFiller.fill(frame, draft.plan(), draft.extras(), unknownLegBufferMinutes,
-                    estimate, legTimes, draft.placeIds(), others.stream().map(Draft::placeIds).toList(), activityIds);
+            GapFiller.Result filled = fill.apply(draft, others.stream().map(Draft::placeIds).toList());
             if (filled.inserted().isEmpty() || others.stream()
                     .anyMatch(o -> scheduleKey(o.plan()).equals(scheduleKey(filled.plan())))) {
                 continue;
             }
             Set<UUID> placeIds = new HashSet<>(draft.placeIds());
             placeIds.addAll(filled.inserted());
-            drafts.set(i, new Draft(draft.optionIndex(), filled.plan(), placeIds, draft.extras()));
-            inserted += filled.inserted().size();
+            Set<UUID> inserted = new HashSet<>(draft.inserted());
+            inserted.addAll(filled.inserted());
+            drafts.set(i, new Draft(draft.optionIndex(), filled.plan(), placeIds, draft.extras(), inserted));
+            count += filled.inserted().size();
         }
-        return inserted;
+        return count;
     }
 
     /**
