@@ -12,19 +12,20 @@ import java.util.function.Function;
 
 /**
  * Bỏ địa điểm AI chọn lại trong cùng phương án (BUG-012). Giữ lần đầu xếp được giờ; lần lặp ở ngày sau hoặc cùng ngày
- * được thay tại chỗ bằng địa điểm dự phòng AI đề xuất nếu xếp vừa, không thì bỏ. Ngày sẽ không còn hoạt động nào thì giữ
- * nguyên. Hàm thuần: chỉ chọn địa điểm trong đầu ra AI, giờ do bộ xếp giờ quyết.
+ * được thay tại chỗ bằng địa điểm dự phòng AI đề xuất, hết thì địa điểm trong danh mục (TASK-105), nếu xếp vừa; không
+ * thì bỏ. Ngày sẽ không còn hoạt động nào thì giữ nguyên. Hàm thuần: chỉ chọn địa điểm được đưa vào, giờ do bộ xếp giờ quyết.
  */
 public final class RepeatedPlaces {
 
     private final List<DaySelection> days;
     private final List<List<SchedulablePlace>> extras;
+    private final List<List<SchedulablePlace>> catalog;
     private final Set<UUID> own;
     private final List<Set<UUID>> others;
     private final Function<List<DaySelection>, ScheduledPlan> schedule;
     private final List<UUID> replacements = new ArrayList<>();
 
-    /** @param replacements id địa điểm dự phòng đã thay vào, theo thứ tự ngày */
+    /** @param replacements id địa điểm đã thay vào, theo thứ tự ngày */
     public record Result(List<DaySelection> days, List<UUID> replacements) {
 
         public Result {
@@ -33,10 +34,12 @@ public final class RepeatedPlaces {
         }
     }
 
-    private RepeatedPlaces(List<DaySelection> days, List<List<SchedulablePlace>> extras, Set<UUID> own,
-                           List<Set<UUID>> others, Function<List<DaySelection>, ScheduledPlan> schedule) {
+    private RepeatedPlaces(List<DaySelection> days, List<List<SchedulablePlace>> extras,
+                           List<List<SchedulablePlace>> catalog, Set<UUID> own, List<Set<UUID>> others,
+                           Function<List<DaySelection>, ScheduledPlan> schedule) {
         this.days = new ArrayList<>(days);
         this.extras = extras;
+        this.catalog = catalog;
         this.own = new HashSet<>(own);
         this.others = others;
         this.schedule = schedule;
@@ -44,19 +47,21 @@ public final class RepeatedPlaces {
 
     /**
      * @param extras   địa điểm dự phòng theo ngày, phần tử thứ i là ngày {@code i + 1}, theo độ ưu tiên
+     * @param catalog  địa điểm trong danh mục theo ngày, dùng sau {@code extras}
      * @param own      mọi địa điểm đã chọn của phương án này
      * @param others   bộ địa điểm của từng phương án còn lại, để không làm hai phương án giống nhau hơn (TASK-042)
      * @param schedule xếp thử giờ, không gọi tuyến; các ngày xếp độc lập
      * @return rỗng khi không có gì để đổi
      */
-    public static Optional<Result> drop(List<DaySelection> days, List<List<SchedulablePlace>> extras, Set<UUID> own,
+    public static Optional<Result> drop(List<DaySelection> days, List<List<SchedulablePlace>> extras,
+                                        List<List<SchedulablePlace>> catalog, Set<UUID> own,
                                         List<Set<UUID>> others,
                                         Function<List<DaySelection>, ScheduledPlan> schedule) {
         List<UUID> chosen = days.stream().flatMap(d -> d.places().stream()).map(SchedulablePlace::id).toList();
         if (new HashSet<>(chosen).size() == chosen.size()) {
             return Optional.empty();
         }
-        return new RepeatedPlaces(days, extras, own, others, schedule).run();
+        return new RepeatedPlaces(days, extras, catalog, own, others, schedule).run();
     }
 
     private Optional<Result> run() {
@@ -135,7 +140,7 @@ public final class RepeatedPlaces {
         return false;
     }
 
-    /** Dự phòng của chính ngày đó, rồi của ngày khác cùng điểm đến theo thứ tự ngày (như TASK-104). */
+    /** Dự phòng của chính ngày đó, rồi của ngày khác cùng điểm đến theo thứ tự ngày (như TASK-104), rồi danh mục. */
     private List<SchedulablePlace> pool(int i) {
         List<SchedulablePlace> out = new ArrayList<>(extras.get(i));
         for (int j = 0; j < days.size(); j++) {
@@ -143,6 +148,7 @@ public final class RepeatedPlaces {
                 out.addAll(extras.get(j));
             }
         }
+        out.addAll(catalog.get(i));
         return out;
     }
 

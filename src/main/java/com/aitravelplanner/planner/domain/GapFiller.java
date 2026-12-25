@@ -80,7 +80,7 @@ public final class GapFiller {
         GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, own, others, activityIds);
         List<Day> days = new ArrayList<>();
         for (int i = 0; i < plan.days().size(); i++) {
-            days.add(filler.fillDay(plan.days().get(i), extras.get(i)));
+            days.add(filler.fillDay(plan.days().get(i), extras.get(i), 0));
         }
         return filler.result(plan, days);
     }
@@ -105,10 +105,36 @@ public final class GapFiller {
                     pool.addAll(extras.get(j));
                 }
             }
-            int count = (int) day.activities().stream().filter(a -> midDay.contains(a.place().id())).count();
-            days.add(filler.fillDayEnd(day, pool, count));
+            days.add(filler.fillDayEnd(day, pool, countOf(day, midDay)));
         }
         return filler.result(plan, days);
+    }
+
+    /**
+     * Lấp bằng địa điểm trong danh mục khi địa điểm dự phòng AI đề xuất không đủ (TASK-105): giữa ngày rồi cuối ngày,
+     * cùng luật với {@link #fill} và {@link #fillDayEnds}. Chạy sau cả hai. Tham số như {@link #fill}.
+     *
+     * @param catalog  địa điểm trong danh mục theo ngày, cùng điểm đến với ngày, theo độ ưu tiên
+     * @param inserted id địa điểm đã chèn vào phương án này, tính chung vào giới hạn mỗi ngày
+     */
+    public static Result fillFromCatalog(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> catalog,
+                                         Set<UUID> inserted, int unknownLegBufferMins, LegTimes estimate,
+                                         LegTimes legs, Set<UUID> own, List<Set<UUID>> others,
+                                         Supplier<UUID> activityIds) {
+        GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, own, others, activityIds);
+        List<Day> days = new ArrayList<>();
+        for (int i = 0; i < plan.days().size(); i++) {
+            Day before = plan.days().get(i);
+            int count = countOf(before, inserted);
+            Day middle = filler.fillDay(before, catalog.get(i), count);
+            count += middle.activities().size() - before.activities().size();
+            days.add(filler.fillDayEnd(middle, catalog.get(i), count));
+        }
+        return filler.result(plan, days);
+    }
+
+    private static int countOf(Day day, Set<UUID> placeIds) {
+        return (int) day.activities().stream().filter(a -> placeIds.contains(a.place().id())).count();
     }
 
     private Result result(ScheduledPlan plan, List<Day> days) {
@@ -142,7 +168,7 @@ public final class GapFiller {
                 : new Day(day.date(), day.dayIndex(), day.destinationId(), acts, day.intercityLeg());
     }
 
-    private Day fillDay(Day day, List<SchedulablePlace> extras) {
+    private Day fillDay(Day day, List<SchedulablePlace> extras, int alreadyInserted) {
         Optional<DayWindow> window = frame.windowOf(day.dayIndex());
         if (window.isEmpty() || extras.isEmpty()) {
             return day;
@@ -150,7 +176,7 @@ public final class GapFiller {
         int from = dayStart(day, window.get());
         int to = seconds(window.get().end());
         List<Activity> acts = sorted(day);
-        int count = 0;
+        int count = alreadyInserted;
         int i = 1;
         while (i < acts.size() && count < MAX_INSERTED_PER_DAY) {
             Activity before = latestEnding(acts.subList(0, i));
@@ -170,7 +196,7 @@ public final class GapFiller {
             inserted.add(found.place().id());
             count++;
         }
-        return count == 0 ? day
+        return count == alreadyInserted ? day
                 : new Day(day.date(), day.dayIndex(), day.destinationId(), acts, day.intercityLeg());
     }
 

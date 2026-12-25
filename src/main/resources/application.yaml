@@ -119,6 +119,8 @@ app:
     job-timeout-seconds: 55
     # Chờ trước lần thử lại khi AI lỗi 5xx/mạng/quá giờ (BUG-008); 25 + 2 + 25 giây < 55 giây của job
     ai-retry-delay-ms: 2000
+    # Hết địa điểm dự phòng AI đề xuất thì lấy địa điểm chưa dùng trong danh mục (TASK-105)
+    catalog-fill: ${PLANNER_CATALOG_FILL:true}
     # Bản ghi chạy AI generation_run giữ tối đa 30 ngày, dọn mỗi giờ (TASK-037, AC-AI-04.2)
     generation-run-retention-days: 30
     generation-run-cleanup-cron: "0 37 * * * *"

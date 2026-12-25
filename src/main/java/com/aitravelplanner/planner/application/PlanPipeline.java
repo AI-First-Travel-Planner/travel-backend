@@ -17,6 +17,7 @@ import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.DataStatus;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.planner.application.PlanGenerationException.Failure;
+import com.aitravelplanner.planner.domain.CatalogPlaces;
 import com.aitravelplanner.planner.domain.DayOrderOptimizer;
 import com.aitravelplanner.planner.domain.DaySelection;
 import com.aitravelplanner.planner.domain.DaySlot;
@@ -89,6 +90,7 @@ public class PlanPipeline {
     /** {@code null} ⇒ không tính chặng nội thành (test của các task trước TASK-030). */
     private final RouteService routes;
     private IntercityLegLookup intercityLegs;
+    private boolean catalogFill;
     private final int unknownLegBufferMinutes;
     private final long retryDelayMillis;
     private final Sleeper sleeper;
@@ -118,6 +120,15 @@ public class PlanPipeline {
     @Autowired(required = false)
     public void setIntercityLegs(IntercityLegLookup intercityLegs) {
         this.intercityLegs = intercityLegs;
+    }
+
+    /**
+     * Có lấy địa điểm trong danh mục khi địa điểm dự phòng AI đề xuất không đủ hay không (TASK-105 FR-T105-6). Chạy
+     * thật: mặc định bật, tắt bằng {@code app.planner.catalog-fill=false}. Tạo bằng constructor (test) ⇒ tắt.
+     */
+    @Autowired
+    public void setCatalogFill(@Value("${app.planner.catalog-fill:true}") boolean catalogFill) {
+        this.catalogFill = catalogFill;
     }
 
     PlanPipeline(PlaceService places, PlannerModel model, int unknownLegBufferMinutes, long retryDelayMillis,
@@ -232,7 +243,7 @@ public class PlanPipeline {
         }
         int withoutRepeats = dropRepeats(frame, input, drafts, draftSelections, candidates, legTimes, activityIds,
                 reorderedDays);
-        FillCounts inserted = fillGaps(frame, drafts, candidates, legTimes, jobRoutes != null, activityIds);
+        FillCounts inserted = fillGaps(frame, input, drafts, candidates, legTimes, jobRoutes != null, activityIds);
         for (Draft draft : drafts) {
             ScheduledPlan plan = draft.plan();
             PlanValidator.ValidationResult result = validator.validate(frame, plan, input.retained());
@@ -266,10 +277,10 @@ public class PlanPipeline {
                 })
                 .toList();
         log.info("plan pipeline tripId={} candidates={} rejected={} options={} routeCalls={} reorderedDays={}"
-                        + " insertedPlaces={} insertedDayEnd={} optionsWithoutRepeats={}",
+                        + " insertedPlaces={} insertedDayEnd={} insertedCatalog={} optionsWithoutRepeats={}",
                 input.tripId(), candidates.size(), rejected.size(), options.size(),
                 jobRoutes == null ? 0 : jobRoutes.calls(), reorderedDays[0], inserted.midDay(), inserted.dayEnd(),
-                withoutRepeats);
+                inserted.catalog(), withoutRepeats);
         return new PipelineResult(options, rejected, runLog);
     }
 
@@ -281,8 +292,8 @@ public class PlanPipeline {
                          List<List<SchedulablePlace>> extras, Set<UUID> inserted) {
     }
 
-    /** Số địa điểm dự phòng đã chèn, chỉ ghi log. */
-    private record FillCounts(int midDay, int dayEnd) {
+    /** Số địa điểm đã chèn: dự phòng AI giữa ngày, cuối ngày, và từ danh mục (TASK-105); chỉ ghi log. */
+    private record FillCounts(int midDay, int dayEnd, int catalog) {
     }
 
     private interface GapFill {
@@ -306,7 +317,8 @@ public class PlanPipeline {
             List<Draft> others = new ArrayList<>(drafts);
             others.remove(i);
             RepeatedPlaces.Result result = RepeatedPlaces.drop(draftSelections.get(i), draft.extras(),
-                    draft.placeIds(), others.stream().map(Draft::placeIds).toList(),
+                    catalog(input, draft.plan(), candidates), draft.placeIds(),
+                    others.stream().map(Draft::placeIds).toList(),
                     days -> scheduler.schedule(frame, days, unknownLegBufferMinutes, trialIds,
                             retainedActivities(input, candidates, trialIds), LegTimes.UNKNOWN)).orElse(null);
             if (result == null) {
@@ -341,17 +353,22 @@ public class PlanPipeline {
 
     /**
      * Chèn địa điểm dự phòng vào khoảng trống giữa ngày của mọi phương án (TASK-042), rồi mới tới cuối ngày (TASK-104),
-     * để lấp cuối ngày không đổi kết quả lấp giữa ngày.
+     * để lấp cuối ngày không đổi kết quả lấp giữa ngày. Xong mọi phương án mới lấp phần còn trống bằng địa điểm trong
+     * danh mục (TASK-105), để địa điểm AI đề xuất luôn được dùng trước.
      */
-    private FillCounts fillGaps(TripFrame frame, List<Draft> drafts, Map<UUID, Place> candidates, LegTimes legTimes,
-                         boolean routesAvailable, Supplier<UUID> activityIds) {
+    private FillCounts fillGaps(TripFrame frame, PlanningInput input, List<Draft> drafts,
+                                Map<UUID, Place> candidates, LegTimes legTimes, boolean routesAvailable,
+                                Supplier<UUID> activityIds) {
         LegTimes estimate = routesAvailable ? (a, b) -> optimisticMinutes(candidates.get(a.id()),
                 candidates.get(b.id())) : LegTimes.UNKNOWN;
         int midDay = fillEach(drafts, (draft, others) -> GapFiller.fill(frame, draft.plan(), draft.extras(),
                 unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
         int dayEnd = fillEach(drafts, (draft, others) -> GapFiller.fillDayEnds(frame, draft.plan(), draft.extras(),
                 draft.inserted(), unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
-        return new FillCounts(midDay, dayEnd);
+        int catalog = fillEach(drafts, (draft, others) -> GapFiller.fillFromCatalog(frame, draft.plan(),
+                catalog(input, draft.plan(), candidates), draft.inserted(), unknownLegBufferMinutes, estimate, legTimes,
+                draft.placeIds(), others, activityIds));
+        return new FillCounts(midDay, dayEnd, catalog);
     }
 
     /**
@@ -872,6 +889,21 @@ public class PlanPipeline {
                 : place.type() != PlaceType.ATTRACTION ? RejectReason.NOT_ATTRACTION
                 : retainedPlaceIds.contains(place.id()) ? RejectReason.DUPLICATE_RETAINED
                 : null;
+    }
+
+    /** Điểm tham quan trong danh mục có thể dùng cho từng ngày, theo độ ưu tiên (TASK-105 FR-T105-2); tắt ⇒ rỗng. */
+    private List<List<SchedulablePlace>> catalog(PlanningInput input, ScheduledPlan plan,
+                                                 Map<UUID, Place> candidates) {
+        if (!catalogFill) {
+            return java.util.Collections.nCopies(plan.days().size(), List.of());
+        }
+        Set<UUID> retainedPlaceIds = input.retained().stream().map(RetainedActivity::placeId)
+                .collect(java.util.stream.Collectors.toSet());
+        return plan.days().stream()
+                .map(day -> CatalogPlaces.ordered(day, candidates.values().stream()
+                                .filter(p -> rejectReason(p, day.destinationId(), retainedPlaceIds) == null).toList(),
+                        candidates, input.interests()).stream().map(PlaceInputMapper::toSchedulable).toList())
+                .toList();
     }
 
     /** Địa điểm dự phòng dùng được của từng ngày, lọc như địa điểm chính (TASK-042 FR-T042-1). */
