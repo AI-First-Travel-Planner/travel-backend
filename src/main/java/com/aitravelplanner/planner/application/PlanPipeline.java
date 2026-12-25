@@ -123,11 +123,11 @@ public class PlanPipeline {
     }
 
     /**
-     * Có lấy địa điểm trong danh mục khi địa điểm dự phòng AI đề xuất không đủ hay không (TASK-105 FR-T105-6). Chạy
-     * thật: mặc định bật, tắt bằng {@code app.planner.catalog-fill=false}. Tạo bằng constructor (test) ⇒ tắt.
+     * Có lấy địa điểm trong danh mục khi địa điểm dự phòng AI đề xuất không đủ hay không (TASK-105 FR-T105-6).
+     * Mặc định tắt; bật bằng {@code app.planner.catalog-fill=true}.
      */
     @Autowired
-    public void setCatalogFill(@Value("${app.planner.catalog-fill:true}") boolean catalogFill) {
+    public void setCatalogFill(@Value("${app.planner.catalog-fill:false}") boolean catalogFill) {
         this.catalogFill = catalogFill;
     }
 
@@ -302,7 +302,8 @@ public class PlanPipeline {
 
     /**
      * Bỏ địa điểm AI chọn lại trong cùng phương án (BUG-012), trước khi lấp khoảng trống. Bản mới trùng hệt lịch của
-     * phương án khác, có ngày mất hết hoạt động, hoặc không qua bộ kiểm ⇒ giữ bản cũ, để không mất phương án nào.
+     * phương án khác, có ngày mất hết hoạt động, mất hẳn một địa điểm đang có trong lịch, hoặc không qua bộ kiểm ⇒ giữ
+     * bản cũ, để không mất phương án hay địa điểm nào.
      *
      * @return số phương án đã đổi
      */
@@ -320,14 +321,17 @@ public class PlanPipeline {
                     catalog(input, draft.plan(), candidates), draft.placeIds(),
                     others.stream().map(Draft::placeIds).toList(),
                     days -> scheduler.schedule(frame, days, unknownLegBufferMinutes, trialIds,
-                            retainedActivities(input, candidates, trialIds), LegTimes.UNKNOWN)).orElse(null);
+                            retainedActivities(input, candidates, trialIds), LegTimes.UNKNOWN),
+                    days -> scheduler.schedule(frame,
+                            withinSlotOrder(frame, input, days, candidates, new int[1]), unknownLegBufferMinutes,
+                            trialIds, retainedActivities(input, candidates, trialIds), legTimes)).orElse(null);
             if (result == null) {
                 continue;
             }
             ScheduledPlan plan = scheduler.schedule(frame,
                     withinSlotOrder(frame, input, result.days(), candidates, reorderedDays), unknownLegBufferMinutes,
                     activityIds, retainedActivities(input, candidates, activityIds), legTimes);
-            if (losesDay(draft.plan(), plan)
+            if (losesDay(draft.plan(), plan) || !scheduledPlaces(plan).containsAll(scheduledPlaces(draft.plan()))
                     || others.stream().anyMatch(o -> scheduleKey(o.plan()).equals(scheduleKey(plan)))
                     || validator.validate(frame, draft.plan(), input.retained()).isValid()
                     && !validator.validate(frame, plan, input.retained()).isValid()) {
@@ -339,6 +343,11 @@ public class PlanPipeline {
             changed++;
         }
         return changed;
+    }
+
+    private static Set<UUID> scheduledPlaces(ScheduledPlan plan) {
+        return plan.days().stream().flatMap(d -> d.activities().stream()).map(a -> a.place().id())
+                .collect(java.util.stream.Collectors.toSet());
     }
 
     /** Có ngày đang có hoạt động mà bản mới thì không. */
