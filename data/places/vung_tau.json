@@ -238,70 +238,6 @@
       }
     },
     {
-      "sourceRef": "osm:node/11601268350",
-      "type": "attraction",
-      "name": "Vung Tau Hash House Harriers (VTH3)",
-      "coordinates": {
-        "lat": 10.3505359,
-        "lng": 107.0715014
-      },
-      "interestTags": [],
-      "source": {
-        "name": "OpenStreetMap",
-        "url": "https://download.geofabrik.de/asia/vietnam.html",
-        "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": true,
-            "periods": []
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": true,
-            "periods": []
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": true,
-            "periods": []
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": true,
-            "periods": []
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": true,
-            "periods": []
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": true,
-            "periods": []
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "13:00",
-                "close": "18:30"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "OpenStreetMap",
-          "url": "https://download.geofabrik.de/asia/vietnam.html",
-          "updatedAt": "2026-12-01T20:58:13.000Z"
-        }
-      }
-    },
-    {
       "sourceRef": "osm:way/791795169",
       "type": "attraction",
       "name": "Nhà thờ Vũng Tàu",
@@ -500,21 +436,6 @@
       }
     },
     {
-      "sourceRef": "osm:node/1276258233",
-      "type": "attraction",
-      "name": "Cổng Khu du lịch Chí Linh",
-      "coordinates": {
-        "lat": 10.3710949,
-        "lng": 107.1196423
-      },
-      "interestTags": [],
-      "source": {
-        "name": "OpenStreetMap",
-        "url": "https://download.geofabrik.de/asia/vietnam.html",
-        "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
-    },
-    {
       "sourceRef": "osm:way/744059371",
       "type": "attraction",
       "name": "Di tích nhà má Tám Nhung",
@@ -546,6 +467,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1020,6 +947,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1037,6 +970,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1054,6 +993,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1071,6 +1016,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1088,6 +1039,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1105,6 +1062,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1122,6 +1085,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {

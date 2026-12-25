@@ -1,0 +1,167 @@
+{
+  "ngay": "2026-12-25",
+  "cachLam": "Mức theo loại địa điểm của CR-012 §5.1 (Bình và Sang duyệt ngày 25/12/2026), Bình duyệt danh sách từng nơi cùng ngày. Đây là số ước tính, không tính vào độ phủ 80% của AC-F34.5. Loại đối chiếu với thẻ OpenStreetMap. Tìm được nguồn riêng thì thay bằng số của nguồn.",
+  "thoiLuongTheoLoai": [
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/8474743417",
+      "name": "Bảo tàng Phật giáo",
+      "loai": "bảo tàng",
+      "minutes": 90
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12404434601",
+      "name": "Khu Văn hóa Tâm linh Đà Sơn",
+      "loai": "chùa",
+      "minutes": 45
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7276380289",
+      "name": "Cầu Sông Hàn",
+      "loai": "cầu",
+      "minutes": 30
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/35952591",
+      "name": "Chợ vải Hội An",
+      "loai": "chợ",
+      "minutes": 60
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/808022726",
+      "name": "Bảo tàng Hồ Chí Minh",
+      "loai": "bảo tàng",
+      "minutes": 90
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/807577737",
+      "name": "Điện thờ Phật mẫu Thái Hoà",
+      "loai": "đền",
+      "minutes": 45
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/612178010",
+      "name": "Nhà thờ Cầu Kho",
+      "loai": "nhà thờ",
+      "minutes": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4898430958",
+      "name": "Bãi tắm Thủy Tiên",
+      "loai": "bãi biển",
+      "minutes": 90
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/743778517",
+      "name": "Miếu bà Hàng Tre",
+      "loai": "miếu",
+      "minutes": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/580153469",
+      "name": "Hội thánh Tin lành Bình Giã",
+      "loai": "nhà thờ",
+      "minutes": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/235858799",
+      "name": "Chùa Linh Quang Tịnh Xá",
+      "loai": "chùa",
+      "minutes": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/235858801",
+      "name": "Thánh thất Thắng Tam",
+      "loai": "thánh thất",
+      "minutes": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/595963444",
+      "name": "Vạn Phước Tự",
+      "loai": "chùa",
+      "minutes": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790787160",
+      "name": "Nhà thờ Nam Đồng",
+      "loai": "nhà thờ",
+      "minutes": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790983273",
+      "name": "Đình thần Thắng Nhứt",
+      "loai": "đình",
+      "minutes": 45
+    }
+  ],
+  "bo": [
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11161070775",
+      "name": "Đầu Cầu Rồng",
+      "lyDo": "Là một phần của Cầu Rồng, nơi đã có trong dữ liệu với 30 phút."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11161070774",
+      "name": "Đuôi Cầu Rồng",
+      "lyDo": "Cách điểm Cầu Rồng 55 m, trùng."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/10603622205",
+      "name": "Pont main",
+      "lyDo": "Tên không rõ là nơi nào, không có thông tin khác."
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/14078442086",
+      "name": "Hoi An Hideout Fishing Barbecue Tour",
+      "lyDo": "Là đơn vị tổ chức tour, không phải địa điểm."
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11425562478",
+      "name": "Crowd watching",
+      "lyDo": "Là chỗ ngồi uống bia ngắm người qua lại, không phải điểm tham quan."
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4961718922",
+      "name": "Nhà Pháp gần tu viện bỏ hoang",
+      "lyDo": "Nhà không tên, chưa rõ có tham quan được không."
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/5137981655",
+      "name": "Disco Travel - Du lịch Quốc Tế Khám Phá",
+      "lyDo": "Là công ty du lịch, không phải địa điểm."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11601268350",
+      "name": "Vung Tau Hash House Harriers (VTH3)",
+      "lyDo": "Là câu lạc bộ chạy bộ, không phải địa điểm."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/1276258233",
+      "name": "Cổng Khu du lịch Chí Linh",
+      "lyDo": "Chỉ là cổng khu du lịch."
+    }
+  ]
+}

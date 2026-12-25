@@ -433,91 +433,6 @@
       }
     },
     {
-      "sourceRef": "osm:node/5137981655",
-      "type": "attraction",
-      "name": "Disco Travel - Du lịch Quốc Tế Khám Phá",
-      "coordinates": {
-        "lat": 10.8151663,
-        "lng": 106.6734822
-      },
-      "interestTags": [],
-      "source": {
-        "name": "OpenStreetMap",
-        "url": "https://download.geofabrik.de/asia/vietnam.html",
-        "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "08:30",
-                "close": "17:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": true,
-            "periods": []
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": true,
-            "periods": []
-          }
-        ],
-        "source": {
-          "name": "OpenStreetMap",
-          "url": "https://download.geofabrik.de/asia/vietnam.html",
-          "updatedAt": "2026-12-01T20:58:13.000Z"
-        }
-      },
-      "providerUrl": "https://discotravel.vn/"
-    },
-    {
       "sourceRef": "osm:way/39514795",
       "type": "attraction",
       "name": "Chợ Bến Thành",
@@ -961,6 +876,12 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
         }
       }
     },
@@ -1606,6 +1527,12 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1815,6 +1742,12 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
         }
       }
     },

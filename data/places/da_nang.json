@@ -429,6 +429,12 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1047,6 +1053,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1060,21 +1072,6 @@
       "interestTags": [
         "culture_history"
       ],
-      "source": {
-        "name": "OpenStreetMap",
-        "url": "https://download.geofabrik.de/asia/vietnam.html",
-        "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
-    },
-    {
-      "sourceRef": "osm:node/10603622205",
-      "type": "attraction",
-      "name": "Pont main",
-      "coordinates": {
-        "lat": 16.0520775,
-        "lng": 108.2156357
-      },
-      "interestTags": [],
       "source": {
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
@@ -1210,23 +1207,6 @@
       }
     },
     {
-      "sourceRef": "osm:node/11161070774",
-      "type": "attraction",
-      "name": "Đuôi Cầu Rồng",
-      "coordinates": {
-        "lat": 16.06108,
-        "lng": 108.2248167
-      },
-      "interestTags": [
-        "photography"
-      ],
-      "source": {
-        "name": "OpenStreetMap",
-        "url": "https://download.geofabrik.de/asia/vietnam.html",
-        "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
-    },
-    {
       "sourceRef": "osm:node/7276380289",
       "type": "attraction",
       "name": "Cầu Sông Hàn",
@@ -1248,23 +1228,12 @@
           "name": "nhập tay",
           "url": "https://thanhphodanang.com/da-nang-mien-phi-di-dau/"
         }
-      }
-    },
-    {
-      "sourceRef": "osm:node/11161070775",
-      "type": "attraction",
-      "name": "Đầu Cầu Rồng",
-      "coordinates": {
-        "lat": 16.0612476,
-        "lng": 108.2296554
       },
-      "interestTags": [
-        "photography"
-      ],
-      "source": {
-        "name": "OpenStreetMap",
-        "url": "https://download.geofabrik.de/asia/vietnam.html",
-        "updatedAt": "2026-12-01T20:58:13.000Z"
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
