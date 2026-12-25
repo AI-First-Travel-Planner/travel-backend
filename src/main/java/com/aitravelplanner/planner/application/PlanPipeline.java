@@ -241,8 +241,8 @@ public class PlanPipeline {
             drafts.add(new Draft(optionIndex, plan, placeIds, extras, Set.of()));
             draftSelections.add(selections);
         }
-        int withoutRepeats = dropRepeats(frame, input, drafts, draftSelections, candidates, legTimes, activityIds,
-                reorderedDays);
+        int withoutRepeats = dropRepeats(frame, input, drafts, draftSelections, candidates, legTimes, jobRoutes != null,
+                activityIds, reorderedDays);
         FillCounts inserted = fillGaps(frame, input, drafts, candidates, legTimes, jobRoutes != null, activityIds);
         for (Draft draft : drafts) {
             ScheduledPlan plan = draft.plan();
@@ -260,8 +260,11 @@ public class PlanPipeline {
                 "validatingAndCosting", millisSince(validatingStarted),
                 "total", millisSince(startedNanos)));
         if (valid.isEmpty()) {
-            log.info("plan pipeline tripId={} candidates={} rejected={} options=0 reorderedDays={}", input.tripId(),
-                    candidates.size(), rejected.size(), reorderedDays[0]);
+            log.info("plan pipeline tripId={} candidates={} rejected={} options=0 routeCalls={} routeRequests={}"
+                            + " routeQuotaReached={} reorderedDays={}", input.tripId(), candidates.size(),
+                    rejected.size(), jobRoutes == null ? 0 : jobRoutes.calls(),
+                    jobRoutes == null ? 0 : jobRoutes.vehicleRequests(),
+                    jobRoutes != null && jobRoutes.quotaReached(), reorderedDays[0]);
             throw new PlanGenerationException(Failure.NO_OPTION, "no option passed the validator").withRunLog(runLog);
         }
 
@@ -276,10 +279,13 @@ public class PlanPipeline {
                             e.stay(), intracityLegs(e.plan(), candidates, jobRoutes));
                 })
                 .toList();
-        log.info("plan pipeline tripId={} candidates={} rejected={} options={} routeCalls={} reorderedDays={}"
+        log.info("plan pipeline tripId={} candidates={} rejected={} options={} routeCalls={} routeRequests={}"
+                        + " routeQuotaReached={} reorderedDays={}"
                         + " insertedPlaces={} insertedDayEnd={} insertedCatalog={} optionsWithoutRepeats={}",
                 input.tripId(), candidates.size(), rejected.size(), options.size(),
-                jobRoutes == null ? 0 : jobRoutes.calls(), reorderedDays[0], inserted.midDay(), inserted.dayEnd(),
+                jobRoutes == null ? 0 : jobRoutes.calls(),
+                jobRoutes == null ? 0 : jobRoutes.vehicleRequests(),
+                jobRoutes != null && jobRoutes.quotaReached(), reorderedDays[0], inserted.midDay(), inserted.dayEnd(),
                 inserted.catalog(), withoutRepeats);
         return new PipelineResult(options, rejected, runLog);
     }
@@ -309,7 +315,8 @@ public class PlanPipeline {
      */
     private int dropRepeats(TripFrame frame, PlanningInput input, List<Draft> drafts,
                             List<List<DaySelection>> draftSelections, Map<UUID, Place> candidates, LegTimes legTimes,
-                            Supplier<UUID> activityIds, int[] reorderedDays) {
+                            boolean routesAvailable, Supplier<UUID> activityIds, int[] reorderedDays) {
+        LegTimes estimate = lowerBound(candidates, routesAvailable);
         int[] n = {0};
         Supplier<UUID> trialIds = () -> new UUID(0L, ++n[0]);
         int changed = 0;
@@ -320,11 +327,11 @@ public class PlanPipeline {
             RepeatedPlaces.Result result = RepeatedPlaces.drop(draftSelections.get(i), draft.extras(),
                     catalog(input, draft.plan(), candidates), draft.placeIds(),
                     others.stream().map(Draft::placeIds).toList(),
+                    days -> withinSlotOrder(frame, input, days, candidates, new int[1]),
                     days -> scheduler.schedule(frame, days, unknownLegBufferMinutes, trialIds,
-                            retainedActivities(input, candidates, trialIds), LegTimes.UNKNOWN),
-                    days -> scheduler.schedule(frame,
-                            withinSlotOrder(frame, input, days, candidates, new int[1]), unknownLegBufferMinutes,
-                            trialIds, retainedActivities(input, candidates, trialIds), legTimes)).orElse(null);
+                            retainedActivities(input, candidates, trialIds), estimate),
+                    days -> scheduler.schedule(frame, days, unknownLegBufferMinutes, trialIds,
+                            retainedActivities(input, candidates, trialIds), legTimes)).orElse(null);
             if (result == null) {
                 continue;
             }
@@ -368,8 +375,7 @@ public class PlanPipeline {
     private FillCounts fillGaps(TripFrame frame, PlanningInput input, List<Draft> drafts,
                                 Map<UUID, Place> candidates, LegTimes legTimes, boolean routesAvailable,
                                 Supplier<UUID> activityIds) {
-        LegTimes estimate = routesAvailable ? (a, b) -> optimisticMinutes(candidates.get(a.id()),
-                candidates.get(b.id())) : LegTimes.UNKNOWN;
+        LegTimes estimate = lowerBound(candidates, routesAvailable);
         int midDay = fillEach(drafts, (draft, others) -> GapFiller.fill(frame, draft.plan(), draft.extras(),
                 unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
         int dayEnd = fillEach(drafts, (draft, others) -> GapFiller.fillDayEnds(frame, draft.plan(), draft.extras(),
@@ -405,6 +411,12 @@ public class PlanPipeline {
             count += filled.inserted().size();
         }
         return count;
+    }
+
+    /** Cận dưới thời gian chặng để loại sớm địa điểm; không tính tuyến thì mọi chặng dùng khoảng đệm. */
+    private static LegTimes lowerBound(Map<UUID, Place> candidates, boolean routesAvailable) {
+        return routesAvailable ? (a, b) -> optimisticMinutes(candidates.get(a.id()), candidates.get(b.id()))
+                : LegTimes.UNKNOWN;
     }
 
     /**
