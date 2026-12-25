@@ -30,6 +30,11 @@
           "name": "nhập tay",
           "url": "https://mytour.danang.vn/hoi-an-di-san-song-tu-kien-truc-tin-nguong-tam-linh-den-lang-que-va-am-thuc-rieng"
         }
+      },
+      "category": "landmark",
+      "introduction": {
+        "text": "Cây cầu có mái che do các thương nhân Nhật góp tiền xây vào khoảng thế kỷ 17, nên còn được gọi là Cầu Nhật Bản. Phần chùa được dựng thêm sau, nối vào giữa cầu. Năm 1719, chúa Nguyễn Phúc Chu đặt tên cầu là Lai Viễn Kiều, nghĩa là cầu đón khách phương xa.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_C%E1%BA%A7u"
       }
     },
     {
@@ -61,7 +66,8 @@
           "name": "nhập tay",
           "url": "https://govietnam.travel/destination/thanh-ha-pottery-village-kim-bong-carpentry-village/"
         }
-      }
+      },
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:node/12344125229",
@@ -174,7 +180,9 @@
           "name": "nhập tay",
           "url": "https://www.rehahnphotographer.com/precious-heritage-museum/"
         }
-      }
+      },
+      "address": "26 Phan Bội Châu, Hội An",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:way/565592419",
@@ -305,7 +313,9 @@
           "name": "nhập tay",
           "url": "https://localtrips.org/products/hoi-an-history-culture-museum-da-nang"
         }
-      }
+      },
+      "address": "10B Trần Hưng Đạo, Hội An",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/6099308589",
@@ -417,7 +427,9 @@
           "name": "nhập tay",
           "url": "https://vinpearl.com/en/hoi-an-night-market-explore-vibrant-nightlife-inside-an-ancient-town"
         }
-      }
+      },
+      "address": "Đường Nguyễn Hoàng, Hội An",
+      "category": "market_shopping"
     },
     {
       "sourceRef": "osm:way/35952591",
@@ -519,7 +531,8 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "category": "market_shopping"
     },
     {
       "sourceRef": "osm:node/7127464285",
@@ -623,7 +636,8 @@
           "url": "https://daivietourist.vn/bao-tang-nghe-y-truyen-thong-hoi-an/",
           "updatedAt": "2026-12-13T08:57:15Z"
         }
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/5513474821",
@@ -732,7 +746,8 @@
           "name": "nhập tay",
           "url": "https://thanhhaterracotta.com/ghe-tham-chung-toi/"
         }
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/11896339273",
@@ -830,7 +845,9 @@
           "name": "nhập tay",
           "url": "https://vikatravel.net/ve-vui-choi/ve-tham-quan-cso-gallery-hoi-an-bao-tang-truyen-kieu-tem-va-tien-xu"
         }
-      }
+      },
+      "address": "229 Cửa Đại, Hội An",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:way/448044645",
@@ -854,6 +871,12 @@
           "name": "nhập tay",
           "url": "https://www.originvietnam.com/destinations/chaozhou-assembly-hall/"
         }
+      },
+      "address": "157 Nguyễn Duy Hiệu, Hội An",
+      "category": "temple_church",
+      "introduction": {
+        "text": "Hội quán của thương nhân người Triều Châu, ở đầu phía đông phố cổ nên khá yên tĩnh. Bàn thờ chính thờ Phục Ba tướng quân, vị thần được tin là làm yên sóng biển. Nơi đây nổi tiếng với các chi tiết chạm gỗ tinh xảo.",
+        "sourceUrl": "https://www.originvietnam.com/destinations/chaozhou-assembly-hall/"
       }
     },
     {
@@ -878,6 +901,12 @@
           "name": "nhập tay",
           "url": "https://hoianfairytour.com/vi/ve-tham-quan-pho-co-hoi-an/"
         }
+      },
+      "address": "10 Trần Phú, Hội An",
+      "category": "temple_church",
+      "introduction": {
+        "text": "Còn gọi là Hội quán Quỳnh Phủ, do người Hải Nam lập nên. Hội quán thờ 108 người dân Hải Nam gặp nạn khi đi buôn trên biển, về sau được triều Nguyễn sắc phong.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Ph%E1%BB%91_c%E1%BB%95_H%E1%BB%99i_An"
       }
     },
     {
@@ -902,6 +931,12 @@
           "name": "nhập tay",
           "url": "https://dltm.vnptit3.vn/vi/chuaong"
         }
+      },
+      "address": "24 Trần Phú, Hội An",
+      "category": "temple_church",
+      "introduction": {
+        "text": "Còn gọi là Chùa Ông, được người Minh Hương và người Việt dựng năm 1653 để thờ Quan Công, biểu tượng của lòng trung hiếu, tiết nghĩa. Miếu gồm nhiều nếp nhà lợp ngói ống men xanh, đã trùng tu nhiều lần nhưng vẫn giữ dáng ban đầu.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Ph%E1%BB%91_c%E1%BB%95_H%E1%BB%99i_An"
       }
     },
     {
@@ -926,7 +961,9 @@
           "name": "nhập tay",
           "url": "https://hoiannow.com/hoi-an-guide/discover-hoi-an/ancient-town/museums/"
         }
-      }
+      },
+      "address": "80 Trần Phú, Hội An",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/2076855954",
@@ -1028,6 +1065,12 @@
           "name": "nhập tay",
           "url": "https://quangnamtourism.com.vn/nha-co-quan-thang-hoi-an/"
         }
+      },
+      "address": "77 Trần Phú, Hội An",
+      "category": "landmark",
+      "introduction": {
+        "text": "Ngôi nhà cổ hơn 150 năm tuổi trên đường Trần Phú, mang tên một thương nhân người Hoa. Trên vách gỗ, chủ nhà khắc lại mực nước lũ qua từng năm.",
+        "sourceUrl": "https://quangnamtourism.com.vn/nha-co-quan-thang-hoi-an/"
       }
     },
     {
@@ -1045,7 +1088,9 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "address": "58 Nguyễn Thái Học, Hội An",
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:node/2076855866",
@@ -1069,7 +1114,9 @@
           "name": "nhập tay",
           "url": "https://hoianfairytour.com/vi/ve-tham-quan-pho-co-hoi-an/"
         }
-      }
+      },
+      "address": "129 Trần Phú, Hội An",
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:node/6627739386",
@@ -1084,7 +1131,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "address": "101 Nguyễn Thái Học, Hội An"
     },
     {
       "sourceRef": "osm:way/565300448",
@@ -1108,6 +1156,12 @@
           "name": "nhập tay",
           "url": "https://mytour.danang.vn/hoi-an-di-san-song-tu-kien-truc-tin-nguong-tam-linh-den-lang-que-va-am-thuc-rieng"
         }
+      },
+      "address": "176 Trần Phú, Hội An",
+      "category": "temple_church",
+      "introduction": {
+        "text": "Còn gọi là Hội quán Quảng Đông, nằm trên đường Trần Phú, gần Chùa Cầu. Tên Quảng Triệu chỉ cộng đồng người Hoa gốc Quảng Châu và Triệu Khánh. Hội quán là nơi đồng hương gặp gỡ, giúp đỡ nhau và thờ cúng.",
+        "sourceUrl": "https://mytour.danang.vn/hoi-an-di-san-song-tu-kien-truc-tin-nguong-tam-linh-den-lang-que-va-am-thuc-rieng"
       }
     },
     {
@@ -1210,6 +1264,12 @@
           "name": "nhập tay",
           "url": "https://daivietourist.vn/nha-co-phung-hung/"
         }
+      },
+      "address": "4 Nguyễn Thị Minh Khai, Hội An",
+      "category": "landmark",
+      "introduction": {
+        "text": "Ngôi nhà buôn được dựng khoảng năm 1780 của một thương nhân người Việt bán quế, tiêu, lụa và đồ sứ. Kiến trúc nhà pha trộn nét Việt, Nhật và Hoa. Con cháu của chủ nhà vẫn sống tại đây; nhà được công nhận là di tích quốc gia năm 1993.",
+        "sourceUrl": "https://daivietourist.vn/nha-co-phung-hung/"
       }
     },
     {
@@ -1244,7 +1304,8 @@
           "url": "https://hoianbasketboats.com/",
           "updatedAt": "2026-12-10T00:00:00Z"
         }
-      }
+      },
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:node/4171971589",
@@ -1354,7 +1415,9 @@
           "name": "nhập tay",
           "url": "https://govietnam.travel/en/experience/thanh-ha-pottery-workshop-hoi-an-en/"
         }
-      }
+      },
+      "address": "Phạm Phán, Thanh Hà, Hội An",
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:node/11259291337",
@@ -1456,6 +1519,12 @@
           "name": "nhập tay",
           "url": "https://danangfantasticity.com/ja/hoi-quan-phuc-kien"
         }
+      },
+      "address": "46 Trần Phú, Hội An",
+      "category": "temple_church",
+      "introduction": {
+        "text": "Hội quán của người Hoa gốc Phúc Kiến, do các thương nhân dựng trên nền một ngôi chùa cũ từ năm 1697. Công trình mang tên hội quán Phước Kiến từ năm 1757. Nơi đây là chỗ gặp gỡ đồng hương và thờ Thiên Hậu, vị thần che chở người đi biển.",
+        "sourceUrl": "https://danangfantasticity.com/ja/hoi-quan-phuc-kien"
       }
     },
     {
@@ -1480,6 +1549,11 @@
           "name": "nhập tay",
           "url": "https://vietmapper.com/attractions/cua-dai-beach/"
         }
+      },
+      "category": "beach",
+      "introduction": {
+        "text": "Bãi biển thuộc phường Hội An Tây, gần nơi sông Thu Bồn đổ ra biển. Bờ biển ở đây thay đổi nhiều theo mùa và từng bị xói lở do sóng và dòng chảy.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/B%C3%A3i_bi%E1%BB%83n_C%E1%BB%ADa_%C4%90%E1%BA%A1i"
       }
     },
     {
@@ -1577,7 +1651,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.facebook.com/CadillacHoiAn/"
+      "providerUrl": "https://www.facebook.com/CadillacHoiAn/",
+      "address": "225 Cửa Đại, Hội An"
     },
     {
       "sourceRef": "osm:node/13654762201",
@@ -1674,7 +1749,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.tripadvisor.com/Restaurant_Review-g28484439-d33246512-Reviews-Long_s_Kitchen_Restaurant_Cooking_Class-Cua_Dai_Hoi_An_Quang_Nam_Province.html"
+      "providerUrl": "https://www.tripadvisor.com/Restaurant_Review-g28484439-d33246512-Reviews-Long_s_Kitchen_Restaurant_Cooking_Class-Cua_Dai_Hoi_An_Quang_Nam_Province.html",
+      "address": "9A Lạc Long Quân, Hội An"
     },
     {
       "sourceRef": "osm:node/5923288385",
@@ -1771,7 +1847,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.facebook.com/fireflyrestaurantbar/about"
+      "providerUrl": "https://www.facebook.com/fireflyrestaurantbar/about",
+      "address": "174 Trần Nhân Tông, Hội An"
     },
     {
       "sourceRef": "osm:node/11795856089",
@@ -1868,7 +1945,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.facebook.com/profile.php?id=61555546893971"
+      "providerUrl": "https://www.facebook.com/profile.php?id=61555546893971",
+      "address": "Hẻm 32 Lê Thánh Tông, Hội An"
     },
     {
       "sourceRef": "osm:node/6821692763",
@@ -1972,7 +2050,8 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/hoa-hien-restaurant-hoi-an-nha-hang-dac-san-hoi-an-ven-song-hoai-282"
         }
-      }
+      },
+      "address": "35 Trần Quang Khải, Hội An"
     },
     {
       "sourceRef": "osm:node/4920642221",
@@ -2069,7 +2148,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.tripadvisor.fr/Restaurant_Review-g298082-d10243479-Reviews-Cafe_Havana_Bar_Restaurant-Hoi_An_Quang_Nam_Province.html"
+      "providerUrl": "https://www.tripadvisor.fr/Restaurant_Review-g298082-d10243479-Reviews-Cafe_Havana_Bar_Restaurant-Hoi_An_Quang_Nam_Province.html",
+      "address": "476 Cửa Đại, Hội An"
     },
     {
       "sourceRef": "osm:node/6251697585",
@@ -2168,7 +2248,8 @@
           "name": "nhập tay",
           "url": "https://nourisheatery.com/menu/"
         }
-      }
+      },
+      "address": "220A Nguyễn Duy Hiệu, Hội An"
     },
     {
       "sourceRef": "osm:way/1245731730",
@@ -2265,7 +2346,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://missteak.co/"
+      "providerUrl": "https://missteak.co/",
+      "address": "117 Trần Quang Khải, Hội An"
     },
     {
       "sourceRef": "osm:node/13164974235",
@@ -2362,7 +2444,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://bikinibottomexpress.com/"
+      "providerUrl": "https://bikinibottomexpress.com/",
+      "address": "115 Trần Quang Khải, Hội An"
     },
     {
       "sourceRef": "osm:node/4706534566",
@@ -2466,7 +2549,8 @@
           "name": "nhập tay",
           "url": "https://wanderlog.com/place/details/93968/orivy-restaurant"
         }
-      }
+      },
+      "address": "546 Cửa Đại, Hội An"
     },
     {
       "sourceRef": "osm:node/5061520126",
@@ -2563,7 +2647,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.annenhoian.com/"
+      "providerUrl": "https://www.annenhoian.com/",
+      "address": "471/7 Cửa Đại, Hội An"
     },
     {
       "sourceRef": "osm:node/10959238968",
@@ -2660,7 +2745,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://thomsbakery.cafe/"
+      "providerUrl": "https://thomsbakery.cafe/",
+      "address": "41 Nguyễn Phan Vinh, Hội An"
     },
     {
       "sourceRef": "osm:node/7055486785",
@@ -2757,7 +2843,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.mangomangovietnam.com"
+      "providerUrl": "https://www.mangomangovietnam.com",
+      "address": "37 Phan Bội Châu, Hội An"
     },
     {
       "sourceRef": "osm:node/4883744921",
@@ -2854,7 +2941,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.facebook.com/chefburgerhoian"
+      "providerUrl": "https://www.facebook.com/chefburgerhoian",
+      "address": "10/14 Bạch Đằng, Hội An"
     },
     {
       "sourceRef": "osm:node/10536187009",
@@ -2951,7 +3039,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.facebook.com/duducafe1"
+      "providerUrl": "https://www.facebook.com/duducafe1",
+      "address": "11 Trần Phú, Hội An"
     },
     {
       "sourceRef": "osm:node/5677701323",
@@ -3050,7 +3139,8 @@
           "name": "nhập tay",
           "url": "https://mapstr.com/place/J6tvZjLdGWg"
         }
-      }
+      },
+      "address": "2 Mạc Đĩnh Chi, Hội An"
     },
     {
       "sourceRef": "osm:node/11645353169",
@@ -3147,7 +3237,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.7bridges.vn"
+      "providerUrl": "https://www.7bridges.vn",
+      "address": "36 Trần Phú, Hội An"
     },
     {
       "sourceRef": "osm:node/4225643190",
@@ -3244,7 +3335,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://phoxuarestaurant.net"
+      "providerUrl": "https://phoxuarestaurant.net",
+      "address": "35 Phan Châu Trinh, Hội An"
     },
     {
       "sourceRef": "osm:node/7208591085",
@@ -3341,7 +3433,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://facebook.com/tiembanhmeraki"
+      "providerUrl": "https://facebook.com/tiembanhmeraki",
+      "address": "49/9 Trần Hưng Đạo, Hội An"
     },
     {
       "sourceRef": "osm:way/631732355",
@@ -3445,7 +3538,8 @@
           "name": "nhập tay",
           "url": "https://food.grab.com/vn/vi/restaurant/thom%E2%80%99s-sourdough-bakery-coffee-old-town-delivery/5-C7ADR2JHEFTKR6"
         }
-      }
+      },
+      "address": "146 Nguyễn Trường Tộ, Hội An"
     },
     {
       "sourceRef": "osm:node/7328214285",
@@ -3539,7 +3633,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "Thôn Thanh Đông, Cẩm Thanh, Hội An"
     },
     {
       "sourceRef": "osm:node/4355467392",
@@ -3633,7 +3728,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "Đường Nguyễn Duy Hiệu, Hội An"
     },
     {
       "sourceRef": "osm:node/4732369021",
@@ -3649,7 +3745,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://lazybearhostel.business.site/"
+      "providerUrl": "https://lazybearhostel.business.site/",
+      "address": "22/11 Tống Văn Sương, Hội An"
     },
     {
       "sourceRef": "osm:node/12964065855",
@@ -3665,7 +3762,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://karmagroup.com/find-destination/karma-retreats/karma-song-hoai/"
+      "providerUrl": "https://karmagroup.com/find-destination/karma-retreats/karma-song-hoai/",
+      "address": "83/19 Nguyễn Duy Hiệu, Hội An"
     },
     {
       "sourceRef": "osm:node/3098817943",
@@ -3681,7 +3779,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.lanternboutiquehoian.com/"
+      "providerUrl": "https://www.lanternboutiquehoian.com/",
+      "address": "330 Cửa Đại, Hội An"
     },
     {
       "sourceRef": "osm:node/4510545591",
@@ -3697,7 +3796,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.phucthaovilla.com/"
+      "providerUrl": "https://www.phucthaovilla.com/",
+      "address": "119A Trần Nhật Duật, Hội An"
     },
     {
       "sourceRef": "osm:node/5447310430",
@@ -3720,7 +3820,8 @@
           "name": "nhập tay",
           "url": "https://www.traveloka.com/vi-vn/explore/destination/hoi-an-ancient-house-resort-spa/59104"
         }
-      }
+      },
+      "address": "377 Cửa Đại, Hội An"
     },
     {
       "sourceRef": "osm:node/13537125069",
@@ -3736,7 +3837,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.senvillagehoian.com/"
+      "providerUrl": "https://www.senvillagehoian.com/",
+      "address": "488 Cửa Đại, Hội An"
     },
     {
       "sourceRef": "osm:node/3128739956",
@@ -3752,7 +3854,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://lepavillonhoiangroup.com/gallery-hotel-spa/"
+      "providerUrl": "https://lepavillonhoiangroup.com/gallery-hotel-spa/",
+      "address": "288 Nguyễn Duy Hiệu, Hội An"
     },
     {
       "sourceRef": "osm:way/565186618",
@@ -3776,7 +3879,8 @@
           "name": "nhập tay",
           "url": "https://hoianfairytour.com/vi/ve-tham-quan-pho-co-hoi-an/"
         }
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:way/631074714",
@@ -3800,7 +3904,8 @@
           "name": "nhập tay",
           "url": "https://hoianfairytour.com/vi/ve-tham-quan-pho-co-hoi-an/"
         }
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "manual:hoi-an-bai-bien-an-bang",
@@ -3911,6 +4016,11 @@
           "name": "nhập tay",
           "url": "https://www.vietnamairlines.com/sg/vi/plan-book/travel/travel-guide/da-nang-co-gi-choi"
         }
+      },
+      "category": "beach",
+      "introduction": {
+        "text": "Bãi biển thuộc phường Hội An Tây, cùng dải bờ biển với Cửa Đại và Tân Thành. Năm 2024, An Bàng đứng thứ 5 trong danh sách bãi biển châu Á được du khách yêu thích của TripAdvisor.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/B%C3%A3i_bi%E1%BB%83n_An_B%C3%A0ng"
       }
     },
     {
@@ -3944,7 +4054,8 @@
           "name": "nhập tay",
           "url": "https://localtrips.org/en/products/ha-my-beach-da-nang"
         }
-      }
+      },
+      "category": "beach"
     },
     {
       "sourceRef": "manual:hoi-an-banh-mi-phuong",
@@ -4048,7 +4159,8 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/xep-hang-mua-banh-mi-phuong-noi-tieng-o-pho-co-hoi-an-329"
         }
-      }
+      },
+      "address": "2B Phan Châu Trinh, Hội An"
     },
     {
       "sourceRef": "manual:hoi-an-cao-lau-thanh",
@@ -4153,7 +4265,8 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/top-6-quan-cao-lau-hoi-an-ngon-tru-danh-nhat-dinh-phai-thu-khi-den-pho-co-307"
         }
-      }
+      },
+      "address": "26 Thái Phiên, Hội An"
     },
     {
       "sourceRef": "manual:hoi-an-faifo-coffee",
@@ -4176,7 +4289,8 @@
           "name": "nhập tay",
           "url": "https://www.vietnamairlines.com/vn/vi/plan-book/travel/travel-guide/coffee-hoi-an"
         }
-      }
+      },
+      "address": "130 Trần Phú, Hội An"
     }
   ]
 }

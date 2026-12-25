@@ -115,6 +115,11 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/thacdatanla"
         }
+      },
+      "category": "park_nature",
+      "introduction": {
+        "text": "Thác nước trong khu du lịch Datanla, cách trung tâm Đà Lạt khoảng 10 km, có các hoạt động vui chơi mạo hiểm. Tên thác bắt nguồn từ tiếng K’Ho, nghĩa là dưới lá có nước.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Th%C3%A1c_Datanla"
       }
     },
     {
@@ -253,6 +258,12 @@
           "name": "nhập tay",
           "url": "https://lamdongtours.com/tin-cong-ty/lam-dong-tours-khao-sat-dinh-3-bao-dai/"
         }
+      },
+      "address": "1 Triệu Việt Vương, Đà Lạt",
+      "category": "landmark",
+      "introduction": {
+        "text": "Dinh thự xây trong khoảng năm 1933 đến năm 1938, là nơi gia đình vua Bảo Đại sống và làm việc tại Đà Lạt. Công trình do hai kiến trúc sư người Pháp Paul Veysseyre và Arthur Kruze thiết kế.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Dinh_III"
       }
     },
     {
@@ -364,7 +375,9 @@
           "url": "https://pcit.edu.vn/tranh-theu-xq-da-lat",
           "updatedAt": "2026-12-13T08:57:15Z"
         }
-      }
+      },
+      "address": "258 Mai Anh Đào, Đà Lạt",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/1152350875",
@@ -502,7 +515,8 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/baotangld"
         }
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/4299365893",
@@ -603,7 +617,8 @@
           "name": "nhập tay",
           "url": "https://tripmap.vn/news-ca_phe_chon_da_lat_ly_ca_phe_dat_nhat_di_qua_bung_chon-7514dda2.html"
         }
-      }
+      },
+      "category": "park_nature"
     },
     {
       "sourceRef": "osm:node/6322222686",
@@ -807,7 +822,8 @@
           "name": "nhập tay",
           "url": "https://tgroup.vn/service/fairytale-land-da-lat"
         }
-      }
+      },
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:node/13057481101",
@@ -997,7 +1013,9 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "17 Phù Đổng Thiên Vương, Đà Lạt",
+      "category": "museum"
     },
     {
       "sourceRef": "osm:way/1515399859",
@@ -1014,7 +1032,9 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "address": "19A Mai Hắc Đế, Đà Lạt",
+      "category": "park_nature"
     },
     {
       "sourceRef": "osm:way/521598336",
@@ -1038,7 +1058,9 @@
           "name": "nhập tay",
           "url": "https://buulong.com.vn/lang-biet-thu-co-da-lat.html"
         }
-      }
+      },
+      "address": "Đường Trần Hưng Đạo, Đà Lạt",
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:node/1152345096",
@@ -1148,6 +1170,11 @@
           "name": "nhập tay",
           "url": "https://lamdongtours.com/ve/"
         }
+      },
+      "category": "landmark",
+      "introduction": {
+        "text": "Một trong các dinh thự của Bảo Đại tại Đà Lạt. Từ năm 1949 đến năm 1954, ông dùng nơi này làm văn phòng làm việc của Quốc trưởng.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Dinh_B%E1%BA%A3o_%C4%90%E1%BA%A1i"
       }
     },
     {
@@ -1258,6 +1285,12 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/thunglungtinhyeu"
         }
+      },
+      "address": "3-7 Mai Anh Đào, Đà Lạt",
+      "category": "park_nature",
+      "introduction": {
+        "text": "Thung lũng thông xanh bao quanh hồ Đa Thiện, cách trung tâm Đà Lạt khoảng 5 km về phía bắc. Người Pháp từng gọi nơi này là Vallée d’Amour. Tên Thung lũng Tình yêu được đề xuất năm 1953, thay cho tên Thung lũng Hòa Bình.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Thung_l%C5%A9ng_T%C3%ACnh_Y%C3%AAu"
       }
     },
     {
@@ -1354,7 +1387,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "category": "park_nature"
     },
     {
       "sourceRef": "osm:node/9633116697",
@@ -1386,7 +1420,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:node/5661470624",
@@ -1418,6 +1453,11 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/nhagadalat"
         }
+      },
+      "category": "landmark",
+      "introduction": {
+        "text": "Nhà ga do người Pháp xây từ năm 1932 đến năm 1938, từng là ga đầu mối của tuyến đường sắt Tháp Chàm - Đà Lạt. Ba mái nhọn của nhà ga gợi hình ba đỉnh núi Langbiang hoặc nhà rông Tây Nguyên. Ga đã được công nhận là di tích quốc gia.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Ga_%C4%90%C3%A0_L%E1%BA%A1t"
       }
     },
     {
@@ -1435,7 +1475,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "osm:way/361692317",
@@ -1459,7 +1500,8 @@
           "name": "nhập tay",
           "url": "https://lamdongtours.com/dia-diem-du-lich-da-lat/cong-trinh-kien-truc/biet-dien-tran-le-xuan/"
         }
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "osm:way/473088090",
@@ -1483,7 +1525,8 @@
           "name": "nhập tay",
           "url": "https://hoadalattravel.vn/dia-diem-du-lich/phan-vien-sinh-hoc/"
         }
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/3377406129",
@@ -1501,7 +1544,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:node/6259080085",
@@ -1516,7 +1560,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:node/14411212200",
@@ -1531,7 +1576,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "category": "park_nature"
     },
     {
       "sourceRef": "osm:node/4368051989",
@@ -1640,7 +1686,8 @@
           "name": "nhập tay",
           "url": "https://vinwonders.com/vi/wonderpedia/news/duong-ham-dieu-khac/"
         }
-      }
+      },
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:node/6175932386",
@@ -1737,7 +1784,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://facebook.com/garedecafe/"
+      "providerUrl": "https://facebook.com/garedecafe/",
+      "address": "17/1 Nguyễn Trãi, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/13420491001",
@@ -1841,7 +1889,8 @@
           "name": "nhập tay",
           "url": "https://dlartgarden.com/menus/dining/"
         }
-      }
+      },
+      "address": "41 Đào Duy Từ, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/7054523085",
@@ -2042,7 +2091,8 @@
           "name": "nhập tay",
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
-      }
+      },
+      "address": "01-03 Hai Bà Trưng, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/6253492986",
@@ -2139,7 +2189,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://emaidalat.com/"
+      "providerUrl": "https://emaidalat.com/",
+      "address": "1 Thi Sách, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/12770400501",
@@ -2231,7 +2282,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://motolaurie.com/"
+      "providerUrl": "https://motolaurie.com/",
+      "address": "8 Ngô Thì Sĩ, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/8427516522",
@@ -2328,7 +2380,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://kyoudai-coffee.business.site/?m=true"
+      "providerUrl": "https://kyoudai-coffee.business.site/?m=true",
+      "address": "427/7 Phan Đình Phùng, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/6031249126",
@@ -2522,7 +2575,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.facebook.com/profile.php?id=61572574761996"
+      "providerUrl": "https://www.facebook.com/profile.php?id=61572574761996",
+      "address": "278 Phù Đổng Thiên Vương, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/12753714622",
@@ -2619,7 +2673,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.facebook.com/tiemnuongtramdungchill"
+      "providerUrl": "https://www.facebook.com/tiemnuongtramdungchill",
+      "address": "111 Huỳnh Tấn Phát, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/5470270058",
@@ -2722,7 +2777,8 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/en/brewandbreakfast"
         }
-      }
+      },
+      "address": "2 Trần Hưng Đạo, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/6152514285",
@@ -2818,7 +2874,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "14A Yersin, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/6152463985",
@@ -2914,7 +2971,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "1 Nhà Chung, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/13805380101",
@@ -3010,7 +3068,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "23/9 Trần Phú, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/14302301501",
@@ -3106,7 +3165,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "2 hẻm 23 Trần Phú, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/13433887401",
@@ -3202,7 +3262,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "40 Phạm Ngũ Lão, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/4398906395",
@@ -3298,7 +3359,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "07 Nguyễn Chí Thanh, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/14124211072",
@@ -3401,7 +3463,8 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/carrotrestaurant"
         }
-      }
+      },
+      "address": "36 Bà Triệu, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/4749866721",
@@ -3497,7 +3560,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "1 Lê Hồng Phong, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/7092963885",
@@ -3621,7 +3685,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "43 Nguyễn Văn Cừ, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/12357866271",
@@ -3716,7 +3781,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://izhotel.vnappmob.com/ccxanhxanh"
+      "providerUrl": "https://izhotel.vnappmob.com/ccxanhxanh",
+      "address": "15B Nguyễn Lương Bằng, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/4674136990",
@@ -3810,7 +3876,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "17/1 Triệu Việt Vương, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/7229668948",
@@ -3904,7 +3971,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "126 Xô Viết Nghệ Tĩnh, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/6278073886",
@@ -3920,7 +3988,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.facebook.com/chuonghotel"
+      "providerUrl": "https://www.facebook.com/chuonghotel",
+      "address": "42/11 Hà Huy Tập, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/1152347479",
@@ -3943,7 +4012,8 @@
           "name": "nhập tay",
           "url": "https://booking.muongthanh.com/index.php?code=muong-thanh-holiday-da-lat&id=21&module=hotels&view=hotels"
         }
-      }
+      },
+      "address": "42 Phan Bội Châu, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/13452791401",
@@ -3959,7 +4029,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://greenhousedalat.com/"
+      "providerUrl": "https://greenhousedalat.com/",
+      "address": "33 Bà Triệu, Đà Lạt"
     },
     {
       "sourceRef": "osm:way/1308553136",
@@ -3983,7 +4054,8 @@
           "url": "https://newcenturyhotel.vn/phong-deluxe.4.html",
           "updatedAt": "2026-12-10T00:00:00Z"
         }
-      }
+      },
+      "address": "14B Đống Đa, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/11222220477",
@@ -3999,7 +4071,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://airbtc.online/listing/da-lat-apartments-central-highlands-of-vietnam/"
+      "providerUrl": "https://airbtc.online/listing/da-lat-apartments-central-highlands-of-vietnam/",
+      "address": "1/5A Lê Hồng Phong, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/12882413805",
@@ -4015,7 +4088,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.facebook.com/tinytigershome/"
+      "providerUrl": "https://www.facebook.com/tinytigershome/",
+      "address": "4 Khu quy hoạch Hoàng Văn Thụ, Đà Lạt"
     },
     {
       "sourceRef": "osm:way/473547263",
@@ -4124,7 +4198,8 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/vuonhoathanhpho"
         }
-      }
+      },
+      "category": "park_nature"
     },
     {
       "sourceRef": "osm:way/361692265",
@@ -4233,6 +4308,12 @@
           "name": "nhập tay",
           "url": "https://thedalat.com/gia-ve-tham-quan-da-lat/"
         }
+      },
+      "address": "1 Ngô Quyền, Đà Lạt",
+      "category": "temple_church",
+      "introduction": {
+        "text": "Cụm kiến trúc gồm nhà nguyện và hai dãy nhà tu viện của các nữ tu Bác Ái Vinh Sơn, cách trung tâm Đà Lạt khoảng 1 km. Nơi đây còn được gọi là Nhà thờ Mai Anh vì trước kia quanh vùng có nhiều hoa mai anh đào.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_Domaine_de_Marie"
       }
     },
     {
@@ -4342,6 +4423,11 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/nhathoconga"
         }
+      },
+      "category": "temple_church",
+      "introduction": {
+        "text": "Nhà thờ chính tòa của giáo phận Đà Lạt và là nhà thờ lớn nhất thành phố, do người Pháp để lại. Tên gọi Con Gà đến từ hình con gà trên đỉnh tháp chuông.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_%C4%90%C3%A0_L%E1%BA%A1t"
       }
     },
     {
@@ -4366,6 +4452,12 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/quangtruonglamvien"
         }
+      },
+      "address": "Đường Trần Quốc Toản, Đà Lạt",
+      "category": "landmark",
+      "introduction": {
+        "text": "Quảng trường đối diện hồ Xuân Hương, nổi bật với hai công trình hình hoa dã quỳ và nụ atisô. Tên gọi lấy từ cao nguyên Lâm Viên. Đây là nơi tổ chức nhiều sự kiện lớn như Festival Hoa Đà Lạt.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Qu%E1%BA%A3ng_tr%C6%B0%E1%BB%9Dng_L%C3%A2m_Vi%C3%AAn"
       }
     },
     {
@@ -4503,6 +4595,11 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/thienvientruclam"
         }
+      },
+      "category": "temple_church",
+      "introduction": {
+        "text": "Thiền viện thuộc phái Trúc Lâm Yên Tử, nằm trên núi Phụng Hoàng, phía trên hồ Tuyền Lâm. Công trình được xây từ năm 1993 đến năm 1994. Từ phía hồ có đường dốc với 140 bậc đá dẫn lên.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_%C4%90%C3%A0_L%E1%BA%A1t"
       }
     },
     {
@@ -4612,7 +4709,8 @@
           "name": "nhập tay",
           "url": "https://dalat.vn/vi/khudulichlaphong"
         }
-      }
+      },
+      "category": "park_nature"
     },
     {
       "sourceRef": "osm:relation/2390139",
@@ -4645,6 +4743,11 @@
           "name": "nhập tay",
           "url": "https://thedalat.com/gia-ve-tham-quan-da-lat/"
         }
+      },
+      "category": "park_nature",
+      "introduction": {
+        "text": "Hồ nhân tạo ở trung tâm Đà Lạt, rộng khoảng 25 ha, chu vi chừng 5 km, có hình trăng lưỡi liềm. Quanh hồ có rừng thông, bãi cỏ và vườn hoa, hợp để đi dạo.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Xu%C3%A2n_H%C6%B0%C6%A1ng_(h%E1%BB%93_n%C6%B0%E1%BB%9Bc)"
       }
     },
     {
@@ -4678,6 +4781,11 @@
           "name": "nhập tay",
           "url": "https://lamdongtours.com/ve/"
         }
+      },
+      "category": "park_nature",
+      "introduction": {
+        "text": "Hồ nước ngọt rộng nhất khu vực Đà Lạt, khoảng 320 ha, cách trung tâm chừng 7 km. Hồ có nhiều đảo nhỏ, bao quanh là rừng thông. Thiền viện Trúc Lâm nằm ở phía đông bắc hồ.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/H%E1%BB%93_Tuy%E1%BB%81n_L%C3%A2m"
       }
     },
     {
@@ -4779,7 +4887,8 @@
           "name": "nhập tay",
           "url": "https://vinwonders.com/vi/bai-viet-du-lich/cafe-da-lat/"
         }
-      }
+      },
+      "address": "6 Khu Hòa Bình, Đà Lạt"
     },
     {
       "sourceRef": "manual:da-lat-an-cafe",
@@ -4880,7 +4989,8 @@
           "name": "nhập tay",
           "url": "https://mytour.vn/vi/blog/bai-viet/an-coffee-noi-thu-tha-trong-xanh-cho-nhung-tam-hon-nhay-cam.html"
         }
-      }
+      },
+      "address": "63Bis Ba Tháng Hai, Đà Lạt"
     },
     {
       "sourceRef": "osm:node/1160978717",

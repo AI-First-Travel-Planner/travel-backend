@@ -114,7 +114,8 @@
           "name": "nhập tay",
           "url": "https://malibuvungtau.com.vn/cam-nang/ho-may-park-vung-tau/"
         }
-      }
+      },
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:way/220753354",
@@ -235,6 +236,12 @@
           "name": "nhập tay",
           "url": "https://www.congbao.hochiminhcity.gov.vn/cong-bao/van-ban/nghi-quyet/so/29-2026-nq-hdnd/ngay/27-08-2026/noi-dung/50039/50059"
         }
+      },
+      "address": "4 Trần Phú, Vũng Tàu",
+      "category": "landmark",
+      "introduction": {
+        "text": "Dinh thự kiểu châu Âu cuối thế kỷ 19 bên sườn Núi Lớn, từng là nơi nghỉ mát của Toàn quyền Đông Dương và vua Bảo Đại. Người Pháp cũng từng giam lỏng vua Thành Thái tại đây. Bạch Dinh được công nhận là di tích quốc gia năm 1992.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/B%E1%BA%A1ch_Dinh"
       }
     },
     {
@@ -259,7 +266,9 @@
           "name": "nhập tay",
           "url": "https://enter.vn/vi/discover/nha-tho-vung-tau"
         }
-      }
+      },
+      "address": "6 Thống Nhất, Vũng Tàu",
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:way/220617822",
@@ -368,7 +377,9 @@
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bai-truoc-va-cong-vien-bai-truoc"
         }
-      }
+      },
+      "address": "38 Quang Trung, Vũng Tàu",
+      "category": "park_nature"
     },
     {
       "sourceRef": "osm:node/6522497649",
@@ -385,7 +396,9 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "address": "444 Trần Phú, Vũng Tàu",
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:way/259518443",
@@ -494,6 +507,12 @@
           "name": "nhập tay",
           "url": "https://travel.com.vn/tin-tuc-du-lich/hai-dang-vung-tau-v18675.aspx"
         }
+      },
+      "address": "66/7 Hạ Long, Vũng Tàu",
+      "category": "temple_church",
+      "introduction": {
+        "text": "Ngôi chùa bên sườn Núi Nhỏ, hướng mặt ra biển, được xây từ năm 1969 đến năm 1974. Khuôn viên rộng gần 10.000 m² với nhiều dãy nhà. Chùa được xếp hạng di tích quốc gia năm 1989.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Ni%E1%BA%BFt_B%C3%A0n_T%E1%BB%8Bnh_X%C3%A1"
       }
     },
     {
@@ -511,7 +530,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:way/744059371",
@@ -528,7 +548,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/4898430958",
@@ -551,7 +572,8 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "category": "beach"
     },
     {
       "sourceRef": "osm:node/1276258153",
@@ -582,6 +604,11 @@
           "name": "nhập tay",
           "url": "https://enter.vn/vi/discover/thich-ca-phat-dai"
         }
+      },
+      "category": "temple_church",
+      "introduction": {
+        "text": "Quần thể Phật giáo rộng 28 ha trên sườn phía bắc Núi Lớn, nổi bật với tượng Phật Thích Ca ngồi thiền. Trong khuôn viên có nhiều chùa và các vườn tượng kể lại cuộc đời Đức Phật.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/Th%C3%ADch_Ca_Ph%E1%BA%ADt_%C4%90%C3%A0i"
       }
     },
     {
@@ -691,6 +718,12 @@
           "name": "nhập tay",
           "url": "https://govietnam.travel/destination/bao-tang-vu-khi-co-robert-taylor-vung-tau/"
         }
+      },
+      "address": "98 Trần Hưng Đạo, Vũng Tàu",
+      "category": "museum",
+      "introduction": {
+        "text": "Bảo tàng tư nhân trưng bày bộ sưu tập vũ khí cổ ông Robert Taylor gom góp trong hàng chục năm. Hiện vật gồm giáp hiệp sĩ châu Âu, kiếm samurai Nhật, đao kiếm và súng cổ từ nhiều vùng.",
+        "sourceUrl": "https://govietnam.travel/destination/bao-tang-vu-khi-co-robert-taylor-vung-tau/"
       }
     },
     {
@@ -716,7 +749,8 @@
           "name": "nhập tay",
           "url": "https://dulichvungtau.net/duong-sach-vung-tau/"
         }
-      }
+      },
+      "category": "market_shopping"
     },
     {
       "sourceRef": "osm:way/580493869",
@@ -836,7 +870,8 @@
           "name": "nhập tay",
           "url": "https://www.congbao.hochiminhcity.gov.vn/cong-bao/van-ban/nghi-quyet/so/29-2026-nq-hdnd/ngay/27-08-2026/noi-dung/50039/50059"
         }
-      }
+      },
+      "category": "museum"
     },
     {
       "sourceRef": "osm:node/7370659921",
@@ -854,7 +889,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "category": "entertainment"
     },
     {
       "sourceRef": "osm:node/10291730841",
@@ -871,7 +907,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "category": "landmark"
     },
     {
       "sourceRef": "osm:way/235008112",
@@ -1009,7 +1046,12 @@
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/tuong-chua-kito-vua"
         }
       },
-      "providerUrl": "https://kitovungtau.com/"
+      "providerUrl": "https://kitovungtau.com/",
+      "category": "landmark",
+      "introduction": {
+        "text": "Tượng Chúa Giêsu dang tay trên đỉnh Núi Nhỏ, còn gọi là núi Tao Phùng, được xây từ năm 1974. Năm 2012, tượng được xác lập là tượng Chúa Giêsu lớn nhất châu Á.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/T%C6%B0%E1%BB%A3ng_Ch%C3%BAa_Kit%C3%B4_Vua_(V%C5%A9ng_T%C3%A0u)"
+      }
     },
     {
       "sourceRef": "osm:way/743778517",
@@ -1032,7 +1074,8 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:way/580153469",
@@ -1055,7 +1098,8 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:way/235858799",
@@ -1078,7 +1122,8 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:way/235858801",
@@ -1101,7 +1146,8 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:way/595963444",
@@ -1124,7 +1170,8 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:way/790787160",
@@ -1147,7 +1194,8 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:way/790983273",
@@ -1170,7 +1218,8 @@
         "source": {
           "name": "ước tính theo loại địa điểm"
         }
-      }
+      },
+      "category": "temple_church"
     },
     {
       "sourceRef": "osm:node/10536237909",
@@ -1267,7 +1316,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://dautay.shop"
+      "providerUrl": "https://dautay.shop",
+      "address": "215/5 Xô Viết Nghệ Tĩnh, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/13441773301",
@@ -1364,7 +1414,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.onggiacali.com"
+      "providerUrl": "https://www.onggiacali.com",
+      "address": "3 Lê Hồng Phong, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/11181063934",
@@ -1461,7 +1512,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.instagram.com/xangtimet/"
+      "providerUrl": "https://www.instagram.com/xangtimet/",
+      "address": "04 Lý Tự Trọng, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/1535117467",
@@ -1553,7 +1605,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://get-qr.com/aw03C-"
+      "providerUrl": "https://get-qr.com/aw03C-",
+      "address": "100 Phan Chu Trinh, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/10031937862",
@@ -1650,7 +1703,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.nhabatuhomestay.vn/"
+      "providerUrl": "https://www.nhabatuhomestay.vn/",
+      "address": "139/31 Phan Chu Trinh, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/5442338924",
@@ -1746,7 +1800,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "357 Thống Nhất, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/4892992723",
@@ -1849,7 +1904,8 @@
           "name": "nhập tay",
           "url": "https://anchoivungtau.vn/20-quan-bun-bo-vung-tau-ai-cung-nen-biet/"
         }
-      }
+      },
+      "address": "09 Lê Văn Lộc, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/4455286890",
@@ -1952,7 +2008,8 @@
           "name": "nhập tay",
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
-      }
+      },
+      "address": "304 Lê Hồng Phong, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/4907557722",
@@ -2048,7 +2105,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "280 Trương Công Định, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/2940277601",
@@ -2144,7 +2202,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "256 Ba Cu, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/1324035536",
@@ -2240,7 +2299,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "104 Trần Hưng Đạo, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/5400353821",
@@ -2331,7 +2391,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "31A Ba Cu, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/4247661690",
@@ -2434,7 +2495,8 @@
           "name": "nhập tay",
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
-      }
+      },
+      "address": "54 Trần Hưng Đạo, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/585596034",
@@ -2532,7 +2594,8 @@
           "name": "nhập tay",
           "url": "https://info.thecoffeehouse.com/collections/ca-phe-viet-nam"
         }
-      }
+      },
+      "address": "5 Ba Cu, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/707995225",
@@ -2719,7 +2782,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "119/3 Hoàng Hoa Thám, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/14305986001",
@@ -2843,7 +2907,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "36 Hoàng Hoa Thám, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/4464703689",
@@ -3132,7 +3197,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "address": "Đường Lê Văn Lộc, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/787836722",
@@ -3148,7 +3214,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://bookingcanhovungtau.com"
+      "providerUrl": "https://bookingcanhovungtau.com",
+      "address": "275 Lê Hồng Phong, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/259731488",
@@ -3164,7 +3231,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://petrohousehotel.vn/"
+      "providerUrl": "https://petrohousehotel.vn/",
+      "address": "63 Trần Hưng Đạo, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/612283146",
@@ -3187,7 +3255,8 @@
           "name": "nhập tay",
           "url": "https://dulichyenviet.com/san-pham/gia-phong-khach-san-green-vung-tau-3-sao/"
         }
-      }
+      },
+      "address": "147C Thùy Vân, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/796932653",
@@ -3203,7 +3272,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.thewind.com.vn/hotel"
+      "providerUrl": "https://www.thewind.com.vn/hotel",
+      "address": "98 Phan Chu Trinh, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/7293853985",
@@ -3219,7 +3289,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "providerUrl": "https://www.facebook.com/homestay.re/"
+      "providerUrl": "https://www.facebook.com/homestay.re/",
+      "address": "23D Thùy Vân, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/5638947422",
@@ -3249,7 +3320,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "address": "2B Thùy Vân, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/7118673492",
@@ -3264,7 +3336,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "address": "243 Lê Hồng Phong, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/1082236685",
@@ -3287,7 +3360,8 @@
           "url": "https://annatabeachhotel.vn/en/hang-phong/phong/superior/"
         }
       },
-      "providerUrl": "https://annatabeachhotel.vn/"
+      "providerUrl": "https://annatabeachhotel.vn/",
+      "address": "165 Thùy Vân, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/229301316",
@@ -3396,6 +3470,11 @@
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/hai-dang-vung-tau"
         }
+      },
+      "category": "landmark",
+      "introduction": {
+        "text": "Ngọn hải đăng trên đỉnh Núi Nhỏ, được người Pháp dựng lần đầu năm 1862 và xây lại ở vị trí cao hơn năm 1913. Tháp tròn màu trắng cao 18 m, có ban công nhìn ra biển và thành phố.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/H%E1%BA%A3i_%C4%91%C4%83ng_V%C5%A9ng_T%C3%A0u"
       }
     },
     {
@@ -3427,6 +3506,11 @@
           "name": "nhập tay",
           "url": "https://travel.com.vn/tin-tuc-du-lich/hai-dang-vung-tau-v18675.aspx"
         }
+      },
+      "category": "park_nature",
+      "introduction": {
+        "text": "Mũi đất ở cực nam Vũng Tàu, nằm giữa Bãi Dứa và Bãi Sau. Nghinh Phong nghĩa là đón gió. Ngoài khơi có vùng nước xoáy nguy hiểm, nên chỉ ngắm cảnh, không bơi ra xa.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/M%C5%A9i_Nghinh_Phong"
       }
     },
     {
@@ -3458,7 +3542,8 @@
           "name": "nhập tay",
           "url": "https://travel.com.vn/tin-tuc-du-lich/hai-dang-vung-tau-v18675.aspx"
         }
-      }
+      },
+      "category": "beach"
     },
     {
       "sourceRef": "osm:way/234800751",
@@ -3571,6 +3656,11 @@
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bai-sau-va-quang-truong-tam-thang",
           "updatedAt": "2026-12-12T00:00:00Z"
         }
+      },
+      "category": "beach",
+      "introduction": {
+        "text": "Bãi tắm chính và dài nhất Vũng Tàu, kéo dài khoảng 8 km từ chân Núi Nhỏ đến Cửa Lấp. Dọc bãi là đường Thùy Vân với nhiều dịch vụ du lịch.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/B%C3%A3i_Sau"
       }
     },
     {
@@ -3684,6 +3774,11 @@
           "url": "https://enter.vn/vi/discover/bai-dau-vung-tau",
           "updatedAt": "2026-12-13T00:00:00Z"
         }
+      },
+      "category": "beach",
+      "introduction": {
+        "text": "Bãi tắm nhỏ dưới chân Núi Lớn, cách Bãi Trước khoảng 3 km. Bãi hẹp và nông, sóng êm, khuất gió. Gần đó trên Núi Lớn là quần thể Đức Mẹ Bãi Dâu.",
+        "sourceUrl": "https://vi.wikipedia.org/wiki/B%C3%A3i_D%C3%A2u"
       }
     },
     {
@@ -3788,7 +3883,8 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/banh-khot-goc-vu-sua-noi-tieng-xa-gan-va-dac-biet-la-khong-co-chi-nhanh-1171"
         }
-      }
+      },
+      "address": "14 Nguyễn Trường Tộ, Vũng Tàu"
     },
     {
       "sourceRef": "manual:vung-tau-hai-san-lam-duong",
@@ -3892,7 +3988,8 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/dung-bua-ben-goc-bien-mong-mo-tai-nha-hang-hai-san-lam-duong-1148"
         }
-      }
+      },
+      "address": "125B Trần Phú, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/790529424",
@@ -4128,7 +4225,8 @@
           "name": "nhập tay",
           "url": "https://visitvungtau.travel/vi/6-quan-cafe-chup-anh-dep-o-vung-tau-dang-ghe-khi-du-lich-17880"
         }
-      }
+      },
+      "address": "Đường Hải Đăng, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/790529470",
@@ -4219,7 +4317,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/way/788644896",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "31-33 Thùy Vân, Vũng Tàu"
     },
     {
       "sourceRef": "osm:way/788089581",
@@ -4302,7 +4401,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/5611412157",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "166 Trần Phú, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/13441830301",
@@ -4370,7 +4470,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/13842065200",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "428 Lê Hồng Phong, Vũng Tàu"
     },
     {
       "sourceRef": "osm:node/2267874381",
@@ -4387,7 +4488,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/2267874381",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "address": "28 Trần Phú, Vũng Tàu"
     }
   ]
 }
