@@ -143,10 +143,11 @@ class PlanPipelineRepeatTest {
         });
     }
 
-    /** Tuyến theo số thứ tự địa điểm Đà Nẵng mẫu; {@code slow} (vd "4-6") mất 150 phút hai chiều, còn lại 10 phút. */
+    /** Tuyến theo số thứ tự địa điểm Đà Nẵng mẫu; {@code slow} (vd "4-6") mất 150 phút hai chiều, còn lại 10 phút trừ khi đặt khác. */
     static final class SlowLegRoutes implements RouteProvider {
         final Set<String> asked = new HashSet<>();
         private final String slow;
+        int otherSeconds = 400;
 
         SlowLegRoutes(String slow) {
             this.slow = slow;
@@ -160,7 +161,7 @@ class PlanPipelineRepeatTest {
             String leg = Math.min(a, b) + "-" + Math.max(a, b);
             asked.add(leg);
             // × 1,5 giờ nội thành (RoutingFakes.service)
-            return RouteResult.available(leg.equals(slow) ? 6_000 : 400, 5_000, "poly");
+            return RouteResult.available(leg.equals(slow) ? 6_000 : otherSeconds, 5_000, "poly");
         }
 
         private static int number(BigDecimal lat) {
@@ -179,10 +180,15 @@ class PlanPipelineRepeatTest {
     }
 
     static GeneratedOption runWithRoutes(SlowLegRoutes routes, boolean catalogFill, OptionChoice option) {
+        return runWithRoutes(TWO_DAYS, routes, catalogFill, option);
+    }
+
+    static GeneratedOption runWithRoutes(PlanningInput in, SlowLegRoutes routes, boolean catalogFill,
+                                         OptionChoice option) {
         PlanPipeline pipeline = new PlanPipeline(placeService(), req -> new PlannerResponse(List.of(option)),
                 RoutingFakes.service(routes), 15);
         pipeline.setCatalogFill(catalogFill);
-        PipelineResult r = pipeline.run(TWO_DAYS, s -> { }, ids());
+        PipelineResult r = pipeline.run(in, s -> { }, ids());
         assertThat(r.options()).hasSize(1);
         return r.options().get(0);
     }
@@ -221,5 +227,32 @@ class PlanPipelineRepeatTest {
                 day(2, of(), of("0201", "0206"), of(), of("0204"))));
 
         assertThat(acts(o, 2)).containsExactly("0206 12:00-14:00");
+    }
+
+    /** Ngày 2 có hoạt động giữ lại xong lúc 14:55; 06 cần 120 phút và đóng cửa 17:00, nên phải bắt đầu trước 15:00. */
+    static final PlanningInput RETAINED_UNTIL_1455 =
+            TWO_DAYS.withRetained(List.of(retained(2, "0202", "14:00", "14:55", true, false)));
+
+    @Test
+    void replacementFitsRealRouteButNotBuffer_used() {
+        // Đệm 15 phút: 15:10–17:10, quá giờ đóng cửa. Tuyến thật 5 phút: 15:00–17:00.
+        SlowLegRoutes routes = new SlowLegRoutes("");
+        routes.otherSeconds = 200;
+        GeneratedOption o = runWithRoutes(RETAINED_UNTIL_1455, routes, false, option(
+                day(1, of("0201"), of(), of(), of()),
+                day(2, of(), of("0201"), of(), of("0206"))));
+
+        assertThat(acts(o, 2)).containsExactly("0202 14:00-14:55", "0206 15:00-17:00");
+    }
+
+    @Test
+    void preferredExtraFitsRealRouteButNotBuffer_usedBeforeNextExtra() {
+        SlowLegRoutes routes = new SlowLegRoutes("");
+        routes.otherSeconds = 200;
+        GeneratedOption o = runWithRoutes(RETAINED_UNTIL_1455, routes, false, option(
+                day(1, of("0201"), of(), of(), of()),
+                day(2, of(), of("0201"), of(), of("0206", "0204"))));
+
+        assertThat(places(o, 2)).containsExactly("0202", "0206");
     }
 }

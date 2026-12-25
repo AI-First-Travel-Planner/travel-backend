@@ -2,6 +2,7 @@ package com.aitravelplanner.routing.application;
 
 import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.integrations.routes.RouteProfile;
+import com.aitravelplanner.integrations.routes.RouteQuotaExceededException;
 import com.aitravelplanner.integrations.routes.RouteResult;
 import com.aitravelplanner.place.domain.Place;
 import org.junit.jupiter.api.Test;
@@ -189,5 +190,36 @@ class JobRoutesTest {
         RoutingFakes.CountingProvider ok = provider(prof -> ok(600, 2_000));
         assertThat(job(ok, TransportMode.MOTORBIKE).polyline(A, NO_COORD)).isNull();
         assertThat(job(ok, TransportMode.MOTORBIKE).polyline(A, A)).isNull();
+    }
+
+    @Test
+    void vehicleRequests_countOnlyRequestsSentForVehicles_notCacheHits() {
+        RoutingFakes.CountingProvider p = provider(prof -> ok(600, 2_000));
+        RouteService service = RoutingFakes.service(p);
+        JobRoutes first = service.forJob(null); // đi bộ 2 km ⇒ hỏi thêm ô tô
+        first.leg(A, B);
+        JobRoutes second = service.forJob(null);
+        second.leg(A, B);
+
+        assertThat(first.calls()).isEqualTo(2);
+        assertThat(first.vehicleRequests()).isEqualTo(1);
+        assertThat(second.calls()).isEqualTo(2);
+        assertThat(second.vehicleRequests()).isZero();
+        assertThat(second.quotaReached()).isFalse();
+    }
+
+    @Test
+    void quotaReached_notCountedAsRequest_failedRequestIs() {
+        JobRoutes quota = job(provider(prof -> {
+            throw new RouteQuotaExceededException("limit");
+        }), TransportMode.MOTORBIKE);
+        quota.leg(A, B);
+        JobRoutes down = job(provider(prof -> null), TransportMode.MOTORBIKE);
+        down.leg(A, B);
+
+        assertThat(quota.quotaReached()).isTrue();
+        assertThat(quota.vehicleRequests()).isZero();
+        assertThat(down.quotaReached()).isFalse();
+        assertThat(down.vehicleRequests()).isEqualTo(1);
     }
 }
