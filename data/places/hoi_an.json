@@ -817,6 +817,13 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vikatravel.net/ve-vui-choi/ve-tham-quan-cso-gallery-hoi-an-bao-tang-truyen-kieu-tem-va-tien-xu"
+        }
       }
     },
     {
@@ -834,6 +841,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 20,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.originvietnam.com/destinations/chaozhou-assembly-hall/"
+        }
       }
     },
     {
@@ -1347,6 +1361,13 @@
           "name": "nhập tay",
           "url": "https://danangfantasticity.com/tin-tuc/len-lich-kham-pha-da-nang-2026-cap-nhat-gia-ve-tham-quan-cac-diem-khu-du-lich"
         }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://govietnam.travel/en/experience/thanh-ha-pottery-workshop-hoi-an-en/"
+        }
       }
     },
     {
@@ -1560,6 +1581,13 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vietmapper.com/attractions/cua-dai-beach/"
+        }
       }
     },
     {

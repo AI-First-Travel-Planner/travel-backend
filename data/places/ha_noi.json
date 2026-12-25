@@ -119,6 +119,13 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "visitDuration": {
+        "minutes": 20,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://travelshelper.com/vietnam/hanoi/statue-of-lenin/"
+        }
       }
     },
     {
