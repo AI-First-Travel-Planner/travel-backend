@@ -1,0 +1,9 @@
+{
+  "_comment": "EVAL-02 + bù bằng địa điểm trong danh mục (TASK-105). Đầu ra AI cố định cho chuyến 2 ngày Đà Nẵng, Hội An, giống EV01-09 của EVAL-01: AI chỉ chọn 2 địa điểm mỗi ngày và địa điểm dự phòng trùng địa điểm đã chọn, nên ngày hết lịch lúc 13:30. Kết quả: mỗi ngày được bù 2 địa điểm chưa dùng cùng điểm đến, không ngày nào hết lịch trước 15:00.",
+  "options": [
+    { "days": [
+      { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0201"], "afternoon": ["01900000-0000-7000-8000-0000000e0204"], "evening": [], "extra": ["01900000-0000-7000-8000-0000000e0201", "01900000-0000-7000-8000-0000000e0204"] },
+      { "dayIndex": 2, "morning": ["01900000-0000-7000-8000-0000000e0301"], "afternoon": ["01900000-0000-7000-8000-0000000e0304"], "evening": [], "extra": ["01900000-0000-7000-8000-0000000e0301", "01900000-0000-7000-8000-0000000e0304"] }
+    ] }
+  ]
+}

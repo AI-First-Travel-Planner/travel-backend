@@ -341,6 +341,33 @@ class PlanPipelineEvalTest {
         });
     }
 
+    /**
+     * TASK-105 §10 EVAL (rule 07, EVAL-02): {@code eval-catalog.json}, 2 ngày, địa điểm dự phòng AI đều trùng địa điểm đã
+     * chọn ⇒ bù từ danh mục, phương án hợp lệ, không địa điểm lặp, không ngày nào hết lịch trước 15:00 (AC-BE-23.12).
+     */
+    @Test
+    void evalCatalog_extrasAllUsed_filledFromCatalog_noDayEndsBefore1500_allValid() throws IOException {
+        PlannerResponse few = JSON.readValue(Path.of("evals/fixtures/planner/eval-catalog.json").toFile(),
+                PlannerResponse.class);
+        PlanningInput in = input(9_000_000L, 2, DA_NANG, PipelineFixtures.HOI_AN);
+        PlanPipeline pipeline = new PlanPipeline(placeService(), req -> few, 15);
+        pipeline.setCatalogFill(true);
+
+        PipelineResult r = pipeline.run(in, s -> { }, ids());
+
+        assertThat(r.options()).singleElement().satisfies(o -> {
+            assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
+            assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+            assertThat(o.plan().days()).flatExtracting(d -> d.activities()).extracting(a -> a.place().id())
+                    .doesNotHaveDuplicates();
+            assertThat(o.plan().days()).hasSize(2).allSatisfy(d -> {
+                assertThat(d.activities()).hasSize(4);
+                assertThat(d.activities().get(3).endTime()).as("ngày %d", d.dayIndex())
+                        .isAfterOrEqualTo(java.time.LocalTime.of(15, 0));
+            });
+        });
+    }
+
     /** Tổng quãng đường đường chim bay (mét) qua các địa điểm theo thứ tự. */
     static double haversine(java.util.List<UUID> ids, java.util.Map<UUID, com.aitravelplanner.place.domain.Place> places) {
         double total = 0;
