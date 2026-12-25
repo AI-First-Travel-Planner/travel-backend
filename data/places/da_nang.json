@@ -4535,6 +4535,574 @@
           "url": "https://www.foody.vn/da-nang/danang-souvenirs-cafe"
         }
       }
+    },
+    {
+      "sourceRef": "osm:way/572217540",
+      "type": "lodging",
+      "name": "A La Carte Danang Beach",
+      "coordinates": {
+        "lat": 16.0687133,
+        "lng": 108.2446224
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/572217540",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://alacartedanangbeach.com/"
+    },
+    {
+      "sourceRef": "osm:way/1181331958",
+      "type": "lodging",
+      "name": "Amunra Ocean Hotel",
+      "coordinates": {
+        "lat": 16.0514998,
+        "lng": 108.2466576
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1181331958",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/5484764821",
+      "type": "dining",
+      "name": "Bún chả cá 109",
+      "coordinates": {
+        "lat": 16.0743887,
+        "lng": 108.2207958
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5484764821",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visitdanang.travel/vi/dia-chi-cac-quan-bun-cha-ca-lau-nam-tai-da-nang-noi-tieng-22851"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/1050159048",
+      "type": "lodging",
+      "name": "Dana Marina Hotel",
+      "coordinates": {
+        "lat": 16.0631465,
+        "lng": 108.2437008
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1050159048",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://www.danamarinahotel.com/"
+    },
+    {
+      "sourceRef": "osm:way/1314616042",
+      "type": "lodging",
+      "name": "Delicate Hotel",
+      "coordinates": {
+        "lat": 16.0633768,
+        "lng": 108.244501
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1314616042",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/1243635507",
+      "type": "lodging",
+      "name": "Diamond Sea Hotel",
+      "coordinates": {
+        "lat": 16.0665111,
+        "lng": 108.2448813
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1243635507",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://diamondseahotel.com/vi"
+    },
+    {
+      "sourceRef": "osm:way/1243635506",
+      "type": "lodging",
+      "name": "Dragon Sea Hotel",
+      "coordinates": {
+        "lat": 16.0654829,
+        "lng": 108.2443476
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1243635506",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/693832643",
+      "type": "lodging",
+      "name": "Hanami Hotel Danang",
+      "coordinates": {
+        "lat": 16.0486758,
+        "lng": 108.242447
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/693832643",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://hanamihotel.com/"
+    },
+    {
+      "sourceRef": "osm:node/4352309392",
+      "type": "dining",
+      "name": "Nhà hàng Madame Lân",
+      "coordinates": {
+        "lat": 16.0813554,
+        "lng": 108.2229668
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/4352309392",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:30",
+                "close": "21:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.madamelan.com.vn/ve-chung-toi"
+        }
+      },
+      "providerUrl": "https://www.madamelan.com.vn/"
+    },
+    {
+      "sourceRef": "osm:way/693816095",
+      "type": "lodging",
+      "name": "Mercy Emerald Hotel",
+      "coordinates": {
+        "lat": 16.0557895,
+        "lng": 108.2453896
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/693816095",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/12830575022",
+      "type": "lodging",
+      "name": "Khách sạn Mỹ Khê 2",
+      "coordinates": {
+        "lat": 16.0572936,
+        "lng": 108.2462048
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12830575022",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/7222014985",
+      "type": "dining",
+      "name": "Nhà hàng Mr. Anh",
+      "coordinates": {
+        "lat": 16.0677685,
+        "lng": 108.2137837
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/7222014985",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "20:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://mranh.vn/nha-hang-mranh/contact/"
+        }
+      },
+      "providerUrl": "https://mranh.vn/"
+    },
+    {
+      "sourceRef": "osm:node/10314394709",
+      "type": "lodging",
+      "name": "Khách sạn Radisson Đà Nẵng",
+      "coordinates": {
+        "lat": 16.0738839,
+        "lng": 108.2446681
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/10314394709",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://www.radissonhotels.com/vi-vn/hotels/radisson-da-nang"
+    },
+    {
+      "sourceRef": "osm:way/1050159061",
+      "type": "lodging",
+      "name": "Sala Danang Beach Hotel",
+      "coordinates": {
+        "lat": 16.0621113,
+        "lng": 108.2451665
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1050159061",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://salahotelgroup.com/khachsansaladanangbeach/"
+    },
+    {
+      "sourceRef": "osm:node/12841142105",
+      "type": "lodging",
+      "name": "Sea Near Me Hotel",
+      "coordinates": {
+        "lat": 16.0552752,
+        "lng": 108.2451879
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12841142105",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/1050159052",
+      "type": "lodging",
+      "name": "Stella Maris Beach Hotel",
+      "coordinates": {
+        "lat": 16.063488,
+        "lng": 108.2449325
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1050159052",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://stellamarisbeachdanang.com/"
+    },
+    {
+      "sourceRef": "osm:way/1314407879",
+      "type": "lodging",
+      "name": "Khách sạn Toàn Thắng",
+      "coordinates": {
+        "lat": 16.0558165,
+        "lng": 108.2454825
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1314407879",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/12841142107",
+      "type": "lodging",
+      "name": "Khách sạn Trang Ngân",
+      "coordinates": {
+        "lat": 16.0553731,
+        "lng": 108.2455614
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12841142107",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/5780635953",
+      "type": "lodging",
+      "name": "Travidat Hotel",
+      "coordinates": {
+        "lat": 16.067533,
+        "lng": 108.2443277
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5780635953",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/4352241691",
+      "type": "dining",
+      "name": "Phở Bắc 63",
+      "coordinates": {
+        "lat": 16.0762207,
+        "lng": 108.2155328
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/4352241691",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/4931152321",
+      "type": "dining",
+      "name": "Phú Hồng",
+      "coordinates": {
+        "lat": 16.0695853,
+        "lng": 108.2229138
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/4931152321",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
     }
   ]
 }

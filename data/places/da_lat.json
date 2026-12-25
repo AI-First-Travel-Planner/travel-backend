@@ -4881,6 +4881,23 @@
           "url": "https://mytour.vn/vi/blog/bai-viet/an-coffee-noi-thu-tha-trong-xanh-cho-nhung-tam-hon-nhay-cam.html"
         }
       }
+    },
+    {
+      "sourceRef": "osm:node/1160978717",
+      "type": "dining",
+      "name": "Cafe Gia Nguyễn",
+      "coordinates": {
+        "lat": 11.9422355,
+        "lng": 108.4361944
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/1160978717",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
     }
   ]
 }

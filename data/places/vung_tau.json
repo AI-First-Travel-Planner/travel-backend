@@ -290,6 +290,84 @@
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bai-truoc-va-cong-vien-bai-truoc"
         }
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bai-truoc-va-cong-vien-bai-truoc"
+        }
       }
     },
     {
@@ -930,7 +1008,8 @@
           "name": "nhập tay",
           "url": "https://hello.hochiminhcity.gov.vn/vi/discover/tuong-chua-kito-vua"
         }
-      }
+      },
+      "providerUrl": "https://kitovungtau.com/"
     },
     {
       "sourceRef": "osm:way/743778517",
@@ -3207,7 +3286,8 @@
           "name": "nhập tay",
           "url": "https://annatabeachhotel.vn/en/hang-phong/phong/superior/"
         }
-      }
+      },
+      "providerUrl": "https://annatabeachhotel.vn/"
     },
     {
       "sourceRef": "osm:way/229301316",
@@ -3812,6 +3892,501 @@
           "name": "nhập tay",
           "url": "https://mia.vn/cam-nang-du-lich/dung-bua-ben-goc-bien-mong-mo-tai-nha-hang-hai-san-lam-duong-1148"
         }
+      }
+    },
+    {
+      "sourceRef": "osm:way/790529424",
+      "type": "dining",
+      "name": "Nhà hàng Cây Bàng",
+      "coordinates": {
+        "lat": 10.3696504,
+        "lng": 107.0605306
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/790529424",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://thongtinvungtau.vn/quan-an/nha-hang-cay-bang"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/5611412181",
+      "type": "lodging",
+      "name": "Khách sạn Đoàn 28",
+      "coordinates": {
+        "lat": 10.3663201,
+        "lng": 107.062937
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5611412181",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/5602612394",
+      "type": "lodging",
+      "name": "Khách sạn Hoàng Yến",
+      "coordinates": {
+        "lat": 10.3515402,
+        "lng": 107.0723112
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5602612394",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/7368201817",
+      "type": "lodging",
+      "name": "ibis Styles Vũng Tàu",
+      "coordinates": {
+        "lat": 10.3363646,
+        "lng": 107.0902526
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/7368201817",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://all.accor.com/hotel/B2U9/index.en.shtml"
+    },
+    {
+      "sourceRef": "osm:node/5215704422",
+      "type": "dining",
+      "name": "Lightroom Coffee",
+      "coordinates": {
+        "lat": 10.3369773,
+        "lng": 107.0723077
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5215704422",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visitvungtau.travel/vi/6-quan-cafe-chup-anh-dep-o-vung-tau-dang-ghe-khi-du-lich-17880"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/790529470",
+      "type": "lodging",
+      "name": "Mermaid Seaside Hotel",
+      "coordinates": {
+        "lat": 10.3715042,
+        "lng": 107.0592335
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/790529470",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/790292893",
+      "type": "lodging",
+      "name": "Khách sạn Minh Nhân",
+      "coordinates": {
+        "lat": 10.3313731,
+        "lng": 107.0871768
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/790292893",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/790292890",
+      "type": "lodging",
+      "name": "Khách sạn Nguyên Hà",
+      "coordinates": {
+        "lat": 10.3332862,
+        "lng": 107.0876361
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/790292890",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/790270864",
+      "type": "lodging",
+      "name": "Nhà khách 17 Thuỳ Vân",
+      "coordinates": {
+        "lat": 10.3300801,
+        "lng": 107.0879227
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/790270864",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/790292901",
+      "type": "lodging",
+      "name": "Ocean Star Hotel",
+      "coordinates": {
+        "lat": 10.3309843,
+        "lng": 107.0882185
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/790292901",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://oceanstarhotel.vn/"
+    },
+    {
+      "sourceRef": "osm:way/788644896",
+      "type": "lodging",
+      "name": "Khách sạn Romeliess",
+      "coordinates": {
+        "lat": 10.3305903,
+        "lng": 107.0882227
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/788644896",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/788089581",
+      "type": "lodging",
+      "name": "Khách sạn Thuỳ Vân",
+      "coordinates": {
+        "lat": 10.3342308,
+        "lng": 107.0896776
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/788089581",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/6499373249",
+      "type": "dining",
+      "name": "Cafe Ô Cấp",
+      "coordinates": {
+        "lat": 10.3324237,
+        "lng": 107.0733534
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/6499373249",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/13988744909",
+      "type": "dining",
+      "name": "Cariban Coffee",
+      "coordinates": {
+        "lat": 10.3376146,
+        "lng": 107.0853803
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13988744909",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/13445853301",
+      "type": "dining",
+      "name": "Cơm Tấm Lọ Lem",
+      "coordinates": {
+        "lat": 10.3407826,
+        "lng": 107.0838859
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13445853301",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/5611412157",
+      "type": "dining",
+      "name": "Cà phê OrientKafe",
+      "coordinates": {
+        "lat": 10.3711484,
+        "lng": 107.0590398
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5611412157",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/13441830301",
+      "type": "dining",
+      "name": "Quach's Seafood",
+      "coordinates": {
+        "lat": 10.3402224,
+        "lng": 107.088331
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13441830301",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/5621311786",
+      "type": "dining",
+      "name": "Quán Tre",
+      "coordinates": {
+        "lat": 10.3621657,
+        "lng": 107.0924388
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5621311786",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/4443132691",
+      "type": "dining",
+      "name": "Cà phê Sơn Đăng Quán",
+      "coordinates": {
+        "lat": 10.3353969,
+        "lng": 107.0788886
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/4443132691",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/13842065200",
+      "type": "dining",
+      "name": "Vivu Nướng",
+      "coordinates": {
+        "lat": 10.3493986,
+        "lng": 107.0916035
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13842065200",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/2267874381",
+      "type": "dining",
+      "name": "Vuon Pho",
+      "coordinates": {
+        "lat": 10.3530284,
+        "lng": 107.0645765
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/2267874381",
+        "updatedAt": "2026-12-01T20:58:13Z"
       }
     }
   ]

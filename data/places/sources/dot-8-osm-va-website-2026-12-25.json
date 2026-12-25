@@ -1,0 +1,441 @@
+{
+  "ngay": "2026-12-25",
+  "cachLam": "Định danh, toạ độ, loại lấy từ bản trích OpenStreetMap ngày 01/12/2026. Danh sách ứng viên ban đầu lấy từ kết quả tìm trên Google Maps và chỉ dùng để chọn nơi cần thêm; không lấy giá, đánh giá, giờ, toạ độ hay đường dẫn của Google Maps. Giờ mở cửa và website lấy từ trang của cơ sở hoặc cổng du lịch, đã mở lại ngày 25/12/2026 trừ khi ghi khác. Nơi ở thêm vào chưa có giá. Quán cà phê được ghi thêm chữ cà phê, cafe hoặc coffee trong tên để hệ thống không xếp vào bữa trưa, tối.",
+  "them": [
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/572217540",
+      "type": "lodging",
+      "name": "A La Carte Danang Beach",
+      "tenOsm": "A La Carte Danang Beach",
+      "website": "https://alacartedanangbeach.com/",
+      "nguonWebsite": "https://alacartedanangbeach.com/en/thu-vien/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1181331958",
+      "type": "lodging",
+      "name": "Amunra Ocean Hotel",
+      "tenOsm": "Amunra Ocean Hotel"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5484764821",
+      "type": "dining",
+      "name": "Bún chả cá 109",
+      "tenOsm": "Bún chả cá 109",
+      "gio": "06:00-22:00",
+      "nguonGio": "https://visitdanang.travel/vi/dia-chi-cac-quan-bun-cha-ca-lau-nam-tai-da-nang-noi-tieng-22851"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1050159048",
+      "type": "lodging",
+      "name": "Dana Marina Hotel",
+      "tenOsm": "Dana Marina",
+      "website": "https://www.danamarinahotel.com/",
+      "nguonWebsite": "https://danamarinahotel.com/lien-he.html"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1314616042",
+      "type": "lodging",
+      "name": "Delicate Hotel",
+      "tenOsm": "Delicate"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1243635507",
+      "type": "lodging",
+      "name": "Diamond Sea Hotel",
+      "tenOsm": "Diamond Sea",
+      "website": "https://diamondseahotel.com/vi",
+      "nguonWebsite": "https://diamondseahotel.com/vi/lien-he"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1243635506",
+      "type": "lodging",
+      "name": "Dragon Sea Hotel",
+      "tenOsm": "Dragon sea"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693832643",
+      "type": "lodging",
+      "name": "Hanami Hotel Danang",
+      "tenOsm": "Hanami Hotel DaNang",
+      "website": "https://hanamihotel.com/",
+      "nguonWebsite": "https://hanamihotel.com/contact-details/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4352309392",
+      "type": "dining",
+      "name": "Nhà hàng Madame Lân",
+      "tenOsm": "Madame Lan",
+      "gio": "06:30-21:30",
+      "nguonGio": "https://www.madamelan.com.vn/ve-chung-toi",
+      "website": "https://www.madamelan.com.vn/",
+      "nguonWebsite": "https://www.madamelan.com.vn/ve-chung-toi"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693816095",
+      "type": "lodging",
+      "name": "Mercy Emerald Hotel",
+      "tenOsm": "Mercy Emerald"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12830575022",
+      "type": "lodging",
+      "name": "Khách sạn Mỹ Khê 2",
+      "tenOsm": "My Khe 2"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7222014985",
+      "type": "dining",
+      "name": "Nhà hàng Mr. Anh",
+      "tenOsm": "Nha Hang Mr.Anh",
+      "gio": "10:30-20:00",
+      "nguonGio": "https://mranh.vn/nha-hang-mranh/contact/",
+      "website": "https://mranh.vn/",
+      "nguonWebsite": "https://mranh.vn/nha-hang-mranh/contact/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/10314394709",
+      "type": "lodging",
+      "name": "Khách sạn Radisson Đà Nẵng",
+      "tenOsm": "Radisson",
+      "website": "https://www.radissonhotels.com/vi-vn/hotels/radisson-da-nang",
+      "nguonWebsite": "https://www.radissonhotels.com/vi-vn/hotels/radisson-da-nang/contact",
+      "ghiChu": "Trang chính thức chặn truy cập tự động nên chưa mở lại được."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1050159061",
+      "type": "lodging",
+      "name": "Sala Danang Beach Hotel",
+      "tenOsm": "Sala Danang Beach Hotel",
+      "website": "https://salahotelgroup.com/khachsansaladanangbeach/",
+      "nguonWebsite": "https://salahotelgroup.com/khachsansaladanangbeach/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12841142105",
+      "type": "lodging",
+      "name": "Sea Near Me Hotel",
+      "tenOsm": "Sea Near Me"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1050159052",
+      "type": "lodging",
+      "name": "Stella Maris Beach Hotel",
+      "tenOsm": "Stella Maris Beach",
+      "website": "https://stellamarisbeachdanang.com/",
+      "nguonWebsite": "https://stellamarisbeachdanang.com/wp-content/uploads/2019/06/SMB-Tour-Book.pdf#page=32"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1314407879",
+      "type": "lodging",
+      "name": "Khách sạn Toàn Thắng",
+      "tenOsm": "Toan Thang Hotel"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12841142107",
+      "type": "lodging",
+      "name": "Khách sạn Trang Ngân",
+      "tenOsm": "Trang Ngan"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5780635953",
+      "type": "lodging",
+      "name": "Travidat Hotel",
+      "tenOsm": "travidat"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/410390689",
+      "type": "dining",
+      "name": "McDonald’s Đa Kao – 2–6 Bis Điện Biên Phủ",
+      "tenOsm": "McDonald's",
+      "gio": "24/7",
+      "nguonGio": "https://www.mcdonalds.vn/cua-hang.html",
+      "website": "https://www.mcdonalds.vn/cua-hang.html",
+      "nguonWebsite": "https://www.mcdonalds.vn/cua-hang.html",
+      "ghiChu": "Trang chính thức chặn truy cập tự động nên chưa mở lại được. Giờ 24/7 khớp thẻ OpenStreetMap."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790529424",
+      "type": "dining",
+      "name": "Nhà hàng Cây Bàng",
+      "tenOsm": "Cây Bàng",
+      "gio": "09:00-22:00",
+      "nguonGio": "https://thongtinvungtau.vn/quan-an/nha-hang-cay-bang"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5611412181",
+      "type": "lodging",
+      "name": "Khách sạn Đoàn 28",
+      "tenOsm": "Đoàn 28"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5602612394",
+      "type": "lodging",
+      "name": "Khách sạn Hoàng Yến",
+      "tenOsm": "Hoàng Yến"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7368201817",
+      "type": "lodging",
+      "name": "ibis Styles Vũng Tàu",
+      "tenOsm": "Ibis Styles",
+      "website": "https://all.accor.com/hotel/B2U9/index.en.shtml",
+      "nguonWebsite": "https://all.accor.com/hotel/B2U9/index.en.shtml"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5215704422",
+      "type": "dining",
+      "name": "Lightroom Coffee",
+      "tenOsm": "Lightroom",
+      "gio": "07:00-23:00",
+      "nguonGio": "https://visitvungtau.travel/vi/6-quan-cafe-chup-anh-dep-o-vung-tau-dang-ghe-khi-du-lich-17880"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790529470",
+      "type": "lodging",
+      "name": "Mermaid Seaside Hotel",
+      "tenOsm": "Mermaid Seaside"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790292893",
+      "type": "lodging",
+      "name": "Khách sạn Minh Nhân",
+      "tenOsm": "Minh Nhân"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790292890",
+      "type": "lodging",
+      "name": "Khách sạn Nguyên Hà",
+      "tenOsm": "Nguyên Hà"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790270864",
+      "type": "lodging",
+      "name": "Nhà khách 17 Thuỳ Vân",
+      "tenOsm": "Nhà khách 17 Thuỳ Vân"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790292901",
+      "type": "lodging",
+      "name": "Ocean Star Hotel",
+      "tenOsm": "Ocean star hotel",
+      "website": "https://oceanstarhotel.vn/",
+      "nguonWebsite": "https://oceanstarhotel.vn/contact/"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/788644896",
+      "type": "lodging",
+      "name": "Khách sạn Romeliess",
+      "tenOsm": "Romeliess"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/788089581",
+      "type": "lodging",
+      "name": "Khách sạn Thuỳ Vân",
+      "tenOsm": "Thuỳ Vân"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1160978717",
+      "type": "dining",
+      "name": "Cafe Gia Nguyễn",
+      "tenOsm": "Gia Nguyễn",
+      "ghiChu": "Giờ mở cửa để trống. Không mở được trang nguồn giờ mở cửa."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4352241691",
+      "type": "dining",
+      "name": "Phở Bắc 63",
+      "tenOsm": "Pho Bac 63",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4931152321",
+      "type": "dining",
+      "name": "Phú Hồng",
+      "tenOsm": "Phú Hồng",
+      "ghiChu": "Giờ mở cửa để trống. Các nguồn khác nhau về việc quán có nghỉ thứ Ba hay không."
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/1532345909",
+      "type": "dining",
+      "name": "An Miên Cafe",
+      "tenOsm": "An Miên",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4158758194",
+      "type": "dining",
+      "name": "Nhà hàng Lamenda",
+      "tenOsm": "Nhà Hàng Lamenda",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12942200546",
+      "type": "dining",
+      "name": "The Settlers Cafe",
+      "tenOsm": "The Settlers",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/6499373249",
+      "type": "dining",
+      "name": "Cafe Ô Cấp",
+      "tenOsm": "Cafe Ô Cấp",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13988744909",
+      "type": "dining",
+      "name": "Cariban Coffee",
+      "tenOsm": "Cariban Coffee",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13445853301",
+      "type": "dining",
+      "name": "Cơm Tấm Lọ Lem",
+      "tenOsm": "Com Tam Lo Lem",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5611412157",
+      "type": "dining",
+      "name": "Cà phê OrientKafe",
+      "tenOsm": "OrientKafe",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13441830301",
+      "type": "dining",
+      "name": "Quach's Seafood",
+      "tenOsm": "Quach's Seafood",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5621311786",
+      "type": "dining",
+      "name": "Quán Tre",
+      "tenOsm": "Quán Tre",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4443132691",
+      "type": "dining",
+      "name": "Cà phê Sơn Đăng Quán",
+      "tenOsm": "Sơn Đăng Quán",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13842065200",
+      "type": "dining",
+      "name": "Vivu Nướng",
+      "tenOsm": "Vivu Nướng",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2267874381",
+      "type": "dining",
+      "name": "Vuon Pho",
+      "tenOsm": "Vuon Pho",
+      "ghiChu": "Giờ mở cửa để trống. Chưa có giờ mở cửa đủ tin cậy."
+    }
+  ],
+  "dien": [
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/1082236685",
+      "name": "Annata Beach Hotel",
+      "website": "https://annatabeachhotel.vn/",
+      "nguonWebsite": "https://annatabeachhotel.vn/lien-he/"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/220617822",
+      "name": "Công viên Bãi Trước",
+      "gio": "24/7",
+      "nguonGio": "https://hello.hochiminhcity.gov.vn/vi/discover/bai-truoc-va-cong-vien-bai-truoc"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/235008112",
+      "name": "Tượng Chúa Kitô Vua",
+      "website": "https://kitovungtau.com/",
+      "nguonWebsite": "https://kitovungtau.com/contact"
+    }
+  ],
+  "chuaNhap": [
+    {
+      "destination": "vung_tau",
+      "sourceRef": "manual:vung-tau-hai-san-lam-duong",
+      "type": "dining",
+      "name": "Hải sản Lâm Đường – 125B Trần Phú",
+      "lyDo": "Website lamduong.com.vn đang lỗi máy chủ, chưa điền."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/118950663",
+      "type": "attraction",
+      "name": "Công viên Đại An",
+      "lyDo": "Chưa có thời lượng; công viên khu dân cư, cần xem có nên đưa vào lịch không."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/220753345",
+      "type": "attraction",
+      "name": "Công viên Lê Quý Đôn",
+      "lyDo": "Chưa có thời lượng; công viên khu dân cư, cần xem có nên đưa vào lịch không."
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/215166891",
+      "type": "attraction",
+      "name": "Công viên Trần Hưng Đạo",
+      "lyDo": "Chưa có thời lượng; công viên khu dân cư, cần xem có nên đưa vào lịch không."
+    }
+  ]
+}
