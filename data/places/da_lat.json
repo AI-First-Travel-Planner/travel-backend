@@ -1438,23 +1438,6 @@
       }
     },
     {
-      "sourceRef": "osm:node/4961718922",
-      "type": "attraction",
-      "name": "Nhà Pháp gần tu viện bỏ hoang",
-      "coordinates": {
-        "lat": 11.9410573,
-        "lng": 108.4635562
-      },
-      "interestTags": [
-        "culture_history"
-      ],
-      "source": {
-        "name": "OpenStreetMap",
-        "url": "https://download.geofabrik.de/asia/vietnam.html",
-        "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
-    },
-    {
       "sourceRef": "osm:way/361692317",
       "type": "attraction",
       "name": "Museum Madam De Dalat",

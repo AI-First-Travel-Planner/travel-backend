@@ -513,6 +513,12 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       }
     },
     {
@@ -1241,26 +1247,6 @@
       }
     },
     {
-      "sourceRef": "osm:node/14078442086",
-      "type": "attraction",
-      "name": "Hoi An Hideout Fishing Barbecue Tour",
-      "coordinates": {
-        "lat": 15.8696196,
-        "lng": 108.3670063
-      },
-      "interestTags": [
-        "nature",
-        "food",
-        "entertainment"
-      ],
-      "source": {
-        "name": "OpenStreetMap",
-        "url": "https://download.geofabrik.de/asia/vietnam.html",
-        "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "providerUrl": "https://www.hoianhideoutfishing.com/"
-    },
-    {
       "sourceRef": "osm:node/4171971589",
       "type": "attraction",
       "name": "Làng gốm Thanh Hà",
@@ -1469,100 +1455,6 @@
         "source": {
           "name": "nhập tay",
           "url": "https://danangfantasticity.com/ja/hoi-quan-phuc-kien"
-        }
-      }
-    },
-    {
-      "sourceRef": "osm:node/11425562478",
-      "type": "attraction",
-      "name": "Crowd watching",
-      "coordinates": {
-        "lat": 15.8764862,
-        "lng": 108.3268477
-      },
-      "interestTags": [],
-      "source": {
-        "name": "OpenStreetMap",
-        "url": "https://download.geofabrik.de/asia/vietnam.html",
-        "updatedAt": "2026-12-01T20:58:13.000Z"
-      },
-      "openingHours": {
-        "weekly": [
-          {
-            "dayOfWeek": 1,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "19:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 2,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "19:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 3,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "19:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 4,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "19:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 5,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "19:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 6,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "19:00",
-                "close": "22:00"
-              }
-            ]
-          },
-          {
-            "dayOfWeek": 7,
-            "isClosed": false,
-            "periods": [
-              {
-                "open": "19:00",
-                "close": "22:00"
-              }
-            ]
-          }
-        ],
-        "source": {
-          "name": "OpenStreetMap",
-          "url": "https://download.geofabrik.de/asia/vietnam.html",
-          "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       }
     },
