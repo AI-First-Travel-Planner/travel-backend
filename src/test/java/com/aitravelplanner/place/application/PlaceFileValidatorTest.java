@@ -214,4 +214,34 @@ class PlaceFileValidatorTest {
         assertThat(c.untaggedNames()).containsExactly("Bia hơi Tạ Hiện");
         assertThat(String.join("\n", c.lines())).contains("Thiếu nhãn (1): Bia hơi Tạ Hiện");
     }
+
+    /** TASK-106 TC-12 · AC-BE-44.8. Phần tử 0 là điểm tham quan, 2 là quán ăn. */
+    @Test
+    void detailFields_atLimit_valid() throws Exception {
+        assertThat(errorsAfter(n -> {
+            place(n, 0).put("address", "a".repeat(255)).put("category", "temple_church");
+            place(n, 0).putObject("introduction").put("text", "b".repeat(1000)).put("sourceUrl", "https://example.org/a");
+            place(n, 2).put("address", "Phố Tạ Hiện, Hà Nội");
+        })).isEmpty();
+    }
+
+    @Test
+    void detailFields_invalid() throws Exception {
+        assertThat(errorsAfter(n -> place(n, 0).put("address", "a".repeat(256))))
+                .extracting(Issue::field).containsExactly("address");
+        assertThat(errorsAfter(n -> place(n, 0).put("address", "  ")))
+                .extracting(Issue::field).containsExactly("address");
+        assertThat(errorsAfter(n -> place(n, 0).put("category", "karaoke")))
+                .extracting(Issue::field).containsExactly("category");
+        assertThat(errorsAfter(n -> place(n, 2).put("category", "landmark")))
+                .extracting(Issue::field).containsExactly("category");
+        assertThat(errorsAfter(n -> place(n, 0).putObject("introduction").put("text", "b".repeat(1001))
+                .put("sourceUrl", "https://example.org/a")))
+                .extracting(Issue::field).containsExactly("introduction.text");
+        assertThat(errorsAfter(n -> place(n, 0).putObject("introduction")))
+                .extracting(Issue::field).containsExactly("introduction.text", "introduction.sourceUrl");
+        assertThat(errorsAfter(n -> place(n, 0).putObject("introduction").put("text", "b")
+                .put("sourceUrl", "http://example.org/a")))
+                .extracting(Issue::field).containsExactly("introduction.sourceUrl");
+    }
 }
