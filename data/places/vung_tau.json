@@ -1317,7 +1317,8 @@
         }
       },
       "providerUrl": "https://dautay.shop",
-      "address": "215/5 Xô Viết Nghệ Tĩnh, Vũng Tàu"
+      "address": "215/5 Xô Viết Nghệ Tĩnh, Vũng Tàu",
+      "phone": "+84965100066"
     },
     {
       "sourceRef": "osm:node/13441773301",
@@ -1415,7 +1416,9 @@
         }
       },
       "providerUrl": "https://www.onggiacali.com",
-      "address": "3 Lê Hồng Phong, Vũng Tàu"
+      "address": "3 Lê Hồng Phong, Vũng Tàu",
+      "diningCategory": "restaurant",
+      "phone": "+84903099955"
     },
     {
       "sourceRef": "osm:node/11181063934",
@@ -1513,7 +1516,9 @@
         }
       },
       "providerUrl": "https://www.instagram.com/xangtimet/",
-      "address": "04 Lý Tự Trọng, Vũng Tàu"
+      "address": "04 Lý Tự Trọng, Vũng Tàu",
+      "diningCategory": "cafe",
+      "phone": "+84368215155"
     },
     {
       "sourceRef": "osm:way/1535117467",
@@ -1606,7 +1611,9 @@
         }
       },
       "providerUrl": "https://get-qr.com/aw03C-",
-      "address": "100 Phan Chu Trinh, Vũng Tàu"
+      "address": "100 Phan Chu Trinh, Vũng Tàu",
+      "diningCategory": "restaurant",
+      "phone": "+842543835665"
     },
     {
       "sourceRef": "osm:node/10031937862",
@@ -1704,7 +1711,9 @@
         }
       },
       "providerUrl": "https://www.nhabatuhomestay.vn/",
-      "address": "139/31 Phan Chu Trinh, Vũng Tàu"
+      "address": "139/31 Phan Chu Trinh, Vũng Tàu",
+      "diningCategory": "dessert_drinks",
+      "phone": "+84867037773"
     },
     {
       "sourceRef": "osm:node/5442338924",
@@ -1801,7 +1810,9 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "357 Thống Nhất, Vũng Tàu"
+      "address": "357 Thống Nhất, Vũng Tàu",
+      "diningCategory": "cafe",
+      "phone": "+84941009611"
     },
     {
       "sourceRef": "osm:node/4892992723",
@@ -1905,7 +1916,8 @@
           "url": "https://anchoivungtau.vn/20-quan-bun-bo-vung-tau-ai-cung-nen-biet/"
         }
       },
-      "address": "09 Lê Văn Lộc, Vũng Tàu"
+      "address": "09 Lê Văn Lộc, Vũng Tàu",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/4455286890",
@@ -2009,7 +2021,8 @@
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
       },
-      "address": "304 Lê Hồng Phong, Vũng Tàu"
+      "address": "304 Lê Hồng Phong, Vũng Tàu",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/4907557722",
@@ -2203,7 +2216,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "256 Ba Cu, Vũng Tàu"
+      "address": "256 Ba Cu, Vũng Tàu",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:way/1324035536",
@@ -2300,7 +2314,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "104 Trần Hưng Đạo, Vũng Tàu"
+      "address": "104 Trần Hưng Đạo, Vũng Tàu",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/5400353821",
@@ -2392,7 +2407,9 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "31A Ba Cu, Vũng Tàu"
+      "address": "31A Ba Cu, Vũng Tàu",
+      "diningCategory": "restaurant",
+      "phone": "+842542211107"
     },
     {
       "sourceRef": "osm:node/4247661690",
@@ -2496,7 +2513,8 @@
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
       },
-      "address": "54 Trần Hưng Đạo, Vũng Tàu"
+      "address": "54 Trần Hưng Đạo, Vũng Tàu",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:way/585596034",
@@ -2595,7 +2613,8 @@
           "url": "https://info.thecoffeehouse.com/collections/ca-phe-viet-nam"
         }
       },
-      "address": "5 Ba Cu, Vũng Tàu"
+      "address": "5 Ba Cu, Vũng Tàu",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:way/707995225",
@@ -2686,7 +2705,9 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "diningCategory": "seafood",
+      "phone": "+84932787783"
     },
     {
       "sourceRef": "osm:node/12625464944",
@@ -2783,7 +2804,9 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "119/3 Hoàng Hoa Thám, Vũng Tàu"
+      "address": "119/3 Hoàng Hoa Thám, Vũng Tàu",
+      "diningCategory": "restaurant",
+      "phone": "+84586298298"
     },
     {
       "sourceRef": "osm:node/14305986001",
@@ -2908,7 +2931,9 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "36 Hoàng Hoa Thám, Vũng Tàu"
+      "address": "36 Hoàng Hoa Thám, Vũng Tàu",
+      "diningCategory": "restaurant",
+      "phone": "+84918109927"
     },
     {
       "sourceRef": "osm:node/4464703689",
@@ -3004,7 +3029,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "diningCategory": "bar"
     },
     {
       "sourceRef": "osm:node/5442338925",
@@ -3101,7 +3127,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.facebook.com/pages/You-Me-Caf%C3%A9-Bar-156-Phan-Chu-Trinh/994334640732437"
+      "providerUrl": "https://www.facebook.com/pages/You-Me-Caf%C3%A9-Bar-156-Phan-Chu-Trinh/994334640732437",
+      "diningCategory": "bar"
     },
     {
       "sourceRef": "osm:node/4844807706",
@@ -3198,7 +3225,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "Đường Lê Văn Lộc, Vũng Tàu"
+      "address": "Đường Lê Văn Lộc, Vũng Tàu",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:way/787836722",
@@ -3215,7 +3243,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://bookingcanhovungtau.com",
-      "address": "275 Lê Hồng Phong, Vũng Tàu"
+      "address": "275 Lê Hồng Phong, Vũng Tàu",
+      "phone": "+84703782345"
     },
     {
       "sourceRef": "osm:way/259731488",
@@ -3273,7 +3302,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://www.thewind.com.vn/hotel",
-      "address": "98 Phan Chu Trinh, Vũng Tàu"
+      "address": "98 Phan Chu Trinh, Vũng Tàu",
+      "phone": "+842543858859"
     },
     {
       "sourceRef": "osm:node/7293853985",
@@ -3290,7 +3320,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://www.facebook.com/homestay.re/",
-      "address": "23D Thùy Vân, Vũng Tàu"
+      "address": "23D Thùy Vân, Vũng Tàu",
+      "phone": "+84937362038"
     },
     {
       "sourceRef": "osm:node/5638947422",
@@ -3305,7 +3336,8 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
-      }
+      },
+      "phone": "+842543816018"
     },
     {
       "sourceRef": "osm:node/5596865383",
@@ -3337,7 +3369,8 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
-      "address": "243 Lê Hồng Phong, Vũng Tàu"
+      "address": "243 Lê Hồng Phong, Vũng Tàu",
+      "phone": "+842543513300"
     },
     {
       "sourceRef": "osm:way/1082236685",
@@ -3884,7 +3917,8 @@
           "url": "https://mia.vn/cam-nang-du-lich/banh-khot-goc-vu-sua-noi-tieng-xa-gan-va-dac-biet-la-khong-co-chi-nhanh-1171"
         }
       },
-      "address": "14 Nguyễn Trường Tộ, Vũng Tàu"
+      "address": "14 Nguyễn Trường Tộ, Vũng Tàu",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:vung-tau-hai-san-lam-duong",
@@ -3989,7 +4023,8 @@
           "url": "https://mia.vn/cam-nang-du-lich/dung-bua-ben-goc-bien-mong-mo-tai-nha-hang-hai-san-lam-duong-1148"
         }
       },
-      "address": "125B Trần Phú, Vũng Tàu"
+      "address": "125B Trần Phú, Vũng Tàu",
+      "diningCategory": "seafood"
     },
     {
       "sourceRef": "osm:way/790529424",
@@ -4084,7 +4119,8 @@
           "name": "nhập tay",
           "url": "https://thongtinvungtau.vn/quan-an/nha-hang-cay-bang"
         }
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/5611412181",
@@ -4226,7 +4262,8 @@
           "url": "https://visitvungtau.travel/vi/6-quan-cafe-chup-anh-dep-o-vung-tau-dang-ghe-khi-du-lich-17880"
         }
       },
-      "address": "Đường Hải Đăng, Vũng Tàu"
+      "address": "Đường Hải Đăng, Vũng Tàu",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:way/790529470",
@@ -4350,7 +4387,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/6499373249",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/13988744909",
@@ -4367,7 +4405,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/13988744909",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/13445853301",
@@ -4384,7 +4423,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/13445853301",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/5611412157",
@@ -4402,7 +4442,8 @@
         "url": "https://www.openstreetmap.org/node/5611412157",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "166 Trần Phú, Vũng Tàu"
+      "address": "166 Trần Phú, Vũng Tàu",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/13441830301",
@@ -4419,7 +4460,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/13441830301",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "seafood"
     },
     {
       "sourceRef": "osm:node/5621311786",
@@ -4436,7 +4478,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/5621311786",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/4443132691",
@@ -4453,7 +4496,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/4443132691",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/13842065200",
@@ -4471,7 +4515,9 @@
         "url": "https://www.openstreetmap.org/node/13842065200",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "428 Lê Hồng Phong, Vũng Tàu"
+      "address": "428 Lê Hồng Phong, Vũng Tàu",
+      "diningCategory": "restaurant",
+      "phone": "+84823182828"
     },
     {
       "sourceRef": "osm:node/2267874381",
@@ -4489,7 +4535,8 @@
         "url": "https://www.openstreetmap.org/node/2267874381",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "28 Trần Phú, Vũng Tàu"
+      "address": "28 Trần Phú, Vũng Tàu",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:way/118950663",
@@ -4605,7 +4652,8 @@
         "updatedAt": "2026-12-01T20:58:13Z"
       },
       "providerUrl": "https://thuanphuc.com/",
-      "address": "94 Hoàng Hoa Thám, Vũng Tàu"
+      "address": "94 Hoàng Hoa Thám, Vũng Tàu",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/5600351756",
@@ -4622,7 +4670,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/5600351756",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:way/220821616",
@@ -4881,7 +4930,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/11903944369",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:way/220753348",
@@ -4898,7 +4948,9 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/way/220753348",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe",
+      "phone": "+84792774982"
     },
     {
       "sourceRef": "osm:way/692383431",
@@ -4940,7 +4992,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/2454871031",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:way/259697508",
@@ -4958,7 +5011,9 @@
         "url": "https://www.openstreetmap.org/way/259697508",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "28 Trần Phú, Vũng Tàu"
+      "address": "28 Trần Phú, Vũng Tàu",
+      "diningCategory": "cafe",
+      "phone": "+842547300778"
     },
     {
       "sourceRef": "osm:node/13442684301",
@@ -4976,7 +5031,8 @@
         "url": "https://www.openstreetmap.org/node/13442684301",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "75 Thùy Vân, Vũng Tàu"
+      "address": "75 Thùy Vân, Vũng Tàu",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/13441773401",
@@ -4993,7 +5049,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/13441773401",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:way/235149416",
@@ -5024,7 +5081,8 @@
         "url": "https://www.openstreetmap.org/way/221906216",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "7 Lê Ngọc Hân, Vũng Tàu"
+      "address": "7 Lê Ngọc Hân, Vũng Tàu",
+      "phone": "+842543513555"
     },
     {
       "sourceRef": "osm:way/580493816",
@@ -5146,7 +5204,8 @@
         }
       },
       "providerUrl": "https://mcdonalds.vn/cua-hang.html",
-      "address": "151 Thùy Vân, Vũng Tàu"
+      "address": "151 Thùy Vân, Vũng Tàu",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/7402231614",
@@ -5164,7 +5223,8 @@
         "url": "https://www.openstreetmap.org/node/7402231614",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "2 Trần Hưng Đạo, Vũng Tàu"
+      "address": "2 Trần Hưng Đạo, Vũng Tàu",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/2267874378",
@@ -5183,7 +5243,8 @@
         "updatedAt": "2026-12-01T20:58:13Z"
       },
       "providerUrl": "https://ganhhao.com.vn/",
-      "address": "03 Trần Phú, Vũng Tàu"
+      "address": "03 Trần Phú, Vũng Tàu",
+      "diningCategory": "seafood"
     },
     {
       "sourceRef": "osm:node/5613330539",
@@ -5310,7 +5371,9 @@
           "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
-      "address": "1A Trần Phú, Vũng Tàu"
+      "address": "1A Trần Phú, Vũng Tàu",
+      "diningCategory": "cafe",
+      "phone": "+84827794599"
     },
     {
       "sourceRef": "osm:node/5179738521",
@@ -5407,7 +5470,9 @@
           "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
-      "address": "79 Thùy Vân, Vũng Tàu"
+      "address": "79 Thùy Vân, Vũng Tàu",
+      "diningCategory": "restaurant",
+      "phone": "+84899795479"
     },
     {
       "sourceRef": "osm:node/5621038133",
@@ -5424,7 +5489,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/5621038133",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/10873316705",
@@ -5521,7 +5587,8 @@
         }
       },
       "providerUrl": "https://www.octhiennhien.vn/en/lien-he",
-      "address": "245 Trương Công Định, Vũng Tàu"
+      "address": "245 Trương Công Định, Vũng Tàu",
+      "diningCategory": "seafood"
     },
     {
       "sourceRef": "osm:way/259748599",
@@ -5554,7 +5621,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/11903931470",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/5614527663",
