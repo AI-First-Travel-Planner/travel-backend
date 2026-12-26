@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -323,6 +324,28 @@ class GeminiPlannerModelTest {
         assertThat(day.at("/properties/extra/maxItems").asInt()).isEqualTo(3);
         assertThat(day.path("required")).extracting(JsonNode::asText).contains("extra");
         assertThat(PlannerPrompt.load(GeminiPlannerModel.PROMPT).instruction()).contains("đúng 3 `id`");
+    }
+
+    /**
+     * BUG-013: khoá đúng 3 phương án và đúng 12 ngày trở lên cùng lúc làm Gemini từ chối cả yêu cầu (400, schema có quá
+     * nhiều trạng thái). Chuyến dài bỏ khoá số phương án, vẫn khoá số ngày.
+     */
+    @ParameterizedTest
+    @CsvSource({"2,true", "10,true", "11,false", "14,false"})
+    void bug013_longTrip_schemaLocksDaysButNotOptionCount(int calendarDays, boolean locksOptions) throws IOException {
+        reply = envelope(VALID, "STOP");
+        PlannerRequest r = request();
+
+        model(Duration.ofSeconds(5)).plan(new PlannerRequest(r.destinations(), r.startDate(), r.startDate().plusDays(calendarDays - 1L),
+                calendarDays, r.days(), r.budgetVnd(), r.travelerCount(), r.interests(), r.usePopularPlaces(),
+                r.transportMode(), r.candidates(), r.retained()));
+
+        JsonNode options = JSON.readTree(seenBody).at("/generationConfig/responseSchema/properties/options");
+        assertThat(options.has("minItems")).isEqualTo(locksOptions);
+        assertThat(options.has("maxItems")).isEqualTo(locksOptions);
+        JsonNode days = options.at("/items/properties/days");
+        assertThat(days.path("minItems").asInt()).isEqualTo(calendarDays);
+        assertThat(days.path("maxItems").asInt()).isEqualTo(calendarDays);
     }
 
     /** {@link #VALID} có thêm {@code extra} ở ngày 1. */
