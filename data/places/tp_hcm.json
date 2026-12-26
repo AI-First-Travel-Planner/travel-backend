@@ -5335,6 +5335,288 @@
         "url": "https://www.openstreetmap.org/node/12942200546",
         "updatedAt": "2026-12-01T20:58:13Z"
       }
+    },
+    {
+      "sourceRef": "osm:node/13531678171",
+      "type": "dining",
+      "name": "Bamos Coffee",
+      "coordinates": {
+        "lat": 10.7930451,
+        "lng": 106.7116379
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13531678171",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/12357888665",
+      "type": "dining",
+      "name": "Be An Vegetarian Bistro",
+      "coordinates": {
+        "lat": 10.784408,
+        "lng": 106.6977612
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12357888665",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "21:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.ampersand.vn/bean/menu-2026"
+        }
+      },
+      "providerUrl": "https://www.ampersand.vn/bean/menu-2026"
+    },
+    {
+      "sourceRef": "osm:node/6388617474",
+      "type": "dining",
+      "name": "Cafe Chất",
+      "coordinates": {
+        "lat": 10.7558662,
+        "lng": 106.6933668
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/6388617474",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/11764230572",
+      "type": "dining",
+      "name": "Cú Trên Cây Coffee",
+      "coordinates": {
+        "lat": 10.8040968,
+        "lng": 106.7214766
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/11764230572",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://cutrencay.com/",
+      "address": "262 Ung Văn Khiêm, TP.HCM"
+    },
+    {
+      "sourceRef": "osm:node/14233046277",
+      "type": "dining",
+      "name": "KAI Coffee – 288 Vạn Kiếp",
+      "coordinates": {
+        "lat": 10.7963674,
+        "lng": 106.6937877
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/14233046277",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://kaicoffee.vn/stores.php"
+        }
+      },
+      "providerUrl": "https://kaicoffee.vn/stores.php",
+      "address": "288 Vạn Kiếp, TP.HCM"
+    },
+    {
+      "sourceRef": "osm:node/2276551166",
+      "type": "dining",
+      "name": "Cà Phê Miền Đồng Thảo",
+      "coordinates": {
+        "lat": 10.7972044,
+        "lng": 106.6752752
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/2276551166",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "221A Nguyễn Trọng Tuyển, TP.HCM"
+    },
+    {
+      "sourceRef": "osm:way/1472887440",
+      "type": "dining",
+      "name": "Phúc Long – 197 Đinh Tiên Hoàng",
+      "coordinates": {
+        "lat": 10.79188975,
+        "lng": 106.69569734999999
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1472887440",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "197 Đinh Tiên Hoàng, TP.HCM"
     }
   ]
 }

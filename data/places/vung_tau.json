@@ -4490,6 +4490,1267 @@
         "updatedAt": "2026-12-01T20:58:13Z"
       },
       "address": "28 Trần Phú, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:way/118950663",
+      "type": "attraction",
+      "name": "Công viên Đại An",
+      "coordinates": {
+        "lat": 10.3768096,
+        "lng": 107.0876886
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/118950663",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "park_nature",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/220753345",
+      "type": "attraction",
+      "name": "Công viên Lê Quý Đôn",
+      "coordinates": {
+        "lat": 10.3507128,
+        "lng": 107.0745595
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/220753345",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "park_nature",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/215166891",
+      "type": "attraction",
+      "name": "Công viên Trần Hưng Đạo",
+      "coordinates": {
+        "lat": 10.3422984,
+        "lng": 107.0773554
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/215166891",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "park_nature",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/220821647",
+      "type": "attraction",
+      "name": "Bãi Trước (Bãi Tầm Dương)",
+      "coordinates": {
+        "lat": 10.34383515,
+        "lng": 107.07386215
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/220821647",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "beach",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/5103204621",
+      "type": "dining",
+      "name": "Thuận Phúc",
+      "coordinates": {
+        "lat": 10.3395358,
+        "lng": 107.0833272
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5103204621",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://thuanphuc.com/",
+      "address": "94 Hoàng Hoa Thám, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/5600351756",
+      "type": "dining",
+      "name": "Cafe Thanh Trúc",
+      "coordinates": {
+        "lat": 10.3639558,
+        "lng": 107.0617009
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5600351756",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/220821616",
+      "type": "attraction",
+      "name": "Miếu Bà Thiên Hậu Sùng Chính",
+      "coordinates": {
+        "lat": 10.356704749999999,
+        "lng": 107.07278535
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/220821616",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/692383407",
+      "type": "attraction",
+      "name": "Chùa Hải Vân",
+      "coordinates": {
+        "lat": 10.33236815,
+        "lng": 107.07409185
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/692383407",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/744059380",
+      "type": "attraction",
+      "name": "Chùa Linh Sơn Điện Bà",
+      "coordinates": {
+        "lat": 10.3698397,
+        "lng": 107.0708549
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/744059380",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/744059396",
+      "type": "attraction",
+      "name": "Chùa Phổ Đà",
+      "coordinates": {
+        "lat": 10.37678985,
+        "lng": 107.0694025
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/744059396",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/744059393",
+      "type": "attraction",
+      "name": "Chùa Phổ Diệu",
+      "coordinates": {
+        "lat": 10.376070250000001,
+        "lng": 107.06913019999999
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/744059393",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/235149406",
+      "type": "attraction",
+      "name": "Chùa Quan Âm Nam Hải",
+      "coordinates": {
+        "lat": 10.33163085,
+        "lng": 107.07412210000001
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/235149406",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "address": "112 Hạ Long, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:way/744059388",
+      "type": "attraction",
+      "name": "Chùa Qui Sơn",
+      "coordinates": {
+        "lat": 10.37599305,
+        "lng": 107.06783304999999
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/744059388",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/792193852",
+      "type": "attraction",
+      "name": "Chùa Tam Bảo",
+      "coordinates": {
+        "lat": 10.3552566,
+        "lng": 107.06728355
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/792193852",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/692394462",
+      "type": "attraction",
+      "name": "Chùa Từ Quang",
+      "coordinates": {
+        "lat": 10.33700445,
+        "lng": 107.07200284999999
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/692394462",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/637402928",
+      "type": "attraction",
+      "name": "Chùa Vĩnh Nghiêm",
+      "coordinates": {
+        "lat": 10.35299295,
+        "lng": 107.07191085
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/637402928",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "address": "Đường Vi Ba, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/11903944369",
+      "type": "dining",
+      "name": "Coffee Sea & Sun 1 – Trần Phú",
+      "coordinates": {
+        "lat": 10.3555256,
+        "lng": 107.0612337
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/11903944369",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/220753348",
+      "type": "dining",
+      "name": "Cafe Suối Bên Biển",
+      "coordinates": {
+        "lat": 10.3507499,
+        "lng": 107.0662711
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/220753348",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/692383431",
+      "type": "attraction",
+      "name": "Đền thờ Đức Thánh Trần Hưng Đạo",
+      "coordinates": {
+        "lat": 10.33160485,
+        "lng": 107.07506459999999
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/692383431",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "address": "68 Hạ Long, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/2454871031",
+      "type": "dining",
+      "name": "Thành Phát 2",
+      "coordinates": {
+        "lat": 10.3867359,
+        "lng": 107.062057
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/2454871031",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/259697508",
+      "type": "dining",
+      "name": "Highlands Coffee – 28 Trần Phú",
+      "coordinates": {
+        "lat": 10.35316185,
+        "lng": 107.06405025
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/259697508",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "28 Trần Phú, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/13442684301",
+      "type": "dining",
+      "name": "Highlands Coffee – 75 Thùy Vân",
+      "coordinates": {
+        "lat": 10.3320918,
+        "lng": 107.0890346
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13442684301",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "75 Thùy Vân, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/13441773401",
+      "type": "dining",
+      "name": "Highlands Coffee – Lotte Vũng Tàu",
+      "coordinates": {
+        "lat": 10.3501003,
+        "lng": 107.093887
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13441773401",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/235149416",
+      "type": "lodging",
+      "name": "Nhà khách Hạ Long",
+      "coordinates": {
+        "lat": 10.3364686,
+        "lng": 107.07196594999999
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/235149416",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/221906216",
+      "type": "lodging",
+      "name": "Khách sạn Lam Sơn",
+      "coordinates": {
+        "lat": 10.351724350000001,
+        "lng": 107.0720843
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/221906216",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "7 Lê Ngọc Hân, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:way/580493816",
+      "type": "attraction",
+      "name": "Chùa Linh Sơn",
+      "coordinates": {
+        "lat": 10.33897555,
+        "lng": 107.0837322
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/580493816",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/13441772704",
+      "type": "dining",
+      "name": "McDonald’s Thùy Vân – 151 Thùy Vân",
+      "coordinates": {
+        "lat": 10.3391933,
+        "lng": 107.09187
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13441772704",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "00:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "00:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "00:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "00:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "00:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "00:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "00:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/13441772704",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "providerUrl": "https://mcdonalds.vn/cua-hang.html",
+      "address": "151 Thùy Vân, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/7402231614",
+      "type": "dining",
+      "name": "Lan Rừng",
+      "coordinates": {
+        "lat": 10.3420641,
+        "lng": 107.0781076
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/7402231614",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "2 Trần Hưng Đạo, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/2267874378",
+      "type": "dining",
+      "name": "Nhà hàng Gành Hào 1 – 03 Trần Phú",
+      "coordinates": {
+        "lat": 10.3593757,
+        "lng": 107.0601368
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/2267874378",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://ganhhao.com.vn/",
+      "address": "03 Trần Phú, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/5613330539",
+      "type": "lodging",
+      "name": "Nhà nghỉ Nhật Hải",
+      "coordinates": {
+        "lat": 10.3368283,
+        "lng": 107.0906147
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5613330539",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/5614527659",
+      "type": "lodging",
+      "name": "Nhà nghỉ Trí Đức",
+      "coordinates": {
+        "lat": 10.3369001,
+        "lng": 107.0906957
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5614527659",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/11903944370",
+      "type": "dining",
+      "name": "Oasis Sea Coffee & Tea",
+      "coordinates": {
+        "lat": 10.3552532,
+        "lng": 107.0613718
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/11903944370",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/11903944370",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "address": "1A Trần Phú, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/5179738521",
+      "type": "dining",
+      "name": "Quán 79",
+      "coordinates": {
+        "lat": 10.3325371,
+        "lng": 107.0891939
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5179738521",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5179738521",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "address": "79 Thùy Vân, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/5621038133",
+      "type": "dining",
+      "name": "Cây Me Ngọt",
+      "coordinates": {
+        "lat": 10.3489051,
+        "lng": 107.0786382
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5621038133",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/10873316705",
+      "type": "dining",
+      "name": "Ốc Thiên Nhiên 2 – 245 Trương Công Định",
+      "coordinates": {
+        "lat": 10.3510754,
+        "lng": 107.0828898
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/10873316705",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "23:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.octhiennhien.vn/en/lien-he"
+        }
+      },
+      "providerUrl": "https://www.octhiennhien.vn/en/lien-he",
+      "address": "245 Trương Công Định, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:way/259748599",
+      "type": "lodging",
+      "name": "Sammy Hotel",
+      "coordinates": {
+        "lat": 10.342649,
+        "lng": 107.09383249999999
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/259748599",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "157 Thùy Vân, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:node/11903931470",
+      "type": "dining",
+      "name": "Coffee Sea & Sun 2",
+      "coordinates": {
+        "lat": 10.3567986,
+        "lng": 107.0604982
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/11903931470",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/5614527663",
+      "type": "lodging",
+      "name": "Khách sạn Tháng Mười",
+      "coordinates": {
+        "lat": 10.339329,
+        "lng": 107.0918474
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5614527663",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://thangmuoihotel.vn/",
+      "address": "151 Thùy Vân, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:way/1576620834",
+      "type": "attraction",
+      "name": "Tháp Tam Thắng",
+      "coordinates": {
+        "lat": 10.34541775,
+        "lng": 107.09726985
+      },
+      "interestTags": [
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1576620834",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "landmark"
+    },
+    {
+      "sourceRef": "osm:way/575252542",
+      "type": "lodging",
+      "name": "Malibu Hotel",
+      "coordinates": {
+        "lat": 10.3476982,
+        "lng": 107.09505175000001
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/575252542",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://malibuhotel.com.vn/"
+    },
+    {
+      "sourceRef": "osm:way/270569236",
+      "type": "attraction",
+      "name": "Thiền Lâm Tự",
+      "coordinates": {
+        "lat": 10.3740583,
+        "lng": 107.0707943
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/270569236",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/6967869172",
+      "type": "attraction",
+      "name": "Thiền viện Chơn Không",
+      "coordinates": {
+        "lat": 10.3578649,
+        "lng": 107.0717873
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/6967869172",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/692394450",
+      "type": "attraction",
+      "name": "Tịnh xá Ngọc Bích",
+      "coordinates": {
+        "lat": 10.33756815,
+        "lng": 107.0719933
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/692394450",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:node/2649514745",
+      "type": "attraction",
+      "name": "Như Lai Tịnh Xá",
+      "coordinates": {
+        "lat": 10.3289266,
+        "lng": 107.079051
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/2649514745",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "address": "38 Hạ Long, Vũng Tàu"
+    },
+    {
+      "sourceRef": "osm:way/744059395",
+      "type": "attraction",
+      "name": "Trúc Lâm Tịnh xá",
+      "coordinates": {
+        "lat": 10.37571865,
+        "lng": 107.06912655
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/744059395",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/744059381",
+      "type": "attraction",
+      "name": "Trung Thiên Tự",
+      "coordinates": {
+        "lat": 10.3730632,
+        "lng": 107.0690431
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/744059381",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "category": "temple_church",
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      }
     }
   ]
 }

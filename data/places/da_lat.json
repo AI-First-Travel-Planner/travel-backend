@@ -5008,6 +5008,42 @@
         "url": "https://www.openstreetmap.org/node/1160978717",
         "updatedAt": "2026-12-01T20:58:13Z"
       }
+    },
+    {
+      "sourceRef": "osm:node/11899834395",
+      "type": "dining",
+      "name": "Cafe Quán Của Thời Thanh Xuân",
+      "coordinates": {
+        "lat": 11.9307864,
+        "lng": 108.4284257
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/11899834395",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "9 Triệu Việt Vương, Đà Lạt"
+    },
+    {
+      "sourceRef": "osm:node/11921050670",
+      "type": "dining",
+      "name": "Tiệm cà phê Cheo veooo",
+      "coordinates": {
+        "lat": 11.9382754,
+        "lng": 108.482295
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/11921050670",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "116 Hùng Vương, Đà Lạt"
     }
   ]
 }
