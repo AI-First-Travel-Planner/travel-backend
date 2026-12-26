@@ -10,23 +10,24 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Một địa điểm của điểm đến ({@code place-api.md} v0.2 §3.1 → §3.5). Thiếu ≠ 0: dữ liệu không biết là {@code null}
+ * Một địa điểm của điểm đến ({@code place-api.md} v0.3 §3.1 → §3.5). Thiếu ≠ 0: dữ liệu không biết là {@code null}
  * kèm {@link DataStatus#UNKNOWN} (R-BE-01). Giờ là giờ địa phương của điểm đến. {@code address}, {@code category},
  * {@code introduction} là {@code null} khi chưa có; {@code category} chỉ có ở điểm tham quan (TASK-106).
+ * {@code diningCategory} chỉ có ở quán ăn; {@code phone} dạng {@code +84…} hoặc tổng đài 1800, 1900 (TASK-108).
  */
 public record Place(UUID id, UUID destinationId, PlaceType type, String name, Coordinates coordinates,
                     List<Interest> interestTags, List<String> dishes, OpeningHours openingHours,
                     VisitDuration visitDuration, PlacePrice price, BigDecimal rating, Integer ratingCount,
                     String providerUrl, String source, Instant updatedAt, String address, PlaceCategory category,
-                    Introduction introduction) {
+                    Introduction introduction, DiningCategory diningCategory, String phone) {
 
-    /** Địa điểm chưa có địa chỉ, loại nơi, bài giới thiệu. */
+    /** Địa điểm chưa có địa chỉ, loại nơi, bài giới thiệu, loại quán ăn, số điện thoại. */
     public Place(UUID id, UUID destinationId, PlaceType type, String name, Coordinates coordinates,
                  List<Interest> interestTags, List<String> dishes, OpeningHours openingHours,
                  VisitDuration visitDuration, PlacePrice price, BigDecimal rating, Integer ratingCount,
                  String providerUrl, String source, Instant updatedAt) {
         this(id, destinationId, type, name, coordinates, interestTags, dishes, openingHours, visitDuration, price,
-                rating, ratingCount, providerUrl, source, updatedAt, null, null, null);
+                rating, ratingCount, providerUrl, source, updatedAt, null, null, null, null, null);
     }
 
     public enum PlaceType {
@@ -69,6 +70,31 @@ public record Place(UUID id, UUID destinationId, PlaceType type, String name, Co
 
         public static java.util.Optional<PlaceCategory> parse(String value) {
             for (PlaceCategory c : values()) {
+                if (c.value.equals(value)) {
+                    return java.util.Optional.of(c);
+                }
+            }
+            return java.util.Optional.empty();
+        }
+    }
+
+    /** Loại quán ăn ({@code place-api.md} §3.1). Chỉ để App chọn biểu tượng và nhãn, không dùng để xếp bữa. */
+    public enum DiningCategory {
+        RESTAURANT("restaurant"), CAFE("cafe"), STREET_FOOD("street_food"), SEAFOOD("seafood"),
+        DESSERT_DRINKS("dessert_drinks"), BAR("bar");
+
+        private final String value;
+
+        DiningCategory(String value) {
+            this.value = value;
+        }
+
+        public String value() {
+            return value;
+        }
+
+        public static java.util.Optional<DiningCategory> parse(String value) {
+            for (DiningCategory c : values()) {
                 if (c.value.equals(value)) {
                     return java.util.Optional.of(c);
                 }

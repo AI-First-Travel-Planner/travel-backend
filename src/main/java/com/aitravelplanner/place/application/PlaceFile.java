@@ -48,7 +48,7 @@ public record PlaceFile(String destination, Bounds bounds, List<Entry> places) {
     public record Entry(String sourceRef, String type, String name, Coordinates coordinates,
                         List<String> interestTags, List<String> dishes, Source source, OpeningHours openingHours,
                         VisitDuration visitDuration, Price price, String providerUrl, String address,
-                        String category, Introduction introduction) {
+                        String category, Introduction introduction, String diningCategory, String phone) {
     }
 
     /** Lỗi đọc tệp: JSON hỏng, trường lạ, sai kiểu. {@code location} là đường dẫn JSON tới chỗ lỗi. */

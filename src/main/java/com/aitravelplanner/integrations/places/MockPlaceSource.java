@@ -5,6 +5,7 @@ import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.Coordinates;
 import com.aitravelplanner.place.domain.Place.DataStatus;
 import com.aitravelplanner.place.domain.Place.DayHours;
+import com.aitravelplanner.place.domain.Place.DiningCategory;
 import com.aitravelplanner.place.domain.Place.Introduction;
 import com.aitravelplanner.place.domain.Place.OpeningHours;
 import com.aitravelplanner.place.domain.Place.Period;
@@ -96,8 +97,8 @@ public class MockPlaceSource implements PlaceSource {
                     price(150000L), "4.5", 5600, List.of(Interest.NATURE, Interest.PHOTOGRAPHY));
             case 7 -> lodging(id, destinationId, dd, seq, suffix, coordinates, 600000L, "4.3", 980);
             case 8 -> lodging(id, destinationId, dd, seq, suffix, coordinates, 1200000L, null, null);
-            case 9 -> dining(id, destinationId, suffix, coordinates, List.of("Món mẫu A", "Món mẫu B"), price(80000L),
-                    "4.1", 760, duration(60));
+            case 9 -> withDiningDetail(dining(id, destinationId, suffix, coordinates, List.of("Món mẫu A", "Món mẫu B"), price(80000L),
+                    "4.1", 760, duration(60)));
             case 10 -> dining(id, destinationId, suffix, coordinates, List.of("Món mẫu C"),
                     unknownPrice(PriceUnit.PER_PERSON), "4.7", 3300, duration(45));
             default -> throw new IllegalArgumentException("ss " + ss);
@@ -110,7 +111,14 @@ public class MockPlaceSource implements PlaceSource {
                 p.openingHours(), p.visitDuration(), p.price(), p.rating(), p.ratingCount(), p.providerUrl(),
                 p.source(), p.updatedAt(), "Số 1 Đường Mẫu " + code, PlaceCategory.LANDMARK,
                 new Introduction("Bài giới thiệu mẫu của địa điểm " + code + ".",
-                        "https://example.invalid/places/" + code));
+                        "https://example.invalid/places/" + code), null, null);
+    }
+
+    /** Quán mẫu duy nhất của mỗi điểm đến có loại quán, số điện thoại ({@code place-api.md} v0.3 §5). */
+    private static Place withDiningDetail(Place p) {
+        return new Place(p.id(), p.destinationId(), p.type(), p.name(), p.coordinates(), p.interestTags(), p.dishes(),
+                p.openingHours(), p.visitDuration(), p.price(), p.rating(), p.ratingCount(), p.providerUrl(),
+                p.source(), p.updatedAt(), null, null, null, DiningCategory.RESTAURANT, "+842412345678");
     }
 
     private static Place attraction(UUID id, UUID destinationId, String suffix, Coordinates coordinates,
