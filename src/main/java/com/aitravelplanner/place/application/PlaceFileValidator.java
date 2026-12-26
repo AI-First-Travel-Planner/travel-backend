@@ -1,6 +1,7 @@
 package com.aitravelplanner.place.application;
 
 import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.place.domain.Place.DiningCategory;
 import com.aitravelplanner.place.domain.Place.PlaceCategory;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 
@@ -35,6 +36,8 @@ public final class PlaceFileValidator {
     private static final Pattern SOURCE_REF = Pattern.compile("^(osm:(node|way|relation)/[1-9][0-9]*|manual:[a-z0-9]+(-[a-z0-9]+)*)$");
     private static final Pattern HH_MM = Pattern.compile("^([01][0-9]|2[0-3]):[0-5][0-9]$");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
+    /** Di động, cố định (mã vùng 02x), tổng đài — TASK-108 §6. */
+    private static final Pattern PHONE = Pattern.compile("^(\\+84[35789][0-9]{8}|\\+842[0-9]{9}|1[89]00[0-9]{4,6})$");
     private static final int SOURCE_REF_MAX = 64;
     private static final int NAME_MAX = 255;
     private static final int SOURCE_NAME_MAX = 64;
@@ -236,7 +239,7 @@ public final class PlaceFileValidator {
         checkDetail(e, type, ref, errors);
     }
 
-    /** Địa chỉ, loại nơi, bài giới thiệu (AC-BE-44.8, TASK-106) — đều không bắt buộc. */
+    /** Địa chỉ, loại nơi, bài giới thiệu, loại quán ăn, số điện thoại (AC-BE-44.8, 44.9) — đều không bắt buộc. */
     private static void checkDetail(PlaceFile.Entry e, Optional<PlaceType> type, String ref, List<Issue> errors) {
         if (e.address() != null) {
             if (blank(e.address())) {
@@ -251,6 +254,16 @@ public final class PlaceFileValidator {
             } else if (type.isPresent() && type.get() != PlaceType.ATTRACTION) {
                 errors.add(new Issue(ref, "category", "chỉ dành cho attraction"));
             }
+        }
+        if (e.diningCategory() != null) {
+            if (DiningCategory.parse(e.diningCategory()).isEmpty()) {
+                errors.add(new Issue(ref, "diningCategory", "giá trị lạ: " + e.diningCategory()));
+            } else if (type.isPresent() && type.get() != PlaceType.DINING) {
+                errors.add(new Issue(ref, "diningCategory", "chỉ dành cho dining"));
+            }
+        }
+        if (e.phone() != null && !PHONE.matcher(e.phone()).matches()) {
+            errors.add(new Issue(ref, "phone", "phải dạng +84… hoặc 1800…, 1900…, không có dấu cách"));
         }
         if (e.introduction() != null) {
             String text = e.introduction().text();

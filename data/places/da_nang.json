@@ -232,7 +232,8 @@
         }
       },
       "address": "42 Trần Phú, Đà Nẵng",
-      "category": "museum"
+      "category": "museum",
+      "phone": "+842363886236"
     },
     {
       "sourceRef": "osm:way/1574932306",
@@ -1462,7 +1463,9 @@
         }
       },
       "providerUrl": "https://share.google/ycQOaQBwfVO149Pca",
-      "address": "74 Thi Sách, Đà Nẵng"
+      "address": "74 Thi Sách, Đà Nẵng",
+      "diningCategory": "cafe",
+      "phone": "+84834554335"
     },
     {
       "sourceRef": "osm:node/12433230010",
@@ -1567,7 +1570,9 @@
           "url": "https://autoreserve.com/en/restaurants/vaks8714r6qTgjb3a2zj"
         }
       },
-      "address": "28 Bạch Đằng, Đà Nẵng"
+      "address": "28 Bạch Đằng, Đà Nẵng",
+      "diningCategory": "restaurant",
+      "phone": "+84818122828"
     },
     {
       "sourceRef": "osm:node/12032859170",
@@ -1673,7 +1678,9 @@
           "updatedAt": "2026-12-10T00:00:00Z"
         }
       },
-      "address": "222 Trần Phú, Đà Nẵng"
+      "address": "222 Trần Phú, Đà Nẵng",
+      "diningCategory": "restaurant",
+      "phone": "+84931951004"
     },
     {
       "sourceRef": "osm:node/14203033401",
@@ -1869,7 +1876,8 @@
         }
       },
       "providerUrl": "https://cardipizzeria.com/",
-      "address": "124 Bạch Đằng, Đà Nẵng"
+      "address": "124 Bạch Đằng, Đà Nẵng",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/11951128766",
@@ -1967,7 +1975,9 @@
         }
       },
       "providerUrl": "https://micayseoul.com/",
-      "address": "Lô B6-B7, đường 2 Tháng 9, Đà Nẵng"
+      "address": "Lô B6-B7, đường 2 Tháng 9, Đà Nẵng",
+      "diningCategory": "restaurant",
+      "phone": "+84397366673"
     },
     {
       "sourceRef": "osm:node/14104855301",
@@ -2072,7 +2082,9 @@
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
       },
-      "address": "910A Ngô Quyền, Đà Nẵng"
+      "address": "910A Ngô Quyền, Đà Nẵng",
+      "diningCategory": "cafe",
+      "phone": "+842363925087"
     },
     {
       "sourceRef": "osm:node/11276780187",
@@ -2170,7 +2182,9 @@
         }
       },
       "providerUrl": "https://lacabana.vn",
-      "address": "505 Trần Hưng Đạo, Đà Nẵng"
+      "address": "505 Trần Hưng Đạo, Đà Nẵng",
+      "diningCategory": "restaurant",
+      "phone": "+84934935198"
     },
     {
       "sourceRef": "osm:node/13715453001",
@@ -2268,7 +2282,9 @@
         }
       },
       "providerUrl": "https://r.grab.com/g/6-20260813_094412_EB642E25EDCA4E7D96C03963AFD91968_MEXMPS-5-C4JDJUCYATMDSA",
-      "address": "70 Phạm Tu, Đà Nẵng"
+      "address": "70 Phạm Tu, Đà Nẵng",
+      "diningCategory": "cafe",
+      "phone": "+84779518901"
     },
     {
       "sourceRef": "osm:node/5947469393",
@@ -2366,7 +2382,9 @@
         }
       },
       "providerUrl": "https://thucduongbaoan.com.vn/",
-      "address": "56 Hoàng Bích Sơn, Đà Nẵng"
+      "address": "56 Hoàng Bích Sơn, Đà Nẵng",
+      "diningCategory": "restaurant",
+      "phone": "+84902957256"
     },
     {
       "sourceRef": "osm:node/5026609321",
@@ -2463,7 +2481,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "9 Nguyễn Tường Phổ, Đà Nẵng"
+      "address": "9 Nguyễn Tường Phổ, Đà Nẵng",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/4260382168",
@@ -2561,7 +2580,9 @@
         }
       },
       "providerUrl": "https://www.theamazingtaco.com",
-      "address": "29 Mỹ An 5, Đà Nẵng"
+      "address": "29 Mỹ An 5, Đà Nẵng",
+      "diningCategory": "restaurant",
+      "phone": "+84935110523"
     },
     {
       "sourceRef": "osm:node/12357498701",
@@ -2666,7 +2687,8 @@
           "url": "https://restaurantguru.com/Je-maime-cafe-and-eatery-Da-Nang"
         }
       },
-      "address": "117 Đặng Vũ Hỷ, Đà Nẵng"
+      "address": "117 Đặng Vũ Hỷ, Đà Nẵng",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/10768346405",
@@ -2759,7 +2781,9 @@
         }
       },
       "providerUrl": "https://www.facebook.com/bodhicittavegan",
-      "address": "117 Ung Văn Khiêm, Đà Nẵng"
+      "address": "117 Ung Văn Khiêm, Đà Nẵng",
+      "diningCategory": "restaurant",
+      "phone": "+84905895411"
     },
     {
       "sourceRef": "osm:node/11906566069",
@@ -2857,7 +2881,9 @@
         }
       },
       "providerUrl": "https://www.bababajapan.com",
-      "address": "333 Hồ Nghinh, Đà Nẵng"
+      "address": "333 Hồ Nghinh, Đà Nẵng",
+      "diningCategory": "restaurant",
+      "phone": "+84789686856"
     },
     {
       "sourceRef": "osm:node/5699718559",
@@ -2955,7 +2981,9 @@
         }
       },
       "providerUrl": "https://thepizzacompany.vn/",
-      "address": "Tầng trệt Coopmart, 478 Điện Biên Phủ, Đà Nẵng"
+      "address": "Tầng trệt Coopmart, 478 Điện Biên Phủ, Đà Nẵng",
+      "diningCategory": "restaurant",
+      "phone": "19006066"
     },
     {
       "sourceRef": "osm:node/5699726168",
@@ -3052,7 +3080,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://kfcvietnam.com.vn"
+      "providerUrl": "https://kfcvietnam.com.vn",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/5541654969",
@@ -3150,7 +3179,8 @@
         }
       },
       "providerUrl": "https://facebook/bellemaisoncafe",
-      "address": "216 Võ Nguyên Giáp, Đà Nẵng"
+      "address": "216 Võ Nguyên Giáp, Đà Nẵng",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/14115263501",
@@ -3248,7 +3278,8 @@
         }
       },
       "providerUrl": "https://www.facebook.com/sitavegetarian/",
-      "address": "48 Trần Duy Chiến, Đà Nẵng"
+      "address": "48 Trần Duy Chiến, Đà Nẵng",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/14184609501",
@@ -3345,7 +3376,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "75-77-79 Tôn Đức Thắng, Đà Nẵng"
+      "address": "75-77-79 Tôn Đức Thắng, Đà Nẵng",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/4483622590",
@@ -3481,7 +3513,8 @@
           "url": "https://www.expedia.com.vn/Da-Nang-Khach-San-GIC-LAND-LUXURY-HOTEL-AND-SPA.h39032150.Thong-tin-khach-san?equalTargetTab=tab-4"
         }
       },
-      "address": "59 Lê Duẩn, Đà Nẵng"
+      "address": "59 Lê Duẩn, Đà Nẵng",
+      "phone": "+842363761999"
     },
     {
       "sourceRef": "osm:node/2985700733",
@@ -3505,7 +3538,8 @@
           "url": "https://viethotels.com/st_hotel/sanouva-da-nang-hotel-daily-afternoon-tea-inclusive-1077611/"
         }
       },
-      "address": "68 Phan Châu Trinh, Đà Nẵng"
+      "address": "68 Phan Châu Trinh, Đà Nẵng",
+      "phone": "+842363823468"
     },
     {
       "sourceRef": "osm:way/316236720",
@@ -3522,7 +3556,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://www.hilton.com/en/hotels/daddyru-tru-da-nang-city-centre/",
-      "address": "15 Lê Duẩn, Đà Nẵng"
+      "address": "15 Lê Duẩn, Đà Nẵng",
+      "phone": "+842363622999"
     },
     {
       "sourceRef": "osm:node/3628308493",
@@ -3556,7 +3591,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://www.hilton.com/en/hotels/daddvhi-hilton-da-nang/",
-      "address": "50 Bạch Đằng, Đà Nẵng"
+      "address": "50 Bạch Đằng, Đà Nẵng",
+      "phone": "+842363874000"
     },
     {
       "sourceRef": "osm:node/2987525036",
@@ -4342,7 +4378,8 @@
           "url": "https://www.foody.vn/da-nang/banh-xeo-ba-duong"
         }
       },
-      "address": "K280/23 Hoàng Diệu, Đà Nẵng"
+      "address": "K280/23 Hoàng Diệu, Đà Nẵng",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:da-nang-mi-quang-ech-bep-trang",
@@ -4447,7 +4484,8 @@
           "url": "https://vinwonders.com/vi/wonderpedia/news/top-14-quan-mi-quang-ech-da-nang/"
         }
       },
-      "address": "441 Ông Ích Khiêm, Đà Nẵng"
+      "address": "441 Ông Ích Khiêm, Đà Nẵng",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:da-nang-bun-mam-van",
@@ -4552,7 +4590,8 @@
           "url": "https://foody.vn/da-nang/bun-mam-van-tran-ke-xuong"
         }
       },
-      "address": "K23/14 Trần Kế Xương, Đà Nẵng"
+      "address": "K23/14 Trần Kế Xương, Đà Nẵng",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:da-nang-danang-souvenirs-cafe",
@@ -4654,7 +4693,8 @@
           "url": "https://www.foody.vn/da-nang/danang-souvenirs-cafe"
         }
       },
-      "address": "34 Bạch Đằng, Đà Nẵng"
+      "address": "34 Bạch Đằng, Đà Nẵng",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:way/572217540",
@@ -4781,7 +4821,9 @@
           "name": "nhập tay",
           "url": "https://visitdanang.travel/vi/dia-chi-cac-quan-bun-cha-ca-lau-nam-tai-da-nang-noi-tieng-22851"
         }
-      }
+      },
+      "diningCategory": "restaurant",
+      "phone": "+84945713171"
     },
     {
       "sourceRef": "osm:way/1050159048",
@@ -4957,7 +4999,8 @@
           "url": "https://www.madamelan.com.vn/ve-chung-toi"
         }
       },
-      "providerUrl": "https://www.madamelan.com.vn/"
+      "providerUrl": "https://www.madamelan.com.vn/",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:way/693816095",
@@ -5084,7 +5127,8 @@
           "url": "https://mranh.vn/nha-hang-mranh/contact/"
         }
       },
-      "providerUrl": "https://mranh.vn/"
+      "providerUrl": "https://mranh.vn/",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/10314394709",
@@ -5211,7 +5255,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/4352241691",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/4931152321",
@@ -5336,7 +5381,8 @@
           "url": "https://www.openstreetmap.org/node/4931152321",
           "updatedAt": "2026-12-01T20:58:13Z"
         }
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:way/1050159049",
@@ -5462,7 +5508,8 @@
           "url": "https://visitdanang.travel/vi/dia-chi-cac-quan-bun-cha-ca-lau-nam-tai-da-nang-noi-tieng-22851"
         }
       },
-      "address": "113/3 Nguyễn Chí Thanh, Đà Nẵng"
+      "address": "113/3 Nguyễn Chí Thanh, Đà Nẵng",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/13310182802",
@@ -5479,7 +5526,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/13310182802",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:way/693369267",
@@ -5562,7 +5610,8 @@
         "updatedAt": "2026-12-01T20:58:13Z"
       },
       "providerUrl": "https://haianbeachhotelspa.com/",
-      "address": "278 Võ Nguyên Giáp, Đà Nẵng"
+      "address": "278 Võ Nguyên Giáp, Đà Nẵng",
+      "phone": "+842362228666"
     },
     {
       "sourceRef": "osm:way/1314684509",
@@ -5578,7 +5627,8 @@
         "url": "https://www.openstreetmap.org/way/1314684509",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "48 Phan Liêm, Đà Nẵng"
+      "address": "48 Phan Liêm, Đà Nẵng",
+      "phone": "+84869133648"
     },
     {
       "sourceRef": "osm:way/578294620",
@@ -5693,7 +5743,8 @@
         "updatedAt": "2026-12-01T20:58:13Z"
       },
       "providerUrl": "https://locorestaurant.vn/",
-      "address": "1C Lê Duẩn, Đà Nẵng"
+      "address": "1C Lê Duẩn, Đà Nẵng",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/7020359049",
@@ -5711,7 +5762,9 @@
         "url": "https://www.openstreetmap.org/node/7020359049",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "45 Hải Phòng, Đà Nẵng"
+      "address": "45 Hải Phòng, Đà Nẵng",
+      "diningCategory": "restaurant",
+      "phone": "+84379011111"
     },
     {
       "sourceRef": "osm:node/12857894330",

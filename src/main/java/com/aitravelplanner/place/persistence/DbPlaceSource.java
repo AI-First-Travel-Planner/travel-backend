@@ -6,6 +6,7 @@ import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.Coordinates;
 import com.aitravelplanner.place.domain.Place.DataStatus;
 import com.aitravelplanner.place.domain.Place.DayHours;
+import com.aitravelplanner.place.domain.Place.DiningCategory;
 import com.aitravelplanner.place.domain.Place.Introduction;
 import com.aitravelplanner.place.domain.Place.OpeningHours;
 import com.aitravelplanner.place.domain.Place.Period;
@@ -89,9 +90,13 @@ public class DbPlaceSource implements PlaceSource {
         Introduction introduction = r.introductionText() == null ? null
                 : new Introduction(r.introductionText(), r.introductionSourceUrl());
 
+        DiningCategory diningCategory = r.diningCategory() == null ? null : DiningCategory.parse(r.diningCategory())
+                .orElseThrow(() -> new IllegalStateException("unknown dining category in db: " + r.diningCategory()));
+
         return new Place(r.id(), r.destinationId(), type, r.name(), coordinates, tags, dishes,
                 openingHours(r, periods, closedDates), visit, price, r.rating(), r.ratingCount(), r.providerUrl(),
-                r.source(), r.sourceUpdatedAt(), r.address(), category, introduction);
+                r.source(), r.sourceUpdatedAt(), r.address(), category, introduction, diningCategory,
+                r.phone());
     }
 
     private static OpeningHours openingHours(PlaceStore.StoredPlace r, List<PlaceStore.Period> periods,

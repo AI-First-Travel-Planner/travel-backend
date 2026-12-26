@@ -98,6 +98,25 @@ class PlaceDetailRealIT {
                 .andExpect(jsonPath("$.data.introduction").value(nullValue()));
     }
 
+    /** TASK-108 TC-03 · AC-T108-4. */
+    @Test
+    void diningCategoryAndPhone_stored_thenClearedByReload() throws Exception {
+        ObjectNode file = sample();
+        ((ObjectNode) file.get("places").get(2)).put("diningCategory", "street_food").put("phone", "+84912345678");
+        load(file);
+        String taHien = id("manual:bia-hoi-ta-hien");
+        call(taHien).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.place.diningCategory").value("street_food"))
+                .andExpect(jsonPath("$.data.phone").value("+84912345678"));
+
+        load(sample());
+
+        assertThat(id("manual:bia-hoi-ta-hien")).isEqualTo(taHien);
+        call(taHien).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.place.diningCategory").value(nullValue()))
+                .andExpect(jsonPath("$.data.phone").value(nullValue()));
+    }
+
     /** Văn Miếu ở vĩ độ 21,0293; 0,1340° ≈ 14.900 m, 0,1358° ≈ 15.100 m về phía bắc. */
     @Test
     void tc10_radius15km_acrossDestinations() throws Exception {

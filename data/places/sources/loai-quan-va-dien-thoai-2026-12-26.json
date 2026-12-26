@@ -1,0 +1,2930 @@
+{
+  "ngay": "2026-12-26",
+  "cachLam": "TASK-108, CR-014 §5.2. Thẻ OpenStreetMap lấy qua API ngày 26/12/2026 (© OpenStreetMap contributors, ODbL). Loại quán theo thẻ amenity; thẻ thiếu hoặc quá chung thì theo tên, món hoặc trang của quán; chưa đủ căn cứ thì để trống. Số điện thoại là số trong thẻ, đổi sang dạng +84; không đổi số đầu cũ sang đầu mới. Chưa gọi thử số nào. Không dùng Google Maps.",
+  "dien": [
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6322222686",
+      "name": "Garnet Cellar Farden",
+      "truong": "phone",
+      "giaTri": "+84907088039",
+      "nguon": "https://www.openstreetmap.org/node/6322222686",
+      "osmCapNhat": "2026-11-23T11:03:36Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6175932386",
+      "name": "Cà phê Dõc Ga",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/6175932386"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6175932386",
+      "name": "Cà phê Dõc Ga",
+      "truong": "phone",
+      "giaTri": "+84918564057",
+      "nguon": "https://www.openstreetmap.org/node/6175932386",
+      "osmCapNhat": "2019-01-01T04:37:30Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13420491001",
+      "name": "D'Lart Garden Drinking & Dining",
+      "truong": "phone",
+      "giaTri": "+84902044540",
+      "nguon": "https://www.openstreetmap.org/node/13420491001",
+      "osmCapNhat": "2025-12-31T07:21:21Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/7054523085",
+      "name": "Nhà hàng DownUnder HANA Đà Lạt",
+      "truong": "phone",
+      "giaTri": "+84914820230",
+      "nguon": "https://www.openstreetmap.org/node/7054523085",
+      "osmCapNhat": "2019-12-15T15:34:36Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/1304439984",
+      "name": "Highlands Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/way/1304439984"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/1304439984",
+      "name": "Highlands Coffee",
+      "truong": "phone",
+      "giaTri": "+842633582777",
+      "nguon": "https://www.openstreetmap.org/way/1304439984",
+      "osmCapNhat": "2025-06-22T08:44:41Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6253492986",
+      "name": "Emai italian restaurant",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/6253492986"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12770400501",
+      "name": "Moto Laurie",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12770400501"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12770400501",
+      "name": "Moto Laurie",
+      "truong": "phone",
+      "giaTri": "+84908144449",
+      "nguon": "https://www.openstreetmap.org/node/12770400501",
+      "osmCapNhat": "2025-11-07T12:41:02Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/8427516522",
+      "name": "Kyoudai Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/8427516522"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6031249126",
+      "name": "Royal Garden Cafe",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/6031249126"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6031249126",
+      "name": "Royal Garden Cafe",
+      "truong": "phone",
+      "giaTri": "+842633580558",
+      "nguon": "https://www.openstreetmap.org/node/6031249126",
+      "osmCapNhat": "2025-06-22T08:44:41Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12534048559",
+      "name": "Onion Coffee and Pastry Da Lat",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/12534048559"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12534048559",
+      "name": "Onion Coffee and Pastry Da Lat",
+      "truong": "phone",
+      "giaTri": "+84394576136",
+      "nguon": "https://www.openstreetmap.org/node/12534048559",
+      "osmCapNhat": "2025-01-26T14:51:01Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12753714622",
+      "name": "Tiệm nướng Trạm Dừng Chill",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12753714622"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12753714622",
+      "name": "Tiệm nướng Trạm Dừng Chill",
+      "truong": "phone",
+      "giaTri": "+84989765070",
+      "nguon": "https://www.openstreetmap.org/node/12753714622",
+      "osmCapNhat": "2026-01-06T07:52:18Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/5470270058",
+      "name": "Brew and Breakfast",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5470270058"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/5470270058",
+      "name": "Brew and Breakfast",
+      "truong": "phone",
+      "giaTri": "+84969308533",
+      "nguon": "https://www.openstreetmap.org/node/5470270058",
+      "osmCapNhat": "2022-12-01T23:21:12Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6152514285",
+      "name": "Mỳ quảng Hội An",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/6152514285"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6152463985",
+      "name": "Bánh căn Nhà Chung",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/6152463985"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13805380101",
+      "name": "Oh! My Kids Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/13805380101"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13805380101",
+      "name": "Oh! My Kids Coffee",
+      "truong": "phone",
+      "giaTri": "+84937705879",
+      "nguon": "https://www.openstreetmap.org/node/13805380101",
+      "osmCapNhat": "2026-06-10T06:53:36Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/14302301501",
+      "name": "Bánh canh cá lóc",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/14302301501"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4398906395",
+      "name": "Len's Cafe",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/4398906395"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/14124211072",
+      "name": "Carrot",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/14124211072"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/14124211072",
+      "name": "Carrot",
+      "truong": "phone",
+      "giaTri": "+84358822422",
+      "nguon": "https://www.openstreetmap.org/node/14124211072",
+      "osmCapNhat": "2026-08-26T05:43:47Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4749866721",
+      "name": "Quán nướng số 1 - Đà Lạt",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4749866721"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4749866721",
+      "name": "Quán nướng số 1 - Đà Lạt",
+      "truong": "phone",
+      "giaTri": "+84941669996",
+      "nguon": "https://www.openstreetmap.org/node/4749866721",
+      "osmCapNhat": "2017-03-22T23:21:08Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/7092963885",
+      "name": "Vegan Heaven",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/7092963885"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/7092963885",
+      "name": "Vegan Heaven",
+      "truong": "phone",
+      "giaTri": "+84819039303",
+      "nguon": "https://www.openstreetmap.org/node/7092963885",
+      "osmCapNhat": "2026-04-27T06:20:27Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12357866271",
+      "name": "CC Xanh Xanh",
+      "truong": "phone",
+      "giaTri": "+84988434364",
+      "nguon": "https://www.openstreetmap.org/node/12357866271",
+      "osmCapNhat": "2024-11-20T12:50:34Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4674136990",
+      "name": "HomeFarm Homestay",
+      "truong": "phone",
+      "giaTri": "+84909062404",
+      "nguon": "https://www.openstreetmap.org/node/4674136990",
+      "osmCapNhat": "2017-02-08T07:19:28Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6278073886",
+      "name": "Khách sạn Chuông",
+      "truong": "phone",
+      "giaTri": "+84988223155",
+      "nguon": "https://www.openstreetmap.org/node/6278073886",
+      "osmCapNhat": "2019-02-16T14:27:18Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/1308553136",
+      "name": "New Century Dalat Hotel",
+      "truong": "phone",
+      "giaTri": "+84776458485",
+      "nguon": "https://www.openstreetmap.org/way/1308553136",
+      "osmCapNhat": "2024-08-18T06:48:41Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/11222220477",
+      "name": "Da Lat Apartments",
+      "truong": "phone",
+      "giaTri": "+84336184450",
+      "nguon": "https://www.openstreetmap.org/node/11222220477",
+      "osmCapNhat": "2023-09-27T15:14:28Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/12882413805",
+      "name": "Tiny Tigers Hostel",
+      "truong": "phone",
+      "giaTri": "+84979180902",
+      "nguon": "https://www.openstreetmap.org/node/12882413805",
+      "osmCapNhat": "2025-06-02T23:55:31Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "manual:da-lat-cafe-tung",
+      "name": "Cafe Tùng – 6 Khu Hòa Bình",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://vinwonders.com/vi/bai-viet-du-lich/cafe-da-lat/"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "manual:da-lat-an-cafe",
+      "name": "An Cafe – 63Bis Ba Tháng Hai",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://mytour.vn/vi/blog/bai-viet/an-coffee-noi-thu-tha-trong-xanh-cho-nhung-tam-hon-nhay-cam.html"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1160978717",
+      "name": "Cafe Gia Nguyễn",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/1160978717"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/11899834395",
+      "name": "Cafe Quán Của Thời Thanh Xuân",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/11899834395"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/11899834395",
+      "name": "Cafe Quán Của Thời Thanh Xuân",
+      "truong": "phone",
+      "giaTri": "+84914142850",
+      "nguon": "https://www.openstreetmap.org/node/11899834395",
+      "osmCapNhat": "2024-05-13T02:17:56Z"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/11921050670",
+      "name": "Tiệm cà phê Cheo veooo",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/11921050670"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1368599361",
+      "name": "Bảo tàng Đà Nẵng",
+      "truong": "phone",
+      "giaTri": "+842363886236",
+      "nguon": "https://www.openstreetmap.org/way/1368599361",
+      "osmCapNhat": "2026-05-11T09:56:32Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13340074016",
+      "name": "Becoming Specialty Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/13340074016"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13340074016",
+      "name": "Becoming Specialty Coffee",
+      "truong": "phone",
+      "giaTri": "+84834554335",
+      "nguon": "https://www.openstreetmap.org/node/13340074016",
+      "osmCapNhat": "2025-11-29T10:47:55Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12433230010",
+      "name": "Luk Lak",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12433230010"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12433230010",
+      "name": "Luk Lak",
+      "truong": "phone",
+      "giaTri": "+84818122828",
+      "nguon": "https://www.openstreetmap.org/node/12433230010",
+      "osmCapNhat": "2024-12-19T11:38:59Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12032859170",
+      "name": "Xóm Mới Garden Đà Nẵng",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12032859170"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12032859170",
+      "name": "Xóm Mới Garden Đà Nẵng",
+      "truong": "phone",
+      "giaTri": "+84931951004",
+      "nguon": "https://www.openstreetmap.org/node/12032859170",
+      "osmCapNhat": "2024-07-07T07:40:27Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/10312895500",
+      "name": "Cardi Pizzeria",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/10312895500"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11951128766",
+      "name": "Mì Cay SEOUL Hải Châu",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/11951128766"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11951128766",
+      "name": "Mì Cay SEOUL Hải Châu",
+      "truong": "phone",
+      "giaTri": "+84397366673",
+      "nguon": "https://www.openstreetmap.org/node/11951128766",
+      "osmCapNhat": "2024-06-07T09:10:07Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14104855301",
+      "name": "Highlands Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/14104855301"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14104855301",
+      "name": "Highlands Coffee",
+      "truong": "phone",
+      "giaTri": "+842363925087",
+      "nguon": "https://www.openstreetmap.org/node/14104855301",
+      "osmCapNhat": "2026-08-19T08:53:50Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11276780187",
+      "name": "La Cabana - House of BBQ",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/11276780187"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11276780187",
+      "name": "La Cabana - House of BBQ",
+      "truong": "phone",
+      "giaTri": "+84934935198",
+      "nguon": "https://www.openstreetmap.org/node/11276780187",
+      "osmCapNhat": "2026-11-04T06:37:54Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13715453001",
+      "name": "TripleCoffee - Bánh Mỳ TôNy",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/13715453001"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13715453001",
+      "name": "TripleCoffee - Bánh Mỳ TôNy",
+      "truong": "phone",
+      "giaTri": "+84779518901",
+      "nguon": "https://www.openstreetmap.org/node/13715453001",
+      "osmCapNhat": "2026-08-13T02:46:03Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5947469393",
+      "name": "Bao An Macrobiotic",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5947469393"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5947469393",
+      "name": "Bao An Macrobiotic",
+      "truong": "phone",
+      "giaTri": "+84902957256",
+      "nguon": "https://www.openstreetmap.org/node/5947469393",
+      "osmCapNhat": "2023-04-15T08:08:19Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5026609321",
+      "name": "Diễm Hồng",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/5026609321"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4260382168",
+      "name": "The Amazing Taco | Tại Đà Nẵng",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4260382168"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4260382168",
+      "name": "The Amazing Taco | Tại Đà Nẵng",
+      "truong": "phone",
+      "giaTri": "+84935110523",
+      "nguon": "https://www.openstreetmap.org/node/4260382168",
+      "osmCapNhat": "2024-04-28T11:58:54Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12357498701",
+      "name": "Danasol - Eatery Cafe Workspace",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/12357498701"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/10768346405",
+      "name": "Bo De Tam;Bodhicitta",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/10768346405"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/10768346405",
+      "name": "Bo De Tam;Bodhicitta",
+      "truong": "phone",
+      "giaTri": "+84905895411",
+      "nguon": "https://www.openstreetmap.org/node/10768346405",
+      "osmCapNhat": "2025-05-07T06:29:50Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11906566069",
+      "name": "BaBaBa Japanese Restaurant",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/11906566069"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11906566069",
+      "name": "BaBaBa Japanese Restaurant",
+      "truong": "phone",
+      "giaTri": "+84789686856",
+      "nguon": "https://www.openstreetmap.org/node/11906566069",
+      "osmCapNhat": "2024-09-11T11:46:38Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5699718559",
+      "name": "The Pizza Company",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5699718559"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5699718559",
+      "name": "The Pizza Company",
+      "truong": "phone",
+      "giaTri": "19006066",
+      "nguon": "https://www.openstreetmap.org/node/5699718559",
+      "osmCapNhat": "2024-01-27T02:40:43Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5699726168",
+      "name": "KFC",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/5699726168"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5541654969",
+      "name": "Maison du Café",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/5541654969"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14115263501",
+      "name": "Sita",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/14115263501"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14184609501",
+      "name": "NBT coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/14184609501"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1331399604",
+      "name": "Khách sạn G8 Luxury",
+      "truong": "phone",
+      "giaTri": "+842363761999",
+      "nguon": "https://www.openstreetmap.org/way/1331399604",
+      "osmCapNhat": "2024-11-15T03:30:34Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/2985700733",
+      "name": "Sanouva Danang Hotel",
+      "truong": "phone",
+      "giaTri": "+842363823468",
+      "nguon": "https://www.openstreetmap.org/node/2985700733",
+      "osmCapNhat": "2022-06-24T03:59:44Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/316236720",
+      "name": "Tru by Hilton Da Nang City Centre",
+      "truong": "phone",
+      "giaTri": "+842363622999",
+      "nguon": "https://www.openstreetmap.org/way/316236720",
+      "osmCapNhat": "2025-12-19T13:25:05Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/655921406",
+      "name": "Hilton Da Nang",
+      "truong": "phone",
+      "giaTri": "+842363874000",
+      "nguon": "https://www.openstreetmap.org/way/655921406",
+      "osmCapNhat": "2024-12-04T12:03:30Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-banh-xeo-ba-duong",
+      "name": "Bánh xèo Bà Dưỡng – K280/23 Hoàng Diệu",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://www.foody.vn/da-nang/banh-xeo-ba-duong"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-mi-quang-ech-bep-trang",
+      "name": "Mì Quảng Ếch Bếp Trang – 441 Ông Ích Khiêm",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://vinwonders.com/vi/wonderpedia/news/top-14-quan-mi-quang-ech-da-nang/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-bun-mam-van",
+      "name": "Bún mắm Vân – K23/14 Trần Kế Xương",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://foody.vn/da-nang/bun-mam-van-tran-ke-xuong"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "manual:da-nang-danang-souvenirs-cafe",
+      "name": "Danang Souvenirs & Cafe – 34 Bạch Đằng",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.foody.vn/da-nang/danang-souvenirs-cafe"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5484764821",
+      "name": "Bún chả cá 109",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5484764821"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/5484764821",
+      "name": "Bún chả cá 109",
+      "truong": "phone",
+      "giaTri": "+84945713171",
+      "nguon": "https://www.openstreetmap.org/node/5484764821",
+      "osmCapNhat": "2026-11-03T08:48:49Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4352309392",
+      "name": "Nhà hàng Madame Lân",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4352309392"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7222014985",
+      "name": "Nhà hàng Mr. Anh",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/7222014985"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4352241691",
+      "name": "Phở Bắc 63",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/4352241691"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4931152321",
+      "name": "Phú Hồng",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4931152321"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12350543701",
+      "name": "Bún chả cá Hờn",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12350543701"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13310182802",
+      "name": "Cô Ba Phở bò",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/13310182802"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693058159",
+      "name": "Haian Beach Hotel & Spa",
+      "truong": "phone",
+      "giaTri": "+842362228666",
+      "nguon": "https://www.openstreetmap.org/way/693058159",
+      "osmCapNhat": "2023-10-14T03:35:09Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1314684509",
+      "name": "Haya Hotel",
+      "truong": "phone",
+      "giaTri": "+84869133648",
+      "nguon": "https://www.openstreetmap.org/way/1314684509",
+      "osmCapNhat": "2026-07-06T14:26:34Z"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12175071924",
+      "name": "Nhà hàng Loco",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12175071924"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7020359049",
+      "name": "Nhóp Nhép Lẩu Nướng",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/7020359049"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7020359049",
+      "name": "Nhóp Nhép Lẩu Nướng",
+      "truong": "phone",
+      "giaTri": "+84379011111",
+      "nguon": "https://www.openstreetmap.org/node/7020359049",
+      "osmCapNhat": "2019-11-29T18:03:23Z"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/37629143",
+      "name": "Bảo tàng Hồ Chí Minh",
+      "truong": "phone",
+      "giaTri": "+842438455435",
+      "nguon": "https://www.openstreetmap.org/way/37629143",
+      "osmCapNhat": "2026-04-08T23:18:18Z"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/339936730",
+      "name": "Bảo tàng Dân tộc học Việt Nam",
+      "truong": "phone",
+      "giaTri": "+842437562193",
+      "nguon": "https://www.openstreetmap.org/way/339936730",
+      "osmCapNhat": "2024-06-28T13:35:17Z"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/8939472327",
+      "name": "TAYTA Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/8939472327"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11521920518",
+      "name": "AHA Cafe",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/11521920518"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/10114776452",
+      "name": "Skyline Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/10114776452"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/2399239576",
+      "name": "Ofukuro",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/2399239576"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11883463169",
+      "name": "Thích nhất mỳ",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/11883463169"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11254919076",
+      "name": "Bún Ốc Chuối Đậu",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/11254919076"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/13884420696",
+      "name": "Highlands Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/13884420696"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11649543053",
+      "name": "Cafe Bánh Mỳ",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/11649543053"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/6142520285",
+      "name": "Nhà Hàng Garden House 2",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/6142520285"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11591740420",
+      "name": "Sushila",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/11591740420"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11591740420",
+      "name": "Sushila",
+      "truong": "phone",
+      "giaTri": "+84345196889",
+      "nguon": "https://www.openstreetmap.org/node/11591740420",
+      "osmCapNhat": "2024-02-06T13:54:50Z"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/1331658942",
+      "name": "KPub",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/way/1331658942"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/995391083",
+      "name": "Cà phê Cosa Nostra",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/995391083"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/1582902098",
+      "name": "Bảo tàng Mỹ thuật Việt Nam",
+      "truong": "phone",
+      "giaTri": "+842438233084",
+      "nguon": "https://www.openstreetmap.org/way/1582902098",
+      "osmCapNhat": "2026-11-21T20:14:46Z"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-pho-thin-13-lo-duc",
+      "name": "Phở Thìn – 13 Lò Đúc",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://hanoigo.hanoi.gov.vn/en/restaurant/pho-thin-lo-duc-hai-ba-trung"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-bun-cha-ta",
+      "name": "Bún Chả Ta – 21 Nguyễn Hữu Huân",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://hanoigo.hanoi.gov.vn/en/restaurant/bun-cha-ta-nguyen-huu-huan-street"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-banh-mi-25",
+      "name": "Bánh Mì 25 – 25 Hàng Cá",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://hanoigo.hanoi.gov.vn/restaurant/banh-mi-25-hoan-kiem"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-banh-cuon-thanh-van",
+      "name": "Bánh cuốn Thanh Vân – 14 Hàng Gà",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://hanoigo.hanoi.gov.vn/en/restaurant/banh-cuon-gia-truyen-thanh-van-hang-ga-street"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-bun-cha-huong-lien",
+      "name": "Bún chả Hương Liên – 24 Lê Văn Hưu",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://visithanoi.hanoi.gov.vn/kham-pha/dia-diem/bun-cha-huong-lien"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-cha-ca-thang-long",
+      "name": "Chả Cá Thăng Long – 6B Đường Thành",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://www.timeout.com/hanoi/restaurants/cha-ca-thang-long"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-cha-ca-la-vong",
+      "name": "Chả Cá Lã Vọng – 14 Chả Cá",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://visithanoi.hanoi.gov.vn/kham-pha/mon-ngon/cha-ca-la-vong"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-bun-cha-dac-kim",
+      "name": "Bún chả Đắc Kim – 1 Hàng Mành",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://www.vietnamairlines.com/at/vi/plan-book/travel/travel-guide/bun-cha-ha-noi"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-bun-cha-hang-quat",
+      "name": "Bún chả Hàng Quạt – 74 Hàng Quạt",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://mia.vn/cam-nang-du-lich/mon-bun-cha-hang-quat-ha-noi-13833"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-pho-ga-nguyet",
+      "name": "Phở gà Nguyệt – 5B Phủ Doãn",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://mia.vn/cam-nang-du-lich/thuong-thuc-pho-ga-nguyet-16024"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-ca-phe-giang",
+      "name": "Cà phê Giảng – 39 Nguyễn Hữu Huân",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://mia.vn/cam-nang-du-lich/ca-phe-giang-va-cau-chuyen-thuong-hieu-vuot-qua-bao-thang-tram-3109"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-cafe-dinh",
+      "name": "Cafe Đinh – 13 Đinh Tiên Hoàng",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://vinwonders.com/vi/wonderpedia/news/cafe-trung-ha-noi/"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-cafe-pho-co",
+      "name": "Cafe Phố Cổ – 11 Hàng Gai",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://mia.vn/cam-nang-du-lich/quan-cafe-pho-co-ha-noi-17338"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "manual:ha-noi-the-note-coffee",
+      "name": "The Note Coffee – 64 Lương Văn Can",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.vietnamairlines.com/en/useful-information/travel-guide/cafe-hanoi"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11896339273",
+      "name": "CSO Gallery",
+      "truong": "phone",
+      "giaTri": "+84562226688",
+      "nguon": "https://www.openstreetmap.org/node/11896339273",
+      "osmCapNhat": "2024-05-11T06:19:05Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/13797708575",
+      "name": "Hoi An Basket Boat",
+      "truong": "phone",
+      "giaTri": "+84986605612",
+      "nguon": "https://www.openstreetmap.org/node/13797708575",
+      "osmCapNhat": "2026-05-05T04:27:30Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/10304039134",
+      "name": "Caddilac Bar & Grill",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/10304039134"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/13654762201",
+      "name": "Long's Kitchen Restaurant & Cooking Class",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/13654762201"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/13654762201",
+      "name": "Long's Kitchen Restaurant & Cooking Class",
+      "truong": "phone",
+      "giaTri": "+84762091168",
+      "nguon": "https://www.openstreetmap.org/node/13654762201",
+      "osmCapNhat": "2026-03-17T12:01:24Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5923288385",
+      "name": "Firefly Restaurant & Bar",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5923288385"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5923288385",
+      "name": "Firefly Restaurant & Bar",
+      "truong": "phone",
+      "giaTri": "+84935475400",
+      "nguon": "https://www.openstreetmap.org/node/5923288385",
+      "osmCapNhat": "2024-12-22T01:02:03Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11795856089",
+      "name": "Nghé Coffee Hội An",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/11795856089"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11795856089",
+      "name": "Nghé Coffee Hội An",
+      "truong": "phone",
+      "giaTri": "+84905556775",
+      "nguon": "https://www.openstreetmap.org/node/11795856089",
+      "osmCapNhat": "2026-08-31T07:17:51Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6821692763",
+      "name": "Hoa Hiên",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/6821692763"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6821692763",
+      "name": "Hoa Hiên",
+      "truong": "phone",
+      "giaTri": "+842353939668",
+      "nguon": "https://www.openstreetmap.org/node/6821692763",
+      "osmCapNhat": "2019-09-25T04:33:48Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4920642221",
+      "name": "Havana",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4920642221"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6251697585",
+      "name": "NOURISH eatery",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/6251697585"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6251697585",
+      "name": "NOURISH eatery",
+      "truong": "phone",
+      "giaTri": "+84773272314",
+      "nguon": "https://www.openstreetmap.org/node/6251697585",
+      "osmCapNhat": "2025-12-17T08:26:08Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/1245731730",
+      "name": "Missteak Hoi An",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/way/1245731730"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/1245731730",
+      "name": "Missteak Hoi An",
+      "truong": "phone",
+      "giaTri": "+84964193420",
+      "nguon": "https://www.openstreetmap.org/way/1245731730",
+      "osmCapNhat": "2025-09-29T06:50:32Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/13164974235",
+      "name": "Bikini Bottom Express Hoi An Riverside",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/13164974235"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/13164974235",
+      "name": "Bikini Bottom Express Hoi An Riverside",
+      "truong": "phone",
+      "giaTri": "+84775554547",
+      "nguon": "https://www.openstreetmap.org/node/13164974235",
+      "osmCapNhat": "2025-09-29T06:50:30Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4706534566",
+      "name": "Orivy",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4706534566"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4706534566",
+      "name": "Orivy",
+      "truong": "phone",
+      "giaTri": "+84905306465",
+      "nguon": "https://www.openstreetmap.org/node/4706534566",
+      "osmCapNhat": "2026-02-08T10:17:26Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5061520126",
+      "name": "Annien",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5061520126"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/10959238968",
+      "name": "Thom's Sourdough Bakery & Coffee - Tan Thanh Beach",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/10959238968"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/10959238968",
+      "name": "Thom's Sourdough Bakery & Coffee - Tan Thanh Beach",
+      "truong": "phone",
+      "giaTri": "+84984080171",
+      "nguon": "https://www.openstreetmap.org/node/10959238968",
+      "osmCapNhat": "2025-09-26T05:19:39Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/7055486785",
+      "name": "Mango Rooms",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/7055486785"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/7055486785",
+      "name": "Mango Rooms",
+      "truong": "phone",
+      "giaTri": "+84702655969",
+      "nguon": "https://www.openstreetmap.org/node/7055486785",
+      "osmCapNhat": "2024-04-22T10:42:50Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4883744921",
+      "name": "dau bep banh mi",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4883744921"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4883744921",
+      "name": "dau bep banh mi",
+      "truong": "phone",
+      "giaTri": "+84971998944",
+      "nguon": "https://www.openstreetmap.org/node/4883744921",
+      "osmCapNhat": "2022-05-24T12:10:03Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/10536187009",
+      "name": "Dudu Cafe Hoi An",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/10536187009"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/10536187009",
+      "name": "Dudu Cafe Hoi An",
+      "truong": "phone",
+      "giaTri": "+84392796890",
+      "nguon": "https://www.openstreetmap.org/node/10536187009",
+      "osmCapNhat": "2026-08-12T08:50:46Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5677701323",
+      "name": "Rosie's Cafe",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/5677701323"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5677701323",
+      "name": "Rosie's Cafe",
+      "truong": "phone",
+      "giaTri": "+84905312433",
+      "nguon": "https://www.openstreetmap.org/node/5677701323",
+      "osmCapNhat": "2024-12-20T22:08:23Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11645353169",
+      "name": "7 Bridges Hoi An Craft Beer Tap Room",
+      "truong": "diningCategory",
+      "giaTri": "bar",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/11645353169"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/11645353169",
+      "name": "7 Bridges Hoi An Craft Beer Tap Room",
+      "truong": "phone",
+      "giaTri": "+84375362036",
+      "nguon": "https://www.openstreetmap.org/node/11645353169",
+      "osmCapNhat": "2026-04-24T12:21:46Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4225643190",
+      "name": "Phố Xưa",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4225643190"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4225643190",
+      "name": "Phố Xưa",
+      "truong": "phone",
+      "giaTri": "+84983803889",
+      "nguon": "https://www.openstreetmap.org/node/4225643190",
+      "osmCapNhat": "2023-02-06T07:29:03Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/7208591085",
+      "name": "Tiệm bánh Meraki",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/7208591085"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/7208591085",
+      "name": "Tiệm bánh Meraki",
+      "truong": "phone",
+      "giaTri": "+84935991355",
+      "nguon": "https://www.openstreetmap.org/node/7208591085",
+      "osmCapNhat": "2023-01-03T07:08:22Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/631732355",
+      "name": "Thom's Sourdough Bakery & Coffee - Hoi An Ancient Town",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/way/631732355"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/631732355",
+      "name": "Thom's Sourdough Bakery & Coffee - Hoi An Ancient Town",
+      "truong": "phone",
+      "giaTri": "+84963222143",
+      "nguon": "https://www.openstreetmap.org/way/631732355",
+      "osmCapNhat": "2025-11-11T07:09:03Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4732369021",
+      "name": "Hoi An Lazy Bear Hostel",
+      "truong": "phone",
+      "giaTri": "+84905025491",
+      "nguon": "https://www.openstreetmap.org/node/4732369021",
+      "osmCapNhat": "2023-01-03T04:55:16Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/3098817943",
+      "name": "Lantern Boutique Hoi An",
+      "truong": "phone",
+      "giaTri": "+842353923357",
+      "nguon": "https://www.openstreetmap.org/node/3098817943",
+      "osmCapNhat": "2026-10-27T01:27:02Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5447310430",
+      "name": "Hoi An Ancient House Resort & Spa",
+      "truong": "phone",
+      "giaTri": "+842353923377",
+      "nguon": "https://www.openstreetmap.org/node/5447310430",
+      "osmCapNhat": "2023-11-06T12:37:44Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/13537125069",
+      "name": "Sen Village Hoi An",
+      "truong": "phone",
+      "giaTri": "+842353923923",
+      "nguon": "https://www.openstreetmap.org/node/13537125069",
+      "osmCapNhat": "2026-02-09T15:51:14Z"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-banh-mi-phuong",
+      "name": "Bánh mì Phượng – 2B Phan Châu Trinh",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://mia.vn/cam-nang-du-lich/xep-hang-mua-banh-mi-phuong-noi-tieng-o-pho-co-hoi-an-329"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-cao-lau-thanh",
+      "name": "Cao lầu Thanh – 26 Thái Phiên",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://mia.vn/cam-nang-du-lich/top-6-quan-cao-lau-hoi-an-ngon-tru-danh-nhat-dinh-phai-thu-khi-den-pho-co-307"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-faifo-coffee",
+      "name": "Faifo Coffee – 130 Trần Phú",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.vietnamairlines.com/vn/vi/plan-book/travel/travel-guide/coffee-hoi-an"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/186249226",
+      "name": "Bảo tàng Chứng tích Chiến tranh",
+      "truong": "phone",
+      "giaTri": "+842839306664",
+      "nguon": "https://www.openstreetmap.org/way/186249226",
+      "osmCapNhat": "2026-12-26T08:00:21Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/341504305",
+      "name": "Trụ sở Ủy ban nhân dân Thành phố Hồ Chí Minh",
+      "truong": "phone",
+      "giaTri": "+842838296052",
+      "nguon": "https://www.openstreetmap.org/way/341504305",
+      "osmCapNhat": "2026-05-20T07:02:10Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13336584701",
+      "name": "Bảo tàng Nghệ thuật Quang San",
+      "truong": "phone",
+      "giaTri": "+84981277745",
+      "nguon": "https://www.openstreetmap.org/node/13336584701",
+      "osmCapNhat": "2025-12-03T02:34:17Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/802105071",
+      "name": "Bảo tàng Thành phố Hồ Chí Minh",
+      "truong": "phone",
+      "giaTri": "+842838299741",
+      "nguon": "https://www.openstreetmap.org/way/802105071",
+      "osmCapNhat": "2026-12-14T05:31:53Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12470978272",
+      "name": "O Plant Based",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12470978272"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12470978272",
+      "name": "O Plant Based",
+      "truong": "phone",
+      "giaTri": "+84763211169",
+      "nguon": "https://www.openstreetmap.org/node/12470978272",
+      "osmCapNhat": "2025-01-03T10:39:52Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13124776413",
+      "name": "Sova Café Ho Chi Minh",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/13124776413"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13124776413",
+      "name": "Sova Café Ho Chi Minh",
+      "truong": "phone",
+      "giaTri": "+84377949493",
+      "nguon": "https://www.openstreetmap.org/node/13124776413",
+      "osmCapNhat": "2025-09-07T11:11:45Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11104600819",
+      "name": "Starbucks",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/11104600819"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11104600819",
+      "name": "Starbucks",
+      "truong": "phone",
+      "giaTri": "+842835352692",
+      "nguon": "https://www.openstreetmap.org/node/11104600819",
+      "osmCapNhat": "2023-08-10T11:46:27Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/1770305118",
+      "name": "Cà Phê Ciao",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/1770305118"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12221756501",
+      "name": "Mang's Mania Vegan Restaurant",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12221756501"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12221756501",
+      "name": "Mang's Mania Vegan Restaurant",
+      "truong": "phone",
+      "giaTri": "+84915799733",
+      "nguon": "https://www.openstreetmap.org/node/12221756501",
+      "osmCapNhat": "2024-12-30T10:23:55Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4245717091",
+      "name": "Nhà hàng L'usine",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4245717091"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11915761969",
+      "name": "Bánh Mì Xanh – Trần Hưng Đạo",
+      "truong": "phone",
+      "giaTri": "+84926195195",
+      "nguon": "https://www.openstreetmap.org/node/11915761969",
+      "osmCapNhat": "2024-05-18T10:47:34Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12759088201",
+      "name": "Quán Bụi",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12759088201"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6909743962",
+      "name": "Cà Phê Mùa Hè",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/6909743962"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6235215186",
+      "name": "Quán Bụi",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/6235215186"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6235215186",
+      "name": "Quán Bụi",
+      "truong": "phone",
+      "giaTri": "+842836022241",
+      "nguon": "https://www.openstreetmap.org/node/6235215186",
+      "osmCapNhat": "2022-05-19T03:36:24Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13255356828",
+      "name": "iVegan Supershop",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/13255356828"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4151538489",
+      "name": "Baskin-Robbins",
+      "truong": "diningCategory",
+      "giaTri": "dessert_drinks",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/4151538489"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11909342969",
+      "name": "Ba Xa Chi nhánh Pasteur",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/11909342969"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11909342969",
+      "name": "Ba Xa Chi nhánh Pasteur",
+      "truong": "phone",
+      "giaTri": "+84899519915",
+      "nguon": "https://www.openstreetmap.org/node/11909342969",
+      "osmCapNhat": "2024-05-21T11:47:20Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4635264574",
+      "name": "Nhà Hàng Non La Guys",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4635264574"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4635264574",
+      "name": "Nhà Hàng Non La Guys",
+      "truong": "phone",
+      "giaTri": "+84905600090",
+      "nguon": "https://www.openstreetmap.org/node/4635264574",
+      "osmCapNhat": "2024-04-20T18:04:12Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/14197423637",
+      "name": "Every Half Coffee Roasters - Ngô Văn Năm",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/14197423637"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/14197423637",
+      "name": "Every Half Coffee Roasters - Ngô Văn Năm",
+      "truong": "phone",
+      "giaTri": "+84838999102",
+      "nguon": "https://www.openstreetmap.org/node/14197423637",
+      "osmCapNhat": "2026-09-19T19:44:03Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/801950748",
+      "name": "Highlands Bưu Điện Thành Phố",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/way/801950748"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/801950748",
+      "name": "Highlands Bưu Điện Thành Phố",
+      "truong": "phone",
+      "giaTri": "+842871010002",
+      "nguon": "https://www.openstreetmap.org/way/801950748",
+      "osmCapNhat": "2026-04-22T05:52:16Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13319722322",
+      "name": "SOBO Coffee & Matcha",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/13319722322"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13319722322",
+      "name": "SOBO Coffee & Matcha",
+      "truong": "phone",
+      "giaTri": "+84964267028",
+      "nguon": "https://www.openstreetmap.org/node/13319722322",
+      "osmCapNhat": "2025-11-20T17:38:57Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/5983038307",
+      "name": "Cà Phê Nhà Hàng Journeys Sandwich",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5983038307"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/5983038307",
+      "name": "Cà Phê Nhà Hàng Journeys Sandwich",
+      "truong": "phone",
+      "giaTri": "+84939383985",
+      "nguon": "https://www.openstreetmap.org/node/5983038307",
+      "osmCapNhat": "2022-05-13T09:23:51Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/10288742609",
+      "name": "Bánh Mì Huynh Hoa",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/10288742609"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/10288742609",
+      "name": "Bánh Mì Huynh Hoa",
+      "truong": "phone",
+      "giaTri": "+84896698811",
+      "nguon": "https://www.openstreetmap.org/node/10288742609",
+      "osmCapNhat": "2023-01-02T16:18:21Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6315683496",
+      "name": "Nhà hàng Công Đoàn",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/6315683496"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6122963355",
+      "name": "YÊN Living Binh Thanh",
+      "truong": "phone",
+      "giaTri": "+84976767549",
+      "nguon": "https://www.openstreetmap.org/node/6122963355",
+      "osmCapNhat": "2024-04-20T18:04:12Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13005226801",
+      "name": "G9 Homestay",
+      "truong": "phone",
+      "giaTri": "+84932435494",
+      "nguon": "https://www.openstreetmap.org/node/13005226801",
+      "osmCapNhat": "2025-07-17T05:04:41Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13475939981",
+      "name": "Signy House",
+      "truong": "phone",
+      "giaTri": "+84388792279",
+      "nguon": "https://www.openstreetmap.org/node/13475939981",
+      "osmCapNhat": "2026-10-22T15:57:55Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6361692985",
+      "name": "Nhà Khách QMQ",
+      "truong": "phone",
+      "giaTri": "+84888302168",
+      "nguon": "https://www.openstreetmap.org/node/6361692985",
+      "osmCapNhat": "2022-05-19T02:35:51Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/741084351",
+      "name": "Hilton Saigon",
+      "truong": "phone",
+      "giaTri": "+842838237979",
+      "nguon": "https://www.openstreetmap.org/way/741084351",
+      "osmCapNhat": "2026-03-17T11:47:21Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/39598474",
+      "name": "Khách sạn Rex Sài Gòn",
+      "truong": "phone",
+      "giaTri": "+842838292185",
+      "nguon": "https://www.openstreetmap.org/way/39598474",
+      "osmCapNhat": "2026-05-01T11:13:17Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/802105003",
+      "name": "Cochin Sang Hotel",
+      "truong": "phone",
+      "giaTri": "+842838232999",
+      "nguon": "https://www.openstreetmap.org/way/802105003",
+      "osmCapNhat": "2024-03-18T18:38:38Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "manual:tp-hcm-banh-xeo-46a",
+      "name": "Bánh Xèo 46A – 46A Đinh Công Tráng",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://www.foody.vn/ho-chi-minh/banh-xeo-46a-dinh-cong-trang"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "manual:tp-hcm-okkio-cafe",
+      "name": "OKKIO Cafe – 120 Lê Lợi",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://foody.vn/ho-chi-minh/okkio-caffe"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/410390689",
+      "name": "McDonald’s Đa Kao – 2–6 Bis Điện Biên Phủ",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/way/410390689"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/1532345909",
+      "name": "An Miên Cafe",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/way/1532345909"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4158758194",
+      "name": "Nhà hàng Lamenda",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4158758194"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12942200546",
+      "name": "The Settlers Cafe",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/12942200546"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13531678171",
+      "name": "Bamos Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/13531678171"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12357888665",
+      "name": "Be An Vegetarian Bistro",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12357888665"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12357888665",
+      "name": "Be An Vegetarian Bistro",
+      "truong": "phone",
+      "giaTri": "+842873093899",
+      "nguon": "https://www.openstreetmap.org/node/12357888665",
+      "osmCapNhat": "2026-05-05T12:13:30Z"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6388617474",
+      "name": "Cafe Chất",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/6388617474"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11764230572",
+      "name": "Cú Trên Cây Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/11764230572"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/14233046277",
+      "name": "KAI Coffee – 288 Vạn Kiếp",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/14233046277"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/2276551166",
+      "name": "Cà Phê Miền Đồng Thảo",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/2276551166"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/1472887440",
+      "name": "Phúc Long – 197 Đinh Tiên Hoàng",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/way/1472887440"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/10536237909",
+      "name": "Dâu Tây Shop - Ăn Vặt & Sữa Chua",
+      "truong": "phone",
+      "giaTri": "+84965100066",
+      "nguon": "https://www.openstreetmap.org/node/10536237909",
+      "osmCapNhat": "2023-01-10T04:59:23Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13441773301",
+      "name": "Ông Già Cali - Hủ Tiếu Mực",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/13441773301"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13441773301",
+      "name": "Ông Già Cali - Hủ Tiếu Mực",
+      "truong": "phone",
+      "giaTri": "+84903099955",
+      "nguon": "https://www.openstreetmap.org/node/13441773301",
+      "osmCapNhat": "2026-10-24T18:12:05Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11181063934",
+      "name": "xăng-ti-mét (cà và trà)",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/11181063934"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11181063934",
+      "name": "xăng-ti-mét (cà và trà)",
+      "truong": "phone",
+      "giaTri": "+84368215155",
+      "nguon": "https://www.openstreetmap.org/node/11181063934",
+      "osmCapNhat": "2023-09-10T13:10:29Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/1535117467",
+      "name": "Emily's Kitchen",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/way/1535117467"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/1535117467",
+      "name": "Emily's Kitchen",
+      "truong": "phone",
+      "giaTri": "+842543835665",
+      "nguon": "https://www.openstreetmap.org/way/1535117467",
+      "osmCapNhat": "2026-07-04T04:29:26Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/10031937862",
+      "name": "SOLsoy - Trà Sữa Đậu Nhà Bà Tư",
+      "truong": "diningCategory",
+      "giaTri": "dessert_drinks",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/10031937862"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/10031937862",
+      "name": "SOLsoy - Trà Sữa Đậu Nhà Bà Tư",
+      "truong": "phone",
+      "giaTri": "+84867037773",
+      "nguon": "https://www.openstreetmap.org/node/10031937862",
+      "osmCapNhat": "2022-09-17T16:24:44Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5442338924",
+      "name": "Augusta Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/5442338924"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5442338924",
+      "name": "Augusta Coffee",
+      "truong": "phone",
+      "giaTri": "+84941009611",
+      "nguon": "https://www.openstreetmap.org/node/5442338924",
+      "osmCapNhat": "2018-02-28T09:14:00Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4892992723",
+      "name": "Bún Bò Huế Hương Giang",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4892992723"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4455286890",
+      "name": "Highlands Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/4455286890"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2940277601",
+      "name": "Pizza Hut Ba Cu",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/2940277601"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/1324035536",
+      "name": "No.96 Deli",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/way/1324035536"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5400353821",
+      "name": "Anh Anh",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5400353821"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5400353821",
+      "name": "Anh Anh",
+      "truong": "phone",
+      "giaTri": "+842542211107",
+      "nguon": "https://www.openstreetmap.org/node/5400353821",
+      "osmCapNhat": "2018-02-09T03:19:50Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4247661690",
+      "name": "Highlands Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/4247661690"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/585596034",
+      "name": "The Coffee House",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/way/585596034"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/707995225",
+      "name": "Vườn Ốc WongNai",
+      "truong": "diningCategory",
+      "giaTri": "seafood",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/way/707995225"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/707995225",
+      "name": "Vườn Ốc WongNai",
+      "truong": "phone",
+      "giaTri": "+84932787783",
+      "nguon": "https://www.openstreetmap.org/way/707995225",
+      "osmCapNhat": "2019-07-27T08:39:56Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/12625464944",
+      "name": "Chay Tâm Từ",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/12625464944"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/12625464944",
+      "name": "Chay Tâm Từ",
+      "truong": "phone",
+      "giaTri": "+84586298298",
+      "nguon": "https://www.openstreetmap.org/node/12625464944",
+      "osmCapNhat": "2026-01-10T11:12:43Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/14305986001",
+      "name": "Quan Âm Liên Thọ",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/14305986001"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/14305986001",
+      "name": "Quan Âm Liên Thọ",
+      "truong": "phone",
+      "giaTri": "+84918109927",
+      "nguon": "https://www.openstreetmap.org/node/14305986001",
+      "osmCapNhat": "2026-12-24T10:28:05Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4464703689",
+      "name": "Lucy's Sports Bar & Hotel",
+      "truong": "diningCategory",
+      "giaTri": "bar",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/4464703689"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5442338925",
+      "name": "You & Me Cafè Bar",
+      "truong": "diningCategory",
+      "giaTri": "bar",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/5442338925"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4844807706",
+      "name": "Bánh cuốn Nam Định",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/4844807706"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/787836722",
+      "name": "Booking Căn Hộ Vũng Tàu",
+      "truong": "phone",
+      "giaTri": "+84703782345",
+      "nguon": "https://www.openstreetmap.org/way/787836722",
+      "osmCapNhat": "2026-12-01T17:52:52Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/796932653",
+      "name": "The Wind Boutique Hotel",
+      "truong": "phone",
+      "giaTri": "+842543858859",
+      "nguon": "https://www.openstreetmap.org/way/796932653",
+      "osmCapNhat": "2026-07-04T04:14:52Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7293853985",
+      "name": "Vũng Tàu Homestay",
+      "truong": "phone",
+      "giaTri": "+84937362038",
+      "nguon": "https://www.openstreetmap.org/node/7293853985",
+      "osmCapNhat": "2020-03-14T07:58:03Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5638947422",
+      "name": "Nhà Nghỉ Biển Xanh",
+      "truong": "phone",
+      "giaTri": "+842543816018",
+      "nguon": "https://www.openstreetmap.org/node/5638947422",
+      "osmCapNhat": "2018-05-24T05:44:30Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7118673492",
+      "name": "Khách sạn Kim Ngân",
+      "truong": "phone",
+      "giaTri": "+842543513300",
+      "nguon": "https://www.openstreetmap.org/node/7118673492",
+      "osmCapNhat": "2020-01-09T05:12:22Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "manual:vung-tau-banh-khot-goc-vu-sua",
+      "name": "Bánh khọt Gốc Vú Sữa – 14 Nguyễn Trường Tộ",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "món chính của quán",
+      "nguon": "https://mia.vn/cam-nang-du-lich/banh-khot-goc-vu-sua-noi-tieng-xa-gan-va-dac-biet-la-khong-co-chi-nhanh-1171"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "manual:vung-tau-hai-san-lam-duong",
+      "name": "Hải sản Lâm Đường – 125B Trần Phú",
+      "truong": "diningCategory",
+      "giaTri": "seafood",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://mia.vn/cam-nang-du-lich/dung-bua-ben-goc-bien-mong-mo-tai-nha-hang-hai-san-lam-duong-1148"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790529424",
+      "name": "Nhà hàng Cây Bàng",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/way/790529424"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5215704422",
+      "name": "Lightroom Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/5215704422"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/6499373249",
+      "name": "Cafe Ô Cấp",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/6499373249"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13988744909",
+      "name": "Cariban Coffee",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/13988744909"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13445853301",
+      "name": "Cơm Tấm Lọ Lem",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/13445853301"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5611412157",
+      "name": "Cà phê OrientKafe",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/5611412157"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13441830301",
+      "name": "Quach's Seafood",
+      "truong": "diningCategory",
+      "giaTri": "seafood",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/13441830301"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5621311786",
+      "name": "Quán Tre",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5621311786"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4443132691",
+      "name": "Cà phê Sơn Đăng Quán",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/4443132691"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13842065200",
+      "name": "Vivu Nướng",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/13842065200"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13842065200",
+      "name": "Vivu Nướng",
+      "truong": "phone",
+      "giaTri": "+84823182828",
+      "nguon": "https://www.openstreetmap.org/node/13842065200",
+      "osmCapNhat": "2026-05-18T02:46:28Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2267874381",
+      "name": "Vuon Pho",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/2267874381"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5103204621",
+      "name": "Thuận Phúc",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5103204621"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5600351756",
+      "name": "Cafe Thanh Trúc",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/5600351756"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11903944369",
+      "name": "Coffee Sea & Sun 1 – Trần Phú",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/11903944369"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/220753348",
+      "name": "Cafe Suối Bên Biển",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/way/220753348"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/220753348",
+      "name": "Cafe Suối Bên Biển",
+      "truong": "phone",
+      "giaTri": "+84792774982",
+      "nguon": "https://www.openstreetmap.org/way/220753348",
+      "osmCapNhat": "2024-12-24T00:42:09Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2454871031",
+      "name": "Thành Phát 2",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/2454871031"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/259697508",
+      "name": "Highlands Coffee – 28 Trần Phú",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/way/259697508"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/259697508",
+      "name": "Highlands Coffee – 28 Trần Phú",
+      "truong": "phone",
+      "giaTri": "+842547300778",
+      "nguon": "https://www.openstreetmap.org/way/259697508",
+      "osmCapNhat": "2026-10-24T18:07:43Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13442684301",
+      "name": "Highlands Coffee – 75 Thùy Vân",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/13442684301"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13441773401",
+      "name": "Highlands Coffee – Lotte Vũng Tàu",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/13441773401"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/221906216",
+      "name": "Khách sạn Lam Sơn",
+      "truong": "phone",
+      "giaTri": "+842543513555",
+      "nguon": "https://www.openstreetmap.org/way/221906216",
+      "osmCapNhat": "2024-01-06T14:49:57Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13441772704",
+      "name": "McDonald’s Thùy Vân – 151 Thùy Vân",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/13441772704"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7402231614",
+      "name": "Lan Rừng",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/7402231614"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2267874378",
+      "name": "Nhà hàng Gành Hào 1 – 03 Trần Phú",
+      "truong": "diningCategory",
+      "giaTri": "seafood",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/2267874378"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11903944370",
+      "name": "Oasis Sea Coffee & Tea",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "OpenStreetMap amenity=cafe",
+      "nguon": "https://www.openstreetmap.org/node/11903944370"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11903944370",
+      "name": "Oasis Sea Coffee & Tea",
+      "truong": "phone",
+      "giaTri": "+84827794599",
+      "nguon": "https://www.openstreetmap.org/node/11903944370",
+      "osmCapNhat": "2026-10-24T13:21:17Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5179738521",
+      "name": "Quán 79",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5179738521"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5179738521",
+      "name": "Quán 79",
+      "truong": "phone",
+      "giaTri": "+84899795479",
+      "nguon": "https://www.openstreetmap.org/node/5179738521",
+      "osmCapNhat": "2017-10-21T11:26:36Z"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5621038133",
+      "name": "Cây Me Ngọt",
+      "truong": "diningCategory",
+      "giaTri": "restaurant",
+      "canCu": "OpenStreetMap amenity=restaurant",
+      "nguon": "https://www.openstreetmap.org/node/5621038133"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/10873316705",
+      "name": "Ốc Thiên Nhiên 2 – 245 Trương Công Định",
+      "truong": "diningCategory",
+      "giaTri": "seafood",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/10873316705"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11903931470",
+      "name": "Coffee Sea & Sun 2",
+      "truong": "diningCategory",
+      "giaTri": "cafe",
+      "canCu": "tên, món hoặc trang của quán",
+      "nguon": "https://www.openstreetmap.org/node/11903931470"
+    }
+  ],
+  "chuaNhap": [
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4135863789",
+      "name": "XQ Sử Quán Đà Lạt",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4135863789",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13420491001",
+      "name": "D'Lart Garden Drinking & Dining",
+      "truong": "diningCategory",
+      "lyDo": "Vừa quán cà phê vừa nhà hàng"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/7054523085",
+      "name": "Nhà hàng DownUnder HANA Đà Lạt",
+      "truong": "diningCategory",
+      "lyDo": "Tên là nhà hàng, thẻ là quán bar"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/8427516522",
+      "name": "Kyoudai Coffee",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/8427516522",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13433887401",
+      "name": "An Lạc Tâm",
+      "truong": "diningCategory",
+      "lyDo": "OpenStreetMap ghi là cửa hàng tiện lợi"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4398906395",
+      "name": "Len's Cafe",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4398906395",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/7229668948",
+      "name": "Lyly’s house",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/7229668948",
+      "lyDo": "Nhà cho thuê, số di động có thể là số cá nhân"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1152347479",
+      "name": "Khách sạn Mường Thanh Holiday Đà Lạt",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/1152347479",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12404434601",
+      "name": "Khu Văn hóa Tâm linh Đà Sơn",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/12404434601",
+      "lyDo": "Số di động, chưa rõ có phải số của ban quản lý"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/14203033401",
+      "name": "Bánh Mì BÀ RY I Madam Ry",
+      "truong": "diningCategory",
+      "lyDo": "Tên là bánh mì, thẻ là quán cà phê"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4483622590",
+      "name": "Barney's Danang Backpacker's Hostel",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4483622590",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/3628308493",
+      "name": "Fulmar Hotel",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/3628308493",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/340128580",
+      "name": "Nhà tù Hỏa Lò",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/way/340128580",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/12344125229",
+      "name": "Di San Vô Giá",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/12344125229",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4920642221",
+      "name": "Havana",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4920642221",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/7328214285",
+      "name": "Ha Ho House for rent",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/7328214285",
+      "lyDo": "Nhà cho thuê, số di động có thể là số cá nhân"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4355467392",
+      "name": "Jessica's House (Mina Le villa)",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4355467392",
+      "lyDo": "Nhà cho thuê, số di động có thể là số cá nhân"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/4510545591",
+      "name": "Phuc Thao Villa",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4510545591",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/39598493",
+      "name": "Dinh Độc Lập",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/way/39598493",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4110078089",
+      "name": "Bảo tàng FITO",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4110078089",
+      "lyDo": "Không rõ là số di động hay số cố định TP.HCM kiểu cũ (08)"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/39514795",
+      "name": "Chợ Bến Thành",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/way/39514795",
+      "lyDo": "Số di động, chưa rõ có phải số của ban quản lý"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/1770305118",
+      "name": "Cà Phê Ciao",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/1770305118",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4245717091",
+      "name": "Nhà hàng L'usine",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4245717091",
+      "lyDo": "Không rõ là số di động hay số cố định TP.HCM kiểu cũ (08)"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11915761969",
+      "name": "Bánh Mì Xanh – Trần Hưng Đạo",
+      "truong": "diningCategory",
+      "lyDo": "Đồ ăn nhanh, chưa rõ có chỗ ngồi trong nhà"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4151538489",
+      "name": "Baskin-Robbins",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4151538489",
+      "lyDo": "Không rõ là số di động hay số cố định TP.HCM kiểu cũ (08)"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6315683496",
+      "name": "Nhà hàng Công Đoàn",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/6315683496",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4530261654",
+      "name": "Khách sạn Anpha Boutique",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4530261654",
+      "lyDo": "Không rõ là số di động hay số cố định TP.HCM kiểu cũ (08)"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/2276551166",
+      "name": "Cà Phê Miền Đồng Thảo",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/2276551166",
+      "lyDo": "Không rõ là số di động hay số cố định TP.HCM kiểu cũ (08)"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/791795169",
+      "name": "Nhà thờ Vũng Tàu",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/way/791795169",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/10536237909",
+      "name": "Dâu Tây Shop - Ăn Vặt & Sữa Chua",
+      "truong": "diningCategory",
+      "lyDo": "Đồ ăn nhanh, chưa rõ có chỗ ngồi trong nhà"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4907557722",
+      "name": "Phở Hà Nội",
+      "truong": "diningCategory",
+      "lyDo": "Đồ ăn nhanh, chưa rõ có chỗ ngồi trong nhà"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/4247661690",
+      "name": "Highlands Coffee",
+      "truong": "phone",
+      "nguon": "https://www.openstreetmap.org/node/4247661690",
+      "lyDo": "Số kiểu cũ hoặc thiếu chữ số"
+    }
+  ]
+}

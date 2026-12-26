@@ -237,7 +237,8 @@
       "introduction": {
         "text": "Bảo tàng lưu giữ hơn 20.000 tài liệu, hiện vật và phim ảnh về hậu quả của các cuộc chiến tranh ở Việt Nam. Bảo tàng là thành viên của hệ thống Bảo tàng vì hòa bình thế giới. Một số hình ảnh có thể gây xúc động mạnh.",
         "sourceUrl": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_Ch%E1%BB%A9ng_t%C3%ADch_chi%E1%BA%BFn_tranh"
-      }
+      },
+      "phone": "+842839306664"
     },
     {
       "sourceRef": "osm:way/341504305",
@@ -338,7 +339,8 @@
       "introduction": {
         "text": "Tòa nhà cổ điển xây từ năm 1898 đến năm 1908, nằm ở đầu đường Nguyễn Huệ. Thời Pháp thuộc, nơi này được gọi là Dinh Xã Tây. Đây vẫn là trụ sở làm việc nên khách chủ yếu ngắm từ bên ngoài.",
         "sourceUrl": "https://vi.wikipedia.org/wiki/Tr%E1%BB%A5_s%E1%BB%9F_%E1%BB%A6y_ban_nh%C3%A2n_d%C3%A2n_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh"
-      }
+      },
+      "phone": "+842838296052"
     },
     {
       "sourceRef": "osm:node/4110078089",
@@ -795,7 +797,8 @@
         }
       },
       "address": "Đường Nguyễn Văn Hưởng, TP.HCM",
-      "category": "museum"
+      "category": "museum",
+      "phone": "+84981277745"
     },
     {
       "sourceRef": "osm:way/808022726",
@@ -1438,7 +1441,8 @@
         }
       },
       "address": "Đường Lý Tự Trọng, TP.HCM",
-      "category": "museum"
+      "category": "museum",
+      "phone": "+842838299741"
     },
     {
       "sourceRef": "osm:way/165518961",
@@ -2049,7 +2053,9 @@
         }
       },
       "providerUrl": "https://oplantbased.vn",
-      "address": "69/4 Tôn Thất Đạm, TP.HCM"
+      "address": "69/4 Tôn Thất Đạm, TP.HCM",
+      "diningCategory": "restaurant",
+      "phone": "+84763211169"
     },
     {
       "sourceRef": "osm:node/13124776413",
@@ -2147,7 +2153,9 @@
         }
       },
       "providerUrl": "https://sova.social/",
-      "address": "119 Tôn Thất Đạm, TP.HCM"
+      "address": "119 Tôn Thất Đạm, TP.HCM",
+      "diningCategory": "cafe",
+      "phone": "+84377949493"
     },
     {
       "sourceRef": "osm:node/11104600819",
@@ -2245,7 +2253,9 @@
         }
       },
       "providerUrl": "https://www.starbucks.vn/",
-      "address": "2 Ngô Đức Kế, TP.HCM"
+      "address": "2 Ngô Đức Kế, TP.HCM",
+      "diningCategory": "cafe",
+      "phone": "+842835352692"
     },
     {
       "sourceRef": "osm:node/1770305118",
@@ -2343,7 +2353,8 @@
         }
       },
       "providerUrl": "https://ciaocafe.vn/",
-      "address": "74-76 Nguyễn Huệ, TP.HCM"
+      "address": "74-76 Nguyễn Huệ, TP.HCM",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/12221756501",
@@ -2436,7 +2447,9 @@
         }
       },
       "providerUrl": "https://mangsmania.vn/",
-      "address": "86 Nguyễn Huệ, TP.HCM"
+      "address": "86 Nguyễn Huệ, TP.HCM",
+      "diningCategory": "restaurant",
+      "phone": "+84915799733"
     },
     {
       "sourceRef": "osm:node/4245717091",
@@ -2534,7 +2547,8 @@
         }
       },
       "providerUrl": "https://lusinespace.com/",
-      "address": "70B Lê Lợi, TP.HCM"
+      "address": "70B Lê Lợi, TP.HCM",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/11915761969",
@@ -2639,7 +2653,8 @@
           "url": "https://banhmixanh.com/our-menu/"
         }
       },
-      "address": "28 Trần Hưng Đạo, TP.HCM"
+      "address": "28 Trần Hưng Đạo, TP.HCM",
+      "phone": "+84926195195"
     },
     {
       "sourceRef": "osm:node/12759088201",
@@ -2737,7 +2752,8 @@
         }
       },
       "providerUrl": "https://quan-bui.com/",
-      "address": "222-224 Lê Thánh Tôn, TP.HCM"
+      "address": "222-224 Lê Thánh Tôn, TP.HCM",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/6909743962",
@@ -2835,7 +2851,8 @@
         }
       },
       "providerUrl": "https://facebook.com/tiemcafemuahe/",
-      "address": "115 Hai Bà Trưng, TP.HCM"
+      "address": "115 Hai Bà Trưng, TP.HCM",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/6235215186",
@@ -2933,7 +2950,9 @@
         }
       },
       "providerUrl": "https://quan-bui.com",
-      "address": "39 Lý Tự Trọng, TP.HCM"
+      "address": "39 Lý Tự Trọng, TP.HCM",
+      "diningCategory": "restaurant",
+      "phone": "+842836022241"
     },
     {
       "sourceRef": "osm:node/13255356828",
@@ -3038,7 +3057,8 @@
           "url": "https://ivegansupershop.com/menu/tp-hcm/"
         }
       },
-      "address": "29 Lê Anh Xuân, TP.HCM"
+      "address": "29 Lê Anh Xuân, TP.HCM",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/4151538489",
@@ -3136,7 +3156,8 @@
         }
       },
       "providerUrl": "https://baskinrobbins.vn/",
-      "address": "32 Bùi Viện, TP.HCM"
+      "address": "32 Bùi Viện, TP.HCM",
+      "diningCategory": "dessert_drinks"
     },
     {
       "sourceRef": "osm:node/11909342969",
@@ -3234,7 +3255,9 @@
         }
       },
       "providerUrl": "https://chaybaxa.com/",
-      "address": "178/4 Pasteur, TP.HCM"
+      "address": "178/4 Pasteur, TP.HCM",
+      "diningCategory": "restaurant",
+      "phone": "+84899519915"
     },
     {
       "sourceRef": "osm:node/4635264574",
@@ -3332,7 +3355,9 @@
         }
       },
       "providerUrl": "https://facebook.com/Nonlaguys",
-      "address": "24 hẻm 40 Bùi Viện, TP.HCM"
+      "address": "24 hẻm 40 Bùi Viện, TP.HCM",
+      "diningCategory": "restaurant",
+      "phone": "+84905600090"
     },
     {
       "sourceRef": "osm:node/14197423637",
@@ -3430,7 +3455,9 @@
         }
       },
       "providerUrl": "https://www.everyhalf.vn",
-      "address": "19A Ngô Văn Năm, TP.HCM"
+      "address": "19A Ngô Văn Năm, TP.HCM",
+      "diningCategory": "cafe",
+      "phone": "+84838999102"
     },
     {
       "sourceRef": "osm:way/801950748",
@@ -3535,7 +3562,9 @@
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
       },
-      "address": "02 Công trường Công xã Paris, TP.HCM"
+      "address": "02 Công trường Công xã Paris, TP.HCM",
+      "diningCategory": "cafe",
+      "phone": "+842871010002"
     },
     {
       "sourceRef": "osm:node/13319722322",
@@ -3633,7 +3662,9 @@
         }
       },
       "providerUrl": "https://sobosaigon.my.canva.site/",
-      "address": "135 Nguyễn Du, TP.HCM"
+      "address": "135 Nguyễn Du, TP.HCM",
+      "diningCategory": "cafe",
+      "phone": "+84964267028"
     },
     {
       "sourceRef": "osm:node/5983038307",
@@ -3731,7 +3762,9 @@
         }
       },
       "providerUrl": "https://www.journeyssandwichcafe.com/",
-      "address": "21 Nguyễn Văn Tráng, TP.HCM"
+      "address": "21 Nguyễn Văn Tráng, TP.HCM",
+      "diningCategory": "restaurant",
+      "phone": "+84939383985"
     },
     {
       "sourceRef": "osm:node/10288742609",
@@ -3829,7 +3862,9 @@
         }
       },
       "providerUrl": "https://banhmihuynhhoa.vn/",
-      "address": "26 Lê Thị Riêng, TP.HCM"
+      "address": "26 Lê Thị Riêng, TP.HCM",
+      "diningCategory": "restaurant",
+      "phone": "+84896698811"
     },
     {
       "sourceRef": "osm:node/6315683496",
@@ -3927,7 +3962,8 @@
         }
       },
       "providerUrl": "https://nhakhachcongdoan.com.vn",
-      "address": "85-87 Cách Mạng Tháng Tám, TP.HCM"
+      "address": "85-87 Cách Mạng Tháng Tám, TP.HCM",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/4143264008",
@@ -4119,7 +4155,8 @@
         }
       },
       "providerUrl": "https://www.rustycompass.com/vietnam-travel-guide-233/ho-chi-minh-city-4/hotels-15/lief-hotel-saigon-1094",
-      "address": "57B hẻm 30 Nguyễn Cửu Vân, TP.HCM"
+      "address": "57B hẻm 30 Nguyễn Cửu Vân, TP.HCM",
+      "phone": "+84976767549"
     },
     {
       "sourceRef": "osm:node/13005226801",
@@ -4214,7 +4251,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "212B/68 Nguyễn Trãi, TP.HCM"
+      "address": "212B/68 Nguyễn Trãi, TP.HCM",
+      "phone": "+84932435494"
     },
     {
       "sourceRef": "osm:node/13475939981",
@@ -4309,7 +4347,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "15B Trần Khánh Dư, TP.HCM"
+      "address": "15B Trần Khánh Dư, TP.HCM",
+      "phone": "+84388792279"
     },
     {
       "sourceRef": "osm:node/6361692985",
@@ -4326,7 +4365,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://m.facebook.com/419554571863425/posts/553665381785676?sfns=mo",
-      "address": "1/31 Phó Đức Chính, TP.HCM"
+      "address": "1/31 Phó Đức Chính, TP.HCM",
+      "phone": "+84888302168"
     },
     {
       "sourceRef": "osm:way/741084351",
@@ -4343,7 +4383,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://www.hilton.com/en/hotels/sgnhihi-hilton-saigon/",
-      "address": "11 Công trường Mê Linh, TP.HCM"
+      "address": "11 Công trường Mê Linh, TP.HCM",
+      "phone": "+842838237979"
     },
     {
       "sourceRef": "osm:way/39598474",
@@ -4360,7 +4401,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://www.rexhotelsaigon.com",
-      "address": "141 Nguyễn Huệ, TP.HCM"
+      "address": "141 Nguyễn Huệ, TP.HCM",
+      "phone": "+842838292185"
     },
     {
       "sourceRef": "osm:way/802105003",
@@ -4384,7 +4426,8 @@
           "url": "https://www.expedia.com.vn/Ho-Chi-Minh-City-Khach-San-COCHIN-SANG-HOTEL.h78123803.Thong-tin-khach-san"
         }
       },
-      "address": "28-30 Nguyễn An Ninh, TP.HCM"
+      "address": "28-30 Nguyễn An Ninh, TP.HCM",
+      "phone": "+842838232999"
     },
     {
       "sourceRef": "osm:node/4530261654",
@@ -5085,7 +5128,8 @@
           "url": "https://www.foody.vn/ho-chi-minh/banh-xeo-46a-dinh-cong-trang"
         }
       },
-      "address": "46A Đinh Công Tráng, TP.HCM"
+      "address": "46A Đinh Công Tráng, TP.HCM",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:tp-hcm-okkio-cafe",
@@ -5187,7 +5231,8 @@
           "url": "https://foody.vn/ho-chi-minh/okkio-caffe"
         }
       },
-      "address": "120 Lê Lợi, TP.HCM"
+      "address": "120 Lê Lợi, TP.HCM",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:way/410390689",
@@ -5283,7 +5328,8 @@
           "url": "https://www.mcdonalds.vn/cua-hang.html"
         }
       },
-      "providerUrl": "https://www.mcdonalds.vn/cua-hang.html"
+      "providerUrl": "https://www.mcdonalds.vn/cua-hang.html",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:way/1532345909",
@@ -5300,7 +5346,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/way/1532345909",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/4158758194",
@@ -5317,7 +5364,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/4158758194",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/12942200546",
@@ -5334,7 +5382,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/12942200546",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/13531678171",
@@ -5351,7 +5400,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/13531678171",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/12357888665",
@@ -5447,7 +5497,9 @@
           "url": "https://www.ampersand.vn/bean/menu-2026"
         }
       },
-      "providerUrl": "https://www.ampersand.vn/bean/menu-2026"
+      "providerUrl": "https://www.ampersand.vn/bean/menu-2026",
+      "diningCategory": "restaurant",
+      "phone": "+842873093899"
     },
     {
       "sourceRef": "osm:node/6388617474",
@@ -5464,7 +5516,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/6388617474",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/11764230572",
@@ -5483,7 +5536,8 @@
         "updatedAt": "2026-12-01T20:58:13Z"
       },
       "providerUrl": "https://cutrencay.com/",
-      "address": "262 Ung Văn Khiêm, TP.HCM"
+      "address": "262 Ung Văn Khiêm, TP.HCM",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/14233046277",
@@ -5580,7 +5634,8 @@
         }
       },
       "providerUrl": "https://kaicoffee.vn/stores.php",
-      "address": "288 Vạn Kiếp, TP.HCM"
+      "address": "288 Vạn Kiếp, TP.HCM",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/2276551166",
@@ -5598,7 +5653,8 @@
         "url": "https://www.openstreetmap.org/node/2276551166",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "221A Nguyễn Trọng Tuyển, TP.HCM"
+      "address": "221A Nguyễn Trọng Tuyển, TP.HCM",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:way/1472887440",
@@ -5616,7 +5672,8 @@
         "url": "https://www.openstreetmap.org/way/1472887440",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "197 Đinh Tiên Hoàng, TP.HCM"
+      "address": "197 Đinh Tiên Hoàng, TP.HCM",
+      "diningCategory": "cafe"
     }
   ]
 }

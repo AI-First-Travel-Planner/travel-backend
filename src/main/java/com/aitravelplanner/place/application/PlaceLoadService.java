@@ -179,7 +179,8 @@ public class PlaceLoadService {
                 e.source().name(), updatedAt(e.source()),
                 e.address() == null ? null : e.address().trim(), e.category(),
                 e.introduction() == null ? null : e.introduction().text().trim(),
-                e.introduction() == null ? null : e.introduction().sourceUrl());
+                e.introduction() == null ? null : e.introduction().sourceUrl(),
+                e.diningCategory(), e.phone());
     }
 
     private static Instant updatedAt(PlaceFile.Source s) {

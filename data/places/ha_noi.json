@@ -651,7 +651,8 @@
         }
       },
       "address": "19 Ngọc Hà, Hà Nội",
-      "category": "museum"
+      "category": "museum",
+      "phone": "+842438455435"
     },
     {
       "sourceRef": "osm:way/37629570",
@@ -931,7 +932,8 @@
       "introduction": {
         "text": "Bảo tàng nghiên cứu, lưu giữ và trưng bày hiện vật về các dân tộc ở Việt Nam và một số nước khác. Ngoài trưng bày, bảo tàng còn có các hoạt động trình diễn văn hóa. Bảo tàng nằm trên đường Nguyễn Văn Huyên, đối diện công viên Nghĩa Đô.",
         "sourceUrl": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_D%C3%A2n_t%E1%BB%99c_h%E1%BB%8Dc_Vi%E1%BB%87t_Nam"
-      }
+      },
+      "phone": "+842437562193"
     },
     {
       "sourceRef": "osm:way/1582902152",
@@ -1574,7 +1576,8 @@
           "url": "https://vietcetera.com/amp/vn/5-quan-ca-phe-ben-ho-tay"
         }
       },
-      "address": "170 Từ Hoa, Hà Nội"
+      "address": "170 Từ Hoa, Hà Nội",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/11521920518",
@@ -1597,7 +1600,8 @@
           "name": "nhập tay",
           "url": "https://menu.ahacafe.vn/"
         }
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/10114776452",
@@ -1692,7 +1696,8 @@
           "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
-      "address": "36A Hoàng Cầu, Hà Nội"
+      "address": "36A Hoàng Cầu, Hà Nội",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/2399239576",
@@ -1709,7 +1714,8 @@
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "Phố Kim Mã, Hà Nội"
+      "address": "Phố Kim Mã, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/11883463169",
@@ -1794,7 +1800,8 @@
           "updatedAt": "2026-12-01T20:58:13Z"
         }
       },
-      "address": "20 ngách 31/46 Xuân Diệu, Hà Nội"
+      "address": "20 ngách 31/46 Xuân Diệu, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/11254919076",
@@ -1810,7 +1817,8 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/13884420696",
@@ -1834,7 +1842,8 @@
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
       },
-      "address": "614 Lạc Long Quân, Hà Nội"
+      "address": "614 Lạc Long Quân, Hà Nội",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/11649543053",
@@ -1851,7 +1860,8 @@
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "81B Triệu Việt Vương, Hà Nội"
+      "address": "81B Triệu Việt Vương, Hà Nội",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/6142520285",
@@ -1867,7 +1877,8 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/11591740420",
@@ -2003,7 +2014,9 @@
           "url": "https://sushila.vn/menu"
         }
       },
-      "address": "78 Bùi Thị Xuân, Hà Nội"
+      "address": "78 Bùi Thị Xuân, Hà Nội",
+      "diningCategory": "restaurant",
+      "phone": "+84345196889"
     },
     {
       "sourceRef": "osm:way/1331658942",
@@ -2019,7 +2032,8 @@
       "source": {
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/995391083",
@@ -2121,7 +2135,8 @@
           "url": "https://www.foody.vn/ha-noi/cosa-nostra"
         }
       },
-      "address": "24 Tông Đản, Hà Nội"
+      "address": "24 Tông Đản, Hà Nội",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/13536421742",
@@ -2588,7 +2603,8 @@
         }
       },
       "address": "66 Nguyễn Thái Học, Hà Nội",
-      "category": "museum"
+      "category": "museum",
+      "phone": "+842438233084"
     },
     {
       "sourceRef": "osm:way/207178320",
@@ -2805,7 +2821,8 @@
           "url": "https://vtcnews.vn/pho-thin-lo-duc-co-tu-bao-gio-ar1056097.html"
         }
       },
-      "address": "13 Lò Đúc, Hà Nội"
+      "address": "13 Lò Đúc, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:ha-noi-bun-cha-ta",
@@ -2915,7 +2932,8 @@
           "url": "https://hanoigo.hanoi.gov.vn/restaurant/bun-cha-ta-nguyen-huu-huan-street"
         }
       },
-      "address": "21 Nguyễn Hữu Huân, Hà Nội"
+      "address": "21 Nguyễn Hữu Huân, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:ha-noi-banh-mi-25",
@@ -3024,7 +3042,8 @@
           "url": "https://hanoigo.hanoi.gov.vn/restaurant/banh-mi-25-hoan-kiem"
         }
       },
-      "address": "25 Hàng Cá, Hà Nội"
+      "address": "25 Hàng Cá, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:ha-noi-banh-cuon-thanh-van",
@@ -3132,7 +3151,8 @@
           "url": "https://hanoigo.hanoi.gov.vn/restaurant/banh-cuon-gia-truyen-thanh-van-hang-ga-street"
         }
       },
-      "address": "14 Hàng Gà, Hà Nội"
+      "address": "14 Hàng Gà, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:ha-noi-bun-cha-huong-lien",
@@ -3266,7 +3286,8 @@
           "url": "https://visithanoi.hanoi.gov.vn/kham-pha/dia-diem/bun-cha-huong-lien"
         }
       },
-      "address": "24 Lê Văn Hưu, Hà Nội"
+      "address": "24 Lê Văn Hưu, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:ha-noi-1a-tang-bat-ho",
@@ -3437,7 +3458,8 @@
           "url": "https://www.timeout.com/hanoi/restaurants/cha-ca-thang-long"
         }
       },
-      "address": "6B Đường Thành, Hà Nội"
+      "address": "6B Đường Thành, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:ha-noi-cha-ca-la-vong",
@@ -3570,7 +3592,8 @@
           "url": "https://visithanoi.hanoi.gov.vn/kham-pha/mon-ngon/cha-ca-la-vong"
         }
       },
-      "address": "14 Chả Cá, Hà Nội"
+      "address": "14 Chả Cá, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:ha-noi-bun-cha-dac-kim",
@@ -3676,7 +3699,8 @@
           "url": "https://www.vietnamairlines.com/at/vi/plan-book/travel/travel-guide/bun-cha-ha-noi"
         }
       },
-      "address": "1 Hàng Mành, Hà Nội"
+      "address": "1 Hàng Mành, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:ha-noi-bun-cha-hang-quat",
@@ -3781,7 +3805,8 @@
           "url": "https://mia.vn/cam-nang-du-lich/mon-bun-cha-hang-quat-ha-noi-13833"
         }
       },
-      "address": "74 Hàng Quạt, Hà Nội"
+      "address": "74 Hàng Quạt, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:ha-noi-pho-ga-nguyet",
@@ -3914,7 +3939,8 @@
           "url": "https://mia.vn/cam-nang-du-lich/thuong-thuc-pho-ga-nguyet-16024"
         }
       },
-      "address": "5B Phủ Doãn, Hà Nội"
+      "address": "5B Phủ Doãn, Hà Nội",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:ha-noi-ca-phe-giang",
@@ -4019,7 +4045,8 @@
           "url": "https://mia.vn/cam-nang-du-lich/ca-phe-giang-va-cau-chuyen-thuong-hieu-vuot-qua-bao-thang-tram-3109"
         }
       },
-      "address": "39 Nguyễn Hữu Huân, Hà Nội"
+      "address": "39 Nguyễn Hữu Huân, Hà Nội",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "manual:ha-noi-cafe-dinh",
@@ -4124,7 +4151,8 @@
           "url": "https://vinwonders.com/vi/wonderpedia/news/cafe-trung-ha-noi/"
         }
       },
-      "address": "13 Đinh Tiên Hoàng, Hà Nội"
+      "address": "13 Đinh Tiên Hoàng, Hà Nội",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "manual:ha-noi-cafe-pho-co",
@@ -4229,7 +4257,8 @@
           "url": "https://mia.vn/cam-nang-du-lich/quan-cafe-pho-co-ha-noi-17338"
         }
       },
-      "address": "11 Hàng Gai, Hà Nội"
+      "address": "11 Hàng Gai, Hà Nội",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "manual:ha-noi-the-note-coffee",
@@ -4331,7 +4360,8 @@
           "url": "https://www.vietnamairlines.com/en/useful-information/travel-guide/cafe-hanoi"
         }
       },
-      "address": "64 Lương Văn Can, Hà Nội"
+      "address": "64 Lương Văn Can, Hà Nội",
+      "diningCategory": "cafe"
     }
   ]
 }

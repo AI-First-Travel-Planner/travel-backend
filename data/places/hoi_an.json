@@ -847,7 +847,8 @@
         }
       },
       "address": "229 Cửa Đại, Hội An",
-      "category": "museum"
+      "category": "museum",
+      "phone": "+84562226688"
     },
     {
       "sourceRef": "osm:way/448044645",
@@ -1305,7 +1306,8 @@
           "updatedAt": "2026-12-10T00:00:00Z"
         }
       },
-      "category": "entertainment"
+      "category": "entertainment",
+      "phone": "+84986605612"
     },
     {
       "sourceRef": "osm:node/4171971589",
@@ -1652,7 +1654,8 @@
         }
       },
       "providerUrl": "https://www.facebook.com/CadillacHoiAn/",
-      "address": "225 Cửa Đại, Hội An"
+      "address": "225 Cửa Đại, Hội An",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/13654762201",
@@ -1750,7 +1753,9 @@
         }
       },
       "providerUrl": "https://www.tripadvisor.com/Restaurant_Review-g28484439-d33246512-Reviews-Long_s_Kitchen_Restaurant_Cooking_Class-Cua_Dai_Hoi_An_Quang_Nam_Province.html",
-      "address": "9A Lạc Long Quân, Hội An"
+      "address": "9A Lạc Long Quân, Hội An",
+      "diningCategory": "restaurant",
+      "phone": "+84762091168"
     },
     {
       "sourceRef": "osm:node/5923288385",
@@ -1848,7 +1853,9 @@
         }
       },
       "providerUrl": "https://www.facebook.com/fireflyrestaurantbar/about",
-      "address": "174 Trần Nhân Tông, Hội An"
+      "address": "174 Trần Nhân Tông, Hội An",
+      "diningCategory": "restaurant",
+      "phone": "+84935475400"
     },
     {
       "sourceRef": "osm:node/11795856089",
@@ -1946,7 +1953,9 @@
         }
       },
       "providerUrl": "https://www.facebook.com/profile.php?id=61555546893971",
-      "address": "Hẻm 32 Lê Thánh Tông, Hội An"
+      "address": "Hẻm 32 Lê Thánh Tông, Hội An",
+      "diningCategory": "cafe",
+      "phone": "+84905556775"
     },
     {
       "sourceRef": "osm:node/6821692763",
@@ -2051,7 +2060,9 @@
           "url": "https://mia.vn/cam-nang-du-lich/hoa-hien-restaurant-hoi-an-nha-hang-dac-san-hoi-an-ven-song-hoai-282"
         }
       },
-      "address": "35 Trần Quang Khải, Hội An"
+      "address": "35 Trần Quang Khải, Hội An",
+      "diningCategory": "restaurant",
+      "phone": "+842353939668"
     },
     {
       "sourceRef": "osm:node/4920642221",
@@ -2149,7 +2160,8 @@
         }
       },
       "providerUrl": "https://www.tripadvisor.fr/Restaurant_Review-g298082-d10243479-Reviews-Cafe_Havana_Bar_Restaurant-Hoi_An_Quang_Nam_Province.html",
-      "address": "476 Cửa Đại, Hội An"
+      "address": "476 Cửa Đại, Hội An",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/6251697585",
@@ -2249,7 +2261,9 @@
           "url": "https://nourisheatery.com/menu/"
         }
       },
-      "address": "220A Nguyễn Duy Hiệu, Hội An"
+      "address": "220A Nguyễn Duy Hiệu, Hội An",
+      "diningCategory": "restaurant",
+      "phone": "+84773272314"
     },
     {
       "sourceRef": "osm:way/1245731730",
@@ -2347,7 +2361,9 @@
         }
       },
       "providerUrl": "https://missteak.co/",
-      "address": "117 Trần Quang Khải, Hội An"
+      "address": "117 Trần Quang Khải, Hội An",
+      "diningCategory": "restaurant",
+      "phone": "+84964193420"
     },
     {
       "sourceRef": "osm:node/13164974235",
@@ -2445,7 +2461,9 @@
         }
       },
       "providerUrl": "https://bikinibottomexpress.com/",
-      "address": "115 Trần Quang Khải, Hội An"
+      "address": "115 Trần Quang Khải, Hội An",
+      "diningCategory": "restaurant",
+      "phone": "+84775554547"
     },
     {
       "sourceRef": "osm:node/4706534566",
@@ -2550,7 +2568,9 @@
           "url": "https://wanderlog.com/place/details/93968/orivy-restaurant"
         }
       },
-      "address": "546 Cửa Đại, Hội An"
+      "address": "546 Cửa Đại, Hội An",
+      "diningCategory": "restaurant",
+      "phone": "+84905306465"
     },
     {
       "sourceRef": "osm:node/5061520126",
@@ -2648,7 +2668,8 @@
         }
       },
       "providerUrl": "https://www.annenhoian.com/",
-      "address": "471/7 Cửa Đại, Hội An"
+      "address": "471/7 Cửa Đại, Hội An",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/10959238968",
@@ -2746,7 +2767,9 @@
         }
       },
       "providerUrl": "https://thomsbakery.cafe/",
-      "address": "41 Nguyễn Phan Vinh, Hội An"
+      "address": "41 Nguyễn Phan Vinh, Hội An",
+      "diningCategory": "cafe",
+      "phone": "+84984080171"
     },
     {
       "sourceRef": "osm:node/7055486785",
@@ -2844,7 +2867,9 @@
         }
       },
       "providerUrl": "https://www.mangomangovietnam.com",
-      "address": "37 Phan Bội Châu, Hội An"
+      "address": "37 Phan Bội Châu, Hội An",
+      "diningCategory": "restaurant",
+      "phone": "+84702655969"
     },
     {
       "sourceRef": "osm:node/4883744921",
@@ -2942,7 +2967,9 @@
         }
       },
       "providerUrl": "https://www.facebook.com/chefburgerhoian",
-      "address": "10/14 Bạch Đằng, Hội An"
+      "address": "10/14 Bạch Đằng, Hội An",
+      "diningCategory": "restaurant",
+      "phone": "+84971998944"
     },
     {
       "sourceRef": "osm:node/10536187009",
@@ -3040,7 +3067,9 @@
         }
       },
       "providerUrl": "https://www.facebook.com/duducafe1",
-      "address": "11 Trần Phú, Hội An"
+      "address": "11 Trần Phú, Hội An",
+      "diningCategory": "cafe",
+      "phone": "+84392796890"
     },
     {
       "sourceRef": "osm:node/5677701323",
@@ -3140,7 +3169,9 @@
           "url": "https://mapstr.com/place/J6tvZjLdGWg"
         }
       },
-      "address": "2 Mạc Đĩnh Chi, Hội An"
+      "address": "2 Mạc Đĩnh Chi, Hội An",
+      "diningCategory": "cafe",
+      "phone": "+84905312433"
     },
     {
       "sourceRef": "osm:node/11645353169",
@@ -3238,7 +3269,9 @@
         }
       },
       "providerUrl": "https://www.7bridges.vn",
-      "address": "36 Trần Phú, Hội An"
+      "address": "36 Trần Phú, Hội An",
+      "diningCategory": "bar",
+      "phone": "+84375362036"
     },
     {
       "sourceRef": "osm:node/4225643190",
@@ -3336,7 +3369,9 @@
         }
       },
       "providerUrl": "https://phoxuarestaurant.net",
-      "address": "35 Phan Châu Trinh, Hội An"
+      "address": "35 Phan Châu Trinh, Hội An",
+      "diningCategory": "restaurant",
+      "phone": "+84983803889"
     },
     {
       "sourceRef": "osm:node/7208591085",
@@ -3434,7 +3469,9 @@
         }
       },
       "providerUrl": "https://facebook.com/tiembanhmeraki",
-      "address": "49/9 Trần Hưng Đạo, Hội An"
+      "address": "49/9 Trần Hưng Đạo, Hội An",
+      "diningCategory": "cafe",
+      "phone": "+84935991355"
     },
     {
       "sourceRef": "osm:way/631732355",
@@ -3539,7 +3576,9 @@
           "url": "https://food.grab.com/vn/vi/restaurant/thom%E2%80%99s-sourdough-bakery-coffee-old-town-delivery/5-C7ADR2JHEFTKR6"
         }
       },
-      "address": "146 Nguyễn Trường Tộ, Hội An"
+      "address": "146 Nguyễn Trường Tộ, Hội An",
+      "diningCategory": "cafe",
+      "phone": "+84963222143"
     },
     {
       "sourceRef": "osm:node/7328214285",
@@ -3746,7 +3785,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://lazybearhostel.business.site/",
-      "address": "22/11 Tống Văn Sương, Hội An"
+      "address": "22/11 Tống Văn Sương, Hội An",
+      "phone": "+84905025491"
     },
     {
       "sourceRef": "osm:node/12964065855",
@@ -3780,7 +3820,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://www.lanternboutiquehoian.com/",
-      "address": "330 Cửa Đại, Hội An"
+      "address": "330 Cửa Đại, Hội An",
+      "phone": "+842353923357"
     },
     {
       "sourceRef": "osm:node/4510545591",
@@ -3821,7 +3862,8 @@
           "url": "https://www.traveloka.com/vi-vn/explore/destination/hoi-an-ancient-house-resort-spa/59104"
         }
       },
-      "address": "377 Cửa Đại, Hội An"
+      "address": "377 Cửa Đại, Hội An",
+      "phone": "+842353923377"
     },
     {
       "sourceRef": "osm:node/13537125069",
@@ -3838,7 +3880,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://www.senvillagehoian.com/",
-      "address": "488 Cửa Đại, Hội An"
+      "address": "488 Cửa Đại, Hội An",
+      "phone": "+842353923923"
     },
     {
       "sourceRef": "osm:node/3128739956",
@@ -4160,7 +4203,8 @@
           "url": "https://mia.vn/cam-nang-du-lich/xep-hang-mua-banh-mi-phuong-noi-tieng-o-pho-co-hoi-an-329"
         }
       },
-      "address": "2B Phan Châu Trinh, Hội An"
+      "address": "2B Phan Châu Trinh, Hội An",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:hoi-an-cao-lau-thanh",
@@ -4266,7 +4310,8 @@
           "url": "https://mia.vn/cam-nang-du-lich/top-6-quan-cao-lau-hoi-an-ngon-tru-danh-nhat-dinh-phai-thu-khi-den-pho-co-307"
         }
       },
-      "address": "26 Thái Phiên, Hội An"
+      "address": "26 Thái Phiên, Hội An",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "manual:hoi-an-faifo-coffee",
@@ -4290,7 +4335,8 @@
           "url": "https://www.vietnamairlines.com/vn/vi/plan-book/travel/travel-guide/coffee-hoi-an"
         }
       },
-      "address": "130 Trần Phú, Hội An"
+      "address": "130 Trần Phú, Hội An",
+      "diningCategory": "cafe"
     }
   ]
 }

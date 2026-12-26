@@ -712,7 +712,8 @@
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
-      }
+      },
+      "phone": "+84907088039"
     },
     {
       "sourceRef": "osm:node/13072770501",
@@ -1785,7 +1786,9 @@
         }
       },
       "providerUrl": "https://facebook.com/garedecafe/",
-      "address": "17/1 Nguyễn Trãi, Đà Lạt"
+      "address": "17/1 Nguyễn Trãi, Đà Lạt",
+      "diningCategory": "cafe",
+      "phone": "+84918564057"
     },
     {
       "sourceRef": "osm:node/13420491001",
@@ -1890,7 +1893,8 @@
           "url": "https://dlartgarden.com/menus/dining/"
         }
       },
-      "address": "41 Đào Duy Từ, Đà Lạt"
+      "address": "41 Đào Duy Từ, Đà Lạt",
+      "phone": "+84902044540"
     },
     {
       "sourceRef": "osm:node/7054523085",
@@ -1987,7 +1991,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.dub.pub/"
+      "providerUrl": "https://www.dub.pub/",
+      "phone": "+84914820230"
     },
     {
       "sourceRef": "osm:way/1304439984",
@@ -2092,7 +2097,9 @@
           "url": "https://order.highlandscoffee.com.vn/best-seller"
         }
       },
-      "address": "01-03 Hai Bà Trưng, Đà Lạt"
+      "address": "01-03 Hai Bà Trưng, Đà Lạt",
+      "diningCategory": "cafe",
+      "phone": "+842633582777"
     },
     {
       "sourceRef": "osm:node/6253492986",
@@ -2190,7 +2197,8 @@
         }
       },
       "providerUrl": "https://emaidalat.com/",
-      "address": "1 Thi Sách, Đà Lạt"
+      "address": "1 Thi Sách, Đà Lạt",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/12770400501",
@@ -2283,7 +2291,9 @@
         }
       },
       "providerUrl": "https://motolaurie.com/",
-      "address": "8 Ngô Thì Sĩ, Đà Lạt"
+      "address": "8 Ngô Thì Sĩ, Đà Lạt",
+      "diningCategory": "restaurant",
+      "phone": "+84908144449"
     },
     {
       "sourceRef": "osm:node/8427516522",
@@ -2381,7 +2391,8 @@
         }
       },
       "providerUrl": "https://kyoudai-coffee.business.site/?m=true",
-      "address": "427/7 Phan Đình Phùng, Đà Lạt"
+      "address": "427/7 Phan Đình Phùng, Đà Lạt",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/6031249126",
@@ -2478,7 +2489,9 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "providerUrl": "https://www.royaldl.com/"
+      "providerUrl": "https://www.royaldl.com/",
+      "diningCategory": "cafe",
+      "phone": "+842633580558"
     },
     {
       "sourceRef": "osm:node/12534048559",
@@ -2576,7 +2589,9 @@
         }
       },
       "providerUrl": "https://www.facebook.com/profile.php?id=61572574761996",
-      "address": "278 Phù Đổng Thiên Vương, Đà Lạt"
+      "address": "278 Phù Đổng Thiên Vương, Đà Lạt",
+      "diningCategory": "cafe",
+      "phone": "+84394576136"
     },
     {
       "sourceRef": "osm:node/12753714622",
@@ -2674,7 +2689,9 @@
         }
       },
       "providerUrl": "https://www.facebook.com/tiemnuongtramdungchill",
-      "address": "111 Huỳnh Tấn Phát, Đà Lạt"
+      "address": "111 Huỳnh Tấn Phát, Đà Lạt",
+      "diningCategory": "restaurant",
+      "phone": "+84989765070"
     },
     {
       "sourceRef": "osm:node/5470270058",
@@ -2778,7 +2795,9 @@
           "url": "https://dalat.vn/en/brewandbreakfast"
         }
       },
-      "address": "2 Trần Hưng Đạo, Đà Lạt"
+      "address": "2 Trần Hưng Đạo, Đà Lạt",
+      "diningCategory": "restaurant",
+      "phone": "+84969308533"
     },
     {
       "sourceRef": "osm:node/6152514285",
@@ -2875,7 +2894,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "14A Yersin, Đà Lạt"
+      "address": "14A Yersin, Đà Lạt",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/6152463985",
@@ -2972,7 +2992,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "1 Nhà Chung, Đà Lạt"
+      "address": "1 Nhà Chung, Đà Lạt",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/13805380101",
@@ -3069,7 +3090,9 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "23/9 Trần Phú, Đà Lạt"
+      "address": "23/9 Trần Phú, Đà Lạt",
+      "diningCategory": "cafe",
+      "phone": "+84937705879"
     },
     {
       "sourceRef": "osm:node/14302301501",
@@ -3166,7 +3189,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "2 hẻm 23 Trần Phú, Đà Lạt"
+      "address": "2 hẻm 23 Trần Phú, Đà Lạt",
+      "diningCategory": "restaurant"
     },
     {
       "sourceRef": "osm:node/13433887401",
@@ -3360,7 +3384,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "07 Nguyễn Chí Thanh, Đà Lạt"
+      "address": "07 Nguyễn Chí Thanh, Đà Lạt",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/14124211072",
@@ -3464,7 +3489,9 @@
           "url": "https://dalat.vn/vi/carrotrestaurant"
         }
       },
-      "address": "36 Bà Triệu, Đà Lạt"
+      "address": "36 Bà Triệu, Đà Lạt",
+      "diningCategory": "restaurant",
+      "phone": "+84358822422"
     },
     {
       "sourceRef": "osm:node/4749866721",
@@ -3561,7 +3588,9 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "1 Lê Hồng Phong, Đà Lạt"
+      "address": "1 Lê Hồng Phong, Đà Lạt",
+      "diningCategory": "restaurant",
+      "phone": "+84941669996"
     },
     {
       "sourceRef": "osm:node/7092963885",
@@ -3686,7 +3715,9 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "43 Nguyễn Văn Cừ, Đà Lạt"
+      "address": "43 Nguyễn Văn Cừ, Đà Lạt",
+      "diningCategory": "restaurant",
+      "phone": "+84819039303"
     },
     {
       "sourceRef": "osm:node/12357866271",
@@ -3782,7 +3813,8 @@
         }
       },
       "providerUrl": "https://izhotel.vnappmob.com/ccxanhxanh",
-      "address": "15B Nguyễn Lương Bằng, Đà Lạt"
+      "address": "15B Nguyễn Lương Bằng, Đà Lạt",
+      "phone": "+84988434364"
     },
     {
       "sourceRef": "osm:node/4674136990",
@@ -3877,7 +3909,8 @@
           "updatedAt": "2026-12-01T20:58:13.000Z"
         }
       },
-      "address": "17/1 Triệu Việt Vương, Đà Lạt"
+      "address": "17/1 Triệu Việt Vương, Đà Lạt",
+      "phone": "+84909062404"
     },
     {
       "sourceRef": "osm:node/7229668948",
@@ -3989,7 +4022,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://www.facebook.com/chuonghotel",
-      "address": "42/11 Hà Huy Tập, Đà Lạt"
+      "address": "42/11 Hà Huy Tập, Đà Lạt",
+      "phone": "+84988223155"
     },
     {
       "sourceRef": "osm:node/1152347479",
@@ -4055,7 +4089,8 @@
           "updatedAt": "2026-12-10T00:00:00Z"
         }
       },
-      "address": "14B Đống Đa, Đà Lạt"
+      "address": "14B Đống Đa, Đà Lạt",
+      "phone": "+84776458485"
     },
     {
       "sourceRef": "osm:node/11222220477",
@@ -4072,7 +4107,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://airbtc.online/listing/da-lat-apartments-central-highlands-of-vietnam/",
-      "address": "1/5A Lê Hồng Phong, Đà Lạt"
+      "address": "1/5A Lê Hồng Phong, Đà Lạt",
+      "phone": "+84336184450"
     },
     {
       "sourceRef": "osm:node/12882413805",
@@ -4089,7 +4125,8 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "providerUrl": "https://www.facebook.com/tinytigershome/",
-      "address": "4 Khu quy hoạch Hoàng Văn Thụ, Đà Lạt"
+      "address": "4 Khu quy hoạch Hoàng Văn Thụ, Đà Lạt",
+      "phone": "+84979180902"
     },
     {
       "sourceRef": "osm:way/473547263",
@@ -4888,7 +4925,8 @@
           "url": "https://vinwonders.com/vi/bai-viet-du-lich/cafe-da-lat/"
         }
       },
-      "address": "6 Khu Hòa Bình, Đà Lạt"
+      "address": "6 Khu Hòa Bình, Đà Lạt",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "manual:da-lat-an-cafe",
@@ -4990,7 +5028,8 @@
           "url": "https://mytour.vn/vi/blog/bai-viet/an-coffee-noi-thu-tha-trong-xanh-cho-nhung-tam-hon-nhay-cam.html"
         }
       },
-      "address": "63Bis Ba Tháng Hai, Đà Lạt"
+      "address": "63Bis Ba Tháng Hai, Đà Lạt",
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/1160978717",
@@ -5007,7 +5046,8 @@
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/1160978717",
         "updatedAt": "2026-12-01T20:58:13Z"
-      }
+      },
+      "diningCategory": "cafe"
     },
     {
       "sourceRef": "osm:node/11899834395",
@@ -5025,7 +5065,9 @@
         "url": "https://www.openstreetmap.org/node/11899834395",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "9 Triệu Việt Vương, Đà Lạt"
+      "address": "9 Triệu Việt Vương, Đà Lạt",
+      "diningCategory": "cafe",
+      "phone": "+84914142850"
     },
     {
       "sourceRef": "osm:node/11921050670",
@@ -5043,7 +5085,8 @@
         "url": "https://www.openstreetmap.org/node/11921050670",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "116 Hùng Vương, Đà Lạt"
+      "address": "116 Hùng Vương, Đà Lạt",
+      "diningCategory": "cafe"
     }
   ]
 }

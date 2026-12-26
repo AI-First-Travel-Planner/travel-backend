@@ -51,7 +51,7 @@ class PlaceDetailIT {
                 .andExpect(jsonPath("$.data.introduction.sourceUrl").value("https://example.invalid/places/0301"))
                 .andReturn().getResponse().getContentAsString();
         assertThat(JsonPath.<Map<String, Object>>read(body, "$.data").keySet())
-                .isEqualTo(Set.of("place", "introduction"));
+                .isEqualTo(Set.of("place", "introduction", "phone"));
         assertThat(JsonPath.<Map<String, Object>>read(body, "$.data.place").keySet())
                 .isEqualTo(PlaceSearchIT.PLACE_KEYS);
     }
@@ -60,9 +60,19 @@ class PlaceDetailIT {
     void tc02_detail_missingParts_areNullNotAbsent() throws Exception {
         String body = call(placeId("0302")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(JsonPath.<Map<String, Object>>read(body, "$.data")).containsEntry("introduction", null);
+        assertThat(JsonPath.<Map<String, Object>>read(body, "$.data")).containsEntry("introduction", null)
+                .containsEntry("phone", null);
         assertThat(JsonPath.<Map<String, Object>>read(body, "$.data.place"))
-                .containsEntry("address", null).containsEntry("category", null);
+                .containsEntry("address", null).containsEntry("category", null).containsEntry("diningCategory", null);
+    }
+
+    /** TASK-108 TC-01. */
+    @Test
+    void diningDetail_hasDiningCategoryAndPhone() throws Exception {
+        call(placeId("0309")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.place.diningCategory").value("restaurant"))
+                .andExpect(jsonPath("$.data.place.category").isEmpty())
+                .andExpect(jsonPath("$.data.phone").value("+842412345678"));
     }
 
     @Test

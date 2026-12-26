@@ -244,4 +244,29 @@ class PlaceFileValidatorTest {
                 .put("sourceUrl", "http://example.org/a")))
                 .extracting(Issue::field).containsExactly("introduction.sourceUrl");
     }
+
+    /** TASK-108 TC-04 · AC-BE-44.9. */
+    @Test
+    void diningCategoryAndPhone_valid() throws Exception {
+        for (String category : List.of("restaurant", "cafe", "street_food", "seafood", "dessert_drinks", "bar")) {
+            assertThat(errorsAfter(n -> place(n, 2).put("diningCategory", category))).as(category).isEmpty();
+        }
+        for (String phone : List.of("+84312345678", "+84912345678", "+842438223652", "18001234", "1900123456")) {
+            assertThat(errorsAfter(n -> place(n, 0).put("phone", phone))).as(phone).isEmpty();
+        }
+    }
+
+    /** TASK-108 TC-05 · AC-BE-44.9. */
+    @Test
+    void diningCategoryAndPhone_invalid() throws Exception {
+        assertThat(errorsAfter(n -> place(n, 2).put("diningCategory", "karaoke")))
+                .extracting(Issue::field).containsExactly("diningCategory");
+        assertThat(errorsAfter(n -> place(n, 0).put("diningCategory", "cafe")))
+                .extracting(Issue::field).containsExactly("diningCategory");
+        for (String phone : List.of("", "+84 912 345 678", "0912345678", "+8491234567", "+841265206103",
+                "+84439342253", "+8424382236520", "1900123", "+84912345678;+84912345679")) {
+            assertThat(errorsAfter(n -> place(n, 0).put("phone", phone))).as(phone)
+                    .extracting(Issue::field).containsExactly("phone");
+        }
+    }
 }
