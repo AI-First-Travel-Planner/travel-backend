@@ -42,7 +42,7 @@ public class PlaceSourceConfig {
                 log.info("Place source: REAL (database tables place*, ADR-E04)");
                 MediaStorage storage = media.getObject();
                 return new DbPlaceSource(store.getObject(), photos.getObject()::photosOf,
-                        publicId -> storage.deliveryUrl(publicId, false));
+                        publicId -> storage.deliveryUrl(publicId, false), publicId -> storage.deliveryUrl(publicId, true));
             }
             default -> throw new IllegalStateException("INTEGRATION_PLACES must be 'mock' or 'real'");
         }

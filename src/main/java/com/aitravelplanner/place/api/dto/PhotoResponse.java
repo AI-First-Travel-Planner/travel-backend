@@ -12,9 +12,14 @@ public record PhotoResponse(String url, int width, int height, String author, St
                 p.sourceUrl());
     }
 
-    /** Ảnh đầu, {@code null} khi chưa có ảnh. */
+    /** Bản thu nhỏ của ảnh đầu, {@code null} khi chưa có ảnh. */
     static PhotoResponse coverOf(Place p) {
-        return p.photos().isEmpty() ? null : from(p.photos().getFirst());
+        if (p.photos().isEmpty()) {
+            return null;
+        }
+        Place.Photo f = p.photos().getFirst();
+        return new PhotoResponse(f.thumbnailUrl(), Place.Photo.THUMBNAIL_PX, Place.Photo.THUMBNAIL_PX, f.author(),
+                f.license(), f.licenseUrl(), f.sourceUrl());
     }
 
     ObjectNode toJson(ObjectNode out) {

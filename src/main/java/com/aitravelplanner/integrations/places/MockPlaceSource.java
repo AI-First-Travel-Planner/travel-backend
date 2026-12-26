@@ -113,7 +113,8 @@ public class MockPlaceSource implements PlaceSource {
                 p.source(), p.updatedAt(), "Số 1 Đường Mẫu " + code, PlaceCategory.LANDMARK,
                 new Introduction("Bài giới thiệu mẫu của địa điểm " + code + ".",
                         "https://example.invalid/places/" + code), null, null,
-                List.of(new Photo("https://example.invalid/photos/" + code + ".jpg", 1920, 1280, "Tác giả mẫu",
+                List.of(new Photo("https://example.invalid/photos/" + code + ".jpg",
+                        "https://example.invalid/photos/" + code + "-320.jpg", 1920, 1280, "Tác giả mẫu",
                         "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
                         "https://example.invalid/photos/" + code)));
     }

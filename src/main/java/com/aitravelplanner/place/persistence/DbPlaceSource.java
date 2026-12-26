@@ -41,21 +41,24 @@ public class DbPlaceSource implements PlaceSource {
     private final PlaceStore store;
     private final Function<UUID, List<PlacePhotoStore.Row>> photosOf;
     private final UnaryOperator<String> photoUrl;
+    private final UnaryOperator<String> thumbnailUrl;
 
     /** Không có ảnh. */
     public DbPlaceSource(PlaceStore store) {
-        this(store, id -> List.of(), id -> id);
+        this(store, id -> List.of(), id -> id, id -> id);
     }
 
     /**
      * @param photosOf ảnh của một điểm đến, theo địa điểm rồi thứ tự
-     * @param photoUrl mã ảnh ở kho ⇒ URL ký (không gọi mạng)
+     * @param photoUrl     mã ảnh ở kho ⇒ URL ký của bản lớn (không gọi mạng)
+     * @param thumbnailUrl như trên, bản thu nhỏ
      */
     public DbPlaceSource(PlaceStore store, Function<UUID, List<PlacePhotoStore.Row>> photosOf,
-                         UnaryOperator<String> photoUrl) {
+                         UnaryOperator<String> photoUrl, UnaryOperator<String> thumbnailUrl) {
         this.store = store;
         this.photosOf = photosOf;
         this.photoUrl = photoUrl;
+        this.thumbnailUrl = thumbnailUrl;
     }
 
     @Override
@@ -80,8 +83,8 @@ public class DbPlaceSource implements PlaceSource {
 
         Map<UUID, List<Photo>> photos = new HashMap<>();
         photosOf.apply(destinationId).forEach(f -> photos.computeIfAbsent(f.placeId(), k -> new ArrayList<>())
-                .add(new Photo(photoUrl.apply(f.publicId()), f.width(), f.height(), f.author(), f.license(),
-                        f.licenseUrl(), f.sourceUrl())));
+                .add(new Photo(photoUrl.apply(f.publicId()), thumbnailUrl.apply(f.publicId()), f.width(), f.height(),
+                        f.author(), f.license(), f.licenseUrl(), f.sourceUrl())));
 
         List<Place> out = new ArrayList<>(rows.size());
         for (PlaceStore.StoredPlace r : rows) {

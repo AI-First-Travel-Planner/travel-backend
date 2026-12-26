@@ -151,11 +151,15 @@ public record Place(UUID id, UUID destinationId, PlaceType type, String name, Co
     }
 
     /**
-     * Ảnh do đội dự án nạp (CR-014). {@code url} là URL ký sinh lúc đọc: không lưu, không log. {@code license},
+     * Ảnh do đội dự án nạp (CR-014). {@code url} (bản lớn) và {@code thumbnailUrl}
+     * (cạnh {@link #THUMBNAIL_PX}) là URL ký sinh lúc đọc: không lưu, không log. {@code license},
      * {@code licenseUrl}, {@code sourceUrl} là {@code null} với ảnh đội tự chụp.
      */
-    public record Photo(String url, int width, int height, String author, String license, String licenseUrl,
-                        String sourceUrl) {
+    public record Photo(String url, String thumbnailUrl, int width, int height, String author, String license,
+                        String licenseUrl, String sourceUrl) {
+
+        /** Cạnh bản thu nhỏ ở kho ảnh ({@code MediaStorage.deliveryUrl(…, true)}). */
+        public static final int THUMBNAIL_PX = 320;
     }
 
     /** {@code weekly = null} khi {@code status = UNKNOWN}. */
