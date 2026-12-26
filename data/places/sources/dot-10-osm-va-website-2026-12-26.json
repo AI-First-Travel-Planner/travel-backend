@@ -1,0 +1,685 @@
+{
+  "ngay": "2026-12-26",
+  "cachLam": "Định danh, toạ độ, loại, địa chỉ lấy từ OpenStreetMap, đối chiếu lại thẻ ngày 26/12/2026. Danh sách ứng viên ban đầu lấy từ kết quả tìm trên Google Maps và chỉ dùng để chọn nơi cần thêm; không lấy giá, đánh giá, giờ, toạ độ hay đường dẫn của Google Maps. Giờ mở cửa và website lấy từ trang của cơ sở, cổng du lịch hoặc OpenStreetMap. Thời lượng dùng mức theo loại của CR-012 §5.1. Quán cà phê có chữ cafe hoặc coffee trong tên để hệ thống không xếp vào bữa trưa, tối.",
+  "them": [
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/11899834395",
+      "type": "dining",
+      "name": "Cafe Quán Của Thời Thanh Xuân",
+      "tenOsm": "Quán Của Thời Thanh Xuân",
+      "address": "9 Triệu Việt Vương, Đà Lạt"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/11921050670",
+      "type": "dining",
+      "name": "Tiệm cà phê Cheo veooo",
+      "tenOsm": "Tiệm cà phê Cheo veooo",
+      "address": "116 Hùng Vương, Đà Lạt"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1050159049",
+      "type": "lodging",
+      "name": "Adaline Hotel & Suites",
+      "tenOsm": "Adaline Hotel & Suites"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12167891418",
+      "type": "lodging",
+      "name": "An House",
+      "tenOsm": "An House"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12350543701",
+      "type": "dining",
+      "name": "Bún chả cá Hờn",
+      "tenOsm": "Bún chả cá Hờn",
+      "nguonGio": "https://visitdanang.travel/vi/dia-chi-cac-quan-bun-cha-ca-lau-nam-tai-da-nang-noi-tieng-22851",
+      "address": "113/3 Nguyễn Chí Thanh, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13310182802",
+      "type": "dining",
+      "name": "Cô Ba Phở bò",
+      "tenOsm": "Coba Pho Bo"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693369267",
+      "type": "lodging",
+      "name": "DLG Hotel",
+      "tenOsm": "DLG Hotel",
+      "website": "https://www.dlghoteldanang.com/",
+      "address": "258 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/10314394611",
+      "type": "lodging",
+      "name": "DTC Hotel",
+      "tenOsm": "DTC Hotel",
+      "address": "252B Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/630840063",
+      "type": "lodging",
+      "name": "Grand Tourane Hotel",
+      "tenOsm": "Grand Tourane Hotel",
+      "website": "https://grandtouranehotel.com/",
+      "address": "252 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13478351601",
+      "type": "lodging",
+      "name": "Greenery Hotel",
+      "tenOsm": "Greenery Hotel",
+      "address": "76 Hà Bổng, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693058159",
+      "type": "lodging",
+      "name": "Haian Beach Hotel & Spa",
+      "tenOsm": "Haian Beach Hotel & Spa",
+      "website": "https://haianbeachhotelspa.com/",
+      "address": "278 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1314684509",
+      "type": "lodging",
+      "name": "Haya Hotel",
+      "tenOsm": "Haya",
+      "address": "48 Phan Liêm, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/578294620",
+      "type": "lodging",
+      "name": "Parosand Danang Hotel",
+      "tenOsm": "Belle Maison Parosand Hotel",
+      "website": "https://parosanddanang.com/",
+      "address": "216 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12174005663",
+      "type": "lodging",
+      "name": "King House",
+      "tenOsm": "King House"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1479931949",
+      "type": "lodging",
+      "name": "Luna House Da Nang",
+      "tenOsm": "Luna House Da Nang",
+      "address": "K39 Võ Văn Kiệt, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1181331919",
+      "type": "lodging",
+      "name": "Menora Grand Hotel",
+      "tenOsm": "Menora Grand Hotel",
+      "address": "69-71-73 Đỗ Bí, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12837179230",
+      "type": "lodging",
+      "name": "Menora Premium",
+      "tenOsm": "Menora Premium"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693394241",
+      "type": "lodging",
+      "name": "Monarque Hotel",
+      "tenOsm": "Monarque Hotel",
+      "website": "https://monarquehotel.vn/",
+      "address": "238 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12175071924",
+      "type": "dining",
+      "name": "Nhà hàng Loco",
+      "tenOsm": "Loco",
+      "website": "https://locorestaurant.vn/",
+      "address": "1C Lê Duẩn, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/7020359049",
+      "type": "dining",
+      "name": "Nhóp Nhép Lẩu Nướng",
+      "tenOsm": "Nhóp Nhép Lẩu Nướng",
+      "address": "45 Hải Phòng, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12857894330",
+      "type": "lodging",
+      "name": "Salmalia Boutique Hotel & Spa",
+      "tenOsm": "Salmalia",
+      "address": "52 Lâm Hoành, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693394242",
+      "type": "lodging",
+      "name": "Sea Front Hotel",
+      "tenOsm": "Sea Front",
+      "address": "240 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12841142106",
+      "type": "lodging",
+      "name": "Sen Boutique Hotel",
+      "tenOsm": "Sen Boutique"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693812581",
+      "type": "lodging",
+      "name": "SOCO Hotel",
+      "tenOsm": "SOCO Hotel",
+      "address": "305 Nguyễn Văn Thoại, Đà Nẵng"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13531678171",
+      "type": "dining",
+      "name": "Bamos Coffee",
+      "tenOsm": "Bamos"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12357888665",
+      "type": "dining",
+      "name": "Be An Vegetarian Bistro",
+      "tenOsm": "Be An Vegetarian Cafe",
+      "nguonGio": "https://www.ampersand.vn/bean/menu-2026",
+      "website": "https://www.ampersand.vn/bean/menu-2026"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/6388617474",
+      "type": "dining",
+      "name": "Cafe Chất",
+      "tenOsm": "Cafe Chất"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11764230572",
+      "type": "dining",
+      "name": "Cú Trên Cây Coffee",
+      "tenOsm": "Cú Trên Cây Coffee",
+      "website": "https://cutrencay.com/",
+      "address": "262 Ung Văn Khiêm, TP.HCM"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/14233046277",
+      "type": "dining",
+      "name": "KAI Coffee – 288 Vạn Kiếp",
+      "tenOsm": "Kai Coffee",
+      "nguonGio": "https://kaicoffee.vn/stores.php",
+      "website": "https://kaicoffee.vn/stores.php",
+      "address": "288 Vạn Kiếp, TP.HCM"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/2276551166",
+      "type": "dining",
+      "name": "Cà Phê Miền Đồng Thảo",
+      "tenOsm": "Cà Phê Miền Đồng Thảo",
+      "address": "221A Nguyễn Trọng Tuyển, TP.HCM"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/1472887440",
+      "type": "dining",
+      "name": "Phúc Long – 197 Đinh Tiên Hoàng",
+      "tenOsm": "Phúc Long",
+      "address": "197 Đinh Tiên Hoàng, TP.HCM"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/118950663",
+      "type": "attraction",
+      "name": "Công viên Đại An",
+      "tenOsm": "Công viên Đại An",
+      "thoiLuongTheoLoai": 90
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/220753345",
+      "type": "attraction",
+      "name": "Công viên Lê Quý Đôn",
+      "tenOsm": "Công viên Lê Quý Đôn",
+      "thoiLuongTheoLoai": 90
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/215166891",
+      "type": "attraction",
+      "name": "Công viên Trần Hưng Đạo",
+      "tenOsm": "Công viên Trần Hưng Đạo",
+      "thoiLuongTheoLoai": 90
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/220821647",
+      "type": "attraction",
+      "name": "Bãi Trước (Bãi Tầm Dương)",
+      "tenOsm": "Bãi Trước",
+      "thoiLuongTheoLoai": 90
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5103204621",
+      "type": "dining",
+      "name": "Thuận Phúc",
+      "tenOsm": "Thuân Phúc",
+      "website": "https://thuanphuc.com/",
+      "address": "94 Hoàng Hoa Thám, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5600351756",
+      "type": "dining",
+      "name": "Cafe Thanh Trúc",
+      "tenOsm": "Cafe Thanh Trúc"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/220821616",
+      "type": "attraction",
+      "name": "Miếu Bà Thiên Hậu Sùng Chính",
+      "tenOsm": "Miếu Bà Thiên Hậu Sùng Chính",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/692383407",
+      "type": "attraction",
+      "name": "Chùa Hải Vân",
+      "tenOsm": "Chùa Hải Vân",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/744059380",
+      "type": "attraction",
+      "name": "Chùa Linh Sơn Điện Bà",
+      "tenOsm": "Chùa Linh Sơn Điện Bà",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/744059396",
+      "type": "attraction",
+      "name": "Chùa Phổ Đà",
+      "tenOsm": "Chùa Phổ Đà",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/744059393",
+      "type": "attraction",
+      "name": "Chùa Phổ Diệu",
+      "tenOsm": "Chùa Phổ Diệu",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/235149406",
+      "type": "attraction",
+      "name": "Chùa Quan Âm Nam Hải",
+      "tenOsm": "Chùa Quan Âm Nam Hải",
+      "thoiLuongTheoLoai": 45,
+      "address": "112 Hạ Long, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/744059388",
+      "type": "attraction",
+      "name": "Chùa Qui Sơn",
+      "tenOsm": "Chùa Qui Sơn",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/792193852",
+      "type": "attraction",
+      "name": "Chùa Tam Bảo",
+      "tenOsm": "Chùa Tam Bảo",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/692394462",
+      "type": "attraction",
+      "name": "Chùa Từ Quang",
+      "tenOsm": "Chùa Từ Quang",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/637402928",
+      "type": "attraction",
+      "name": "Chùa Vĩnh Nghiêm",
+      "tenOsm": "Chùa Vĩnh Nghiêm",
+      "thoiLuongTheoLoai": 45,
+      "address": "Đường Vi Ba, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11903944369",
+      "type": "dining",
+      "name": "Coffee Sea & Sun 1 – Trần Phú",
+      "tenOsm": "Sea & Sun 1"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/220753348",
+      "type": "dining",
+      "name": "Cafe Suối Bên Biển",
+      "tenOsm": "Cafe Suối Bên Biển"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/692383431",
+      "type": "attraction",
+      "name": "Đền thờ Đức Thánh Trần Hưng Đạo",
+      "tenOsm": "Đền thờ Đức Thánh Trần Hưng Đạo",
+      "thoiLuongTheoLoai": 45,
+      "address": "68 Hạ Long, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2454871031",
+      "type": "dining",
+      "name": "Thành Phát 2",
+      "tenOsm": "Thành Phát 2"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/259697508",
+      "type": "dining",
+      "name": "Highlands Coffee – 28 Trần Phú",
+      "tenOsm": "Highlands Coffee",
+      "address": "28 Trần Phú, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13442684301",
+      "type": "dining",
+      "name": "Highlands Coffee – 75 Thùy Vân",
+      "tenOsm": "Highlands Coffee",
+      "address": "75 Thùy Vân, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13441773401",
+      "type": "dining",
+      "name": "Highlands Coffee – Lotte Vũng Tàu",
+      "tenOsm": "Highlands Coffee"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/235149416",
+      "type": "lodging",
+      "name": "Nhà khách Hạ Long",
+      "tenOsm": "Nhà khách Hạ Long"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/221906216",
+      "type": "lodging",
+      "name": "Khách sạn Lam Sơn",
+      "tenOsm": "Lam Son",
+      "address": "7 Lê Ngọc Hân, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/580493816",
+      "type": "attraction",
+      "name": "Chùa Linh Sơn",
+      "tenOsm": "Chùa Linh Sơn",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/13441772704",
+      "type": "dining",
+      "name": "McDonald’s Thùy Vân – 151 Thùy Vân",
+      "tenOsm": "McDonald's",
+      "nguonGio": "https://www.openstreetmap.org/node/13441772704",
+      "website": "https://mcdonalds.vn/cua-hang.html",
+      "address": "151 Thùy Vân, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7402231614",
+      "type": "dining",
+      "name": "Lan Rừng",
+      "tenOsm": "Lan Rừng",
+      "address": "2 Trần Hưng Đạo, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2267874378",
+      "type": "dining",
+      "name": "Nhà hàng Gành Hào 1 – 03 Trần Phú",
+      "tenOsm": "Ganh Hao I",
+      "website": "https://ganhhao.com.vn/",
+      "address": "03 Trần Phú, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5613330539",
+      "type": "lodging",
+      "name": "Nhà nghỉ Nhật Hải",
+      "tenOsm": "Nhật Hải"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5614527659",
+      "type": "lodging",
+      "name": "Nhà nghỉ Trí Đức",
+      "tenOsm": "Trí Đức"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11903944370",
+      "type": "dining",
+      "name": "Oasis Sea Coffee & Tea",
+      "tenOsm": "Oasis Sea",
+      "nguonGio": "https://www.openstreetmap.org/node/11903944370",
+      "address": "1A Trần Phú, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5179738521",
+      "type": "dining",
+      "name": "Quán 79",
+      "tenOsm": "Quán 79",
+      "nguonGio": "https://www.openstreetmap.org/node/5179738521",
+      "address": "79 Thùy Vân, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5621038133",
+      "type": "dining",
+      "name": "Cây Me Ngọt",
+      "tenOsm": "Cây Me Ngọt"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/10873316705",
+      "type": "dining",
+      "name": "Ốc Thiên Nhiên 2 – 245 Trương Công Định",
+      "tenOsm": "Ốc thiên nhiên",
+      "nguonGio": "https://www.octhiennhien.vn/en/lien-he",
+      "website": "https://www.octhiennhien.vn/en/lien-he",
+      "address": "245 Trương Công Định, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/259748599",
+      "type": "lodging",
+      "name": "Sammy Hotel",
+      "tenOsm": "Sammy",
+      "address": "157 Thùy Vân, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/11903931470",
+      "type": "dining",
+      "name": "Coffee Sea & Sun 2",
+      "tenOsm": "Sea & Sun 2"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/5614527663",
+      "type": "lodging",
+      "name": "Khách sạn Tháng Mười",
+      "tenOsm": "Tháng Mười",
+      "website": "https://thangmuoihotel.vn/",
+      "address": "151 Thùy Vân, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/1576620834",
+      "type": "attraction",
+      "name": "Tháp Tam Thắng",
+      "tenOsm": "Tháp Tam Thắng"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/575252542",
+      "type": "lodging",
+      "name": "Malibu Hotel",
+      "tenOsm": "Malibu Hotel",
+      "website": "https://malibuhotel.com.vn/"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/270569236",
+      "type": "attraction",
+      "name": "Thiền Lâm Tự",
+      "tenOsm": "Thiền Lâm Tự",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/6967869172",
+      "type": "attraction",
+      "name": "Thiền viện Chơn Không",
+      "tenOsm": "Thiền viện Chơn Không",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/692394450",
+      "type": "attraction",
+      "name": "Tịnh xá Ngọc Bích",
+      "tenOsm": "Tịnh xá Ngọc Bích",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2649514745",
+      "type": "attraction",
+      "name": "Như Lai Tịnh Xá",
+      "tenOsm": "Như Lai Tịnh Xá",
+      "thoiLuongTheoLoai": 45,
+      "address": "38 Hạ Long, Vũng Tàu"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/744059395",
+      "type": "attraction",
+      "name": "Trúc Lâm Tịnh xá",
+      "tenOsm": "Trúc Lâm Tịnh xá",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/744059381",
+      "type": "attraction",
+      "name": "Trung Thiên Tự",
+      "tenOsm": "Trung thiên tự",
+      "thoiLuongTheoLoai": 45
+    }
+  ],
+  "dienThem": [
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/302872188",
+      "name": "Bảo tàng Nghệ thuật Điêu khắc Chăm Đà Nẵng",
+      "truong": "providerUrl",
+      "nguon": "https://chammuseum.vn/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/4931152321",
+      "name": "Phú Hồng",
+      "truong": "openingHours",
+      "nguon": "https://www.openstreetmap.org/node/4931152321"
+    }
+  ],
+  "chuaNhap": [
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1160978717",
+      "name": "Cafe Gia Nguyễn",
+      "truong": "giờ mở cửa",
+      "url": "https://dalat.vn/vi/cafegianguyen",
+      "lyDo": "Không mở lại được trang để đối chiếu giờ"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693816095",
+      "name": "Mercy Emerald Hotel",
+      "truong": "website",
+      "url": "https://mercyemeraldhotel.com/vi/",
+      "lyDo": "Chứng chỉ bảo mật của trang đã hết hạn"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693394242",
+      "name": "Sea Front",
+      "truong": "website",
+      "url": "https://seafronthotel.vn/",
+      "lyDo": "Trang không phản hồi"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7403730668",
+      "name": "Hồ Mây Park",
+      "truong": "website",
+      "url": "https://homaypark.com.vn/",
+      "lyDo": "Chứng chỉ bảo mật của trang không tin cậy"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "manual:vung-tau-hai-san-lam-duong",
+      "name": "Hải sản Lâm Đường – 125B Trần Phú",
+      "truong": "website",
+      "url": "https://www.lamduong.com.vn/",
+      "lyDo": "Trang trả lỗi 500"
+    }
+  ]
+}

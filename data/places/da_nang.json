@@ -120,7 +120,8 @@
       "introduction": {
         "text": "Bảo tàng trưng bày hiện vật Chăm quy mô nhất Việt Nam, do Trường Viễn Đông Bác Cổ của Pháp lập nên. Các tác phẩm điêu khắc ở đây được tìm thấy tại tháp và thành lũy Chăm ở duyên hải miền Trung và Tây Nguyên.",
         "sourceUrl": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_%C4%90i%C3%AAu_kh%E1%BA%AFc_Ch%C4%83m_%C4%90%C3%A0_N%E1%BA%B5ng"
-      }
+      },
+      "providerUrl": "https://chammuseum.vn/"
     },
     {
       "sourceRef": "osm:way/1368599361",
@@ -5228,7 +5229,552 @@
         "url": "https://www.openstreetmap.org/node/4931152321",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "address": "19 Yên Bái, Đà Nẵng"
+      "address": "19 Yên Bái, Đà Nẵng",
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "16:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "16:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "16:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "16:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "16:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "16:00",
+                "close": "21:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:30",
+                "close": "14:00"
+              },
+              {
+                "open": "16:00",
+                "close": "21:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4931152321",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      }
+    },
+    {
+      "sourceRef": "osm:way/1050159049",
+      "type": "lodging",
+      "name": "Adaline Hotel & Suites",
+      "coordinates": {
+        "lat": 16.0631729,
+        "lng": 108.24378995000001
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1050159049",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/12167891418",
+      "type": "lodging",
+      "name": "An House",
+      "coordinates": {
+        "lat": 16.0619012,
+        "lng": 108.2452014
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12167891418",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:node/12350543701",
+      "type": "dining",
+      "name": "Bún chả cá Hờn",
+      "coordinates": {
+        "lat": 16.0740827,
+        "lng": 108.2212407
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12350543701",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:30"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "20:30"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://visitdanang.travel/vi/dia-chi-cac-quan-bun-cha-ca-lau-nam-tai-da-nang-noi-tieng-22851"
+        }
+      },
+      "address": "113/3 Nguyễn Chí Thanh, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:node/13310182802",
+      "type": "dining",
+      "name": "Cô Ba Phở bò",
+      "coordinates": {
+        "lat": 16.0668919,
+        "lng": 108.2247785
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13310182802",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/693369267",
+      "type": "lodging",
+      "name": "DLG Hotel",
+      "coordinates": {
+        "lat": 16.057942349999998,
+        "lng": 108.2461126
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/693369267",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://www.dlghoteldanang.com/",
+      "address": "258 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:node/10314394611",
+      "type": "lodging",
+      "name": "DTC Hotel",
+      "coordinates": {
+        "lat": 16.0626468,
+        "lng": 108.2460673
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/10314394611",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "252B Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:way/630840063",
+      "type": "lodging",
+      "name": "Grand Tourane Hotel",
+      "coordinates": {
+        "lat": 16.06175395,
+        "lng": 108.24582405000001
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/630840063",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://grandtouranehotel.com/",
+      "address": "252 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:node/13478351601",
+      "type": "lodging",
+      "name": "Greenery Hotel",
+      "coordinates": {
+        "lat": 16.065758,
+        "lng": 108.2444386
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13478351601",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "76 Hà Bổng, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:way/693058159",
+      "type": "lodging",
+      "name": "Haian Beach Hotel & Spa",
+      "coordinates": {
+        "lat": 16.053047999999997,
+        "lng": 108.24753405
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/693058159",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://haianbeachhotelspa.com/",
+      "address": "278 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:way/1314684509",
+      "type": "lodging",
+      "name": "Haya Hotel",
+      "coordinates": {
+        "lat": 16.05476425,
+        "lng": 108.24548625
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1314684509",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "48 Phan Liêm, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:way/578294620",
+      "type": "lodging",
+      "name": "Parosand Danang Hotel",
+      "coordinates": {
+        "lat": 16.0674697,
+        "lng": 108.2448548
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/578294620",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://parosanddanang.com/",
+      "address": "216 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:node/12174005663",
+      "type": "lodging",
+      "name": "King House",
+      "coordinates": {
+        "lat": 16.0637383,
+        "lng": 108.2399671
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12174005663",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/1479931949",
+      "type": "lodging",
+      "name": "Luna House Da Nang",
+      "coordinates": {
+        "lat": 16.06298855,
+        "lng": 108.24374515
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1479931949",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "K39 Võ Văn Kiệt, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:way/1181331919",
+      "type": "lodging",
+      "name": "Menora Grand Hotel",
+      "coordinates": {
+        "lat": 16.05334235,
+        "lng": 108.24613445
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1181331919",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "69-71-73 Đỗ Bí, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:node/12837179230",
+      "type": "lodging",
+      "name": "Menora Premium",
+      "coordinates": {
+        "lat": 16.0529181,
+        "lng": 108.2464931
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12837179230",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/693394241",
+      "type": "lodging",
+      "name": "Monarque Hotel",
+      "coordinates": {
+        "lat": 16.06609585,
+        "lng": 108.2448861
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/693394241",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://monarquehotel.vn/",
+      "address": "238 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:node/12175071924",
+      "type": "dining",
+      "name": "Nhà hàng Loco",
+      "coordinates": {
+        "lat": 16.0715194,
+        "lng": 108.2242012
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12175071924",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://locorestaurant.vn/",
+      "address": "1C Lê Duẩn, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:node/7020359049",
+      "type": "dining",
+      "name": "Nhóp Nhép Lẩu Nướng",
+      "coordinates": {
+        "lat": 16.0722538,
+        "lng": 108.2178675
+      },
+      "interestTags": [
+        "food"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/7020359049",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "45 Hải Phòng, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:node/12857894330",
+      "type": "lodging",
+      "name": "Salmalia Boutique Hotel & Spa",
+      "coordinates": {
+        "lat": 16.0608098,
+        "lng": 108.2452974
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12857894330",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "52 Lâm Hoành, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:way/693394242",
+      "type": "lodging",
+      "name": "Sea Front Hotel",
+      "coordinates": {
+        "lat": 16.065967299999997,
+        "lng": 108.24488755
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/693394242",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "240 Võ Nguyên Giáp, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:node/12841142106",
+      "type": "lodging",
+      "name": "Sen Boutique Hotel",
+      "coordinates": {
+        "lat": 16.055506,
+        "lng": 108.24532
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12841142106",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      }
+    },
+    {
+      "sourceRef": "osm:way/693812581",
+      "type": "lodging",
+      "name": "SOCO Hotel",
+      "coordinates": {
+        "lat": 16.0560194,
+        "lng": 108.24461065
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/693812581",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "address": "305 Nguyễn Văn Thoại, Đà Nẵng"
     }
   ]
 }
