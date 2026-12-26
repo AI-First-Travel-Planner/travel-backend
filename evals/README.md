@@ -18,6 +18,23 @@ Bộ đánh giá AI của afp-backend (rule 07).
 - So hai lượt: `node evals/eval-06/compare.mjs <lượt cũ> <lượt mới>`. Gemini không tất định, lệch ít giữa hai lượt chưa nói lên điều gì.
 - Gặp nhiều `http 429` thì giảm `-Pparallel` rồi chạy lại.
 
+**Mốc prompt v9** — lượt `20261227-010428-v9`, commit `23becf8`, `gemini-3.5-flash-lite`, 30 tình huống × 2 lần, 94 lần gọi, 140 giây:
+
+| Chỉ số | Mọi lần gọi | Lần gọi một | Lần gọi hai |
+|---|---|---|---|
+| `well_formed` | 92/94 (97,9%) | 58/60 | 34/34 |
+| `ids_valid` | 43/94 (45,7%) | 26/60 | 17/34 |
+| `right_place` | 87/92 (94,6%) | 54/58 | 33/34 |
+| `no_retained` | 4/6 (66,7%) | 2/4 | 2/2 |
+| `no_repeat` | 66/92 (71,7%) | 41/58 | 25/34 |
+| `no_empty_day` | 91/92 (98,9%) | 58/58 | 33/34 |
+| `extra_ok` | 52/92 (56,5%) | 31/58 | 21/34 |
+| `options_differ` | 36/92 (39,1%) | 24/58 | 12/34 |
+| Độ trễ p50 / p95 | 5,2 / 11,1 giây | 5,1 / 11,1 giây | 5,3 / 11,6 giây |
+| Token vào / ra | 2.792.625 / 287.816 | 1.789.318 / 179.423 | 1.003.307 / 108.393 |
+
+Mốc này **không đạt** ngưỡng `well_formed` 98%: cả 2 lần gọi của `EV06-23` (chuyến 14 ngày) bị Gemini từ chối `http 400 INVALID_ARGUMENT`; 92 lần gọi còn lại đều đạt.
+
 ## fixtures/
 
 Đầu ra AI cố định theo schema `PlannerResponse` (`TASK-011` §5.2), dùng thay lời gọi AI trong eval.
