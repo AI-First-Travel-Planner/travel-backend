@@ -9,6 +9,7 @@ import com.aitravelplanner.place.domain.Place.DiningCategory;
 import com.aitravelplanner.place.domain.Place.Introduction;
 import com.aitravelplanner.place.domain.Place.OpeningHours;
 import com.aitravelplanner.place.domain.Place.Period;
+import com.aitravelplanner.place.domain.Place.Photo;
 import com.aitravelplanner.place.domain.Place.PlaceCategory;
 import com.aitravelplanner.place.domain.Place.PlacePrice;
 import com.aitravelplanner.place.domain.Place.PlaceType;
@@ -105,13 +106,17 @@ public class MockPlaceSource implements PlaceSource {
         };
     }
 
-    /** Nơi mẫu duy nhất của mỗi điểm đến có địa chỉ, loại nơi, bài giới thiệu ({@code place-api.md} v0.2 §5). */
+    /** Nơi mẫu duy nhất của mỗi điểm đến có địa chỉ, loại nơi, bài giới thiệu, ảnh ({@code place-api.md} v0.4 §5). */
     private static Place withDetail(Place p, String code) {
         return new Place(p.id(), p.destinationId(), p.type(), p.name(), p.coordinates(), p.interestTags(), p.dishes(),
                 p.openingHours(), p.visitDuration(), p.price(), p.rating(), p.ratingCount(), p.providerUrl(),
                 p.source(), p.updatedAt(), "Số 1 Đường Mẫu " + code, PlaceCategory.LANDMARK,
                 new Introduction("Bài giới thiệu mẫu của địa điểm " + code + ".",
-                        "https://example.invalid/places/" + code), null, null);
+                        "https://example.invalid/places/" + code), null, null,
+                List.of(new Photo("https://example.invalid/photos/" + code + ".jpg",
+                        "https://example.invalid/photos/" + code + "-320.jpg", 1920, 1280, "Tác giả mẫu",
+                        "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+                        "https://example.invalid/photos/" + code)));
     }
 
     /** Quán mẫu duy nhất của mỗi điểm đến có loại quán, số điện thoại ({@code place-api.md} v0.3 §5). */

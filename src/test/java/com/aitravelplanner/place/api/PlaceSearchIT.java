@@ -36,7 +36,7 @@ class PlaceSearchIT {
 
     static final Set<String> PLACE_KEYS = Set.of("id", "destinationId", "type", "name", "coordinates", "interestTags",
             "dishes", "openingHours", "visitDuration", "price", "rating", "ratingCount", "providerUrl", "source",
-            "updatedAt", "address", "category", "diningCategory");
+            "updatedAt", "address", "category", "diningCategory", "coverPhoto");
 
     @Autowired
     MockMvc mvc;

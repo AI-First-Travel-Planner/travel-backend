@@ -5,9 +5,12 @@ import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.planner.domain.PlanJob;
 import com.aitravelplanner.planner.persistence.PlanOptionEntity;
+import com.aitravelplanner.place.api.dto.CoverPhotos;
+import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.planner.persistence.PlanOptionRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -33,14 +36,17 @@ public class PlanOptionService {
     private final PlanOptionRepository options;
     private final TransactionTemplate tx;
     private final ObjectMapper json;
+    private final PlaceService places;
 
     public PlanOptionService(PlanJobService jobs, com.aitravelplanner.planner.persistence.PlanJobRepository jobRows,
-                             PlanOptionRepository options, TransactionTemplate tx, ObjectMapper json) {
+                             PlanOptionRepository options, TransactionTemplate tx, ObjectMapper json,
+                             PlaceService places) {
         this.jobs = jobs;
         this.jobRows = jobRows;
         this.options = options;
         this.tx = tx;
         this.json = json;
+        this.places = places;
     }
 
     public record Page(List<Map<String, Object>> items, long total) {
@@ -58,8 +64,24 @@ public class PlanOptionService {
         if (all == null || all.isEmpty()) {
             throw new ApiException(ErrorCode.PLANNER_OPTIONS_DISCARDED);
         }
-        List<Map<String, Object>> page = all.stream().skip(offset).limit(limit).map(this::toPlanOption).toList();
+        List<Map<String, Object>> page = all.stream().skip(offset).limit(limit).map(this::toPlanOption)
+                .toList();
+        page = withCoverPhotos(page);
         return new Page(page, all.size());
+    }
+
+    /** Ảnh hiện tại của địa điểm; bản chụp không giữ URL ảnh (TASK-115 FR-T115-2). */
+    private List<Map<String, Object>> withCoverPhotos(List<Map<String, Object>> page) {
+        JsonNode tree = json.valueToTree(page);
+        java.util.Set<UUID> destinationIds = new java.util.LinkedHashSet<>();
+        tree.findValuesAsText("destinationId").forEach(id -> {
+            if (!"null".equals(id)) {
+                destinationIds.add(UUID.fromString(id));
+            }
+        });
+        CoverPhotos.fill(tree, places.placesById(destinationIds));
+        return json.convertValue(tree, new TypeReference<>() {
+        });
     }
 
     /**

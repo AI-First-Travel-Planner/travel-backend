@@ -73,8 +73,13 @@ public record PlaceFile(String destination, Bounds bounds, List<Entry> places) {
             .build();
 
     public static PlaceFile read(InputStream in) throws ParseException {
+        return read(in, PlaceFile.class);
+    }
+
+    /** Đọc tệp dữ liệu JSON chặt: field lạ, sai kiểu, thừa nội dung ⇒ {@link ParseException}. */
+    static <T> T read(InputStream in, Class<T> type) throws ParseException {
         try {
-            PlaceFile file = JSON.readValue(in, PlaceFile.class);
+            T file = JSON.readValue(in, type);
             if (file == null) {
                 throw new ParseException("$", "tệp rỗng", null);
             }

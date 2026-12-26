@@ -123,6 +123,15 @@ public class MockMediaStorage implements MediaStorage {
     }
 
     @Override
+    public StoredImage upload(String publicId, byte[] bytes) {
+        Receive result = receive(signUpload(publicId, clock.instant(), false).fields(), bytes);
+        if (result != Receive.STORED && result != Receive.KEPT_EXISTING) {
+            throw new MediaStoreUnavailableException("mock store upload " + result);
+        }
+        return find(publicId).orElseThrow();
+    }
+
+    @Override
     public Optional<StoredImage> find(String publicId) {
         return Optional.ofNullable(entries.get(publicId)).map(Entry::image);
     }

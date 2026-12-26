@@ -1,0 +1,173 @@
+{
+  "destination": "ha_noi",
+  "photos": [
+    {
+      "sourceRef": "osm:relation/19179452",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Temple_Hai_B%C3%A0_Tr%C6%B0ng_%282%29.jpg/1920px-Temple_Hai_B%C3%A0_Tr%C6%B0ng_%282%29.jpg",
+      "author": "Guerinf",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Temple_Hai_B%C3%A0_Tr%C6%B0ng_(2).jpg"
+    },
+    {
+      "sourceRef": "osm:relation/21843768",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Hanoi_Train_Street_%2820231225b%29_%2853489076293%29.jpg/1920px-Hanoi_Train_Street_%2820231225b%29_%2853489076293%29.jpg",
+      "author": "Takeshi Aida from Hong Kong, Hong Kong",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hanoi_Train_Street_(20231225b)_(53489076293).jpg"
+    },
+    {
+      "sourceRef": "osm:way/9566542",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/C%E1%BA%A7u_th%C3%AA_h%C3%BAc_H%C3%A0_n%E1%BB%99i_vietnam_-_panoramio.jpg/1920px-C%E1%BA%A7u_th%C3%AA_h%C3%BAc_H%C3%A0_n%E1%BB%99i_vietnam_-_panoramio.jpg",
+      "author": "trungydang",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BA%A7u_th%C3%AA_h%C3%BAc_H%C3%A0_n%E1%BB%99i_vietnam_-_panoramio.jpg"
+    },
+    {
+      "sourceRef": "osm:way/28912942",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/St._Joseph%27s_Cathedral_-_50129345872.jpg/1920px-St._Joseph%27s_Cathedral_-_50129345872.jpg",
+      "author": "John Ragai",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:St._Joseph%27s_Cathedral_-_50129345872.jpg"
+    },
+    {
+      "sourceRef": "osm:way/28945667",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/C%C3%B4ng_vi%C3%AAn_Th%E1%BB%A7_L%E1%BB%87.JPG/1920px-C%C3%B4ng_vi%C3%AAn_Th%E1%BB%A7_L%E1%BB%87.JPG",
+      "author": "Nguyễn Thanh Quang",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%C3%B4ng_vi%C3%AAn_Th%E1%BB%A7_L%E1%BB%87.JPG"
+    },
+    {
+      "sourceRef": "osm:way/37625751",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/L%C4%83ng_B%C3%A1c_-_NKS.jpg/1920px-L%C4%83ng_B%C3%A1c_-_NKS.jpg",
+      "author": "NKSTTSSHNVN",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%C4%83ng_B%C3%A1c_-_NKS.jpg"
+    },
+    {
+      "sourceRef": "osm:way/37629143",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Ho_Chi_Minh_museum%2C_Hanoi_2.jpg/1920px-Ho_Chi_Minh_museum%2C_Hanoi_2.jpg",
+      "author": "Aaron from san francisco, United States",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_museum,_Hanoi_2.jpg"
+    },
+    {
+      "sourceRef": "osm:way/37629570",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Presidential_Palace_of_Vietnam.jpg/1920px-Presidential_Palace_of_Vietnam.jpg",
+      "author": "Jorge Láscar",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Presidential_Palace_of_Vietnam.jpg"
+    },
+    {
+      "sourceRef": "osm:way/37933050",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Hanoi_Opera_House%2C_24_December_2016.jpg/1920px-Hanoi_Opera_House%2C_24_December_2016.jpg",
+      "author": "xiquinhosilva",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hanoi_Opera_House,_24_December_2016.jpg"
+    },
+    {
+      "sourceRef": "osm:way/339936730",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Tr%E1%BB%91ng_%C4%90%E1%BB%93ng_building%2C_Vietnam_Museum_of_Ethnology.jpg/1920px-Tr%E1%BB%91ng_%C4%90%E1%BB%93ng_building%2C_Vietnam_Museum_of_Ethnology.jpg",
+      "author": "Nam Hy Hoàng Phong",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tr%E1%BB%91ng_%C4%90%E1%BB%93ng_building,_Vietnam_Museum_of_Ethnology.jpg"
+    },
+    {
+      "sourceRef": "osm:way/1582902152",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Main_Gate_-_Citadel_of_Hanoi.jpg/1920px-Main_Gate_-_Citadel_of_Hanoi.jpg",
+      "author": "Grenouille vert",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Main_Gate_-_Citadel_of_Hanoi.jpg"
+    },
+    {
+      "sourceRef": "osm:way/220302249",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Ch%C3%B9a_Tr%E1%BA%A5n_Qu%E1%BB%91c%2C_H%C3%A0_N%E1%BB%99i.jpg",
+      "author": "Thang Nguyen",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Tr%E1%BA%A5n_Qu%E1%BB%91c,_H%C3%A0_N%E1%BB%99i.jpg"
+    },
+    {
+      "sourceRef": "osm:way/704147278",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Vietnamese_Women%27s_Museum%2C_Women%27s_Fashion_section.JPG/1920px-Vietnamese_Women%27s_Museum%2C_Women%27s_Fashion_section.JPG",
+      "author": "Aumusee",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnamese_Women%27s_Museum,_Women%27s_Fashion_section.JPG"
+    },
+    {
+      "sourceRef": "osm:way/178995262",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/C%E1%BB%95ng_%C4%91%E1%BB%81n_Ng%E1%BB%8Dc_S%C6%A1n.jpg/1920px-C%E1%BB%95ng_%C4%91%E1%BB%81n_Ng%E1%BB%8Dc_S%C6%A1n.jpg",
+      "author": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BB%95ng_%C4%91%E1%BB%81n_Ng%E1%BB%8Dc_S%C6%A1n.jpg"
+    },
+    {
+      "sourceRef": "osm:way/704134588",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/C%E1%BB%95ng_ch%C3%B9a_Qu%C3%A1n_S%E1%BB%A9.jpg/1920px-C%E1%BB%95ng_ch%C3%B9a_Qu%C3%A1n_S%E1%BB%A9.jpg",
+      "author": "thalling55",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BB%95ng_ch%C3%B9a_Qu%C3%A1n_S%E1%BB%A9.jpg"
+    },
+    {
+      "sourceRef": "osm:way/37933256",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Vietnam_National_Museum_of_History%2C_Hanoi%2C_Vietnam.jpg/1920px-Vietnam_National_Museum_of_History%2C_Hanoi%2C_Vietnam.jpg",
+      "author": "Alistair Morrenger",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam_National_Museum_of_History,_Hanoi,_Vietnam.jpg"
+    },
+    {
+      "sourceRef": "osm:way/1582902103",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Hanoi_Temple_of_Literature.jpg/1920px-Hanoi_Temple_of_Literature.jpg",
+      "author": "Chuoibk at English Wikipedia",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hanoi_Temple_of_Literature.jpg"
+    },
+    {
+      "sourceRef": "osm:relation/198437",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Ho_Hoan_Kiem_%2813574475044%29.jpg/1920px-Ho_Hoan_Kiem_%2813574475044%29.jpg",
+      "author": "Bem photography",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Hoan_Kiem_(13574475044).jpg"
+    },
+    {
+      "sourceRef": "osm:way/9635863",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9a/West_Lake_%28Hanoi%29.jpg",
+      "author": "Rungbachduong",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:West_Lake_(Hanoi).jpg"
+    },
+    {
+      "sourceRef": "osm:way/1582902098",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Vietnam_National_Museum_of_Fine_Arts%2C_Hanoi%2C_Vietnam_-_20131030-03.JPG/1920px-Vietnam_National_Museum_of_Fine_Arts%2C_Hanoi%2C_Vietnam_-_20131030-03.JPG",
+      "author": "Smuconlaw",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam_National_Museum_of_Fine_Arts,_Hanoi,_Vietnam_-_20131030-03.JPG"
+    },
+    {
+      "sourceRef": "osm:way/207178320",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/%C4%90%E1%BB%81n_Qu%C3%A1n_Th%C3%A1nh.JPG/1920px-%C4%90%E1%BB%81n_Qu%C3%A1n_Th%C3%A1nh.JPG",
+      "author": "Nguyễn Thanh Quang",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%81n_Qu%C3%A1n_Th%C3%A1nh.JPG"
+    }
+  ]
+}

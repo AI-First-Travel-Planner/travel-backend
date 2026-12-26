@@ -1,6 +1,7 @@
 package com.aitravelplanner.integrations.media;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -63,6 +64,31 @@ public class CloudinaryMediaStorage implements MediaStorage {
         fields.put("api_key", credentials.apiKey());
         fields.put("signature", signature);
         return new SignedUpload(apiBase + credentials.cloudName() + "/image/upload", "POST", "file", Map.copyOf(fields));
+    }
+
+    @Override
+    public StoredImage upload(String publicId, byte[] bytes) {
+        SignedUpload signed = signUpload(publicId, clock.instant(), false);
+        MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
+        signed.fields().forEach(form::add);
+        form.add(signed.fileField(), new ByteArrayResource(bytes) {
+            @Override
+            public String getFilename() {
+                return "photo";
+            }
+        });
+        try {
+            JsonNode body = http.post().uri(URI.create(signed.url())).contentType(MediaType.MULTIPART_FORM_DATA)
+                    .body(form).retrieve().body(JsonNode.class);
+            if (body == null) {
+                throw new MediaStoreUnavailableException("cloudinary upload returned no body");
+            }
+            return toStoredImage(body);
+        } catch (RestClientResponseException e) {
+            throw new MediaStoreUnavailableException("cloudinary upload failed status=" + e.getStatusCode().value());
+        } catch (RestClientException e) {
+            throw new MediaStoreUnavailableException("cloudinary upload failed: " + e.getClass().getSimpleName());
+        }
     }
 
     @Override

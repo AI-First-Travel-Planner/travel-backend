@@ -20,7 +20,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Lệnh {@code validate} / {@code load} dữ liệu địa điểm (TASK-020 FR-T020-6): một lượt chạy ứng dụng với
+ * Lệnh {@code validate} / {@code load} dữ liệu địa điểm (TASK-020 FR-T020-6), {@code validate-photos} /
+ * {@code load-photos} ảnh địa điểm (TASK-115 FR-T115-3): một lượt chạy ứng dụng với
  * {@code app.places.command} và {@code app.places.file}. Chạy ở {@link ApplicationRunner} ưu tiên cao nhất rồi kết thúc
  * tiến trình trước {@code ApplicationReadyEvent} ⇒ {@code PlanJobRecovery.recover} và {@code MockAccountSeeder} không
  * chạy (AC-T020-7). Mã thoát 0 khi đạt, khác 0 khi lỗi.
@@ -32,6 +33,7 @@ public class PlaceDataCommand {
     public static final int OK = 0;
     public static final int FAILED = 1;
     public static final int USAGE = 2;
+    private static final String PHOTOS_SUFFIX = "-photos";
 
     private static final Logger log = LoggerFactory.getLogger(PlaceDataCommand.class);
 
@@ -48,21 +50,23 @@ public class PlaceDataCommand {
     }
 
     @Bean
-    Runner placeCommandRunner(PlaceLoadService service, Exit exit,
+    Runner placeCommandRunner(PlaceLoadService service, PlacePhotoLoadService photos, Exit exit,
                               @Value("${app.places.command}") String command,
                               @Value("${app.places.file:}") String file) {
-        return new Runner(service, exit, command, file);
+        return new Runner(service, photos, exit, command, file);
     }
 
     /** Chạy trước mọi {@link ApplicationRunner} khác (vd {@code MockAccountSeeder}). */
     static final class Runner implements ApplicationRunner, Ordered {
         private final PlaceLoadService service;
+        private final PlacePhotoLoadService photos;
         private final Exit exit;
         private final String command;
         private final String file;
 
-        Runner(PlaceLoadService service, Exit exit, String command, String file) {
+        Runner(PlaceLoadService service, PlacePhotoLoadService photos, Exit exit, String command, String file) {
             this.service = service;
+            this.photos = photos;
             this.exit = exit;
             this.command = command;
             this.file = file;
@@ -70,7 +74,8 @@ public class PlaceDataCommand {
 
         @Override
         public void run(ApplicationArguments args) {
-            exit.exit(PlaceDataCommand.run(service, command, file, System.out));
+            exit.exit(command.endsWith(PHOTOS_SUFFIX) ? runPhotos(photos, command, file, System.out)
+                    : PlaceDataCommand.run(service, command, file, System.out));
         }
 
         @Override
@@ -79,9 +84,52 @@ public class PlaceDataCommand {
         }
     }
 
+    static int runPhotos(PlacePhotoLoadService service, String command, String file, PrintStream out) {
+        if (!"validate-photos".equals(command) && !"load-photos".equals(command)) {
+            out.println("app.places.command không đúng: " + command);
+            return USAGE;
+        }
+        if (file == null || file.isBlank()) {
+            out.println("thiếu app.places.file");
+            return USAGE;
+        }
+        try (InputStream in = Files.newInputStream(Path.of(file))) {
+            PlacePhotoFile parsed = PlacePhotoFile.read(in);
+            if ("validate-photos".equals(command)) {
+                var issues = service.validate(parsed);
+                issues.forEach(i -> out.println("LỖI · " + i));
+                out.println("validate-photos: " + (issues.isEmpty() ? "đạt" : issues.size() + " lỗi"));
+                return issues.isEmpty() ? OK : FAILED;
+            }
+            if (service.storageIsTemporary()) {
+                out.println("load-photos: từ chối, kho ảnh đang là bản giả (đặt INTEGRATION_MEDIA=cloudinary)");
+                return FAILED;
+            }
+            PlacePhotoLoadService.LoadResult r = service.load(parsed);
+            r.notDeleted().forEach(id -> out.println("CẢNH BÁO · chưa xoá được ở kho: " + id));
+            out.println("load-photos " + r.destination() + ": " + r.photos() + " ảnh của " + r.places()
+                    + " địa điểm, tải mới " + r.uploaded() + ", xoá ở kho " + r.deleted());
+            return OK;
+        } catch (PlaceFile.ParseException e) {
+            out.println("LỖI · " + e.location() + " · " + e.getMessage());
+            return FAILED;
+        } catch (IOException e) {
+            out.println("LỖI · không mở được tệp " + file + ": " + e.getMessage());
+            return FAILED;
+        } catch (PlaceLoadService.LoadRejectedException e) {
+            e.issues().forEach(i -> out.println("LỖI · " + i));
+            out.println("load-photos: từ chối, " + e.issues().size() + " lỗi, không ghi gì");
+            return FAILED;
+        } catch (RuntimeException e) {
+            log.error("place photo load failed", e);
+            out.println("load-photos: lỗi, dữ liệu ảnh giữ nguyên: " + e.getMessage());
+            return FAILED;
+        }
+    }
+
     static int run(PlaceLoadService service, String command, String file, PrintStream out) {
         if (!"validate".equals(command) && !"load".equals(command)) {
-            out.println("app.places.command phải là validate hoặc load, nhận: " + command);
+            out.println("app.places.command phải là validate, load, validate-photos hoặc load-photos, nhận: " + command);
             return USAGE;
         }
         if (file == null || file.isBlank()) {

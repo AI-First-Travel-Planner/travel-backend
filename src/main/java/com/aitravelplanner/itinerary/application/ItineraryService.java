@@ -21,6 +21,7 @@ import com.aitravelplanner.itinerary.persistence.ItineraryEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryLegEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryLegRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
+import com.aitravelplanner.place.api.dto.CoverPhotos;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.application.PlanOptionService;
@@ -270,7 +271,7 @@ public class ItineraryService {
                     .toList();
             List<ItineraryLegEntity.Values> dayLegs = new ArrayList<>(legsByDay.getOrDefault(d.getId(), List.of()));
             dayLegs.sort(legOrder(actById));
-            JsonNode dining = DiningRows.normalize(read(d.getDiningOptions()));
+            JsonNode dining = withCovers(DiningRows.normalize(read(d.getDiningOptions())), placeById);
             outDays.add(new ItineraryView.Day(d.getDayDate(), d.getDayIndex(), d.getDestinationId(),
                     d.isIntercityTravelDay(), outActs, List.copyOf(dayLegs), dining));
             diningPrices.add(PlanCostInputs.dining(mealSlots(trip, d.getDayIndex(), dayRows.size()),
@@ -291,7 +292,8 @@ public class ItineraryService {
 
         return new ItineraryView(trip.id(), itinerary.getVersion(), itinerary.getSourceOptionKind(),
                 itinerary.getTimezone(), trip.itineraryMismatch(), trip.itineraryMismatchReasons(), outDays,
-                read(itinerary.getUnscheduledSuggestions()), lodgingOptions, cost,
+                withCovers(read(itinerary.getUnscheduledSuggestions()), placeById),
+                withCovers(lodgingOptions, placeById), cost,
                 itinerary.getSelectedAt(), itinerary.getUpdatedAt());
     }
 
@@ -426,6 +428,12 @@ public class ItineraryService {
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("cannot serialize itinerary json", e);
         }
+    }
+
+    /** Ảnh hiện tại của địa điểm; JSON đã lưu không giữ URL ảnh (TASK-115 FR-T115-2). */
+    private static JsonNode withCovers(JsonNode stored, Map<UUID, Place> placeById) {
+        CoverPhotos.fill(stored, placeById);
+        return stored;
     }
 
     private JsonNode read(String value) {

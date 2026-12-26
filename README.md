@@ -97,6 +97,14 @@ Các lệnh nạp chạy một lượt rồi thoát; mã 0 là đạt. Tệp sai
 
 Thay `validate` bằng `load` để ghi. Chỉ chạy `load` lúc máy chủ không có người dùng. `load` từ chối nếu tệp bỏ địa điểm đang nằm trong lịch trình đã lưu hoặc phương án chờ chọn.
 
+### Ảnh địa điểm (`data/places/photos/<code>.json`)
+
+```powershell
+.\gradlew.bat bootRun --args="--app.places.command=validate-photos --app.places.file=data/places/photos/ha_noi.json --server.port=0"
+```
+
+Thay `validate-photos` bằng `load-photos` để tải ảnh lên kho rồi ghi CSDL. Chạy sau khi nạp địa điểm, cần `INTEGRATION_MEDIA=cloudinary`, `CLOUDINARY_URL` và `MEDIA_FOLDER` đúng môi trường. Lỗi giữa chừng thì chạy lại, ảnh đã tải được dùng tiếp.
+
 ### Bảng chặng liên tỉnh (`data/intercity/intercity-legs.json`)
 
 Thời gian máy bay, tàu, xe khách giữa 6 điểm đến, dùng cho gợi ý thứ tự điểm đến và chặng liên tỉnh trong lịch trình.

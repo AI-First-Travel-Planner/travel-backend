@@ -12,14 +12,14 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * {@code Place} ({@code place-api.md} v0.3 §3.1 → §3.4). Mọi field có mặt kể cả khi {@code null}; giờ dạng
+ * {@code Place} ({@code place-api.md} v0.4 §3.1 → §3.4). Mọi field có mặt kể cả khi {@code null}; giờ dạng
  * {@code HH:mm}, enum dạng snake_case.
  */
 public record PlaceResponse(UUID id, UUID destinationId, String type, String name, Coordinates coordinates,
                             List<Interest> interestTags, List<String> dishes, OpeningHours openingHours,
                             VisitDuration visitDuration, Price price, BigDecimal rating, Integer ratingCount,
                             String providerUrl, String source, Instant updatedAt, String address, String category,
-                            String diningCategory) {
+                            String diningCategory, PhotoResponse coverPhoto) {
 
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -44,6 +44,15 @@ public record PlaceResponse(UUID id, UUID destinationId, String type, String nam
     }
 
     public static PlaceResponse from(Place p) {
+        return of(p, PhotoResponse.coverOf(p));
+    }
+
+    /** Bản để lưu vào CSDL: {@code coverPhoto = null}, điền lại lúc trả bằng {@link CoverPhotos} (TASK-115). */
+    public static PlaceResponse forStorage(Place p) {
+        return of(p, null);
+    }
+
+    private static PlaceResponse of(Place p, PhotoResponse coverPhoto) {
         Place.OpeningHours h = p.openingHours();
         List<DayHours> weekly = h.weekly() == null ? null : h.weekly().stream()
                 .map(d -> new DayHours(d.dayOfWeek(), d.closed(), d.periods().stream()
@@ -61,6 +70,6 @@ public record PlaceResponse(UUID id, UUID destinationId, String type, String nam
                         pr.updatedAt()),
                 p.rating(), p.ratingCount(), p.providerUrl(), p.source(), p.updatedAt(), p.address(),
                 p.category() == null ? null : p.category().value(),
-                p.diningCategory() == null ? null : p.diningCategory().value());
+                p.diningCategory() == null ? null : p.diningCategory().value(), coverPhoto);
     }
 }

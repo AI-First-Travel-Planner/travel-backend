@@ -67,7 +67,7 @@ public class PlanOptionSnapshotFactory {
                 act.put("date", a.date().toString());
                 act.put("startTime", a.startTime().format(HH_MM));
                 act.put("endTime", a.endTime().format(HH_MM));
-                act.put("place", PlaceResponse.from(places.get(a.place().id())));
+                act.put("place", PlaceResponse.forStorage(places.get(a.place().id())));
                 act.put("isPinned", a.pinned()); // hoạt động giữ lại khi tạo lại mang cờ của nó (TASK-023)
                 act.put("isManuallyEdited", a.manuallyEdited());
                 List<Object> ws = new ArrayList<>();
@@ -95,7 +95,7 @@ public class PlanOptionSnapshotFactory {
         List<Object> unscheduled = new ArrayList<>();
         for (ScheduledPlan.UnscheduledSuggestion u : option.plan().unscheduledSuggestions()) {
             Map<String, Object> m = new LinkedHashMap<>();
-            m.put("place", PlaceResponse.from(places.get(u.place().id())));
+            m.put("place", PlaceResponse.forStorage(places.get(u.place().id())));
             m.put("reason", u.reason().value());
             m.put("date", u.date() == null ? null : u.date().toString());
             unscheduled.add(m);
@@ -120,7 +120,7 @@ public class PlanOptionSnapshotFactory {
             for (int k = 0; k < o.choices().size(); k++) {
                 Map<String, Object> c = new LinkedHashMap<>();
                 c.put("rank", k + 1);
-                c.put("place", PlaceResponse.from(o.choices().get(k)));
+                c.put("place", PlaceResponse.forStorage(o.choices().get(k)));
                 c.put("distance", unknown("meters"));
                 c.put("isUsedForCost", k == 0);
                 choices.add(c);
@@ -145,7 +145,7 @@ public class PlanOptionSnapshotFactory {
             c.put("meal", choice.meal().value());
             c.put("rank", ranks.merge(choice.meal(), 1, Integer::sum));
             c.put("isSelected", choice.selected());
-            c.put("place", PlaceResponse.from(choice.place()));
+            c.put("place", PlaceResponse.forStorage(choice.place()));
             c.put("isUsedForCost", choice.usedForCost());
             out.add(c);
         }
