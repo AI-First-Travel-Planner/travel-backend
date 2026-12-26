@@ -26,6 +26,11 @@ class GeminiPlannerModel implements PlannerModel {
     static final String PROMPT = "plan-options.v9.md";
     /** Yêu cầu AI trả đúng 3; pipeline vẫn nhận 1–3 và bỏ bản trùng hệt (TASK-011). */
     private static final int REQUESTED_OPTIONS = 3;
+    /**
+     * Chuyến dài hơn thì schema không khoá số phương án: khoá cả số phương án lẫn từ 12 ngày trở lên bị Gemini từ chối
+     * (400, "too many states", BUG-013). Giữ khoá số ngày vì thiếu ngày làm hỏng cả phản hồi, thiếu phương án thì không.
+     */
+    private static final int MAX_DAYS_WITH_FIXED_OPTIONS = 10;
     /** Yêu cầu AI trả đúng số này mỗi ngày (TASK-042 FR-T042-1, BUG-009); ít hơn pipeline vẫn nhận. */
     private static final int EXTRAS_PER_DAY = 3;
     /** Tính cả token suy luận; chặn đầu ra chạy vô hạn. */
@@ -88,9 +93,12 @@ class GeminiPlannerModel implements PlannerModel {
                 "properties", Map.of("days", Map.of("type", "ARRAY", "items", day,
                         "minItems", calendarDays, "maxItems", calendarDays)),
                 "required", List.of("days"));
+        Map<String, Object> options = calendarDays > MAX_DAYS_WITH_FIXED_OPTIONS
+                ? Map.of("type", "ARRAY", "items", option)
+                : Map.of("type", "ARRAY", "items", option,
+                        "minItems", REQUESTED_OPTIONS, "maxItems", REQUESTED_OPTIONS);
         return Map.of("type", "OBJECT",
-                "properties", Map.of("options", Map.of("type", "ARRAY", "items", option,
-                        "minItems", REQUESTED_OPTIONS, "maxItems", REQUESTED_OPTIONS)),
+                "properties", Map.of("options", options),
                 "required", List.of("options"));
     }
 
