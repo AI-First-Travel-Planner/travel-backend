@@ -68,12 +68,17 @@ class PlaceDetailIT {
 
     /** TASK-115 TC-01. */
     @Test
-    void photos_firstIsCover_missingIsNullAndEmpty() throws Exception {
+    void photos_coverIsThumbnailOfFirst_missingIsNullAndEmpty() throws Exception {
         String body = call(placeId("0301")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.photos", hasSize(1)))
                 .andReturn().getResponse().getContentAsString();
         Map<String, Object> cover = JsonPath.read(body, "$.data.place.coverPhoto");
-        assertThat(cover).isEqualTo(JsonPath.<Map<String, Object>>read(body, "$.data.photos[0]"));
+        Map<String, Object> first = JsonPath.read(body, "$.data.photos[0]");
+        assertThat(cover).containsEntry("width", 320).containsEntry("height", 320);
+        assertThat(first).containsEntry("width", 1920).containsEntry("height", 1280);
+        assertThat(cover.get("url")).isNotEqualTo(first.get("url"));
+        assertThat(List.of("author", "license", "licenseUrl", "sourceUrl"))
+                .allSatisfy(k -> assertThat(cover.get(k)).isEqualTo(first.get(k)));
         assertThat(cover.keySet()).isEqualTo(Set.of("url", "width", "height", "author", "license", "licenseUrl",
                 "sourceUrl"));
         assertThat(cover.values()).doesNotContainNull();

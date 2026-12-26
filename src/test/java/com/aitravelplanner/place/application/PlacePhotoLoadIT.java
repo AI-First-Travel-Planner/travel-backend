@@ -102,7 +102,10 @@ class PlacePhotoLoadIT {
         assertThat(JsonPath.<List<Integer>>read(body, "$.data.photos[*].width")).containsExactly(40, 30);
         assertThat(JsonPath.<List<Integer>>read(body, "$.data.photos[*].height")).containsExactly(30, 40);
         Map<String, Object> cover = JsonPath.read(body, "$.data.place.coverPhoto");
-        assertThat(cover).isEqualTo(JsonPath.<Map<String, Object>>read(body, "$.data.photos[0]"))
+        assertThat(JsonPath.<String>read(body, "$.data.photos[0].url")).doesNotContain("thumb");
+        assertThat((String) cover.get("url")).endsWith("?thumb=1");
+        assertThat(cover).containsEntry("width", 320).containsEntry("height", 320)
+                .containsEntry("author", "Tác giả A.jpg")
                 .containsEntry("license", "CC BY-SA 4.0")
                 .containsEntry("licenseUrl", "https://creativecommons.org/licenses/by-sa/4.0")
                 .containsEntry("sourceUrl", "https://commons.wikimedia.org/wiki/File:A.jpg");

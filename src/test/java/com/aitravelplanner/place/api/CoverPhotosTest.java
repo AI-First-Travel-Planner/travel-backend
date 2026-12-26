@@ -40,6 +40,7 @@ class CoverPhotosTest {
         JsonNode dining = tree.at("/days/0/diningOptions/0/place");
         assertThat(dining.path("coverPhoto").path("url").asText()).startsWith("https://");
         assertThat(dining.path("coverPhoto").path("author").asText()).isNotBlank();
+        assertThat(dining.path("coverPhoto").path("width").asInt()).isEqualTo(320);
         assertThat(dining.path("name").asText()).isEqualTo("Tên đã lưu");
         assertThat(tree.at("/lodgingOptions/0/choices/0/place/coverPhoto/url").asText()).startsWith("https://");
         assertThat(tree.at("/lodgingOptions/0/choices/1/place").get("coverPhoto").isNull()).isTrue();
