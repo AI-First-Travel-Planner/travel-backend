@@ -1,29 +1,35 @@
 package com.aitravelplanner.integrations.ai;
 
+import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
  * Bản thật của {@link PlannerModel} qua {@link GeminiClient} (ADR-E03). Chỉ gọi một lần; thử lại do pipeline quyết
- * (AC-AI-03.1).
+ * (AC-AI-03.1). Địa điểm và điểm đến gửi AI bằng mã ngắn {@code p1}, {@code d1} vì AI hay chép sai UUID (TASK-117);
+ * mã chỉ sống trong một lần gọi, bên ngoài lớp này vẫn là UUID.
  */
 class GeminiPlannerModel implements PlannerModel {
 
-    static final String PROMPT = "plan-options.v9.md";
+    static final String PROMPT = "plan-options.v10.md";
     /** Yêu cầu AI trả đúng 3; pipeline vẫn nhận 1–3 và bỏ bản trùng hệt (TASK-011). */
     private static final int REQUESTED_OPTIONS = 3;
     /**
@@ -46,7 +52,8 @@ class GeminiPlannerModel implements PlannerModel {
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
             .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
-            .addModule(new SimpleModule().addDeserializer(UUID.class, new PlaceIdDeserializer()))
+            .addModule(new SimpleModule().addSerializer(UUID.class, new IdToCodeSerializer())
+                    .addDeserializer(UUID.class, new CodeToPlaceIdDeserializer()))
             .build();
 
     private final GeminiClient gemini;
@@ -72,9 +79,11 @@ class GeminiPlannerModel implements PlannerModel {
     public PlannerResponse plan(PlannerRequest request) {
         GeminiClient.Call call = new GeminiClient.Call("planner", prompt, responseSchema(request.calendarDays()),
                 MAX_OUTPUT_TOKENS);
+        Codes codes = Codes.of(request);
         try {
-            return gemini.generate(call, () -> JSON.writeValueAsString(request),
-                    text -> JSON.readValue(text, PlannerResponse.class));
+            return gemini.generate(call,
+                    () -> JSON.writer().withAttribute(Codes.class, codes).writeValueAsString(request),
+                    text -> JSON.readerFor(PlannerResponse.class).withAttribute(Codes.class, codes).readValue(text));
         } catch (GeminiClient.GeminiException e) {
             throw new PlannerModelException(e.getMessage(), e.isRetryable());
         }
@@ -82,11 +91,12 @@ class GeminiPlannerModel implements PlannerModel {
 
     /** Schema đầu ra TASK-011 §5.2, {@code extra} TASK-042 §5: không có giờ, giá, chi phí, xếp hạng, cờ hợp lệ (AC-AI-02.3). */
     private static Map<String, Object> responseSchema(int calendarDays) {
-        Map<String, Object> slot = Map.of("type", "ARRAY", "items", Map.of("type", "STRING"));
+        Map<String, Object> code = Map.of("type", "STRING", "description", "Mã id trong candidates, ví dụ p12");
+        Map<String, Object> slot = Map.of("type", "ARRAY", "items", code);
         Map<String, Object> day = Map.of("type", "OBJECT",
                 "properties", Map.of("dayIndex", Map.of("type", "INTEGER"),
                         "morning", slot, "afternoon", slot, "evening", slot,
-                        "extra", Map.of("type", "ARRAY", "items", Map.of("type", "STRING"),
+                        "extra", Map.of("type", "ARRAY", "items", code,
                                 "minItems", EXTRAS_PER_DAY, "maxItems", EXTRAS_PER_DAY)),
                 "required", DAY_FIELDS, "propertyOrdering", DAY_FIELDS);
         Map<String, Object> option = Map.of("type", "OBJECT",
@@ -102,13 +112,46 @@ class GeminiPlannerModel implements PlannerModel {
                 "required", List.of("options"));
     }
 
-    /**
-     * ID không phải UUID chuẩn ⇒ null ⇒ pipeline loại như ID lạ, giữ phần còn lại (AC-BE-22.2). Không dùng bộ đọc mặc
-     * định của Jackson: chuỗi 36 hoặc 24 ký tự sai định dạng làm nó bỏ cả phản hồi.
-     */
-    private static final class PlaceIdDeserializer extends StdDeserializer<UUID> {
+    /** Bảng mã của một lần gọi: {@code p1…} theo thứ tự ứng viên, {@code d1…} theo thứ tự điểm đến. */
+    private record Codes(Map<UUID, String> codeOf, Map<String, UUID> placeOf) {
 
-        PlaceIdDeserializer() {
+        static Codes of(PlannerRequest request) {
+            Map<UUID, String> codeOf = new HashMap<>();
+            Map<String, UUID> placeOf = new HashMap<>();
+            for (Destination d : request.destinations()) {
+                codeOf.putIfAbsent(d.destinationId(), "d" + (codeOf.size() + 1));
+            }
+            for (Candidate c : request.candidates()) {
+                String code = "p" + (placeOf.size() + 1);
+                if (codeOf.putIfAbsent(c.id(), code) == null) {
+                    placeOf.put(code, c.id());
+                }
+            }
+            return new Codes(codeOf, placeOf);
+        }
+    }
+
+    /** UUID không có mã ⇒ lỗi, không gửi UUID cho AI (AC-T117-1). */
+    private static final class IdToCodeSerializer extends StdSerializer<UUID> {
+
+        IdToCodeSerializer() {
+            super(UUID.class);
+        }
+
+        @Override
+        public void serialize(UUID id, JsonGenerator generator, SerializerProvider provider) throws IOException {
+            String code = ((Codes) provider.getAttribute(Codes.class)).codeOf().get(id);
+            if (code == null) {
+                throw JsonMappingException.from(generator, "id without a code");
+            }
+            generator.writeString(code);
+        }
+    }
+
+    /** Mã không có trong bảng ⇒ null ⇒ pipeline loại như ID lạ, giữ phần còn lại (AC-BE-22.2). */
+    private static final class CodeToPlaceIdDeserializer extends StdDeserializer<UUID> {
+
+        CodeToPlaceIdDeserializer() {
             super(UUID.class);
         }
 
@@ -117,13 +160,7 @@ class GeminiPlannerModel implements PlannerModel {
             if (!parser.hasToken(JsonToken.VALUE_STRING)) {
                 return (UUID) ctxt.handleUnexpectedToken(UUID.class, parser);
             }
-            String text = parser.getText();
-            try {
-                UUID id = UUID.fromString(text);
-                return id.toString().equalsIgnoreCase(text) ? id : null;
-            } catch (IllegalArgumentException e) {
-                return null;
-            }
+            return ((Codes) ctxt.getAttribute(Codes.class)).placeOf().get(parser.getText());
         }
     }
 }
