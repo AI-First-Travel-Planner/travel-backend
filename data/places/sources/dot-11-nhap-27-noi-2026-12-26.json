@@ -1,0 +1,517 @@
+{
+  "ngay": "2026-12-26",
+  "cachLam": "Định danh, toạ độ lấy từ bản trích OpenStreetMap 01/12/2026. Kết quả tìm trên Google Maps chỉ dùng để chọn nơi cần thêm. Địa chỉ lấy từ OpenStreetMap, riêng Chùa Vĩnh Nghiêm lấy từ website. Loại và nhãn do người soạn gán, chờ duyệt. Thời lượng dùng mức theo loại của CR-012, loại chưa có mức thì lấy từ trang tham khảo có URL, khoảng thời gian thì lấy mức giữa hoặc mức hai số liệu cùng nằm trong. Nơi không tìm được nguồn thì đặt mức ước tính theo yêu cầu của Bình ngày 26/12/2026 (uocTinhThem); số ước tính không tính vào độ phủ 80%.",
+  "them": [
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/1152347338",
+      "name": "Biệt thự Hằng Nga",
+      "tenOsm": "Biệt Thự Hằng Nga",
+      "category": "landmark",
+      "nguonGio": "https://www.vietnamtourism.com/vi/crazy-house-da-lat-hang-nga-lich-su-lo-trinh-tham-quan-ve",
+      "thoiLuong": 75,
+      "nguonThoiLuong": "https://www.vietnamtourism.com/vi/crazy-house-da-lat-hang-nga-lich-su-lo-trinh-tham-quan-ve",
+      "trichThoiLuong": "1 đến 1,5 giờ"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/11836926101",
+      "name": "Nông Trại Cún Puppy Farm",
+      "tenOsm": "Nông Trại Cún Puppy Farm",
+      "category": "entertainment",
+      "address": "Cam Ly, Đà Lạt"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/1758586662",
+      "name": "Ngũ Hành Sơn",
+      "tenOsm": "Thuỷ Sơn",
+      "category": "park_nature",
+      "thoiLuongTheoLoai": 90,
+      "website": "https://nguhanhson.org/"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1205388457",
+      "name": "Chùa Linh Ứng Ngũ Hành Sơn",
+      "tenOsm": "Chùa Linh Ứng",
+      "category": "temple_church",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/149699484",
+      "name": "Công viên Biển Đông",
+      "tenOsm": "Công viên Biển Đông",
+      "category": "park_nature",
+      "thoiLuongTheoLoai": 90
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/675604354",
+      "name": "Công viên APEC",
+      "tenOsm": "Công Viên APEC",
+      "category": "park_nature",
+      "thoiLuongTheoLoai": 90
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/697326496",
+      "name": "Chùa Một Cột",
+      "tenOsm": "Chùa Một Cột",
+      "category": "temple_church",
+      "thoiLuongTheoLoai": 45,
+      "address": "Ông Ích Khiêm, Hà Nội"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/37933849",
+      "name": "Công viên Thống Nhất",
+      "tenOsm": "Công viên Thống Nhất",
+      "category": "park_nature",
+      "nguonGio": "https://www.openstreetmap.org/way/37933849",
+      "thoiLuongTheoLoai": 90
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/1162603502",
+      "name": "Quảng trường Ba Đình",
+      "tenOsm": "Quảng trường Ba Đình",
+      "category": "landmark",
+      "thoiLuong": 40,
+      "nguonThoiLuong": "https://www.vietnamtourism.com/en/places/hanoi/ba-dinh-square",
+      "trichThoiLuong": "30 to 45 minutes"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/1331638484",
+      "name": "VinKE & Thủy cung Times City",
+      "tenOsm": "Vinpearl Aquarium Times City",
+      "category": "entertainment",
+      "nguonGio": "https://vinpearl.com/vi/gio-mo-cua-thuy-cung-times-city-review-chi-tiet",
+      "thoiLuong": 130,
+      "nguonThoiLuong": "https://vinwonders.com/vi/wonderpedia/news/kham-pha-vinke-vinpearl-aquarium/",
+      "trichThoiLuong": "Lịch trình mẫu ghi 1 giờ 55, 2 giờ 10 và 3 giờ; lấy mức giữa"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/208255133",
+      "name": "Bảo tàng Hà Nội",
+      "tenOsm": "Bảo tàng Hà Nội",
+      "category": "museum",
+      "nguonGio": "https://baotanghanoi.com.vn/",
+      "nguonGia": "https://baotanghanoi.com.vn/",
+      "thoiLuongTheoLoai": 90,
+      "website": "https://baotanghanoi.com.vn/",
+      "address": "Phạm Hùng, Hà Nội"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11085187216",
+      "name": "Lotte World Aquarium Hà Nội",
+      "tenOsm": "Lotte World Aquarium",
+      "category": "entertainment"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/700840711",
+      "name": "Đền Bạch Mã",
+      "tenOsm": "Đền Bạch Mã",
+      "category": "temple_church",
+      "nguonGio": "https://www.openstreetmap.org/way/700840711",
+      "thoiLuongTheoLoai": 45,
+      "address": "76 Hàng Buồm, Hà Nội"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:way/207178342",
+      "name": "Nhà sàn Bác Hồ",
+      "tenOsm": "Nhà sàn Bác Hồ",
+      "category": "landmark",
+      "thoiLuong": 45,
+      "nguonThoiLuong": "https://www.vietnamtourism.com/en/places/hanoi/presidential-palace-and-stilt-house",
+      "trichThoiLuong": "about 45 minutes for the grounds and stilt house"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/14131302",
+      "name": "Đảo Ký ức Hội An",
+      "tenOsm": "Hoi An Memories Land",
+      "category": "entertainment",
+      "nguonGio": "https://www.vietnamtourism.com/vi/cac-show-dien-hoi-an-hoi-an-memories-xiec-tre-teh-dar",
+      "thoiLuong": 240,
+      "nguonThoiLuong": "https://www.vietnamtourism.com/vi/cac-show-dien-hoi-an-hoi-an-memories-xiec-tre-teh-dar",
+      "trichThoiLuong": "khoảng bốn giờ nếu đến lúc 5 giờ chiều; chỉ xem suất diễn chính thì 1,5 giờ"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:way/595299310",
+      "name": "Nhà cổ Tấn Ký",
+      "tenOsm": "Tan Ky",
+      "category": "landmark",
+      "thoiLuong": 25,
+      "nguonThoiLuong": "https://www.vietnamtourism.com/vi/nha-co-tan-ky-o-hoi-an-lich-su-cac-gian-phong-va-huong-dan",
+      "trichThoiLuong": "20 đến 30 phút"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11708010270",
+      "name": "Đường sách TP.HCM",
+      "tenOsm": "Đường Sách",
+      "category": "landmark",
+      "thoiLuong": 45,
+      "nguonThoiLuong": "https://www.nomadotravel.app/vi/attractions/ho-chi-minh-city-book-street",
+      "trichThoiLuong": "45 phút đến 1,5 tiếng; dạo hết các gian 30 đến 45 phút"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/60118189",
+      "name": "Nhà thờ Tân Định",
+      "tenOsm": "Nhà thờ Tân Định",
+      "category": "temple_church",
+      "thoiLuongTheoLoai": 45,
+      "address": "289 Hai Bà Trưng, TP.HCM"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:relation/17758150",
+      "name": "Bảo tàng Lịch sử Thành phố Hồ Chí Minh",
+      "tenOsm": "Bảo tàng Lịch sử Thành phố Hồ Chí Minh",
+      "category": "museum",
+      "nguonGio": "https://www.openstreetmap.org/relation/17758150",
+      "thoiLuongTheoLoai": 90,
+      "address": "2 Nguyễn Thị Minh Khai, TP.HCM"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/1497050780",
+      "name": "Chùa Bà Thiên Hậu (Hội quán Tuệ Thành)",
+      "tenOsm": "Hội quán Tuệ Thành",
+      "category": "temple_church",
+      "thoiLuongTheoLoai": 45,
+      "address": "710 Nguyễn Trãi, TP.HCM"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/1770193841",
+      "name": "Hồ Con Rùa",
+      "tenOsm": "Hồ Con Rùa",
+      "category": "landmark",
+      "thoiLuong": 45,
+      "nguonThoiLuong": "https://www.nomadotravel.app/vi/attractions/turtle-lake-roundabout",
+      "trichThoiLuong": "30-60 phút"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/494789249",
+      "name": "Chùa Vĩnh Nghiêm",
+      "tenOsm": "Chùa Vĩnh Nghiêm",
+      "category": "temple_church",
+      "nguonGio": "https://www.vinhnghiemvn.com/",
+      "thoiLuongTheoLoai": 45,
+      "website": "https://www.vinhnghiemvn.com/",
+      "address": "339 Nam Kỳ Khởi Nghĩa, TP.HCM"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/504571792",
+      "name": "Công viên Vinhomes Central Park",
+      "tenOsm": "Công viên Vinhomes Central Park",
+      "category": "park_nature",
+      "nguonGio": "https://www.openstreetmap.org/way/504571792",
+      "thoiLuongTheoLoai": 90
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790529433",
+      "name": "Tượng Đức Mẹ Bãi Dâu",
+      "tenOsm": "Tượng Đức Mẹ Bãi Dâu",
+      "category": "landmark"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/6314254009",
+      "name": "Đồi Con Heo",
+      "tenOsm": "Đồi Con Heo",
+      "category": "park_nature",
+      "thoiLuongTheoLoai": 90
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/221906193",
+      "name": "Miếu Hòn Bà",
+      "tenOsm": "Miếu Hòn Bà",
+      "category": "temple_church",
+      "thoiLuongTheoLoai": 45
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7113815247",
+      "name": "Bãi tắm Long Cung",
+      "tenOsm": "Bãi tắm Long Cung",
+      "category": "beach",
+      "thoiLuongTheoLoai": 90
+    }
+  ],
+  "sua": [
+    {
+      "destination": "hoi_an",
+      "name": "Làng gốm Thanh Hà",
+      "sourceRefCu": "osm:node/4171971589",
+      "sourceRefMoi": "osm:node/4171964390",
+      "toaDoCu": {
+        "lat": 15.8832622,
+        "lng": 108.3314662
+      },
+      "toaDoMoi": {
+        "lat": 15.8771257,
+        "lng": 108.2989875
+      }
+    }
+  ],
+  "uocTinhThem": [
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13953793101",
+      "name": "Memories +84 Gallery",
+      "loai": "phòng trưng bày",
+      "minutes": 90,
+      "canCu": "mức CR-012 §5.1"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:way/1515399859",
+      "name": "Vườn dâu Công nghệ cao Bình Yên",
+      "loai": "vườn",
+      "minutes": 90,
+      "canCu": "mức CR-012 §5.1"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/9644488565",
+      "name": "3D World",
+      "loai": "khu trưng bày giải trí",
+      "minutes": 60,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/3377406129",
+      "name": "Ga Trại Mát",
+      "loai": "nhà ga cổ",
+      "minutes": 30,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6259080085",
+      "name": "Miniature Landmarks",
+      "loai": "khu mô hình thu nhỏ",
+      "minutes": 60,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/14411212200",
+      "name": "Flower Fields",
+      "loai": "vườn hoa",
+      "minutes": 90,
+      "canCu": "mức CR-012 §5.1"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/11836926101",
+      "name": "Nông Trại Cún Puppy Farm",
+      "loai": "nông trại thú cưng",
+      "minutes": 90,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/13734880501",
+      "name": "Tượng Phật Phước Lý",
+      "loai": "chùa",
+      "minutes": 45,
+      "canCu": "mức CR-012 §5.1"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11085187216",
+      "name": "Lotte World Aquarium Hà Nội",
+      "loai": "thủy cung",
+      "minutes": 120,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/5674096859",
+      "name": "Diệp Đồng Nguyên",
+      "loai": "nhà cổ",
+      "minutes": 30,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11040495502",
+      "name": "Annam Gallery",
+      "loai": "phòng trưng bày",
+      "minutes": 90,
+      "canCu": "mức CR-012 §5.1"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:way/165518961",
+      "name": "Trưng bày Từ Dinh Norodom đến Dinh Độc Lập",
+      "loai": "phòng trưng bày",
+      "minutes": 90,
+      "canCu": "mức CR-012 §5.1"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/11343699081",
+      "name": "CBES Mini Museum",
+      "loai": "bảo tàng",
+      "minutes": 90,
+      "canCu": "mức CR-012 §5.1"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/13253059391",
+      "name": "Điểm ngắm cảnh tại Landmark 81",
+      "loai": "đài ngắm cảnh",
+      "minutes": 60,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/6522497649",
+      "name": "Hầm Thủy Lôi",
+      "loai": "di tích quân sự",
+      "minutes": 30,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/2297147235",
+      "name": "Đài Liệt sĩ",
+      "loai": "đài tưởng niệm",
+      "minutes": 30,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/744059371",
+      "name": "Di tích nhà má Tám Nhung",
+      "loai": "nhà di tích",
+      "minutes": 30,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7370659921",
+      "name": "Cáp treo Vũng Tàu",
+      "loai": "cáp treo",
+      "minutes": 30,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/10291730841",
+      "name": "Ancient Artillary Battlefield",
+      "loai": "di tích quân sự",
+      "minutes": 30,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/1576620834",
+      "name": "Tháp Tam Thắng",
+      "loai": "công trình biểu tượng",
+      "minutes": 30,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790529433",
+      "name": "Tượng Đức Mẹ Bãi Dâu",
+      "loai": "tượng đài tôn giáo",
+      "minutes": 45,
+      "canCu": "tự ước tính, CR-012 §5.1 chưa có mức cho loại này"
+    }
+  ],
+  "deTrongThoiLuong": [
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/6322222686",
+      "name": "Garnet Cellar Farden",
+      "lyDo": "Chưa rõ là loại địa điểm gì"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13057481101",
+      "name": "Reo Có Gì",
+      "lyDo": "Chưa rõ là loại địa điểm gì"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/13057480901",
+      "name": "Reo 20° Chill in Dalat",
+      "lyDo": "Chưa rõ là loại địa điểm gì"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/9633116697",
+      "name": "Ar Ti So",
+      "lyDo": "Chưa rõ là loại địa điểm gì"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "osm:node/4956621222",
+      "name": "Ngộ quán",
+      "lyDo": "Chưa rõ là loại địa điểm gì"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/11934169470",
+      "name": "Queen Cobra",
+      "lyDo": "Chưa rõ là loại địa điểm gì"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/846695791",
+      "name": "Trung tâm Văn hóa - Thể thao quận Thanh Khê",
+      "lyDo": "Trung tâm văn hóa, thể thao của quận, không phải điểm tham quan"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/6627739386",
+      "name": "Casa Tan my",
+      "lyDo": "Chưa rõ là loại địa điểm gì"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/14014006893",
+      "name": "The Commons Thu Thiem",
+      "lyDo": "Chưa rõ là loại địa điểm gì"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12901443422",
+      "name": "Vân Đường Phủ (Nhà cụ Vương Hồng Sển)",
+      "lyDo": "Chưa rõ có mở cửa cho khách tham quan không"
+    }
+  ],
+  "chuaNhap": [
+    {
+      "name": "Nông Trại Cún Puppy Farm",
+      "truong": "giờ",
+      "lyDo": "Giờ mở cửa lệch nhau (07:30-17:30 và 08:00-17:00)"
+    },
+    {
+      "name": "Ngũ Hành Sơn",
+      "truong": "giờ, giá",
+      "url": "https://nguhanhson.org/news/thong-tin-can-biet/gia-ve-tham-quan/",
+      "lyDo": "Bài ghi 07:00-17:00 và 40.000đ nhưng đăng năm 2014, cần xác nhận còn đúng"
+    }
+  ]
+}

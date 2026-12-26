@@ -1091,6 +1091,12 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "address": "58 Nguyễn Thái Học, Hội An",
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "landmark"
     },
     {
@@ -1310,12 +1316,12 @@
       "phone": "+84986605612"
     },
     {
-      "sourceRef": "osm:node/4171971589",
+      "sourceRef": "osm:node/4171964390",
       "type": "attraction",
       "name": "Làng gốm Thanh Hà",
       "coordinates": {
-        "lat": 15.8832622,
-        "lng": 108.3314662
+        "lat": 15.8771257,
+        "lng": 108.2989875
       },
       "interestTags": [
         "culture_history",
@@ -4337,6 +4343,133 @@
       },
       "address": "130 Trần Phú, Hội An",
       "diningCategory": "cafe"
+    },
+    {
+      "sourceRef": "osm:way/14131302",
+      "type": "attraction",
+      "name": "Đảo Ký ức Hội An",
+      "coordinates": {
+        "lat": 15.8740164,
+        "lng": 108.3398891
+      },
+      "interestTags": [
+        "entertainment",
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "17:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/vi/cac-show-dien-hoi-an-hoi-an-memories-xiec-tre-teh-dar",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 240,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/vi/cac-show-dien-hoi-an-hoi-an-memories-xiec-tre-teh-dar",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "category": "entertainment"
+    },
+    {
+      "sourceRef": "osm:way/595299310",
+      "type": "attraction",
+      "name": "Nhà cổ Tấn Ký",
+      "coordinates": {
+        "lat": 15.8764963,
+        "lng": 108.3277753
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 25,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/vi/nha-co-tan-ky-o-hoi-an-lich-su-cac-gian-phong-va-huong-dan",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "category": "landmark"
     }
   ]
 }
