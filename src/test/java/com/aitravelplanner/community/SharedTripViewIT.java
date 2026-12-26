@@ -187,6 +187,7 @@ class SharedTripViewIT {
                 .andExpect(jsonPath("$.data.itinerary.days[0].activities[1].place.price").isEmpty())
                 .andExpect(jsonPath("$.data.itinerary.days[0].activities[0].place.address").value("Số 1 Đường Mẫu 0101"))
                 .andExpect(jsonPath("$.data.itinerary.days[0].activities[0].place.category").value("landmark"))
+                .andExpect(jsonPath("$.data.itinerary.days[0].activities[0].place.coverPhoto.author").isNotEmpty())
                 .andExpect(jsonPath("$.data.itinerary.days[0].activities[1].place.diningCategory").value("restaurant"))
                 .andExpect(jsonPath("$.data.itinerary.days[0].activities[0].startTime").value("09:00"));
     }

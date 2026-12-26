@@ -51,7 +51,7 @@ class PlaceDetailIT {
                 .andExpect(jsonPath("$.data.introduction.sourceUrl").value("https://example.invalid/places/0301"))
                 .andReturn().getResponse().getContentAsString();
         assertThat(JsonPath.<Map<String, Object>>read(body, "$.data").keySet())
-                .isEqualTo(Set.of("place", "introduction", "phone"));
+                .isEqualTo(Set.of("place", "introduction", "phone", "photos"));
         assertThat(JsonPath.<Map<String, Object>>read(body, "$.data.place").keySet())
                 .isEqualTo(PlaceSearchIT.PLACE_KEYS);
     }
@@ -64,6 +64,25 @@ class PlaceDetailIT {
                 .containsEntry("phone", null);
         assertThat(JsonPath.<Map<String, Object>>read(body, "$.data.place"))
                 .containsEntry("address", null).containsEntry("category", null).containsEntry("diningCategory", null);
+    }
+
+    /** TASK-115 TC-01. */
+    @Test
+    void photos_firstIsCover_missingIsNullAndEmpty() throws Exception {
+        String body = call(placeId("0301")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.photos", hasSize(1)))
+                .andReturn().getResponse().getContentAsString();
+        Map<String, Object> cover = JsonPath.read(body, "$.data.place.coverPhoto");
+        assertThat(cover).isEqualTo(JsonPath.<Map<String, Object>>read(body, "$.data.photos[0]"));
+        assertThat(cover.keySet()).isEqualTo(Set.of("url", "width", "height", "author", "license", "licenseUrl",
+                "sourceUrl"));
+        assertThat(cover.values()).doesNotContainNull();
+        assertThat((String) cover.get("url")).startsWith("https://");
+
+        String none = call(placeId("0302")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.photos", hasSize(0)))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(JsonPath.<Map<String, Object>>read(none, "$.data.place")).containsEntry("coverPhoto", null);
     }
 
     /** TASK-108 TC-01. */

@@ -39,6 +39,8 @@ class PlanOptionSnapshotFactoryTest {
 
         assertThat(root.fieldNames()).toIterable().containsExactlyInAnyOrder("violations", "calendarDays",
                 "timezone", "days", "unscheduledSuggestions", "lodgingOptions", "costEstimate");
+        // TASK-115 TC-10: có nơi mẫu 0201 (có ảnh) nhưng bản chụp không giữ ảnh.
+        assertThat(root.findValues("coverPhoto")).isNotEmpty().allMatch(JsonNode::isNull);
         assertThat(root.get("violations").isEmpty()).isTrue();
         assertThat(root.get("calendarDays").asInt()).isEqualTo(2);
         // TASK-028: lưu trú theo điểm đến (mock Đà Nẵng: 0207 rating 4.3 trước 0208 chưa có rating).
