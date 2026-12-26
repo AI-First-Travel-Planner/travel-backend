@@ -1,6 +1,8 @@
 package com.aitravelplanner.integrations.places;
 
+import com.aitravelplanner.integrations.media.MediaStorage;
 import com.aitravelplanner.place.persistence.DbPlaceSource;
+import com.aitravelplanner.place.persistence.PlacePhotoStore;
 import com.aitravelplanner.place.persistence.PlaceStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +27,8 @@ public class PlaceSourceConfig {
 
     @Bean
     public PlaceSource placeSource(@Value("${app.integration.places.mode:mock}") String mode, Environment environment,
-                                   ObjectProvider<PlaceStore> store) {
+                                   ObjectProvider<PlaceStore> store, ObjectProvider<PlacePhotoStore> photos,
+                                   ObjectProvider<MediaStorage> media) {
         switch (mode.trim().toLowerCase(Locale.ROOT)) {
             case "mock" -> {
                 if (environment.acceptsProfiles(Profiles.of("prod"))) {
@@ -37,7 +40,9 @@ public class PlaceSourceConfig {
             }
             case "real" -> {
                 log.info("Place source: REAL (database tables place*, ADR-E04)");
-                return new DbPlaceSource(store.getObject());
+                MediaStorage storage = media.getObject();
+                return new DbPlaceSource(store.getObject(), photos.getObject()::photosOf,
+                        publicId -> storage.deliveryUrl(publicId, false));
             }
             default -> throw new IllegalStateException("INTEGRATION_PLACES must be 'mock' or 'real'");
         }

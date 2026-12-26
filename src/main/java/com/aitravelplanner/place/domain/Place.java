@@ -10,18 +10,30 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Một địa điểm của điểm đến ({@code place-api.md} v0.3 §3.1 → §3.5). Thiếu ≠ 0: dữ liệu không biết là {@code null}
+ * Một địa điểm của điểm đến ({@code place-api.md} v0.4 §3.1 → §3.7). Thiếu ≠ 0: dữ liệu không biết là {@code null}
  * kèm {@link DataStatus#UNKNOWN} (R-BE-01). Giờ là giờ địa phương của điểm đến. {@code address}, {@code category},
  * {@code introduction} là {@code null} khi chưa có; {@code category} chỉ có ở điểm tham quan (TASK-106).
  * {@code diningCategory} chỉ có ở quán ăn; {@code phone} dạng {@code +84…} hoặc tổng đài 1800, 1900 (TASK-108).
+ * {@code photos} tối đa 5, ảnh đầu là ảnh bìa, rỗng khi chưa có (TASK-115).
  */
 public record Place(UUID id, UUID destinationId, PlaceType type, String name, Coordinates coordinates,
                     List<Interest> interestTags, List<String> dishes, OpeningHours openingHours,
                     VisitDuration visitDuration, PlacePrice price, BigDecimal rating, Integer ratingCount,
                     String providerUrl, String source, Instant updatedAt, String address, PlaceCategory category,
-                    Introduction introduction, DiningCategory diningCategory, String phone) {
+                    Introduction introduction, DiningCategory diningCategory, String phone, List<Photo> photos) {
 
-    /** Địa điểm chưa có địa chỉ, loại nơi, bài giới thiệu, loại quán ăn, số điện thoại. */
+    /** Địa điểm chưa có ảnh. */
+    public Place(UUID id, UUID destinationId, PlaceType type, String name, Coordinates coordinates,
+                 List<Interest> interestTags, List<String> dishes, OpeningHours openingHours,
+                 VisitDuration visitDuration, PlacePrice price, BigDecimal rating, Integer ratingCount,
+                 String providerUrl, String source, Instant updatedAt, String address, PlaceCategory category,
+                 Introduction introduction, DiningCategory diningCategory, String phone) {
+        this(id, destinationId, type, name, coordinates, interestTags, dishes, openingHours, visitDuration, price,
+                rating, ratingCount, providerUrl, source, updatedAt, address, category, introduction, diningCategory,
+                phone, List.of());
+    }
+
+    /** Địa điểm chưa có địa chỉ, loại nơi, bài giới thiệu, loại quán ăn, số điện thoại, ảnh. */
     public Place(UUID id, UUID destinationId, PlaceType type, String name, Coordinates coordinates,
                  List<Interest> interestTags, List<String> dishes, OpeningHours openingHours,
                  VisitDuration visitDuration, PlacePrice price, BigDecimal rating, Integer ratingCount,
@@ -136,6 +148,14 @@ public record Place(UUID id, UUID destinationId, PlaceType type, String name, Co
 
     /** Bài giới thiệu ngắn do đội dự án viết, luôn kèm trang nguồn (BRULE-ATP-50). */
     public record Introduction(String text, String sourceUrl) {
+    }
+
+    /**
+     * Ảnh do đội dự án nạp (CR-014). {@code url} là URL ký sinh lúc đọc: không lưu, không log. {@code license},
+     * {@code licenseUrl}, {@code sourceUrl} là {@code null} với ảnh đội tự chụp.
+     */
+    public record Photo(String url, int width, int height, String author, String license, String licenseUrl,
+                        String sourceUrl) {
     }
 
     /** {@code weekly = null} khi {@code status = UNKNOWN}. */

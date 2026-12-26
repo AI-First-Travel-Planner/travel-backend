@@ -1307,7 +1307,7 @@
                 "{{placeId}}"
               ]
             },
-            "description": "Cần `placeId` từ request tìm địa điểm ở trên. `address`, `category`, `diningCategory`, `introduction`, `phone` là `null` khi chưa có dữ liệu."
+            "description": "Cần `placeId` từ request tìm địa điểm ở trên. `address`, `category`, `diningCategory`, `introduction`, `phone` là `null` khi chưa có dữ liệu. Ảnh: `place.coverPhoto` là `null`, `photos` rỗng khi chưa có; App phải hiện tác giả và giấy phép."
           },
           "response": []
         },

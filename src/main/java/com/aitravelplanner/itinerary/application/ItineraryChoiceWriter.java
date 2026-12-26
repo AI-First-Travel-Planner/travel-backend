@@ -119,7 +119,7 @@ class ItineraryChoiceWriter {
                 ObjectNode row = out.addObject();
                 row.put("meal", meal.value()).put("rank", k + 1).put("isSelected", selected);
                 row.set("place", at >= 0 ? current.get(at).path("place").deepCopy()
-                        : json.valueToTree(PlaceResponse.from(active.get(id))));
+                        : json.valueToTree(PlaceResponse.forStorage(active.get(id))));
                 row.put("isUsedForCost", selected && meal != Meal.CAFE);
             }
         }
@@ -141,7 +141,7 @@ class ItineraryChoiceWriter {
             int at = known.indexOf(id);
             ObjectNode choice = at >= 0 ? current.get(at).deepCopy() : json.createObjectNode();
             if (at < 0) {
-                choice.set("place", json.valueToTree(PlaceResponse.from(active.get(id))));
+                choice.set("place", json.valueToTree(PlaceResponse.forStorage(active.get(id))));
                 choice.putObject("distance").putNull("meters").put("status", "unknown");
             }
             choice.put("rank", out.size() + 1).put("isUsedForCost", out.isEmpty());

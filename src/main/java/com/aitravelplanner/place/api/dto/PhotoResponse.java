@@ -1,0 +1,24 @@
+package com.aitravelplanner.place.api.dto;
+
+import com.aitravelplanner.place.domain.Place;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+/** {@code Photo} ({@code place-api.md} v0.4 §3.7). {@code url} là URL ký, không lưu, không log. */
+public record PhotoResponse(String url, int width, int height, String author, String license, String licenseUrl,
+                            String sourceUrl) {
+
+    static PhotoResponse from(Place.Photo p) {
+        return new PhotoResponse(p.url(), p.width(), p.height(), p.author(), p.license(), p.licenseUrl(),
+                p.sourceUrl());
+    }
+
+    /** Ảnh đầu, {@code null} khi chưa có ảnh. */
+    static PhotoResponse coverOf(Place p) {
+        return p.photos().isEmpty() ? null : from(p.photos().getFirst());
+    }
+
+    ObjectNode toJson(ObjectNode out) {
+        return out.put("url", url).put("width", width).put("height", height).put("author", author)
+                .put("license", license).put("licenseUrl", licenseUrl).put("sourceUrl", sourceUrl);
+    }
+}

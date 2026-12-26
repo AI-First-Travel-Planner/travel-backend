@@ -10,6 +10,7 @@ import com.aitravelplanner.place.domain.Place.DiningCategory;
 import com.aitravelplanner.place.domain.Place.Introduction;
 import com.aitravelplanner.place.domain.Place.OpeningHours;
 import com.aitravelplanner.place.domain.Place.Period;
+import com.aitravelplanner.place.domain.Place.Photo;
 import com.aitravelplanner.place.domain.Place.PlaceCategory;
 import com.aitravelplanner.place.domain.Place.PlacePrice;
 import com.aitravelplanner.place.domain.Place.PlaceType;
@@ -25,10 +26,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Bản thật của {@link PlaceSource}: đọc bảng {@code place*} đã nạp bằng lệnh {@code load} (TASK-021, ADR-E04).
- * Ba câu truy vấn cho một điểm đến, không phụ thuộc số địa điểm. Thiếu ≠ 0: cột {@code NULL} ⇒ {@code null} +
+ * Bốn câu truy vấn cho một điểm đến, không phụ thuộc số địa điểm. Thiếu ≠ 0: cột {@code NULL} ⇒ {@code null} +
  * {@link DataStatus#UNKNOWN}. {@code PlaceSourceConfig} chọn bản này khi {@code INTEGRATION_PLACES=real}.
  */
 public class DbPlaceSource implements PlaceSource {
@@ -36,9 +39,23 @@ public class DbPlaceSource implements PlaceSource {
     private static final int COORDINATE_SCALE = 6;
 
     private final PlaceStore store;
+    private final Function<UUID, List<PlacePhotoStore.Row>> photosOf;
+    private final UnaryOperator<String> photoUrl;
 
+    /** Không có ảnh. */
     public DbPlaceSource(PlaceStore store) {
+        this(store, id -> List.of(), id -> id);
+    }
+
+    /**
+     * @param photosOf ảnh của một điểm đến, theo địa điểm rồi thứ tự
+     * @param photoUrl mã ảnh ở kho ⇒ URL ký (không gọi mạng)
+     */
+    public DbPlaceSource(PlaceStore store, Function<UUID, List<PlacePhotoStore.Row>> photosOf,
+                         UnaryOperator<String> photoUrl) {
         this.store = store;
+        this.photosOf = photosOf;
+        this.photoUrl = photoUrl;
     }
 
     @Override
@@ -61,14 +78,21 @@ public class DbPlaceSource implements PlaceSource {
         store.closedDatesOf(destinationId)
                 .forEach(c -> closed.computeIfAbsent(c.placeId(), k -> new ArrayList<>()).add(c.closedOn()));
 
+        Map<UUID, List<Photo>> photos = new HashMap<>();
+        photosOf.apply(destinationId).forEach(f -> photos.computeIfAbsent(f.placeId(), k -> new ArrayList<>())
+                .add(new Photo(photoUrl.apply(f.publicId()), f.width(), f.height(), f.author(), f.license(),
+                        f.licenseUrl(), f.sourceUrl())));
+
         List<Place> out = new ArrayList<>(rows.size());
         for (PlaceStore.StoredPlace r : rows) {
-            out.add(toPlace(r, periods.getOrDefault(r.id(), List.of()), closed.getOrDefault(r.id(), List.of())));
+            out.add(toPlace(r, periods.getOrDefault(r.id(), List.of()), closed.getOrDefault(r.id(), List.of()),
+                    List.copyOf(photos.getOrDefault(r.id(), List.of()))));
         }
         return List.copyOf(out);
     }
 
-    static Place toPlace(PlaceStore.StoredPlace r, List<PlaceStore.Period> periods, List<LocalDate> closedDates) {
+    static Place toPlace(PlaceStore.StoredPlace r, List<PlaceStore.Period> periods, List<LocalDate> closedDates,
+                         List<Photo> photos) {
         PlaceType type = PlaceType.parse(r.type())
                 .orElseThrow(() -> new IllegalStateException("unknown place type in db: " + r.type()));
         Coordinates coordinates = r.lat() == null || r.lng() == null ? null
@@ -96,7 +120,7 @@ public class DbPlaceSource implements PlaceSource {
         return new Place(r.id(), r.destinationId(), type, r.name(), coordinates, tags, dishes,
                 openingHours(r, periods, closedDates), visit, price, r.rating(), r.ratingCount(), r.providerUrl(),
                 r.source(), r.sourceUpdatedAt(), r.address(), category, introduction, diningCategory,
-                r.phone());
+                r.phone(), photos);
     }
 
     private static OpeningHours openingHours(PlaceStore.StoredPlace r, List<PlaceStore.Period> periods,

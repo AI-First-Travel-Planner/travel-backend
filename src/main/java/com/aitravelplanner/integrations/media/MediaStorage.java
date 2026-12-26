@@ -26,6 +26,14 @@ public interface MediaStorage {
     String resign(java.util.Map<String, String> fields);
 
     /**
+     * Tải ảnh do đội dự án chọn lên kho bằng tham số đã ký (ADR-E11 mục 10), không kiểm nội dung. Đã có ⇒ giữ bản cũ.
+     * Chỉ lệnh vận hành dùng; ảnh của người dùng đi thẳng từ App.
+     *
+     * @throws MediaStoreUnavailableException kho không nhận
+     */
+    StoredImage upload(String publicId, byte[] bytes);
+
+    /**
      * Đọc tài nguyên đã tải.
      *
      * @return rỗng khi kho chưa có tài nguyên

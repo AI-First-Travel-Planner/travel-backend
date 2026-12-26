@@ -1,6 +1,8 @@
 package com.aitravelplanner.integrations.places;
 
+import com.aitravelplanner.integrations.media.MediaStorage;
 import com.aitravelplanner.place.persistence.DbPlaceSource;
+import com.aitravelplanner.place.persistence.PlacePhotoStore;
 import com.aitravelplanner.place.persistence.PlaceStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -38,6 +40,8 @@ class PlaceSourceConfigTest {
     void real_usesDbPlaceSource() {
         runner.withPropertyValues("app.integration.places.mode=real")
                 .withBean(PlaceStore.class, () -> mock(PlaceStore.class))
+                .withBean(PlacePhotoStore.class, () -> mock(PlacePhotoStore.class))
+                .withBean(MediaStorage.class, () -> mock(MediaStorage.class))
                 .run(ctx -> assertThat(ctx).hasNotFailed().getBean(PlaceSource.class)
                         .isInstanceOf(DbPlaceSource.class));
     }

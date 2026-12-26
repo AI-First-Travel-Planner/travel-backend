@@ -1,0 +1,149 @@
+{
+  "destination": "tp_hcm",
+  "photos": [
+    {
+      "sourceRef": "osm:way/39598493",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/20190923_Independence_Palace-10.jpg/1920px-20190923_Independence_Palace-10.jpg",
+      "author": "Balon Greyjoy",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190923_Independence_Palace-10.jpg"
+    },
+    {
+      "sourceRef": "osm:way/186249226",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/War_Remnants_Museum%2C_HCMC%2C_front.JPG/1920px-War_Remnants_Museum%2C_HCMC%2C_front.JPG",
+      "author": "Prenn",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:War_Remnants_Museum,_HCMC,_front.JPG"
+    },
+    {
+      "sourceRef": "osm:way/186249226",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/War_Remnants_Museum.jpg/1920px-War_Remnants_Museum.jpg",
+      "author": "Christophe95",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:War_Remnants_Museum.jpg"
+    },
+    {
+      "sourceRef": "osm:way/341504305",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Ayuntamiento%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_09.JPG/1920px-Ayuntamiento%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_09.JPG",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ayuntamiento,_Ciudad_Ho_Chi_Minh,_Vietnam,_2013-08-14,_DD_09.JPG"
+    },
+    {
+      "sourceRef": "osm:way/39514795",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Ben_Thanh_market_in_Vietnam_%28340932410%29.jpg/1920px-Ben_Thanh_market_in_Vietnam_%28340932410%29.jpg",
+      "author": "MrTMan from Jyväskylä, Finland",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ben_Thanh_market_in_Vietnam_(340932410).jpg"
+    },
+    {
+      "sourceRef": "osm:way/39514793",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Ho_Chi_Minh_City%2C_Central_Post_Office%2C_2020-01_CN-01.jpg/1920px-Ho_Chi_Minh_City%2C_Central_Post_Office%2C_2020-01_CN-01.jpg",
+      "author": "Steffen Schmitz",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City,_Central_Post_Office,_2020-01_CN-01.jpg"
+    },
+    {
+      "sourceRef": "osm:way/808022726",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Ho_Chi_Minh_Museum%2C_Saigon.jpg/1920px-Ho_Chi_Minh_Museum%2C_Saigon.jpg",
+      "author": "Gary Todd",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_Museum,_Saigon.jpg"
+    },
+    {
+      "sourceRef": "osm:way/801710792",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Saigon_Municipal_Theatre_%2840283846715%29.jpg/1920px-Saigon_Municipal_Theatre_%2840283846715%29.jpg",
+      "author": "Kevin Decherf from France",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saigon_Municipal_Theatre_(40283846715).jpg"
+    },
+    {
+      "sourceRef": "osm:way/802157425",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Museum_of_Fine_Arts%2C_HCMC.jpg/1920px-Museum_of_Fine_Arts%2C_HCMC.jpg",
+      "author": "thalling55",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Museum_of_Fine_Arts,_HCMC.jpg"
+    },
+    {
+      "sourceRef": "osm:way/802105071",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/B%E1%BA%A3o_t%C3%A0ng_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh_7.jpg/1920px-B%E1%BA%A3o_t%C3%A0ng_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh_7.jpg",
+      "author": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%E1%BA%A3o_t%C3%A0ng_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh_7.jpg"
+    },
+    {
+      "sourceRef": "osm:way/801950766",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Bas%C3%ADlica_de_Nuestra_Se%C3%B1ora%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_03.JPG/1920px-Bas%C3%ADlica_de_Nuestra_Se%C3%B1ora%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_03.JPG",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_de_Nuestra_Se%C3%B1ora,_Ciudad_Ho_Chi_Minh,_Vietnam,_2013-08-14,_DD_03.JPG"
+    },
+    {
+      "sourceRef": "osm:way/1221686026",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/ChuaGiacLam02.jpg/1920px-ChuaGiacLam02.jpg",
+      "author": "Phan Ba at vi.wikipedia",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:ChuaGiacLam02.jpg"
+    },
+    {
+      "sourceRef": "osm:way/1272651080",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Jade_Emperor_Pagoda_Saigon.jpg/1920px-Jade_Emperor_Pagoda_Saigon.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jade_Emperor_Pagoda_Saigon.jpg"
+    },
+    {
+      "sourceRef": "osm:way/500888743",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Tao_Dan_Park.jpg/1920px-Tao_Dan_Park.jpg",
+      "author": "Vano111ru",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tao_Dan_Park.jpg"
+    },
+    {
+      "sourceRef": "osm:way/32735038",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/H%E1%BB%93_n%C6%B0%E1%BB%9Bc_%E1%BB%9F_Th%E1%BA%A3o_C%E1%BA%A7m_Vi%C3%AAn.JPG/1920px-H%E1%BB%93_n%C6%B0%E1%BB%9Bc_%E1%BB%9F_Th%E1%BA%A3o_C%E1%BA%A7m_Vi%C3%AAn.JPG",
+      "author": "Hoangvantoanajc",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%E1%BB%93_n%C6%B0%E1%BB%9Bc_%E1%BB%9F_Th%E1%BA%A3o_C%E1%BA%A7m_Vi%C3%AAn.JPG"
+    },
+    {
+      "sourceRef": "osm:way/32735038",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Thao_cam_vien_%2C_Phuong_Da_kao%2C_quan_1%2C_tphcmvn_-_panoramio.jpg/1920px-Thao_cam_vien_%2C_Phuong_Da_kao%2C_quan_1%2C_tphcmvn_-_panoramio.jpg",
+      "author": "trungydang",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thao_cam_vien_,_Phuong_Da_kao,_quan_1,_tphcmvn_-_panoramio.jpg"
+    },
+    {
+      "sourceRef": "osm:relation/17583696",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Gia_Dinh_park_-_1.jpg/1920px-Gia_Dinh_park_-_1.jpg",
+      "author": "Karel Bilek",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gia_Dinh_park_-_1.jpg"
+    },
+    {
+      "sourceRef": "osm:way/472074784",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Bach_Dang_Quay_%2852681304130%29.jpg/1920px-Bach_Dang_Quay_%2852681304130%29.jpg",
+      "author": "Kevin Rutherford from United States",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bach_Dang_Quay_(52681304130).jpg"
+    }
+  ]
+}

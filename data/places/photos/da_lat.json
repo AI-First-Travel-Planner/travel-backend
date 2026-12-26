@@ -1,0 +1,117 @@
+{
+  "destination": "da_lat",
+  "photos": [
+    {
+      "sourceRef": "osm:node/1164597191",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Datanla_Waterfall_1.jpg",
+      "author": "Du Tran",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Datanla_Waterfall_1.jpg"
+    },
+    {
+      "sourceRef": "osm:node/5274759821",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Dinh_Bao_Dai_III_%2822643174467%29.jpg/1920px-Dinh_Bao_Dai_III_%2822643174467%29.jpg",
+      "author": "Sandra Cohen-Rose and Colin Rose from Montreal, Canada",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dinh_Bao_Dai_III_(22643174467).jpg"
+    },
+    {
+      "sourceRef": "osm:node/5274759821",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Dinh_Bao_Dai_III_%2823035596186%29.jpg/1920px-Dinh_Bao_Dai_III_%2823035596186%29.jpg",
+      "author": "Sandra Cohen-Rose and Colin Rose from Montreal, Canada",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dinh_Bao_Dai_III_(23035596186).jpg"
+    },
+    {
+      "sourceRef": "osm:node/1152345096",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Palace_I%2C_01.jpg/1920px-Palace_I%2C_01.jpg",
+      "author": "Diane Selwyn",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palace_I,_01.jpg"
+    },
+    {
+      "sourceRef": "osm:way/473771564",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Thung_L%C5%A9ng_T%C3%ACnh_Y%C3%AAu.JPG/1920px-Thung_L%C5%A9ng_T%C3%ACnh_Y%C3%AAu.JPG",
+      "author": "Ho Tuan KIet",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thung_L%C5%A9ng_T%C3%ACnh_Y%C3%AAu.JPG"
+    },
+    {
+      "sourceRef": "osm:node/5661470624",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Da_Lat_train_station_37.jpg/1920px-Da_Lat_train_station_37.jpg",
+      "author": "Diane Selwyn",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Da_Lat_train_station_37.jpg"
+    },
+    {
+      "sourceRef": "osm:node/3377406129",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/TRAIMAT_GA_VIETNAM_JAN_2012_%286964359121%29.jpg/1920px-TRAIMAT_GA_VIETNAM_JAN_2012_%286964359121%29.jpg",
+      "author": "calflier001",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:TRAIMAT_GA_VIETNAM_JAN_2012_(6964359121).jpg"
+    },
+    {
+      "sourceRef": "osm:node/4368051989",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Vietnam_-_panoramio_%2881%29.jpg/1920px-Vietnam_-_panoramio_%2881%29.jpg",
+      "author": "Андрей Бобровский",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam_-_panoramio_(81).jpg"
+    },
+    {
+      "sourceRef": "osm:way/361692265",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Domaine_de_Marie_00.JPG/1920px-Domaine_de_Marie_00.JPG",
+      "author": "Diane Selwyn",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Domaine_de_Marie_00.JPG"
+    },
+    {
+      "sourceRef": "osm:way/361692265",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Domaine_de_Marie_07.JPG/1920px-Domaine_de_Marie_07.JPG",
+      "author": "Diane Selwyn",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Domaine_de_Marie_07.JPG"
+    },
+    {
+      "sourceRef": "osm:way/452519411",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/DA_LAT_CATHEDERAL_VIETNAM_JAN_2012_%286821878370%29.jpg/1920px-DA_LAT_CATHEDERAL_VIETNAM_JAN_2012_%286821878370%29.jpg",
+      "author": "calflier001",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:DA_LAT_CATHEDERAL_VIETNAM_JAN_2012_(6821878370).jpg"
+    },
+    {
+      "sourceRef": "osm:way/1303837487",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/L%C3%A2m_Vi%C3%AAn_%C4%90%C3%A0_L%E1%BA%A1t.JPG/1920px-L%C3%A2m_Vi%C3%AAn_%C4%90%C3%A0_L%E1%BA%A1t.JPG",
+      "author": "EA",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%C3%A2m_Vi%C3%AAn_%C4%90%C3%A0_L%E1%BA%A1t.JPG"
+    },
+    {
+      "sourceRef": "osm:relation/2390139",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Ho_Xuan_Huong_-_Huy_Phuong_1.jpg/1920px-Ho_Xuan_Huong_-_Huy_Phuong_1.jpg",
+      "author": "Trần Huy Phương",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Xuan_Huong_-_Huy_Phuong_1.jpg"
+    },
+    {
+      "sourceRef": "osm:way/125165263",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Tuyen_Lam_Lake_01.jpg/1920px-Tuyen_Lam_Lake_01.jpg",
+      "author": "Diane Selwyn",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tuyen_Lam_Lake_01.jpg"
+    }
+  ]
+}
