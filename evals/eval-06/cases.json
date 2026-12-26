@@ -472,7 +472,7 @@
     {
       "id": "EV06-23",
       "group": "edge",
-      "scenario": "14 ngày (tối đa) một điểm đến, phải dùng lại địa điểm",
+      "scenario": "14 ngày (tối đa) một điểm đến, ít địa điểm so với số ngày",
       "startDate": "2027-03-04",
       "endDate": "2027-03-17",
       "createdAtLocal": "2027-03-01T09:00",
