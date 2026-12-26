@@ -398,6 +398,12 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "address": "444 Trần Phú, Vũng Tàu",
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "landmark"
     },
     {
@@ -531,6 +537,12 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "landmark"
     },
     {
@@ -548,6 +560,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       },
       "category": "museum"
     },
@@ -890,6 +908,12 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "entertainment"
     },
     {
@@ -907,6 +931,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       },
       "category": "landmark"
     },
@@ -5657,6 +5687,12 @@
         "url": "https://www.openstreetmap.org/way/1576620834",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "landmark"
     },
     {
@@ -5819,6 +5855,103 @@
           "name": "ước tính theo loại địa điểm"
         }
       }
+    },
+    {
+      "sourceRef": "osm:way/790529433",
+      "type": "attraction",
+      "name": "Tượng Đức Mẹ Bãi Dâu",
+      "coordinates": {
+        "lat": 10.3714879,
+        "lng": 107.0624355
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "landmark"
+    },
+    {
+      "sourceRef": "osm:node/6314254009",
+      "type": "attraction",
+      "name": "Đồi Con Heo",
+      "coordinates": {
+        "lat": 10.3280596,
+        "lng": 107.0865968
+      },
+      "interestTags": [
+        "nature",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "park_nature"
+    },
+    {
+      "sourceRef": "osm:way/221906193",
+      "type": "attraction",
+      "name": "Miếu Hòn Bà",
+      "coordinates": {
+        "lat": 10.3239204,
+        "lng": 107.0892887
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "temple_church"
+    },
+    {
+      "sourceRef": "osm:node/7113815247",
+      "type": "attraction",
+      "name": "Bãi tắm Long Cung",
+      "coordinates": {
+        "lat": 10.3726259,
+        "lng": 107.1264812
+      },
+      "interestTags": [
+        "beach"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "beach"
     }
   ]
 }

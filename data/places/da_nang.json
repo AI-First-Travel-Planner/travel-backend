@@ -1108,6 +1108,12 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "temple_church"
     },
     {
@@ -5828,6 +5834,104 @@
         "updatedAt": "2026-12-01T20:58:13Z"
       },
       "address": "305 Nguyễn Văn Thoại, Đà Nẵng"
+    },
+    {
+      "sourceRef": "osm:node/1758586662",
+      "type": "attraction",
+      "name": "Ngũ Hành Sơn",
+      "coordinates": {
+        "lat": 16.0043044,
+        "lng": 108.263527
+      },
+      "interestTags": [
+        "nature",
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "providerUrl": "https://nguhanhson.org/",
+      "category": "park_nature"
+    },
+    {
+      "sourceRef": "osm:way/1205388457",
+      "type": "attraction",
+      "name": "Chùa Linh Ứng Ngũ Hành Sơn",
+      "coordinates": {
+        "lat": 16.0040985,
+        "lng": 108.2642491
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "temple_church"
+    },
+    {
+      "sourceRef": "osm:way/149699484",
+      "type": "attraction",
+      "name": "Công viên Biển Đông",
+      "coordinates": {
+        "lat": 16.0685728,
+        "lng": 108.2455848
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "park_nature"
+    },
+    {
+      "sourceRef": "osm:way/675604354",
+      "type": "attraction",
+      "name": "Công viên APEC",
+      "coordinates": {
+        "lat": 16.0578588,
+        "lng": 108.2227416
+      },
+      "interestTags": [
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "park_nature"
     }
   ]
 }

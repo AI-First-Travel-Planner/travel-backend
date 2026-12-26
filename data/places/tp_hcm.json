@@ -1179,6 +1179,12 @@
         }
       },
       "address": "371/4 Hai Bà Trưng, TP.HCM",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "museum"
     },
     {
@@ -1461,6 +1467,12 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "address": "106 Nguyễn Du, TP.HCM",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "museum"
     },
     {
@@ -1858,6 +1870,12 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "address": "7 đường M, TP.HCM",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "museum"
     },
     {
@@ -1953,6 +1971,12 @@
           "name": "OpenStreetMap",
           "url": "https://download.geofabrik.de/asia/vietnam.html",
           "updatedAt": "2026-12-01T20:58:13.000Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
         }
       },
       "category": "landmark"
@@ -5674,6 +5698,441 @@
       },
       "address": "197 Đinh Tiên Hoàng, TP.HCM",
       "diningCategory": "cafe"
+    },
+    {
+      "sourceRef": "osm:node/11708010270",
+      "type": "attraction",
+      "name": "Đường sách TP.HCM",
+      "coordinates": {
+        "lat": 10.7805735,
+        "lng": 106.6996948
+      },
+      "interestTags": [
+        "culture_history",
+        "shopping"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.nomadotravel.app/vi/attractions/ho-chi-minh-city-book-street",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "category": "landmark"
+    },
+    {
+      "sourceRef": "osm:way/60118189",
+      "type": "attraction",
+      "name": "Nhà thờ Tân Định",
+      "coordinates": {
+        "lat": 10.7883783,
+        "lng": 106.690554
+      },
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "address": "289 Hai Bà Trưng, TP.HCM",
+      "category": "temple_church"
+    },
+    {
+      "sourceRef": "osm:relation/17758150",
+      "type": "attraction",
+      "name": "Bảo tàng Lịch sử Thành phố Hồ Chí Minh",
+      "coordinates": {
+        "lat": 10.7879621,
+        "lng": 106.7049183
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:30"
+              },
+              {
+                "open": "13:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/relation/17758150",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "address": "2 Nguyễn Thị Minh Khai, TP.HCM",
+      "category": "museum"
+    },
+    {
+      "sourceRef": "osm:way/1497050780",
+      "type": "attraction",
+      "name": "Chùa Bà Thiên Hậu (Hội quán Tuệ Thành)",
+      "coordinates": {
+        "lat": 10.7531421,
+        "lng": 106.6610426
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "address": "710 Nguyễn Trãi, TP.HCM",
+      "category": "temple_church"
+    },
+    {
+      "sourceRef": "osm:node/1770193841",
+      "type": "attraction",
+      "name": "Hồ Con Rùa",
+      "coordinates": {
+        "lat": 10.782588,
+        "lng": 106.6958888
+      },
+      "interestTags": [
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.nomadotravel.app/vi/attractions/turtle-lake-roundabout",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "category": "landmark"
+    },
+    {
+      "sourceRef": "osm:way/494789249",
+      "type": "attraction",
+      "name": "Chùa Vĩnh Nghiêm",
+      "coordinates": {
+        "lat": 10.79045,
+        "lng": 106.6829273
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "07:00",
+                "close": "21:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vinhnghiemvn.com/",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "providerUrl": "https://www.vinhnghiemvn.com/",
+      "address": "339 Nam Kỳ Khởi Nghĩa, TP.HCM",
+      "category": "temple_church"
+    },
+    {
+      "sourceRef": "osm:way/504571792",
+      "type": "attraction",
+      "name": "Công viên Vinhomes Central Park",
+      "coordinates": {
+        "lat": 10.7898122,
+        "lng": 106.7222618
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "00:00",
+                "close": "23:59"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/504571792",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "park_nature"
     }
   ]
 }

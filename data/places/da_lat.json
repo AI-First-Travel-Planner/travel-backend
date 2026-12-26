@@ -1016,6 +1016,12 @@
         }
       },
       "address": "17 Phù Đổng Thiên Vương, Đà Lạt",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "museum"
     },
     {
@@ -1035,6 +1041,12 @@
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
       "address": "19A Mai Hắc Đế, Đà Lạt",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "park_nature"
     },
     {
@@ -1422,6 +1434,12 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "entertainment"
     },
     {
@@ -1546,6 +1564,12 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
+      "visitDuration": {
+        "minutes": 30,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "landmark"
     },
     {
@@ -1562,6 +1586,12 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
+      "visitDuration": {
+        "minutes": 60,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
       "category": "entertainment"
     },
     {
@@ -1577,6 +1607,12 @@
         "name": "OpenStreetMap",
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
       },
       "category": "park_nature"
     },
@@ -5087,6 +5123,138 @@
       },
       "address": "116 Hùng Vương, Đà Lạt",
       "diningCategory": "cafe"
+    },
+    {
+      "sourceRef": "osm:node/1152347338",
+      "type": "attraction",
+      "name": "Biệt thự Hằng Nga",
+      "coordinates": {
+        "lat": 11.9347068,
+        "lng": 108.4308965
+      },
+      "interestTags": [
+        "culture_history",
+        "photography"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "18:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:30",
+                "close": "18:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/vi/crazy-house-da-lat-hang-nga-lich-su-lo-trinh-tham-quan-ve",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 75,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/vi/crazy-house-da-lat-hang-nga-lich-su-lo-trinh-tham-quan-ve",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "category": "landmark"
+    },
+    {
+      "sourceRef": "osm:node/11836926101",
+      "type": "attraction",
+      "name": "Nông Trại Cún Puppy Farm",
+      "coordinates": {
+        "lat": 11.9626641,
+        "lng": 108.389072
+      },
+      "interestTags": [
+        "entertainment",
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "address": "Cam Ly, Đà Lạt",
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "entertainment"
     }
   ]
 }

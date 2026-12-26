@@ -4362,6 +4362,546 @@
       },
       "address": "64 Lương Văn Can, Hà Nội",
       "diningCategory": "cafe"
+    },
+    {
+      "sourceRef": "osm:way/697326496",
+      "type": "attraction",
+      "name": "Chùa Một Cột",
+      "coordinates": {
+        "lat": 21.0358868,
+        "lng": 105.8336022
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "address": "Ông Ích Khiêm, Hà Nội",
+      "category": "temple_church"
+    },
+    {
+      "sourceRef": "osm:way/37933849",
+      "type": "attraction",
+      "name": "Công viên Thống Nhất",
+      "coordinates": {
+        "lat": 21.0167951,
+        "lng": 105.847535
+      },
+      "interestTags": [
+        "nature"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "06:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/37933849",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "park_nature"
+    },
+    {
+      "sourceRef": "osm:way/1162603502",
+      "type": "attraction",
+      "name": "Quảng trường Ba Đình",
+      "coordinates": {
+        "lat": 21.0351136,
+        "lng": 105.8360824
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 40,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/ba-dinh-square",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "category": "landmark"
+    },
+    {
+      "sourceRef": "osm:way/1331638484",
+      "type": "attraction",
+      "name": "VinKE & Thủy cung Times City",
+      "coordinates": {
+        "lat": 20.9960605,
+        "lng": 105.8681839
+      },
+      "interestTags": [
+        "entertainment"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "10:00",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "22:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:30",
+                "close": "22:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinpearl.com/vi/gio-mo-cua-thuy-cung-times-city-review-chi-tiet",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 130,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://vinwonders.com/vi/wonderpedia/news/kham-pha-vinke-vinpearl-aquarium/",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "category": "entertainment"
+    },
+    {
+      "sourceRef": "osm:way/208255133",
+      "type": "attraction",
+      "name": "Bảo tàng Hà Nội",
+      "coordinates": {
+        "lat": 21.0100646,
+        "lng": 105.7859126
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "09:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "nhập tay",
+          "url": "https://baotanghanoi.com.vn/",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "price": {
+        "amountVnd": 50000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://baotanghanoi.com.vn/",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 90,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "providerUrl": "https://baotanghanoi.com.vn/",
+      "address": "Phạm Hùng, Hà Nội",
+      "category": "museum"
+    },
+    {
+      "sourceRef": "osm:node/11085187216",
+      "type": "attraction",
+      "name": "Lotte World Aquarium Hà Nội",
+      "coordinates": {
+        "lat": 21.0757951,
+        "lng": 105.8125879
+      },
+      "interestTags": [
+        "entertainment"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 120,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "category": "entertainment"
+    },
+    {
+      "sourceRef": "osm:way/700840711",
+      "type": "attraction",
+      "name": "Đền Bạch Mã",
+      "coordinates": {
+        "lat": 21.0361451,
+        "lng": 105.8510121
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "openingHours": {
+        "weekly": [
+          {
+            "dayOfWeek": 1,
+            "isClosed": true,
+            "periods": []
+          },
+          {
+            "dayOfWeek": 2,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "14:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "14:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 4,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "14:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 5,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "14:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 6,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "14:00",
+                "close": "17:00"
+              }
+            ]
+          },
+          {
+            "dayOfWeek": 7,
+            "isClosed": false,
+            "periods": [
+              {
+                "open": "08:00",
+                "close": "11:00"
+              },
+              {
+                "open": "14:00",
+                "close": "17:00"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "name": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/700840711",
+          "updatedAt": "2026-12-01T20:58:13Z"
+        }
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "ước tính theo loại địa điểm"
+        }
+      },
+      "address": "76 Hàng Buồm, Hà Nội",
+      "category": "temple_church"
+    },
+    {
+      "sourceRef": "osm:way/207178342",
+      "type": "attraction",
+      "name": "Nhà sàn Bác Hồ",
+      "coordinates": {
+        "lat": 21.0381701,
+        "lng": 105.8330912
+      },
+      "interestTags": [
+        "culture_history"
+      ],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://download.geofabrik.de/asia/vietnam.html",
+        "updatedAt": "2026-12-01T20:58:13.000Z"
+      },
+      "visitDuration": {
+        "minutes": 45,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.vietnamtourism.com/en/places/hanoi/presidential-palace-and-stilt-house",
+          "updatedAt": "2026-12-26T00:00:00Z"
+        }
+      },
+      "category": "landmark"
     }
   ]
 }
