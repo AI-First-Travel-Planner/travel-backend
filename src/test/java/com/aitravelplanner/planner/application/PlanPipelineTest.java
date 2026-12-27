@@ -59,7 +59,7 @@ class PlanPipelineTest {
     void defaultMock_threeRankedValidOptions_stagesInOrder() {
         List<PlanStage> stages = new ArrayList<>();
 
-        PipelineResult r = pipeline(new MockPlannerModel()).run(input(9_000_000L, 2, DA_NANG), stages::add, ids());
+        PipelineResult r = pipeline(new MockPlannerModel()).run(input(9_000_000L, 1, DA_NANG), stages::add, ids());
 
         assertThat(stages).containsExactly(PlanStage.ANALYZING_REQUEST, PlanStage.LOADING_PLACE_DATA,
                 PlanStage.GENERATING_CANDIDATES, PlanStage.VALIDATING_AND_COSTING);
@@ -67,7 +67,7 @@ class PlanPipelineTest {
         assertThat(r.options()).extracting(GeneratedOption::rank).containsExactly(1, 2, 3);
         assertThat(r.options()).allSatisfy(o -> {
             assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
-            assertThat(o.plan().days()).hasSize(2);
+            assertThat(o.plan().days()).hasSize(1);
             assertThat(o.costEstimate().isEstimate()).isTrue();
             assertThat(o.costEstimate().travelerCountUsed()).isEqualTo(2);
         });

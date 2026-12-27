@@ -147,4 +147,35 @@ class MockPlannerModelTest {
         assertThat(before.retained()).isEmpty();
         assertThat(model.plan(withRetained(before, List.of()))).isEqualTo(model.plan(before));
     }
+
+    /** TASK-138 §12: mock trả 4, 3, 2 nơi mỗi ngày khi đủ địa điểm. */
+    @Test
+    void task138_enoughPlaces_4_3_2PerDay() {
+        assertThat(model.plan(request(9_000_000L, 1)).options())
+                .extracting(o -> flatten(o.days().get(0)).size()).containsExactly(4, 3, 2);
+    }
+
+    /** TASK-138: không đủ địa điểm thì chia cho các ngày, không lặp nơi trong một phương án. */
+    @Test
+    void task138_fewPlaces_noPlaceRepeatedInAnOption_noDayLeftEmpty() {
+        assertThat(model.plan(request(9_000_000L, 3)).options()).hasSize(3).allSatisfy(o -> {
+            assertThat(o.days().stream().flatMap(d -> flatten(d).stream()).toList()).doesNotHaveDuplicates();
+            assertThat(o.days()).allSatisfy(d -> assertThat(flatten(d)).isNotEmpty());
+        });
+    }
+
+    /** TASK-138: địa điểm chưa biết thời lượng không xếp được giờ nên đứng sau địa điểm đã biết. */
+    @Test
+    void task138_unknownDurationPickedLast() {
+        PlannerRequest r = request(9_000_000L, 1);
+        List<Candidate> candidates = r.candidates().stream().map(c -> c.id().equals(place(3))
+                ? new Candidate(c.id(), c.destinationId(), c.name(), c.type(), c.interestTags(), null, null, null)
+                : c).toList();
+        PlannerRequest unknown = new PlannerRequest(r.destinations(), r.startDate(), r.endDate(), r.calendarDays(),
+                r.days(), r.budgetVnd(), r.travelerCount(), r.interests(), r.usePopularPlaces(), r.transportMode(),
+                candidates);
+
+        assertThat(model.plan(unknown).options()).allSatisfy(o -> assertThat(flatten(o.days().get(0)))
+                .doesNotContain(place(3)));
+    }
 }
