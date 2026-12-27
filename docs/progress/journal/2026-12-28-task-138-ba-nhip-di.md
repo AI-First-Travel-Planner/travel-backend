@@ -1,6 +1,6 @@
 # 2026-12-28 · TASK-138 · Chia phương án thành ba nhịp đi
 
-- **Trạng thái: chưa xong.** Code và test mới xong, 22 test có sẵn đang đỏ, chờ Bình quyết theo hard rule #3. Commit ở máy, chưa push, chưa mở PR.
+- **Trạng thái:** code, test và eval xong ở máy, chưa push, chưa mở PR. Còn chờ Sang và App (xem Căn cứ).
 - **Căn cứ:** CR-015, Bình chốt hướng 27/12/2026. Sang chưa duyệt S1–S5, App chưa ACK CASC-E-038. Số 4 / 3 / 2 và bảng ngày ngắn là phương án đề xuất, khai một chỗ trong `OptionPace`.
 - **Việc đã làm:**
   - `OptionPace`: trần số nơi mỗi ngày theo nhịp và theo giờ còn xếp được. `PaceSelector`: dự định nhịp, cắt nơi vượt trần, gắn nhịp theo số nơi thật. Cả hai là hàm thuần.
@@ -16,18 +16,38 @@
 | Bật | 114 (95%) | 6 | 0 |
 | Tắt | 105 (87,5%) | 14 | 1 |
 
-- **Test có sẵn đang đỏ (22), không sửa expected.** Lý do chung: dữ liệu test chỉ có 2–3 nơi mỗi ngày nên không đủ mức tối thiểu của nhịp dày, phương án thừa bị bỏ (AC-T138-5), hoặc ngày đã đủ trần nên không chèn thêm (AC-T138-3).
+- **22 test có sẵn đỏ sau khi đổi code, đã sửa.** Ghi nhận: Bình chốt sửa cả 22 test → làm theo bảng dưới, treo hard rule #3 (`00-authority` §A) cho đúng 22 test này. Nguyên văn lựa chọn ngày 28/12/2026 02:33, cho câu "Cho sửa 22 test cũ theo luật ba nhịp đi?": "Sửa cả 22 test". Nội dung đi kèm: "18 test: thêm địa điểm mẫu, chỉ đổi kết quả mong đợi khi hết cách. 4 test: đổi theo phiếu. Ghi từng thay đổi vào nhật ký."
 
-| Lớp | Test | Vì sao đỏ |
+Chỉ đổi dữ liệu hoặc cách chọn phương án, kỳ vọng giữ nguyên (10 test):
+
+| Test | Dữ liệu cũ → mới | Lý do |
 |---|---|---|
-| `MockPlannerModelTest` | `default_threeOptions_rotatedFromPositionKMinus1_twoMorningOneAfternoon`, `retained_placeNeverPicked_dayWithOneRetainedTakesTwo`, `dayWithThreeRetained_allSessionsEmpty` | Chờ mỗi ngày đúng 3 nơi; phiếu §12 đổi mock sang 4, 3, 2 |
-| `PlanOptionSnapshotFactoryTest` | `snapshot_hasPlanOptionFieldsInContractShape` | Chuyến 2 ngày của mock nay có phương án hạng 1 bắt đầu bằng `…0202`, test chờ `…0201` |
-| `PlanPipelineDiversityTest` | `tc5`, `tc6`, `tc6b`, `tc6c`, `tc7` (2 test), `tc8`, `tc8b`, `tc9`, `secondNotBetter_keepsFirst` | 1 ngày, 2–3 nơi mỗi phương án: còn 1–2 phương án |
-| `PlanPipelineEvalTest` | `evalDiversity_…`, `evalRegenerate_aiFollowsV5_…`, `evalRegenerate_duplicateAndForeignIdsRejected_…` | Như trên, fixture ít nơi |
-| `PlanPipelineRepeatTest` | `droppingWouldEqualAnotherOption_…`, `extraMakesOptionsTooSimilar_…` | 2 ngày, 3–4 nơi: chỉ dựng được `relaxed` |
-| `PlanPipelineDiningTest` | `tc10_tc11_…` | 1 ngày, 2 nơi mỗi phương án: chỉ còn 1 phương án |
-| `PlanPipelineCatalogTest` | `placeMakingOptionsTooSimilar_skippedForNextOne` | Phương án 1 đã đủ trần 3 nơi, không chèn nơi thứ tư |
-| `PlanPipelineDayEndTest` | `midDayFillOfEveryOptionRunsBeforeAnyDayEndFill` | Phương án 2 thành `relaxed`, cắt còn 2 nơi |
+| `PlanPipelineDiversityTest.tc8b_…` | Lần hai {01,02} {01,04} {05,06} → {01,02,04,06} {01,02,04} {05,06} | Đủ 4, 3, 2 nơi; hai phương án đầu vẫn quá giống |
+| `PlanPipelineEvalTest.evalDiversity_…` | `eval-diversity.json`: lần một 3 → 4 nơi; lần hai 2, 2, 3 → 4, 3, 2 nơi | Đủ ba nhịp |
+| `PlanPipelineEvalTest.evalRegenerate_aiFollowsV5_…` | `eval-regenerate.json`: thêm 4 nơi tự khai …0211 → …0214 | 8, 6, 5 nơi tính cả nơi giữ lại |
+| `PlanPipelineEvalTest.evalRegenerate_duplicateAndForeignIdsRejected_…` | `eval-foreign-id.json`: phương án 1 ngày 2 thêm …0206 | Phương án 1 đủ 5 nơi cho `balanced` |
+| `PlanPipelineRepeatTest.droppingWouldEqualAnotherOption_…` | Cả hai phương án thêm …0205 ở ngày 1 | Phương án 1 đủ 5 nơi; bỏ lần lặp vẫn làm hai phương án trùng nhau |
+| `PlanPipelineRepeatTest.extraMakesOptionsTooSimilar_…` | Phương án 2 {02,04,05} → {01,02,04,05,06} | Đủ 5 nơi, vẫn khác phương án 1 đúng 2 nơi |
+| `PlanPipelineDiningTest.tc10_tc11_…` | Khu tây thêm …0205, cùng chỗ …0201 | Phương án khu tây đủ 3 nơi, quãng đường tới quán không đổi |
+| `PlanPipelineCatalogTest.placeMakingOptionsTooSimilar_…` | 1 → 2 ngày, thêm …0211, …0212 | Ngày 1 giữ nguyên; phương án 1 đủ 7 nơi cho `packed` nên được 4 nơi mỗi ngày |
+| `PlanPipelineDayEndTest.midDayFillOfEveryOption…` | 1 → 2 ngày, ngày 2 có 4 và 3 nơi tự khai | Ngày 1 giữ nguyên; đủ `packed`, `balanced` |
+| `PlanOptionSnapshotFactoryTest.snapshot_…` | Lấy phương án hạng 1 → lấy phương án bắt đầu bằng …0201 | Hạng đổi theo số nơi của phương án khác |
 
-- **Vướng:** NFR-AI-04 (EVAL-02, EVAL-03 đạt 100%) chưa đạt khi ba case `evalDiversity_…`, `evalRegenerate_…` còn đỏ.
-- **Bằng chứng DoD:** `./gradlew clean build --continue`: 1609 test, 1587 xanh, 22 đỏ như trên. Chưa chạy với AI thật, tuyến Vietmap hay staging.
+Kỳ vọng chép lại theo dữ liệu mới, ý kiểm không đổi (3 test, `PlanPipelineDiversityTest`):
+
+| Test | Cũ → mới |
+|---|---|
+| `tc5_…`, `tc6_…`, `tc6c_…` | Trả đúng ba bộ của `DIVERSE`: {01,02} {04,05} {01,05,06} → {01,02,04,06} {01,02,05} {04,05}. `tc5` còn so `previousOptions` với `SAME`: thêm …0206 vào cả ba |
+
+Đổi kỳ vọng (9 test):
+
+| Test | Cũ → mới | Lý do |
+|---|---|---|
+| `PlanPipelineDiversityTest`: `tc6b_…`, `tc7_secondCallFails_…`, `tc7_secondCallMalformed_…`, `tc8_…`, `tc9_…`, `secondNotBetter_…` | Mọi phương án cùng bộ {01,02,04} → ba phương án có 4, 3, 2 nơi, đều nằm trong {01,02,04,06}, phương án đầy là đúng bộ đó | Ba nhịp có số nơi khác nhau nên không thể cùng một bộ. …0205 chỉ có ở lần gọi hai, nên vẫn phân biệt được đang trả lần gọi nào |
+| `MockPlannerModelTest.default_threeOptions_…` | Phương án 3 ngày 2: 06, 01, 02 → 05, 06 | Phương án 3 có 2 nơi mỗi ngày |
+| `MockPlannerModelTest.retained_placeNeverPicked_…` (đổi đuôi tên `TakesTwo` → `TakesOneLess`) | Mỗi phương án 2 nơi ngày 1, 3 nơi ngày 2 → ngày 1: 3, 2, 1; ngày 2: 2, 3, 2 | 4, 3, 2 trừ 1 nơi giữ lại; phương án 1 chỉ còn 2 nơi chưa dùng cho ngày 2 |
+| `MockPlannerModelTest.dayWithThreeRetained_…` (đổi đuôi tên `allSessionsEmpty` → `onlyDensestOptionTakesOne`) | Ngày có 3 nơi giữ lại: trống, ngày kia 3 nơi → 1, 0, 0 và 2, 2, 2 | 4 − 3 = 1; 3 nơi còn lại chia cho 2 ngày |
+
+- **Kiểm test không bị yếu đi:** cố ý phá 6 luật trong code (lấp cuối ngày trước giữa ngày, bỏ luật quá giống, bỏ chặn trùng phương án khi bỏ lặp, luôn lấy lần gọi hai, luôn lấy lần gọi đầu, bỏ giới hạn 20 giây). Lần nào cũng có test vừa sửa đỏ. Đã khôi phục code.
+- **Tự soát với phiếu:** AC-T138-1 → 7 đều có test. Khác §12: không sửa cách dựng `GeneratedOption` trong `PlanOptionSnapshotFactoryTest` vì test lấy phương án từ pipeline; thêm `PipelineFixtures.placeServicePlus` cùng các lớp test, fixture trong bảng trên theo lựa chọn của Bình. Độ phủ `OptionPace` 100% dòng, `PaceSelector` 70/71 dòng (đo bằng jacoco tạm, dự án không cài).
+- **Bằng chứng DoD:** `./gradlew clean build`: đạt, 1609 test, 0 đỏ, 0 bỏ qua. EVAL-02, EVAL-03 đạt 100%. Chưa chạy với AI thật, tuyến Vietmap hay staging.
