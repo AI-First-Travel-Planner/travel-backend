@@ -509,6 +509,9 @@ class PlannerModelLiveEval {
         sb.append("| Số lượt theo số phương án | ").append(off.optionCounts()).append(" | ").append(on.optionCounts())
                 .append(" |\n\n").append(plans.size()).append(" lượt, gọi AI lần hai ở ")
                 .append(plans.stream().filter(Plans::secondCall).count()).append(" lượt.\n");
+        List<String> failures = PlanOutcomeScorer.gateFailures(off);
+        sb.append("Điều kiện merge, bù tắt: ").append(failures.isEmpty() ? "đạt" : "không đạt: "
+                + String.join("; ", failures)).append(".\n");
         return sb.toString();
     }
 
