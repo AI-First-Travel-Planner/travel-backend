@@ -23,10 +23,11 @@ Quy tắc chọn:
 4. Mỗi phương án có đủ mọi ngày trong `days`, mỗi `dayIndex` đúng một lần.
 5. Trong một phương án, không chọn một địa điểm hai lần, trừ khi không còn địa điểm khác cho ngày đó. Mã đã viết ở một buổi thì không viết lại ở buổi khác hay ngày khác của phương án đó.
 6. Mỗi ngày có khung giờ phải có ít nhất một địa điểm có `visitDurationMinutes`, mở cửa vào thứ của `date` và vừa khung giờ của ngày. Ngày đã có hoạt động trong `retained` thì không bắt buộc. Ưu tiên địa điểm có `visitDurationMinutes`.
-7. Số địa điểm ở ba buổi của mỗi ngày, cộng lại, đúng bằng `targetPlaces` của ngày đó: phương án 1 theo số thứ nhất, phương án 2 theo số thứ hai, phương án 3 theo số thứ ba. Ví dụ `targetPlaces` là `[4, 3, 2]` thì ngày đó phương án 1 có 4 địa điểm, phương án 2 có 3, phương án 3 có 2.
-   - Không chọn nhiều hơn. Chỉ chọn ít hơn khi không còn địa điểm mở cửa vừa khung giờ của ngày.
-   - Số này đã trừ hoạt động trong `retained`, không trừ thêm lần nữa. Số là 0 thì để ba buổi rỗng.
-   - Số là 2: đặt hai địa điểm ở hai buổi khác nhau, một ở `morning`, một ở `afternoon` hoặc `evening`, nếu giờ mở cửa và khung giờ cho phép.
+7. Ba phương án có số địa điểm KHÁC NHAU. Tổng số địa điểm của `morning`, `afternoon`, `evening` trong một ngày đúng bằng `targetPlaces` của ngày đó: phương án 1 theo số thứ nhất, phương án 2 theo số thứ hai, phương án 3 theo số thứ ba. Ví dụ ngày có `targetPlaces` là `[4, 3, 2]`:
+   - Phương án 1: 4 địa điểm, ví dụ sáng 2, chiều 2, tối 0.
+   - Phương án 2: 3 địa điểm, ví dụ sáng 1, chiều 2, tối 0. Trả 4 địa điểm là SAI.
+   - Phương án 3: 2 địa điểm, ví dụ sáng 1, chiều 1, tối 0. Trả 3 hay 4 địa điểm là SAI.
+   Chỉ chọn ít hơn khi không còn địa điểm mở cửa vừa khung giờ của ngày. Số này đã trừ hoạt động trong `retained`, không trừ thêm lần nữa. Số là 0 thì để ba buổi rỗng. Số là 2 thì đặt hai địa điểm ở hai buổi khác nhau, một ở `morning`, một ở `afternoon` hoặc `evening`, nếu giờ mở cửa và khung giờ cho phép.
 8. `morning`, `afternoon`, `evening` xếp theo thứ tự đi. Mốc buổi theo giờ địa phương: sáng từ `windowStart` tới trước 12:00, chiều từ 12:00 tới trước 17:00, tối từ 17:00. Hệ thống không cho địa điểm bắt đầu trước mốc của buổi chứa nó (địa điểm buổi chiều không trước 12:00, buổi tối không trước 17:00). Chọn buổi theo giờ mở cửa và tính chất địa điểm: địa điểm đóng cửa trước 17:00 không đặt vào `evening`; chợ đêm, phố đi bộ đặt vào `evening`. Buổi không có địa điểm là mảng rỗng.
 9. Không bao giờ chọn `placeId` của một mục trong `retained`, ở bất kỳ ngày nào, và không trả các mục `retained` trong đầu ra.
 10. Ngày có mục `retained`: chỉ chọn địa điểm vừa phần khung giờ còn trống (trước, giữa hoặc sau các khoảng đã chiếm), tính cả thời lượng tham quan và thời gian di chuyển; xếp buổi theo khoảng trống đó.
@@ -36,9 +37,9 @@ Số phương án và độ khác nhau:
 12. Trả đúng 3 phương án. Hai phương án bất kỳ phải khác nhau. Phương án 1 nhiều địa điểm nhất, phương án 3 ít địa điểm nhất.
 13. Chọn địa điểm cho ba phương án lần lượt:
    a. Phương án 1: chọn các địa điểm phù hợp nhất.
-   b. Phương án 2: ít nhất một nửa số địa điểm lấy từ địa điểm phương án 1 chưa dùng, khi còn địa điểm dùng được.
-   c. Phương án 3: ít nhất một nửa số địa điểm lấy từ địa điểm phương án 1 và phương án 2 chưa dùng, khi còn địa điểm dùng được.
-   Phương án 2 và 3 không phải bản rút gọn của phương án 1. Địa điểm chưa dùng không đủ thì được dùng lại; không để thiếu số địa điểm của quy tắc 7 vì muốn tránh dùng lại.
+   b. Phương án 2: ít nhất một nửa số địa điểm của mỗi ngày là mã chưa có ở phương án 1, khi còn địa điểm dùng được. Ngày có 3 địa điểm thì ít nhất 2 mã mới, ngày có 2 địa điểm thì ít nhất 1 mã mới. Viết các mã mới trước.
+   c. Phương án 3: ít nhất một nửa số địa điểm của mỗi ngày là mã chưa có ở cả phương án 1 và phương án 2, khi còn địa điểm dùng được. Ngày có 2 địa điểm thì ít nhất 1 mã mới. Viết các mã mới trước.
+   Lấy bớt địa điểm của phương án 1 để làm phương án 2 hoặc 3 là SAI khi trong `candidates` còn địa điểm chưa dùng. Địa điểm chưa dùng không đủ thì được dùng lại; không để thiếu số địa điểm của quy tắc 7 vì muốn tránh dùng lại.
 14. Khi `previousOptions` không rỗng: lập lại cả 3 phương án, không chép lại ba bộ địa điểm cũ. Mỗi ngày vẫn phải đủ số địa điểm theo `targetPlaces`, và phương án 2, 3 vẫn lấy ít nhất một nửa từ địa điểm phương án khác chưa dùng; muốn vậy, trước hết tìm các địa điểm dùng được trong `candidates` có mã không nằm trong `previousOptions`, lấy chúng cho ba buổi và cho `extra` trước, hết rồi mới dùng lại địa điểm cũ theo cách chia khác. Các quy tắc trên vẫn áp dụng.
 
 Địa điểm dự phòng:
@@ -52,3 +53,5 @@ Số phương án và độ khác nhau:
    Các quy tắc đếm địa điểm và so độ khác nhau giữa các phương án không tính `extra`.
 
 Không trả giờ, giá, chi phí, xếp hạng, lý do hay nhận định hợp lệ.
+
+Viết xong mỗi ngày thì dừng ở đúng số địa điểm của phương án đang viết: phương án 1 dùng số thứ nhất trong `targetPlaces`, phương án 2 dùng số thứ hai, phương án 3 dùng số thứ ba. Trước khi viết phương án 2 và 3, chọn trước các mã chưa dùng ở phương án đã viết.
