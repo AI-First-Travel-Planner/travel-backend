@@ -302,13 +302,15 @@ class DiningChoicesTest {
                 "test", Instant.EPOCH, null, null, null, category, null);
     }
 
-    /** TASK-141 TC-01: có giá trước, kể cả khi quán thiếu giá có đánh giá cao, khớp sở thích và gần hơn. */
+    /** TASK-141 TC-01: có giá trước, kể cả khi quán thiếu giá có đánh giá cao, khớp nhiều sở thích hơn và gần hơn. */
     @Test
     void task141_tc01_pricedBeforeRatingInterestAndDistance() {
-        List<Place> places = List.of(dining(1, "A1", north(100), null, null, "5.0", Interest.FOOD),
-                dining(2, "A2", north(2000), 50_000L, null, null), dining(3, "A3", north(1000), 90_000L, null, null));
+        List<Place> places = List.of(dining(1, "A1", north(100), null, null, "5.0", Interest.FOOD, Interest.NATURE),
+                dining(2, "A2", north(2000), 50_000L, null, null, Interest.FOOD),
+                dining(3, "A3", north(1000), 90_000L, null, null, Interest.FOOD));
 
-        assertThat(pick(places, List.of(Interest.FOOD), day(SPOT))).containsExactly("l:A3*", "l:A1", "d:A2*");
+        assertThat(pick(places, List.of(Interest.FOOD, Interest.NATURE), day(SPOT)))
+                .containsExactly("l:A3*", "l:A1", "d:A2*");
     }
 
     /** TASK-141 TC-02: mọi quán thiếu giá ⇒ vẫn chọn, theo thứ tự còn lại; giá 0 đồng là đã biết giá. */
@@ -406,5 +408,19 @@ class DiningChoicesTest {
                 dining(2, "Gần", north(100), null, null, "4.9"), dining(3, "Giá gần", north(2900), 50_000L, null, null));
 
         assertThat(pick(places)).containsExactly("l:Giá gần*", "l:Giá xa", "d:Gần*");
+    }
+
+    /** TASK-141 TC-15: ngày sau lấy quán chưa gợi ý trước, kể cả khi quán đã gợi ý có giá; hết quán mới thì lặp, có giá trước. */
+    @Test
+    void task141_tc15_notShownBeforePrice() {
+        List<Place> places = List.of(dining(1, "G1", null, 50_000L, null, null), dining(2, "G2", null, 50_000L, null, null),
+                dining(3, "K1"), dining(4, "K2"),
+                dining(5, "K3"), dining(6, "K4"));
+
+        List<List<DiningChoices.Choice>> r = DiningChoices.of(List.of(day(), day(), day()), places, List.of());
+
+        assertThat(rows(r.get(0))).containsExactly("l:G1*", "l:K1", "d:G2*", "d:K2");
+        assertThat(rows(r.get(1))).containsExactly("l:K3*", "l:G1", "d:K4*", "d:G2");
+        assertThat(rows(r.get(2))).containsExactly("l:G1*", "l:K1", "d:G2*", "d:K2");
     }
 }

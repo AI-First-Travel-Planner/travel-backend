@@ -28,8 +28,8 @@ import java.util.function.Predicate;
 /**
  * Quán ăn uống của từng ngày trong một phương án, do code chọn, không hỏi AI (TASK-080 §6, OQ-BE-10). Hàm thuần. Mỗi
  * ngày ba chỗ: trưa (1 đang chọn, 1 dự phòng), tối (1 đang chọn, 1 dự phòng), cà phê (2 đang chọn, 1 dự phòng). Trong
- * một chỗ: quán biết chắc đóng ở bữa đó xếp cuối → trong {@link #NEAR_METERS} → có giá/người → quán phù hợp chưa gợi ý ở
- * ngày trước → mức khớp sở thích → đánh giá → không phải chuỗi → gần → {@code id} (TASK-043, TASK-141).
+ * một chỗ: quán biết chắc đóng ở bữa đó xếp cuối → trong {@link #NEAR_METERS} → quán phù hợp chưa gợi ý ở ngày trước → có
+ * giá/người → mức khớp sở thích → đánh giá → không phải chuỗi → gần → {@code id} (TASK-043, TASK-141).
  * Một quán không lặp trong cùng ngày; thiếu quán thì để thiếu.
  */
 public final class DiningChoices {
@@ -237,8 +237,8 @@ public final class DiningChoices {
         return group.stream()
                 .sorted(Comparator.<Place, Boolean>comparing(p -> isClosed.get(p.id()))
                         .thenComparing(p -> distance.get(p.id()) > NEAR_METERS)
-                        .thenComparing(p -> !p.hasPrice(PriceUnit.PER_PERSON))
                         .thenComparingInt(p -> tier(p, anyMatch, shownBefore, wanted))
+                        .thenComparing(p -> !p.hasPrice(PriceUnit.PER_PERSON))
                         .thenComparingInt(p -> -matches(p, wanted))
                         .thenComparing(Place::rating, Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder()))
                         .thenComparing(p -> isChain(p.name()))
