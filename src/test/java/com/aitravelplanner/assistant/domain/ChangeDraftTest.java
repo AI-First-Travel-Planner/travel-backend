@@ -472,4 +472,33 @@ class ChangeDraftTest {
                 new Op(Operation.SET_DINING, null, two.id(), 1, null, null, Meal.CAFE, null)))).reason())
                 .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
     }
+
+    static Place categorized(String name, Place.DiningCategory category) {
+        Place base = place(10);
+        return new Place(UUID.randomUUID(), base.destinationId(), base.type(), name, base.coordinates(),
+                base.interestTags(), base.dishes(), base.openingHours(), base.visitDuration(), base.price(),
+                base.rating(), base.ratingCount(), base.providerUrl(), base.source(), base.updatedAt(), null, null,
+                null, category, null);
+    }
+
+    /** TASK-141 TC-13: loại quán thắng tên — quán trà chỉ vào chỗ cà phê, nhà hàng tên "Cafe" chỉ vào trưa, tối. */
+    @Test
+    void task141_tc13_diningCategoryDecidesMeal() {
+        Place tea = categorized("Trà Việt", Place.DiningCategory.DESSERT_DRINKS);
+        Place restaurant = categorized("Journeys Cafe", Place.DiningCategory.RESTAURANT);
+        Map<UUID, Place> places = new HashMap<>(PLACES);
+        places.put(tea.id(), tea);
+        places.put(restaurant.id(), restaurant);
+
+        for (Op ok : List.of(new Op(Operation.SET_DINING, null, tea.id(), 1, null, null, Meal.CAFE, null),
+                new Op(Operation.SET_DINING, null, restaurant.id(), 1, null, null, Meal.LUNCH, null))) {
+            Ready r = (Ready) ChangeDraft.evaluate(days(), STAYS, places, Bounds.NONE, BEFORE, List.of(ok));
+            assertThat(r.choices().get(0).meal()).isEqualTo(ok.meal());
+        }
+        for (Op bad : List.of(new Op(Operation.SET_DINING, null, tea.id(), 1, null, null, Meal.LUNCH, null),
+                new Op(Operation.SET_DINING, null, restaurant.id(), 1, null, null, Meal.CAFE, null))) {
+            assertThat(((Refused) ChangeDraft.evaluate(days(), STAYS, places, Bounds.NONE, BEFORE, List.of(bad)))
+                    .reason()).isEqualTo(UnsupportedReason.NO_ALTERNATIVE);
+        }
+    }
 }
