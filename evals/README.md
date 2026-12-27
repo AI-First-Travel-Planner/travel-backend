@@ -9,7 +9,7 @@ Bộ đánh giá AI của afp-backend (rule 07).
 | EVAL-04 | Tất định — chuyến Hà Nội 2 ngày trên `data/places/ha_noi.json`: 3 nơi ở, mỗi ngày 3 nơi ăn của Hà Nội, hai ngày không trùng quán (TASK-028); 6 điểm đến trên `data/places/*.json` (đủ toạ độ, giờ mở cửa), mỗi điểm đến 3 ngày: cà phê không ở hạng 1 khi còn quán ăn mở giờ ăn, tối đa 1 cà phê khi đủ quán ăn, quán đóng giờ ăn không đứng trên quán mở, quán chuỗi không đứng trên quán khác khi ngang nhau; quán ăn gần nhất đóng cửa giờ ăn thì không ở hạng 1 (TASK-043) | `./gradlew test --tests 'com.aitravelplanner.planner.domain.StayChoicesEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../StayChoicesEvalTest.java` |
 | EVAL-05 | Tất định — Trợ lý La Cà: nơi lạ bị bỏ khỏi gợi ý; đề xuất sửa lịch dùng nơi lạ, chồng giờ, ngoài giờ mở cửa hay chạm hoạt động cố định thành `unsupported` (TASK-073) | `./gradlew test --tests 'com.aitravelplanner.assistant.application.AssistantEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../AssistantEvalTest.java` |
 | EVAL-01 | Người chấm — bộ 20 chuyến mẫu FL-33 (FR-BE-45; chạy lại sau khi đổi prompt, lần gần nhất theo `plan-options.v8.md` ngày 13/12/2026): script tạo chuyến và phương án qua API như App, tự kiểm AC-BE-45.4, xuất nội dung từng phương án cho người chấm | `EVAL_TOKEN=<ID token> node evals/eval-01/run.mjs --runs 3` (máy chủ mặc định staging; `EVAL_BASE_URL` để đổi; `--trips EV01-01,EV01-15` chạy thử) | `eval-01/trips.json` (bộ mẫu, chờ Sang chốt — AC-BE-45.7), `eval-01/runs/<mã lần chạy>/` (report.md, EV01-NN.md, phieu-cham.tsv, raw/) |
-| EVAL-06 | Gọi Gemini thật — chấm đầu ra AI từng lần gọi, trước khi pipeline sửa hay bù (TASK-116). Chạy khi đổi prompt, schema hoặc mô hình | `./gradlew evalAi` (cần Docker và biến môi trường `GEMINI_API_KEY`); `-Pcases=EV06-01,EV06-21` chạy vài tình huống, `-Prepeats=2`, `-Pparallel=4` | `eval-06/cases.json` (30 tình huống), `eval-06/runs/<thời gian>-<version prompt>/` (report.md, summary.json, calls.jsonl), `src/test/.../PlannerModelLiveEval.java` |
+| EVAL-06 | Gọi Gemini thật — chấm đầu ra AI từng lần gọi, trước khi pipeline sửa hay bù (TASK-116). Chạy khi đổi prompt, schema hoặc mô hình | `./gradlew evalAi` (cần Docker và biến môi trường `GEMINI_API_KEY`); `-Pcases=EV06-01,EV06-21` chạy vài tình huống, `-Prepeats=2`, `-Pparallel=4`, `-PmaxCalls=100` (trần cứng số lần gọi AI) | `eval-06/cases.json` (30 tình huống), `eval-06/runs/<thời gian>-<version prompt>/` (report.md, summary.json, calls.jsonl), `src/test/.../PlannerModelLiveEval.java` |
 
 ## EVAL-06
 
@@ -17,6 +17,8 @@ Bộ đánh giá AI của afp-backend (rule 07).
 - Chặn ở hai chỉ số: `well_formed` ≥ 98% (đọc được, đủ 3 phương án, đủ ngày) và `ids_valid` tối đa 1 lần gọi trượt trong một lượt (TASK-117). Các chỉ số khác để so sánh, vì pipeline đã sửa được các lỗi đó. Cách tính từng chỉ số: TASK-116 §6.
 - Từ TASK-117, `extra_ok` trượt cả khi địa điểm dự phòng có mã không nằm trong ứng viên, vì pipeline bỏ địa điểm đó. Số `extra_ok` của các lượt trước (kể cả mốc v9 bên dưới) theo cách tính cũ, không so thẳng với lượt mới.
 - So hai lượt: `node evals/eval-06/compare.mjs <lượt cũ> <lượt mới>`. Gemini không tất định, lệch ít giữa hai lượt chưa nói lên điều gì.
+- Từ TASK-139 có `pace_ok` (đúng số địa điểm theo ba nhịp đi) và `options_differ` tính theo "không cặp nào dùng lại quá nửa địa điểm". Số `options_differ` của các bảng v9, v11 bên dưới theo cách cũ (khác nhau ít nhất 3 địa điểm), không so thẳng với lượt mới.
+- `-PmaxCalls=N`: lượt nào có thể làm vượt N lần gọi thì không chạy và không tính vào số đo.
 - Gặp nhiều `http 429` thì giảm `-Pparallel` rồi chạy lại.
 
 **Mốc prompt v9** — lượt `20261227-010428-v9`, commit `23becf8`, `gemini-3.5-flash-lite`, 30 tình huống × 2 lần, 94 lần gọi, 140 giây:
@@ -54,6 +56,25 @@ Mốc này **không đạt** ngưỡng `well_formed` 98%: cả 2 lần gọi c�
 
 - Cách tính `extra_ok` được sửa sau khi đã có kết quả đo. Cách cũ không trừ địa điểm dự phòng sai mã, nên v9 (nhiều mã sai) được tính cao hơn số địa điểm pipeline dùng được. Số theo cách mới tính lại từ `calls.jsonl` của cùng bốn lượt trên.
 - v10 (chỉ đổi sang mã ngắn) không đạt: `extra_ok` 36,8%, `no_repeat` 67,6% sau hai lượt, vì ở lần gọi hai AI chép lại nhiều địa điểm trong `previousOptions`. v11 thêm câu dặn tránh việc đó.
+
+**Prompt v12 so với v11 (TASK-139, ba nhịp đi)** — ngày 28/12/2026, lượt `20261228-031630-v12`. Đặt trần 88 lần gọi nên chỉ chạy được 50 trong 60 lượt (lần lặp 2 thiếu `EV06-21` → `EV06-30`). v11 là hai lượt ngày 27/12 ở bảng trên, **chấm lại bằng bộ chỉ số mới** từ `calls.jsonl`, không gọi lại AI.
+
+| Chỉ số | v11 | v12 | Chênh (điểm) | Điều kiện TASK-139 §10 |
+|---|---|---|---|---|
+| `well_formed` | 189/189 (100%) | 85/87 (97,7%) | −2,3 | **không đạt**; cả 2 lần trượt là lỗi mạng `ConnectException` |
+| `ids_valid`, số lần trượt | 0 | 2 | | **không đạt**; cùng 2 lỗi mạng trên |
+| `pace_ok`, lần gọi một | 0/116 (0%) | 11/49 (22,4%) | +22,4 | **không đạt** (cần từ 80%) |
+| `options_differ` | 19/175 (10,9%) | 39/83 (47,0%) | +36,1 | đạt |
+| `right_place` | 189/189 (100%) | 84/85 (98,8%) | −1,2 | đạt |
+| `no_retained` | 12/13 (92,3%) | 3/4 (75,0%) | −17,3 | **không đạt**, chỉ có 4 lần gọi được tính |
+| `no_repeat` | 148/189 (78,3%) | 52/85 (61,2%) | −17,1 | **không đạt** |
+| `no_empty_day` | 189/189 (100%) | 85/85 (100%) | 0 | đạt |
+| `extra_ok` | 81/189 (42,9%) | 31/85 (36,5%) | −6,4 | **không đạt** (kém quá 5 điểm) |
+| Độ trễ p95 | 4,1 giây | 3,6 giây | −13,6% | đạt |
+
+- v12 **chưa đạt điều kiện merge**. Theo §10 phải chạy thêm lượt cho các chỉ số kém quá 5 điểm; chưa chạy vì hết hạn mức 100 lần gọi.
+- Số địa điểm trung bình mỗi ngày của phương án 1, 2, 3 ở lần gọi một: v11 là 3,86 / 3,86 / 3,85; v12 là 3,61 / 3,28 / 2,37.
+- Nguyên nhân chính của `pace_ok`: mô hình đọc `targetPlaces` `[4, 3, 2]` thành số của ngày 1, 2, 3 thay vì của phương án 1, 2, 3 (nhiều lượt 3 ngày trả `[4,3,2] [3,3,2] [2,2,2]`), và phương án 2 chép số địa điểm của phương án 1.
 
 ## fixtures/
 
