@@ -250,26 +250,14 @@ class PlanPipelineEvalTest {
         PlannerModel model = req -> JSON.convertValue(calls.get(Math.min(n[0]++, calls.size() - 1)),
                 PlannerResponse.class);
 
-        PipelineResult r = new PlanPipeline(placeService(), model, 15).run(in, s -> { }, ids());
+        PipelineResult r = new PlanPipeline(PipelineFixtures.placeServicePlus(3), model, 15).run(in, s -> { }, ids());
 
         assertThat(n[0]).isEqualTo(2);
         assertThat(r.options()).hasSize(3).allSatisfy(o -> {
             assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
             assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
         });
-        java.util.List<java.util.Set<UUID>> sets = r.options().stream()
-                .map(o -> o.plan().days().stream().flatMap(d -> d.activities().stream()).map(a -> a.place().id())
-                        .collect(java.util.stream.Collectors.toSet()))
-                .toList();
-        for (int i = 0; i < sets.size(); i++) {
-            for (int j = i + 1; j < sets.size(); j++) {
-                java.util.Set<UUID> a = sets.get(i);
-                java.util.Set<UUID> b = sets.get(j);
-                long different = a.stream().filter(x -> !b.contains(x)).count()
-                        + b.stream().filter(x -> !a.contains(x)).count();
-                assertThat(different).as("cặp %d-%d", i + 1, j + 1).isGreaterThanOrEqualTo(3);
-            }
-        }
+        assertNoPairReusesMoreThanHalf(r);
     }
 
     /**
@@ -376,16 +364,11 @@ class PlanPipelineEvalTest {
     @Test
     void evalPace_threeEquallyFullOptions_becomeThreePaces_allValid() throws IOException {
         var root = JSON.readTree(Path.of("evals/fixtures/planner/eval-pace.json").toFile());
-        java.util.List<com.aitravelplanner.place.domain.Place> places = new java.util.ArrayList<>();
-        root.get("places").forEach(p -> places.add(PlanPipelinePaceTest.attraction(UUID.fromString(p.get("id").asText()),
-                p.get("lat").asDouble(), p.get("lng").asDouble(), p.get("visitMinutes").asInt(),
-                java.util.List.of(JSON.convertValue(p.get("interestTag"),
-                        com.aitravelplanner.common.domain.Interest.class)))));
         PlannerResponse full = new PlannerResponse(JSON.convertValue(root.get("options"),
                 JSON.getTypeFactory().constructCollectionType(java.util.List.class, PlannerModel.OptionChoice.class)));
         PlanningInput in = input(9_000_000L, 3, DA_NANG);
 
-        PipelineResult r = new PlanPipeline(PlanPipelinePaceTest.placeServiceWith(places), req -> full, 15)
+        PipelineResult r = new PlanPipeline(PlanPipelinePaceTest.placeServiceWith(places(root)), req -> full, 15)
                 .run(in, s -> { }, ids());
 
         java.util.Map<OptionPace, Integer> cap = java.util.Map.of(OptionPace.PACKED, 4, OptionPace.BALANCED, 3,
@@ -401,6 +384,54 @@ class PlanPipelineEvalTest {
                     .isGreaterThanOrEqualTo(least.get(o.pace()));
             assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
         });
+    }
+
+    /**
+     * TASK-139 §10 EVAL (rule 07, EVAL-02): {@code eval-pace-reuse.json}, 3 ngày, đủ địa điểm. Lần gọi đầu đủ ba nhịp
+     * nhưng phương án 2, 3 nằm trọn trong phương án 1 ⇒ gọi thêm, trả lần hai: ba nhịp, không cặp nào dùng lại quá nửa,
+     * đều qua bộ kiểm (AC-BE-22.9).
+     */
+    @Test
+    void evalPaceReuse_sparserOptionsInsideDenserFirst_returnsSecond_allValid() throws IOException {
+        var root = JSON.readTree(Path.of("evals/fixtures/planner/eval-pace-reuse.json").toFile());
+        PlanningInput in = input(9_000_000L, 3, DA_NANG);
+        int[] n = {0};
+        PlannerModel model = req -> JSON.convertValue(root.get("calls").get(Math.min(n[0]++, 1)),
+                PlannerResponse.class);
+
+        PipelineResult r = new PlanPipeline(PlanPipelinePaceTest.placeServiceWith(places(root)), model, 15)
+                .run(in, s -> { }, ids());
+
+        assertThat(n[0]).isEqualTo(2);
+        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactlyInAnyOrder(OptionPace.values());
+        assertThat(r.options()).allSatisfy(o -> assertThat(
+                new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty());
+        assertNoPairReusesMoreThanHalf(r);
+    }
+
+    private static java.util.List<com.aitravelplanner.place.domain.Place> places(
+            com.fasterxml.jackson.databind.JsonNode root) {
+        java.util.List<com.aitravelplanner.place.domain.Place> places = new java.util.ArrayList<>();
+        root.get("places").forEach(p -> places.add(PlanPipelinePaceTest.attraction(UUID.fromString(p.get("id").asText()),
+                p.get("lat").asDouble(), p.get("lng").asDouble(), p.get("visitMinutes").asInt(),
+                java.util.List.of(JSON.convertValue(p.get("interestTag"),
+                        com.aitravelplanner.common.domain.Interest.class)))));
+        return places;
+    }
+
+    /** Số nơi chung của mỗi cặp không quá một nửa số nơi của phương án ít nơi hơn (TASK-139 FR-T139-3). */
+    private static void assertNoPairReusesMoreThanHalf(PipelineResult r) {
+        java.util.List<java.util.Set<UUID>> sets = r.options().stream()
+                .map(o -> o.plan().days().stream().flatMap(d -> d.activities().stream()).map(a -> a.place().id())
+                        .collect(java.util.stream.Collectors.toSet()))
+                .toList();
+        for (int i = 0; i < sets.size(); i++) {
+            for (int j = i + 1; j < sets.size(); j++) {
+                long common = sets.get(i).stream().filter(sets.get(j)::contains).count();
+                assertThat(2 * common).as("cặp %d-%d", i + 1, j + 1)
+                        .isLessThanOrEqualTo(Math.min(sets.get(i).size(), sets.get(j).size()));
+            }
+        }
     }
 
     /** Tổng quãng đường đường chim bay (mét) qua các địa điểm theo thứ tự. */

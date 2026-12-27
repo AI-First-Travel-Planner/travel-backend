@@ -25,6 +25,7 @@ import static com.aitravelplanner.planner.application.PipelineFixtures.DA_NANG;
 import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
 import static com.aitravelplanner.planner.application.PipelineFixtures.placeService;
+import static com.aitravelplanner.planner.application.PipelineFixtures.placeServicePlus;
 import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
 import static com.aitravelplanner.planner.application.PlanPipelineGapTest.of;
 import static com.aitravelplanner.planner.application.PlanPipelineGapTest.run;
@@ -121,8 +122,9 @@ class PlanPipelineRepeatTest {
 
     @Test
     void extraMakesOptionsTooSimilar_notUsedAsReplacement() {
-        // {01, 02, 04} và {01, 02, 04, 05, 06} khác nhau 2 địa điểm; thêm 05 thì giống hơn nữa.
-        PipelineResult r = run(TWO_DAYS,
+        // {01, 02, 04} nằm trọn trong {01, 02, 04, 05, 06}; thêm 05 thì dùng lại nhiều hơn nữa. 11 địa điểm: đủ để làm
+        // khác cho 2 ngày (TASK-139 §6.2).
+        PipelineResult r = run(placeServicePlus(6), TWO_DAYS,
                 option(day(1, of("0201", "0202"), of(), of(), of()), day(2, of("0201"), of("0204"), of(), of("0205"))),
                 option(day(1, of("0205", "0202", "0206"), of(), of(), of()),
                         day(2, of("0201"), of("0204"), of(), of())));
@@ -130,6 +132,23 @@ class PlanPipelineRepeatTest {
         assertThat(r.options()).hasSize(2);
         assertThat(r.options()).filteredOn(o -> acts(o, 1).contains("0201 08:00-08:45")).singleElement()
                 .satisfies(o -> assertThat(acts(o, 2)).containsExactly("0204 12:00-13:30"));
+    }
+
+    /** TASK-139 TC-12 · AC-T139-6: {01, 02, 04} và {02, 05, 11}; thay bằng 05 ⇒ chung 2 trong 3 địa điểm. */
+    @Test
+    void task139_tc12_firstReplacementWouldReuseMoreThanHalf_nextUsed_unlessNotEnoughPlaces() {
+        OptionChoice[] options = {
+                option(day(1, of("0201", "0202"), of(), of(), of()),
+                        day(2, of("0201"), of("0204"), of(), of("0205", "0206"))),
+                option(day(1, of("0205", "0202"), of(), of(), of()), day(2, of("0211"), of(), of(), of()))};
+
+        assertThat(run(placeServicePlus(6), TWO_DAYS, options).options())
+                .filteredOn(o -> acts(o, 1).contains("0201 08:00-08:45")).singleElement()
+                .satisfies(o -> assertThat(acts(o, 2)).containsExactly("0206 08:00-10:00", "0204 12:00-13:30"));
+        // 10 địa điểm < 11
+        assertThat(run(placeServicePlus(5), TWO_DAYS, options).options())
+                .filteredOn(o -> acts(o, 1).contains("0201 08:00-08:45")).singleElement()
+                .satisfies(o -> assertThat(acts(o, 2)).containsExactly("0205 08:00-09:00", "0204 12:00-13:30"));
     }
 
     @Test

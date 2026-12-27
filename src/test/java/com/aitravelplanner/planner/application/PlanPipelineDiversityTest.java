@@ -1,5 +1,8 @@
 package com.aitravelplanner.planner.application;
 
+import com.aitravelplanner.planner.domain.GeneratedOption;
+import com.aitravelplanner.planner.domain.OptionPace;
+import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.integrations.ai.PlannerModel;
 import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.OptionChoice;
@@ -15,6 +18,7 @@ import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.routing.application.RoutingFakes;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -28,13 +32,15 @@ import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
 import static com.aitravelplanner.planner.application.PipelineFixtures.place;
 import static com.aitravelplanner.planner.application.PipelineFixtures.placeService;
+import static com.aitravelplanner.planner.application.PipelineFixtures.placeServicePlus;
 import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * TASK-041 §10 TC-5 → TC-10 — gọi AI thêm tối đa một lần khi các phương án quá giống nhau (FR-T041-2 → 6).
- * Chuyến 1 ngày Đà Nẵng: 5 địa điểm có thời lượng (…01, 02, 04, 05, 06) ≥ 2 × 1 + 2.
+ * TASK-041 §10 TC-5 → TC-10, TASK-139 §10 TC-06 → TC-11 — gọi AI thêm tối đa một lần khi thiếu nhịp hoặc các phương án
+ * dùng lại quá nửa địa điểm của nhau. Chuyến 1 ngày Đà Nẵng cần 4 + 2 = 6 địa điểm có thời lượng để làm khác; ở đây có 8:
+ * …01, 02, 04, 05, 06, 11, 12, 13.
  */
 class PlanPipelineDiversityTest {
 
@@ -44,9 +50,14 @@ class PlanPipelineDiversityTest {
     /** Ba phương án cùng bộ {01, 02, 04, 06}, khác thứ tự. */
     static final PlannerResponse SAME = options(of("0201", "0202", "0204", "0206"), of("0202", "0201", "0204", "0206"),
             of("0204", "0202", "0201", "0206"));
-    /** Mỗi cặp khác nhau từ 3 địa điểm; 4, 3, 2 nơi nên đủ ba nhịp đi mà không bị cắt (TASK-138). */
-    static final PlannerResponse DIVERSE = options(of("0201", "0202", "0204", "0206"), of("0201", "0202", "0205"),
+    /** Mỗi cặp chung một địa điểm; 4, 3, 2 nơi nên đủ ba nhịp đi mà không bị cắt (TASK-138). */
+    static final PlannerResponse DIVERSE = options(of("0201", "0202", "0204", "0206"), of("0201", "0205", "0211"),
             of("0204", "0205"));
+    /** Đủ ba nhịp nhưng phương án thưa hơn nằm trọn trong phương án dày hơn. */
+    static final PlannerResponse NESTED = options(of("0201", "0202", "0204", "0206"), of("0201", "0202", "0204"),
+            of("0201", "0204"));
+    /** Mỗi phương án 2 nơi, không chung địa điểm: chỉ đủ nhịp thưa. */
+    static final PlannerResponse TWO_EACH = options(of("0201", "0202"), of("0204", "0205"), of("0211", "0212"));
 
     static List<UUID> of(String... ddss) {
         return Arrays.stream(ddss).map(PipelineFixtures::place).toList();
@@ -78,7 +89,11 @@ class PlanPipelineDiversityTest {
         }
 
         PlanPipeline pipeline() {
-            return new PlanPipeline(placeService(), this, null, 15, 0L, Thread::sleep, () -> now);
+            return pipeline(placeServicePlus(3));
+        }
+
+        PlanPipeline pipeline(PlaceService places) {
+            return new PlanPipeline(places, this, null, 15, 0L, Thread::sleep, () -> now);
         }
 
         PipelineResult run() {
@@ -109,7 +124,7 @@ class PlanPipelineDiversityTest {
     static void assertDiverseReturned(PipelineResult r) {
         assertThat(r.options()).hasSize(3);
         assertThat(placeSets(r)).containsExactlyInAnyOrder(Set.copyOf(of("0201", "0202", "0204", "0206")),
-                Set.copyOf(of("0201", "0202", "0205")), Set.copyOf(of("0204", "0205")));
+                Set.copyOf(of("0201", "0205", "0211")), Set.copyOf(of("0204", "0205")));
     }
 
     @Test
@@ -200,7 +215,7 @@ class PlanPipelineDiversityTest {
 
     @Test
     void tc8b_firstHasOneOption_secondHasThree_returnsSecond() {
-        // Cặp 1–2 khác nhau 1 địa điểm ⇒ quá giống, nhưng lần 2 có nhiều phương án hợp lệ hơn.
+        // Cặp 1–2 dùng lại quá nửa, nhưng lần 2 có nhiều nhịp hơn.
         Script ai = new Script(() -> options(of("0201", "0202")),
                 () -> options(of("0201", "0202", "0204", "0206"), of("0201", "0202", "0204"), of("0205", "0206")));
 
@@ -234,38 +249,124 @@ class PlanPipelineDiversityTest {
         RoutingFakes.CountingProvider once = new RoutingFakes.CountingProvider(
                 p -> RouteResult.available(600, 2_000, "poly"));
 
-        new PlanPipeline(placeService(), new Script(() -> SAME, () -> DIVERSE), RoutingFakes.service(twice), 15)
+        new PlanPipeline(placeServicePlus(3), new Script(() -> SAME, () -> DIVERSE), RoutingFakes.service(twice), 15)
                 .run(input(9_000_000L, 1, DA_NANG), s -> { }, ids());
-        new PlanPipeline(placeService(), new Script(() -> DIVERSE), RoutingFakes.service(once), 15)
+        new PlanPipeline(placeServicePlus(3), new Script(() -> DIVERSE), RoutingFakes.service(once), 15)
                 .run(input(9_000_000L, 1, DA_NANG), s -> { }, ids());
 
         assertThat(once.calls).isNotEmpty();
         assertThat(twice.calls).hasSameSizeAs(once.calls);
     }
 
+    /** TC-06 · AC-T139-3. */
     @Test
-    void ac3_twoDaysFivePlaces_notEnough_oneCall() {
-        DayChoice day2 = new DayChoice(2, of("0206"), List.of(), List.of());
-        PlannerResponse same = new PlannerResponse(List.of(
-                new OptionChoice(List.of(new DayChoice(1, of("0201", "0202"), List.of(), List.of()), day2)),
-                new OptionChoice(List.of(new DayChoice(1, of("0202", "0201"), List.of(), List.of()), day2))));
-        Script ai = new Script(() -> same);
+    void task139_tc06_fewerPacesThanDataAllows_secondCallUsed() {
+        Script ai = new Script(() -> TWO_EACH, () -> DIVERSE);
 
-        ai.run(input(9_000_000L, 2, DA_NANG));
+        PipelineResult r = ai.run();
 
-        assertThat(ai.requests).hasSize(1);
+        assertThat(ai.requests).hasSize(2);
+        assertDiverseReturned(r);
+        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactlyInAnyOrder(OptionPace.values());
     }
 
+    /** TC-07 · AC-T139-2. */
     @Test
-    void ac3_retainedPlacesNotCounted_oneCall() {
-        // 5 địa điểm trừ 2 đang giữ = 3 < 4.
-        Script ai = new Script(() -> options(of("0204"), of("0205")));
+    void task139_tc07_threePacesButNested_enoughPlaces_secondCallUsed() {
+        Script ai = new Script(() -> NESTED, () -> DIVERSE);
 
-        ai.run(input(9_000_000L, 1, DA_NANG).withRetained(List.of(
-                retained(1, "0201", "14:00", "14:45", true, false),
-                retained(1, "0202", "16:00", "17:00", true, false))));
+        assertDiverseReturned(ai.run());
+        assertThat(ai.requests).hasSize(2);
+    }
+
+    /** TC-08 · AC-T139-4: 5 địa điểm < 6. */
+    @Test
+    void task139_tc08_nested_notEnoughPlaces_oneCall_keepsThreePaces() {
+        Script ai = new Script(() -> NESTED);
+
+        PipelineResult r = ai.pipeline(placeService()).run(input(9_000_000L, 1, DA_NANG), s -> { }, ids());
 
         assertThat(ai.requests).hasSize(1);
+        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactlyInAnyOrder(OptionPace.values());
+    }
+
+    /** TC-09 · AC-T139-5. */
+    @Test
+    void task139_tc09_morePacesWins_evenWithMoreReuse_tieKeepsFirst() {
+        PipelineResult more = new Script(() -> TWO_EACH, () -> NESTED).run();
+        assertThat(more.options()).hasSize(3);
+        assertThat(placeSets(more)).contains(Set.copyOf(of("0201", "0202", "0204", "0206")));
+
+        PlannerResponse alsoNested = options(of("0205", "0211", "0212", "0213"), of("0205", "0211", "0212"),
+                of("0205", "0212"));
+        Script tie = new Script(() -> NESTED, () -> alsoNested);
+        assertThat(placeSets(tie.run())).contains(Set.copyOf(of("0201", "0202", "0204", "0206")));
+        assertThat(tie.requests).hasSize(2);
+    }
+
+    /** TC-10. */
+    @Test
+    void task139_tc10_secondCallFailsOrMalformed_keepsFirst() {
+        assertThat(placeSets(new Script(() -> NESTED, PlanPipelineDiversityTest::fail).run()))
+                .contains(Set.copyOf(of("0201", "0202", "0204")));
+        assertThat(placeSets(new Script(() -> NESTED, () -> new PlannerResponse(List.of())).run()))
+                .contains(Set.copyOf(of("0201", "0202", "0204")));
+    }
+
+    /** TC-11: chỉ 2 địa điểm có thời lượng nên dữ liệu chỉ cho nhịp thưa. */
+    @Test
+    void task139_tc11_dataAllowsOnlyRelaxed_oneCall() {
+        PlaceService twoPlaces = PlanPipelinePaceTest.placeServiceWith(List.of(
+                PlanPipelinePaceTest.attraction(place("0211"), 16.05, 108.2, 60, List.of()),
+                PlanPipelinePaceTest.attraction(place("0212"), 16.06, 108.2, 60, List.of())));
+        Script ai = new Script(() -> options(of("0211", "0212"), of("0212", "0211"), of("0211")));
+
+        PipelineResult r = ai.pipeline(twoPlaces).run(input(9_000_000L, 1, DA_NANG), s -> { }, ids());
+
+        assertThat(ai.requests).hasSize(1);
+        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactly(OptionPace.RELAXED);
+    }
+
+    /** §6.2: 2 ngày, ngày 1 giữ 2 nơi ⇒ cần 6 + 2 = 8 địa điểm chưa giữ. */
+    @Test
+    void ac3_retainedPlacesNotCounted_oneCall() {
+        PlannerResponse nested = new PlannerResponse(List.of(
+                twoDays(of("0204", "0205"), of("0206", "0211", "0212", "0213")),
+                twoDays(of("0204"), of("0206", "0211", "0212")), twoDays(of(), of("0206", "0211"))));
+        PlanningInput in = input(9_000_000L, 2, DA_NANG).withRetained(List.of(
+                retained(1, "0201", "14:00", "14:45", true, false),
+                retained(1, "0202", "16:00", "17:00", true, false)));
+
+        Script seven = new Script(() -> nested);
+        seven.pipeline(placeServicePlus(4)).run(in, s -> { }, ids());
+        assertThat(seven.requests).hasSize(1);
+
+        Script eight = new Script(() -> nested, () -> nested);
+        eight.pipeline(placeServicePlus(5)).run(in, s -> { }, ids());
+        assertThat(eight.requests).hasSize(2);
+    }
+
+    static OptionChoice twoDays(List<UUID> day1, List<UUID> day2) {
+        return new OptionChoice(List.of(new DayChoice(1, day1, List.of(), List.of()),
+                new DayChoice(2, day2, List.of(), List.of())));
+    }
+
+    /** TASK-139 TC-05 · AC-T139-1: ngày thường, ngày giữ 3 nơi, ngày không còn giờ để xếp. */
+    @Test
+    void task139_tc05_targetPlacesSentPerDay_retainedSubtracted() {
+        Script ai = new Script(() -> DIVERSE, () -> DIVERSE);
+        PlanningInput in = input(9_000_000L, 3, DA_NANG).withRetained(List.of(
+                retained(2, "0201", "09:00", "09:45", true, false), retained(2, "0202", "11:00", "12:00", true, false),
+                retained(2, "0204", "14:00", "15:30", false, true)));
+        PlanningInput noTimeOnDay3 = new PlanningInput(in.tripId(), in.destinations(), in.startDate(), in.endDate(),
+                in.timezone(), in.budgetVnd(), in.departureTime(), LocalTime.of(8, 0), in.createdAt(),
+                in.createdAtLocal(), in.travelerCountUsed(), in.isTravelerCountAssumed(), in.interests(),
+                in.usePopularPlaces(), in.transportMode()).withRetained(in.retained());
+
+        assertThatThrownBy(() -> ai.run(noTimeOnDay3)); // đầu ra 1 ngày cho chuyến 3 ngày: chỉ xem dữ liệu đã gửi
+
+        assertThat(ai.requests.get(0).days()).extracting(PlannerModel.Day::targetPlaces)
+                .containsExactly(List.of(4, 3, 2), List.of(1, 0, 0), List.of(0, 0, 0));
     }
 
     @Test

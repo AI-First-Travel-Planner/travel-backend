@@ -242,7 +242,7 @@ class GapFillerTest {
 
     @Test
     void ac6_wouldMakePairTooSimilar_skipped() {
-        // {1, 2} và {2, 3, 4} khác nhau 3 địa điểm; chèn 3 ⇒ còn 2.
+        // {1, 2} và {2, 3, 4}; chèn 3 ⇒ chung 2 trong 3 địa điểm, quá nửa (TASK-139 FR-T139-3).
         ScheduledPlan before = plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00"));
         TripFrame frame = frame(1, null, null, CREATED_EARLIER);
 
@@ -250,8 +250,11 @@ class GapFillerTest {
                 .isEqualTo(before);
         assertThat(fill(frame, before, LEG_15, LEG_15, List.of(setOf(2, 3, 4)), open(3, 60), open(5, 60)).inserted())
                 .containsExactly(placeId(5));
-        // {1, 2} và {3, 4, 5} khác nhau 5 ⇒ chèn 3 còn 4, được chèn.
+        // {1, 2} và {3, 4, 5}; chèn 3 ⇒ chung 1 trong 3, được chèn.
         assertThat(fill(frame, before, LEG_15, LEG_15, List.of(setOf(3, 4, 5)), open(3, 60)).inserted())
+                .containsExactly(placeId(3));
+        // Không đủ địa điểm để làm khác ⇒ nơi gọi không truyền phương án khác, được dùng lại (FR-T139-6).
+        assertThat(fill(frame, before, LEG_15, LEG_15, List.of(), open(3, 60)).inserted())
                 .containsExactly(placeId(3));
     }
 

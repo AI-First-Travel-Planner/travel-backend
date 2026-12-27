@@ -121,8 +121,9 @@ class GeminiPlannerModelTest {
     static PlannerRequest request() {
         return new PlannerRequest(List.of(new Destination(DA_NANG, "Đà Nẵng", 1)), LocalDate.of(2026, 12, 8),
                 LocalDate.of(2026, 12, 9), 2,
-                List.of(new Day(1, LocalDate.of(2026, 12, 8), DA_NANG, LocalTime.of(8, 0), LocalTime.of(21, 0)),
-                        new Day(2, LocalDate.of(2026, 12, 9), DA_NANG, null, null)),
+                List.of(new Day(1, LocalDate.of(2026, 12, 8), DA_NANG, LocalTime.of(8, 0), LocalTime.of(21, 0),
+                                List.of(3, 2, 1)),
+                        new Day(2, LocalDate.of(2026, 12, 9), DA_NANG, null, null, List.of(0, 0, 0))),
                 9_000_000L, 2, List.of(Interest.NATURE), false, TransportMode.MOTORBIKE,
                 List.of(new Candidate(PLACE, DA_NANG, PLACE_NAME, PlaceType.ATTRACTION, List.of(Interest.NATURE), null,
                         45, null)),
@@ -188,6 +189,8 @@ class GeminiPlannerModelTest {
         assertThat(data.at("/retained/0/endTime").asText()).isEqualTo("09:45");
         assertThat(data.at("/startDate").asText()).isEqualTo("2026-12-08");
         assertThat(data.at("/days/1/windowStart").isNull()).isTrue();
+        assertThat(data.at("/days/0/targetPlaces").toString()).isEqualTo("[3,2,1]");
+        assertThat(data.at("/days/1/targetPlaces").toString()).isEqualTo("[0,0,0]");
         assertThat(data.at("/candidates/0/name").asText()).isEqualTo(PLACE_NAME);
         assertThat(data.at("/candidates/0/priceVnd").isNull()).isTrue();
     }
@@ -488,7 +491,7 @@ class GeminiPlannerModelTest {
 
         plan();
 
-        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v11").doesNotContain("\"retained\"")
+        assertThat(output.getAll()).contains("model=" + MODEL).contains("prompt=v12").doesNotContain("\"retained\"")
                 .doesNotContain(PLACE_NAME);
     }
 
@@ -508,7 +511,7 @@ class GeminiPlannerModelTest {
     void promptFile_hasVersion() {
         PlannerPrompt prompt = PlannerPrompt.load(GeminiPlannerModel.PROMPT);
 
-        assertThat(prompt.version()).isEqualTo("v11");
+        assertThat(prompt.version()).isEqualTo("v12");
         assertThat(prompt.instruction()).doesNotStartWith("---").contains("candidates").contains("retained");
     }
 
@@ -543,6 +546,15 @@ class GeminiPlannerModelTest {
         assertThat(prompt.instruction()).contains("12:00").contains("17:00");
     }
 
+    /** TASK-139 FR-T139-2: prompt nói cách đọc số nơi mục tiêu và cách dùng lại địa điểm. */
+    @Test
+    void promptFile_statesTargetPlacesPerOption_andHalfNewPlaces() {
+        String instruction = PlannerPrompt.load(GeminiPlannerModel.PROMPT).instruction();
+
+        assertThat(instruction).contains("đúng bằng `targetPlaces`").contains("ít nhất một nửa")
+                .doesNotContain("2 đến 4 địa điểm").doesNotContain("ít nhất 3 địa điểm");
+    }
+
     // ---------- TASK-117: mã địa điểm ngắn ----------
 
     static final UUID HOI_AN = UUID.fromString("01900000-0000-7000-8000-000000000003");
@@ -557,8 +569,9 @@ class GeminiPlannerModelTest {
         LocalDate day1 = LocalDate.of(2026, 12, 8);
         return new PlannerRequest(List.of(new Destination(DA_NANG, "Đà Nẵng", 1), new Destination(HOI_AN, "Hội An", 2)),
                 day1, day1.plusDays(1), 2,
-                List.of(new Day(1, day1, DA_NANG, LocalTime.of(8, 0), LocalTime.of(21, 0)),
-                        new Day(2, day1.plusDays(1), HOI_AN, LocalTime.of(8, 0), LocalTime.of(21, 0))),
+                List.of(new Day(1, day1, DA_NANG, LocalTime.of(8, 0), LocalTime.of(21, 0), List.of(4, 3, 2)),
+                        new Day(2, day1.plusDays(1), HOI_AN, LocalTime.of(8, 0), LocalTime.of(21, 0),
+                                List.of(3, 2, 1))),
                 9_000_000L, 2, List.of(), true, null, List.of(candidates),
                 List.of(new Retained(2, day1.plusDays(1), PLACE_3, LocalTime.of(9, 0), LocalTime.of(10, 0))),
                 List.of(List.of(PLACE_2, PLACE), List.of(PLACE_3)));
@@ -629,7 +642,7 @@ class GeminiPlannerModelTest {
         try (var in = GeminiPlannerModel.class.getResourceAsStream("/" + GeminiPlannerModel.PROMPT)) {
             assertThat(in).isNotNull();
             String raw = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v11");
+            assertThat(raw).contains("model: gemini-3.5-flash-lite").contains("version: v12");
         }
     }
 }

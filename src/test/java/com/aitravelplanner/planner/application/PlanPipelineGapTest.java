@@ -1,5 +1,6 @@
 package com.aitravelplanner.planner.application;
 
+import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.integrations.ai.PlannerModel;
 import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.OptionChoice;
@@ -24,6 +25,7 @@ import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
 import static com.aitravelplanner.planner.application.PipelineFixtures.place;
 import static com.aitravelplanner.planner.application.PipelineFixtures.placeService;
+import static com.aitravelplanner.planner.application.PipelineFixtures.placeServicePlus;
 import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -44,7 +46,11 @@ class PlanPipelineGapTest {
     }
 
     static PipelineResult run(PlanningInput in, OptionChoice... options) {
-        return new PlanPipeline(placeService(), req -> new PlannerResponse(List.of(options)), 15)
+        return run(placeService(), in, options);
+    }
+
+    static PipelineResult run(PlaceService places, PlanningInput in, OptionChoice... options) {
+        return new PlanPipeline(places, req -> new PlannerResponse(List.of(options)), 15)
                 .run(in, s -> { }, ids());
     }
 
@@ -111,18 +117,31 @@ class PlanPipelineGapTest {
     }
 
     @Test
-    void tc10_insertWouldLeaveTwoDifferences_notInserted() {
-        // {01, 04} và {02, 04, 05} khác nhau 3 địa điểm; chèn 02 ⇒ còn 2.
-        PipelineResult r = run(ONE_DAY, option(of("0201"), of("0204"), of("0202")),
+    void tc10_insertWouldReuseMoreThanHalf_notInserted() {
+        // {01, 04} và {02, 04, 05}; chèn 02 ⇒ chung 2 trong 3 địa điểm. 6 địa điểm: đủ để làm khác.
+        PipelineResult r = run(placeServicePlus(1), ONE_DAY, option(of("0201"), of("0204"), of("0202")),
                 option(of("0202"), of("0204", "0205"), List.of()));
 
         assertThat(day(r, "0201")).containsExactly("0201 08:00-08:45", "0204 12:00-13:30");
     }
 
+    /** TASK-139 TC-12 · AC-T139-6. */
     @Test
-    void stillThreeDifferencesAfterInsert_inserted() {
-        // {01, 04} và {02, 05} khác nhau 4 ⇒ chèn 02 còn 3.
-        PipelineResult r = run(ONE_DAY, option(of("0201"), of("0204"), of("0202")),
+    void task139_tc12_firstExtraWouldReuseMoreThanHalf_nextUsed_unlessNotEnoughPlaces() {
+        // {01, 04} và {02, 04, 05, 11}; chèn 02 ⇒ chung 2 trong 3 địa điểm.
+        OptionChoice first = option(of("0201"), of("0204"), of("0202", "0212"));
+
+        assertThat(day(run(placeServicePlus(2), ONE_DAY, first, option(of("0202"), of("0204", "0205", "0211"),
+                List.of())), "0201")).containsExactly("0201 08:00-08:45", "0212 09:00-10:00", "0204 12:00-13:30");
+        // 5 địa điểm < 6: không đủ để làm khác nên được dùng lại
+        assertThat(day(run(placeService(), ONE_DAY, first, option(of("0202", "0206"), of("0204", "0205"),
+                List.of())), "0201")).containsExactly("0201 08:00-08:45", "0202 09:00-10:00", "0204 12:00-13:30");
+    }
+
+    @Test
+    void sharesHalfAfterInsert_inserted() {
+        // {01, 04} và {02, 05}; chèn 02 ⇒ chung 1 trong 2 địa điểm, không quá nửa.
+        PipelineResult r = run(placeServicePlus(1), ONE_DAY, option(of("0201"), of("0204"), of("0202")),
                 option(of("0202"), of("0205"), List.of()));
 
         assertThat(day(r, "0201")).contains("0202 09:00-10:00");

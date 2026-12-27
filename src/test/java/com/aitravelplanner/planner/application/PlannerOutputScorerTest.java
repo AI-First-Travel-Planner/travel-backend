@@ -49,7 +49,16 @@ class PlannerOutputScorerTest {
         return new UUID(2, 100 + n);
     }
 
+    /** Ba nhịp có trần bằng nhau, nên {@code pace_ok} không tính ở các case của chỉ số khác. */
+    static final List<Integer> SAME_TARGETS = List.of(3, 3, 3);
+
     static PlannerRequest request(int placesPerDestination, LocalTime start2, LocalTime end2, Retained... retained) {
+        return request(placesPerDestination, start2, end2, SAME_TARGETS,
+                start2 == null ? List.of(0, 0, 0) : SAME_TARGETS, retained);
+    }
+
+    static PlannerRequest request(int placesPerDestination, LocalTime start2, LocalTime end2, List<Integer> targets1,
+                                  List<Integer> targets2, Retained... retained) {
         List<Candidate> candidates = new ArrayList<>();
         IntStream.rangeClosed(1, placesPerDestination).forEach(i -> {
             candidates.add(candidate(a(i), A, PlaceType.ATTRACTION));
@@ -58,8 +67,8 @@ class PlannerOutputScorerTest {
         candidates.add(candidate(DINING, A, PlaceType.DINING));
         return new PlannerRequest(List.of(new Destination(A, "A", 1), new Destination(B, "B", 2)), START,
                 START.plusDays(1), 2,
-                List.of(new Day(1, START, A, LocalTime.of(8, 0), LocalTime.of(21, 0)),
-                        new Day(2, START.plusDays(1), B, start2, end2)),
+                List.of(new Day(1, START, A, LocalTime.of(8, 0), LocalTime.of(21, 0), targets1),
+                        new Day(2, START.plusDays(1), B, start2, end2, targets2)),
                 5_000_000L, 2, List.of(Interest.NATURE), false, TransportMode.MOTORBIKE, candidates,
                 List.of(retained));
     }
@@ -110,7 +119,11 @@ class PlannerOutputScorerTest {
 
     @Test
     void tc01_correctOutput_everyMetricPasses() {
-        Score s = score(request(retained(b(9), "09:00", "10:00")), good(1), good(2), good(3));
+        // Ngày 2 giữ một nơi nên mỗi nhịp bớt một nơi
+        Score s = score(paceRequest(List.of(3, 2, 1), retained(b(9), "09:00", "10:00")),
+                option(day(1, ids(a(1), a(2), a(3), a(4)), EXTRA_1), day(2, ids(b(1), b(2), b(3)), EXTRA_2)),
+                option(day(1, ids(a(5), a(6), a(1)), EXTRA_1), day(2, ids(b(5), b(6)), EXTRA_2)),
+                option(day(1, ids(a(7), a(5)), EXTRA_1), day(2, ids(b(7)), EXTRA_2)));
 
         assertThat(s.passed()).containsOnlyKeys(Metric.values()).doesNotContainValue(false);
         assertThat(s.problems()).isEmpty();
@@ -205,12 +218,74 @@ class PlannerOutputScorerTest {
 
     @Test
     void tc09_similarOptions_countedOnlyWithEnoughPlaces() {
-        // Phương án 1 và 2 chỉ khác nhau 2 địa điểm
+        // Phương án 1 và 2 chung 3 trong 4 địa điểm
         OptionChoice near = option(day(1, ids(a(1), a(3)), ids(a(10), a(11), a(12))), good(1).days().get(1));
 
         assertOnlyFails(score(request(), good(1), near, good(3)), Metric.OPTIONS_DIFFER);
         PlannerRequest few = request(3, LocalTime.of(8, 0), LocalTime.of(21, 0));
         assertThat(score(few, good(1), near, good(1)).passed()).doesNotContainKey(Metric.OPTIONS_DIFFER);
+    }
+
+    static final List<UUID> EXTRA_1 = ids(a(10), a(11), a(12));
+    static final List<UUID> EXTRA_2 = ids(b(10), b(11), b(12));
+
+    static PlannerRequest paceRequest(List<Integer> targets2, Retained... retained) {
+        return request(12, LocalTime.of(8, 0), LocalTime.of(21, 0), List.of(4, 3, 2), targets2, retained);
+    }
+
+    /** Phương án có {@code n} địa điểm mỗi ngày. */
+    static OptionChoice perDay(int n) {
+        return option(day(1, IntStream.rangeClosed(1, n).mapToObj(PlannerOutputScorerTest::a).toList(), EXTRA_1),
+                day(2, IntStream.rangeClosed(1, n).mapToObj(PlannerOutputScorerTest::b).toList(), EXTRA_2));
+    }
+
+    static Score pace(OptionChoice... options) {
+        return score(paceRequest(List.of(4, 3, 2)), options);
+    }
+
+    /** TASK-139 TC-13. */
+    @Test
+    void task139_paceOk_4_3_2Passes_4_4_4And2_2_2Fail() {
+        assertThat(pace(perDay(4), perDay(3), perDay(2)).passed()).containsEntry(Metric.PACE_OK, true);
+
+        Score tooMany = pace(perDay(4), perDay(4), perDay(4));
+        assertThat(tooMany.passed()).containsEntry(Metric.PACE_OK, false);
+        assertThat(tooMany.problems()).contains("pace_ok: PA2 ngày 1: 4 địa điểm, tối đa 3",
+                "pace_ok: PA3 ngày 2: 4 địa điểm, tối đa 2").noneMatch(p -> p.startsWith("pace_ok: PA1"));
+
+        Score tooFew = pace(perDay(2), perDay(2), perDay(2));
+        assertThat(tooFew.passed()).containsEntry(Metric.PACE_OK, false);
+        // 2 ngày: nhịp dày cần 7 trong 8, nhịp vừa cần 5 trong 6
+        assertThat(tooFew.problems()).contains("pace_ok: PA1: 4 địa điểm, cần từ 7", "pace_ok: PA2: 4 địa điểm, cần từ 5")
+                .noneMatch(p -> p.startsWith("pace_ok: PA3"));
+    }
+
+    @Test
+    void task139_paceOk_oneShortOfFullStillPasses_missingOptionFails() {
+        OptionChoice seven = option(perDay(4).days().get(0), perDay(3).days().get(1));
+        OptionChoice five = option(perDay(3).days().get(0), perDay(2).days().get(1));
+
+        assertThat(pace(seven, five, perDay(1)).passed()).containsEntry(Metric.PACE_OK, true);
+        assertThat(pace(perDay(4), perDay(3)).passed()).containsEntry(Metric.PACE_OK, false);
+    }
+
+    @Test
+    void task139_paceOk_notCountedWhenDataAllowsFewerPaces() {
+        PlannerRequest threeEach = request(3, LocalTime.of(8, 0), LocalTime.of(21, 0), List.of(4, 3, 2),
+                List.of(4, 3, 2));
+
+        assertThat(score(threeEach, perDay(3), perDay(3), perDay(2)).passed()).doesNotContainKey(Metric.PACE_OK);
+    }
+
+    /** TASK-139 FR-T139-3: chung đúng một nửa thì được, quá nửa thì không. */
+    @Test
+    void task139_optionsDiffer_halfReusedPasses_moreThanHalfFails() {
+        OptionChoice half = option(day(1, ids(a(1), a(5)), EXTRA_1), day(2, ids(b(1), b(5)), EXTRA_2));
+        OptionChoice more = option(day(1, ids(a(1), a(2)), EXTRA_1), day(2, ids(b(1), b(5)), EXTRA_2));
+        OptionChoice other = option(day(1, ids(a(6), a(7), a(8)), EXTRA_1), day(2, ids(b(6), b(7), b(8)), EXTRA_2));
+
+        assertThat(pace(perDay(4), other, half).passed()).containsEntry(Metric.OPTIONS_DIFFER, true);
+        assertThat(pace(perDay(4), other, more).problems()).contains("options_differ: 1 cặp dùng lại quá nửa");
     }
 
     @Test

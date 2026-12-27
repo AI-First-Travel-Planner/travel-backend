@@ -77,6 +77,8 @@ class PlannerModelLiveEval {
     /** Số lần gọi trượt {@code ids_valid} nhiều nhất trong một lượt (TASK-117 §10). */
     static final int MAX_IDS_INVALID_CALLS = 1;
     static final int MAX_PARALLEL = 4;
+    /** Một lượt pipeline gọi AI nhiều nhất chừng này lần (NFR-AI-03). */
+    static final int MAX_CALLS_PER_RUN = 2;
 
     private static final Path EVAL_DIR = Path.of("evals", "eval-06");
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -136,6 +138,7 @@ class PlannerModelLiveEval {
 
     private final Map<String, Destination> destinationByCode = new HashMap<>();
     private final Map<String, UUID> placeByRef = new HashMap<>();
+    private CallBudget callBudget;
 
     @Test
     void eval06() throws Exception {
@@ -144,6 +147,8 @@ class PlannerModelLiveEval {
         int repeats = Integer.parseInt(System.getProperty("evalAi.repeats", "2"));
         int parallel = Math.clamp(Integer.parseInt(System.getProperty("evalAi.parallel", "4")), 1, MAX_PARALLEL);
         assertThat(repeats).as("repeats").isPositive();
+        int maxCalls = Integer.parseInt(System.getProperty("evalAi.maxCalls", "0"));
+        callBudget = maxCalls > 0 ? new CallBudget(maxCalls) : null;
         List<Case> cases = selectedCases(System.getProperty("evalAi.cases", ""));
         loadPlaces(cases);
         cases.forEach(this::input); // sai dữ liệu tình huống thì dừng trước khi gọi AI
@@ -164,6 +169,11 @@ class PlannerModelLiveEval {
                 results, Duration.ofNanos(System.nanoTime() - started));
         writeReport(dir, summary, results, apiKey);
         System.out.println("\n" + metricTable(summary) + "\nBáo cáo: " + dir.toAbsolutePath());
+
+        if (callBudget != null) {
+            System.out.printf("Trần %d lần gọi, đã dùng %d, bỏ %d lượt chưa chạy%n", callBudget.max, callBudget.used,
+                    cases.size() * repeats - results.size());
+        }
 
         assertThat(results.stream().filter(RunResult::crashed)).as("pipeline lỗi ngoài dự kiến").isEmpty();
         assertThat(results).as("tình huống không gọi AI lần nào").allSatisfy(r -> assertThat(r.calls()).isNotEmpty());
@@ -252,7 +262,10 @@ class PlannerModelLiveEval {
             }
             List<RunResult> results = new ArrayList<>();
             for (Future<RunResult> f : running) {
-                results.add(f.get());
+                RunResult result = f.get();
+                if (result != null) {
+                    results.add(result);
+                }
             }
             results.sort(Comparator.comparing(RunResult::caseId).thenComparing(RunResult::repeat));
             return results;
@@ -261,7 +274,25 @@ class PlannerModelLiveEval {
         }
     }
 
+    /** @return {@code null} khi hết hạn mức số lần gọi AI: lượt đó không chạy, không tính vào số đo */
     private RunResult runCase(Case c, int repeat, PlannerModel model, UsageAppender usage) {
+        if (callBudget == null) {
+            return runWithoutBudget(c, repeat, model, usage);
+        }
+        if (!callBudget.reserveRun()) {
+            return null;
+        }
+        int calls = MAX_CALLS_PER_RUN;
+        try {
+            RunResult result = runWithoutBudget(c, repeat, model, usage);
+            calls = result.calls().size();
+            return result;
+        } finally {
+            callBudget.finishRun(calls);
+        }
+    }
+
+    private RunResult runWithoutBudget(Case c, int repeat, PlannerModel model, UsageAppender usage) {
         Recorder recorder = new Recorder(c.id(), repeat, model, usage);
         PlaceService places = new PlaceService(source(c), destinations);
         String outcome;
@@ -281,6 +312,30 @@ class PlannerModelLiveEval {
         System.out.printf("%s lần %d: %d lần gọi, %s%s%n", c.id(), repeat, recorder.calls.size(), outcome,
                 failed.isEmpty() ? "" : ", trượt " + String.join(", ", failed));
         return new RunResult(c.id(), repeat, outcome, crashed, List.copyOf(recorder.calls));
+    }
+
+    /** Trần cứng số lần gọi AI (tốn tiền): chỉ bắt đầu một lượt khi còn đủ số lần gọi nhiều nhất của lượt đó. */
+    private static final class CallBudget {
+        private final int max;
+        private int used;
+        private int reserved;
+
+        CallBudget(int max) {
+            this.max = max;
+        }
+
+        synchronized boolean reserveRun() {
+            if (used + reserved + MAX_CALLS_PER_RUN > max) {
+                return false;
+            }
+            reserved += MAX_CALLS_PER_RUN;
+            return true;
+        }
+
+        synchronized void finishRun(int calls) {
+            reserved -= MAX_CALLS_PER_RUN;
+            used += calls;
+        }
     }
 
     /** Ghi và chấm từng lần gọi trước khi pipeline sửa đầu ra. Mỗi lượt chạy một bản, dùng trong một luồng. */

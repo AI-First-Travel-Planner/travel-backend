@@ -105,21 +105,26 @@ class PlanPipelineCatalogTest {
         });
     }
 
+    /** TASK-139 AC-T139-6. */
     @Test
-    void placeMakingOptionsTooSimilar_skippedForNextOne() {
-        // {01, 04, 05, 11, 12} và {02, 04, 05, 11} khác nhau 3 địa điểm: thêm 02 (gần nhất) thì chỉ còn 2 ⇒ lấy 06. Có 06
-        // rồi thì thêm 02 vẫn còn khác 3. Ngày 2 để phương án đầu đủ nơi cho nhịp dày nhất (4 nơi mỗi ngày).
-        PipelineResult r = run(placeServicePlus(2), input(9_000_000L, 2, DA_NANG),
+    void placeReusingMoreThanHalf_skippedForNextOne_unlessNotEnoughPlaces() {
+        // {01, 04, 05, 12, 13} và {02, 04, 05, 11}: thêm 02 (gần nhất) thì chung 3 trong 4 địa điểm.
+        OptionChoice[] options = {
                 twoDays(new DayChoice(1, of("0201"), of("0204"), of(), of()),
-                        new DayChoice(2, of("0205", "0211"), of("0212"), of(), of())),
+                        new DayChoice(2, of("0205", "0212"), of("0213"), of(), of())),
                 twoDays(new DayChoice(1, of("0202"), of("0204", "0205"), of(), of()),
-                        new DayChoice(2, of("0211"), of(), of(), of())));
+                        new DayChoice(2, of("0211"), of(), of(), of()))};
 
-        assertThat(r.options()).hasSize(2);
-        List<String> first = r.options().stream().map(PlanPipelineGapTest::day)
-                .filter(d -> d.get(0).startsWith("0201 ")).findFirst().orElseThrow();
-        assertThat(first).containsExactly("0201 08:00-08:45", "0204 12:00-13:30", "0206 13:45-15:45",
-                "0202 16:00-17:00");
+        // 11 địa điểm: đủ để làm khác cho 2 ngày; 10 thì không.
+        assertThat(firstDayFrom0201(run(placeServicePlus(6), input(9_000_000L, 2, DA_NANG), options)))
+                .startsWith("0201 08:00-08:45", "0214 09:00-10:00", "0204 12:00-13:30");
+        assertThat(firstDayFrom0201(run(placeServicePlus(5), input(9_000_000L, 2, DA_NANG), options)))
+                .startsWith("0201 08:00-08:45", "0202 09:00-10:00", "0204 12:00-13:30");
+    }
+
+    private static List<String> firstDayFrom0201(PipelineResult r) {
+        return r.options().stream().map(PlanPipelineGapTest::day).filter(d -> d.get(0).startsWith("0201 "))
+                .findFirst().orElseThrow();
     }
 
     @Test

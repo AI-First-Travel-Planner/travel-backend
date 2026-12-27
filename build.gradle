@@ -73,7 +73,7 @@ tasks.named('test') {
 	inputs.dir('data/places').withPropertyName('placeData')
 }
 
-// EVAL-06 (TASK-116): ./gradlew evalAi [-Pcases=EV06-01,EV06-21] [-Prepeats=2] [-Pparallel=4]. Cần Docker, GEMINI_API_KEY
+// EVAL-06 (TASK-116): ./gradlew evalAi [-Pcases=EV06-01,EV06-21] [-Prepeats=2] [-Pparallel=4] [-PmaxCalls=100]. Cần Docker, GEMINI_API_KEY
 tasks.register('evalAi', Test) {
 	description = 'Gọi Gemini thật cho evals/eval-06, chấm đầu ra và ghi báo cáo.'
 	group = 'verification'
@@ -84,6 +84,7 @@ tasks.register('evalAi', Test) {
 	systemProperty 'evalAi.cases', providers.gradleProperty('cases').getOrElse('')
 	systemProperty 'evalAi.repeats', providers.gradleProperty('repeats').getOrElse('2')
 	systemProperty 'evalAi.parallel', providers.gradleProperty('parallel').getOrElse('4')
+	systemProperty 'evalAi.maxCalls', providers.gradleProperty('maxCalls').getOrElse('0')
 	systemProperty 'logging.level.root', 'WARN'
 	systemProperty 'spring.main.banner-mode', 'off'
 	testLogging {
