@@ -67,6 +67,7 @@ public final class GapFiller {
 
     /**
      * @param extras               địa điểm dự phòng theo ngày, phần tử thứ i là ngày {@code i + 1}, theo độ ưu tiên
+     * @param caps                 số nơi tối đa của từng ngày theo nhịp đi, tính cả nơi đang có (TASK-138 FR-T138-3)
      * @param unknownLegBufferMins khoảng đệm khi chặng chưa xác định
      * @param estimate             thời gian chặng ước lượng, không dài hơn thực tế; loại sớm địa điểm chắc chắn không
      *                             vừa để không gọi {@code legs}
@@ -75,12 +76,12 @@ public final class GapFiller {
      * @param others               bộ địa điểm của từng phương án còn lại (FR-T042-5)
      */
     public static Result fill(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> extras,
-                              int unknownLegBufferMins, LegTimes estimate, LegTimes legs, Set<UUID> own,
+                              List<Integer> caps, int unknownLegBufferMins, LegTimes estimate, LegTimes legs, Set<UUID> own,
                               List<Set<UUID>> others, Supplier<UUID> activityIds) {
         GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, own, others, activityIds);
         List<Day> days = new ArrayList<>();
         for (int i = 0; i < plan.days().size(); i++) {
-            days.add(filler.fillDay(plan.days().get(i), extras.get(i), 0));
+            days.add(filler.fillDay(plan.days().get(i), extras.get(i), caps.get(i), 0));
         }
         return filler.result(plan, days);
     }
@@ -93,7 +94,7 @@ public final class GapFiller {
      * @param midDay id địa điểm {@link #fill} đã chèn vào phương án này, tính chung vào giới hạn mỗi ngày
      */
     public static Result fillDayEnds(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> extras,
-                                     Set<UUID> midDay, int unknownLegBufferMins, LegTimes estimate, LegTimes legs,
+                                     List<Integer> caps, Set<UUID> midDay, int unknownLegBufferMins, LegTimes estimate, LegTimes legs,
                                      Set<UUID> own, List<Set<UUID>> others, Supplier<UUID> activityIds) {
         GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, own, others, activityIds);
         List<Day> days = new ArrayList<>();
@@ -105,7 +106,7 @@ public final class GapFiller {
                     pool.addAll(extras.get(j));
                 }
             }
-            days.add(filler.fillDayEnd(day, pool, countOf(day, midDay)));
+            days.add(filler.fillDayEnd(day, pool, caps.get(i), countOf(day, midDay)));
         }
         return filler.result(plan, days);
     }
@@ -118,7 +119,7 @@ public final class GapFiller {
      * @param inserted id địa điểm đã chèn vào phương án này, tính chung vào giới hạn mỗi ngày
      */
     public static Result fillFromCatalog(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> catalog,
-                                         Set<UUID> inserted, int unknownLegBufferMins, LegTimes estimate,
+                                         List<Integer> caps, Set<UUID> inserted, int unknownLegBufferMins, LegTimes estimate,
                                          LegTimes legs, Set<UUID> own, List<Set<UUID>> others,
                                          Supplier<UUID> activityIds) {
         GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, own, others, activityIds);
@@ -126,9 +127,9 @@ public final class GapFiller {
         for (int i = 0; i < plan.days().size(); i++) {
             Day before = plan.days().get(i);
             int count = countOf(before, inserted);
-            Day middle = filler.fillDay(before, catalog.get(i), count);
+            Day middle = filler.fillDay(before, catalog.get(i), caps.get(i), count);
             count += middle.activities().size() - before.activities().size();
-            days.add(filler.fillDayEnd(middle, catalog.get(i), count));
+            days.add(filler.fillDayEnd(middle, catalog.get(i), caps.get(i), count));
         }
         return filler.result(plan, days);
     }
@@ -142,7 +143,12 @@ public final class GapFiller {
                 : new ScheduledPlan(days, plan.unscheduledSuggestions(), plan.dropped()), inserted);
     }
 
-    private Day fillDayEnd(Day day, List<SchedulablePlace> extras, int alreadyInserted) {
+    /** Số địa điểm được chèn tối đa trong ngày, gồm cả số đã chèn: không quá giới hạn chung và trần của nhịp. */
+    private static int mostInserted(Day day, int cap, int alreadyInserted) {
+        return Math.min(MAX_INSERTED_PER_DAY, alreadyInserted + Math.max(0, cap - OptionPace.placesIn(day)));
+    }
+
+    private Day fillDayEnd(Day day, List<SchedulablePlace> extras, int cap, int alreadyInserted) {
         Optional<DayWindow> window = frame.windowOf(day.dayIndex());
         if (window.isEmpty() || day.activities().isEmpty()) {
             return day;
@@ -150,7 +156,8 @@ public final class GapFiller {
         int to = seconds(window.get().end());
         List<Activity> acts = sorted(day);
         int count = alreadyInserted;
-        while (count < MAX_INSERTED_PER_DAY) {
+        int most = mostInserted(day, cap, alreadyInserted);
+        while (count < most) {
             Activity last = latestEnding(acts);
             if (!last.endTime().isBefore(DAY_END_BEFORE) || to - seconds(last.endTime()) < MIN_GAP_MINUTES * 60) {
                 break;
@@ -168,7 +175,7 @@ public final class GapFiller {
                 : new Day(day.date(), day.dayIndex(), day.destinationId(), acts, day.intercityLeg());
     }
 
-    private Day fillDay(Day day, List<SchedulablePlace> extras, int alreadyInserted) {
+    private Day fillDay(Day day, List<SchedulablePlace> extras, int cap, int alreadyInserted) {
         Optional<DayWindow> window = frame.windowOf(day.dayIndex());
         if (window.isEmpty() || extras.isEmpty()) {
             return day;
@@ -177,8 +184,9 @@ public final class GapFiller {
         int to = seconds(window.get().end());
         List<Activity> acts = sorted(day);
         int count = alreadyInserted;
+        int most = mostInserted(day, cap, alreadyInserted);
         int i = 1;
-        while (i < acts.size() && count < MAX_INSERTED_PER_DAY) {
+        while (i < acts.size() && count < most) {
             Activity before = latestEnding(acts.subList(0, i));
             Activity after = acts.get(i);
             Activity found = null;
