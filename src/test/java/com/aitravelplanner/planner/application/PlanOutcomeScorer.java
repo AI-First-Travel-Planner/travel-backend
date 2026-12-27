@@ -100,6 +100,10 @@ final class PlanOutcomeScorer {
         return new Tally(outcomes.size(), optionCounts, metrics);
     }
 
+    static List<String> gateFailures(Tally tally) {
+        throw new UnsupportedOperationException();
+    }
+
     private static Map<String, Integer> sum(List<Outcome> outcomes, ToIntFunction<Outcome> count,
                                             ToIntFunction<Outcome> total) {
         return Map.of("count", outcomes.stream().mapToInt(count).sum(),

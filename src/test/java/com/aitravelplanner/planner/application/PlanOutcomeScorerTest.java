@@ -123,6 +123,27 @@ class PlanOutcomeScorerTest {
                 "days_over_target", Map.of("count", 1, "total", 12)));
     }
 
+    /** Đúng bằng ngưỡng là đạt: 90%, 25%, 5%, 0 (TASK-139 §10, bù danh mục tắt). */
+    @Test
+    void gate_atThresholdPasses_beyondFails() {
+        assertThat(PlanOutcomeScorer.gateFailures(metrics(54, 60, 45, 180, 9, 180, 0))).isEmpty();
+        assertThat(PlanOutcomeScorer.gateFailures(metrics(53, 60, 45, 180, 9, 180, 0)))
+                .singleElement().asString().startsWith("all_paces");
+        assertThat(PlanOutcomeScorer.gateFailures(metrics(54, 60, 46, 180, 9, 180, 0)))
+                .singleElement().asString().startsWith("reusing_pairs");
+        assertThat(PlanOutcomeScorer.gateFailures(metrics(54, 60, 45, 180, 10, 180, 0)))
+                .singleElement().asString().startsWith("repeating_options");
+        assertThat(PlanOutcomeScorer.gateFailures(metrics(54, 60, 45, 180, 9, 180, 1)))
+                .singleElement().asString().startsWith("days_over_target");
+    }
+
+    static Tally metrics(int paced, int runs, int reusing, int pairs, int repeating, int options, int over) {
+        return new Tally(runs, Map.of(), Map.of("all_paces", Map.of("count", paced, "total", runs),
+                "reusing_pairs", Map.of("count", reusing, "total", pairs),
+                "repeating_options", Map.of("count", repeating, "total", options),
+                "days_over_target", Map.of("count", over, "total", 600)));
+    }
+
     /** Yêu cầu bị từ chối (4xx) và đầu ra hỏng là lỗi phải tính, không phải lỗi mạng. */
     @Test
     void networkError_onlyWhenNoReply() {
