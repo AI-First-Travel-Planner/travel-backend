@@ -74,6 +74,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PlannerModelLiveEval {
 
     static final double WELL_FORMED_GATE = 0.98;
+    /** Số lần gọi trượt {@code ids_valid} nhiều nhất trong một lượt (TASK-117 §10). */
+    static final int MAX_IDS_INVALID_CALLS = 1;
     static final int MAX_PARALLEL = 4;
 
     private static final Path EVAL_DIR = Path.of("evals", "eval-06");
@@ -165,9 +167,12 @@ class PlannerModelLiveEval {
 
         assertThat(results.stream().filter(RunResult::crashed)).as("pipeline lỗi ngoài dự kiến").isEmpty();
         assertThat(results).as("tình huống không gọi AI lần nào").allSatisfy(r -> assertThat(r.calls()).isNotEmpty());
-        double rate = rate(results.stream().flatMap(r -> r.calls().stream()).toList(), Metric.WELL_FORMED);
+        List<Call> calls = results.stream().flatMap(r -> r.calls().stream()).toList();
+        double rate = rate(calls, Metric.WELL_FORMED);
         assertThat(rate).as("well_formed phải từ %.0f%%", WELL_FORMED_GATE * 100)
                 .isGreaterThanOrEqualTo(WELL_FORMED_GATE);
+        assertThat(count(calls, Metric.IDS_VALID, false)).as("số lần gọi trượt ids_valid")
+                .isLessThanOrEqualTo(MAX_IDS_INVALID_CALLS);
     }
 
     // ---------- chuẩn bị ----------
@@ -380,6 +385,7 @@ class PlannerModelLiveEval {
         out.put("cases", cases.stream().map(Case::id).toList());
         out.put("durationSeconds", took.toSeconds());
         out.put("wellFormedGate", WELL_FORMED_GATE);
+        out.put("maxIdsInvalidCalls", MAX_IDS_INVALID_CALLS);
         Map<String, Object> groups = new LinkedHashMap<>();
         groups.put("all", stats(calls));
         groups.put("first", stats(calls.stream().filter(c -> c.round() == 1).toList()));

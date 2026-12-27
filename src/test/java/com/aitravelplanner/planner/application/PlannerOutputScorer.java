@@ -136,6 +136,11 @@ final class PlannerOutputScorer {
         if (day.extra().size() != EXTRAS_PER_DAY) {
             fail(Metric.EXTRA_OK, where + ": " + day.extra().size() + " địa điểm");
         }
+        // Pipeline bỏ ID lạ, nên địa điểm dự phòng đó không dùng được
+        if (known.size() != day.extra().size()) {
+            fail(Metric.EXTRA_OK, where + ": " + (day.extra().size() - known.size())
+                    + " địa điểm không có trong ứng viên");
+        }
         if (new HashSet<>(known).size() != known.size()) {
             fail(Metric.EXTRA_OK, where + ": trùng trong extra");
         }
