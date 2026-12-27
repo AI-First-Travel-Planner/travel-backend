@@ -153,7 +153,7 @@ class PlanPipelineDiningTest {
         GeneratedOption north = startingWith(r, "0206");
         // TASK-080: trưa gần hoạt động trước và sau giờ trưa (…01, …04), tối gần hoạt động cuối ngày (…04).
         assertThat(dining(west)).startsWith("l:Quán Tây 1*", "l:Quán Bắc 1", "d:Quán Tây 2*");
-        assertThat(dining(north)).startsWith("l:Quán Bắc 1*", "l:Quán Tây 2", "d:Quán Bắc 2*");
+        assertThat(dining(north)).startsWith("l:Quán Bắc 1*", "l:Quán Tây 1", "d:Quán Bắc 2*");
         assertThat(west.stayChoices().lodging()).isEqualTo(north.stayChoices().lodging());
         // Tối thiếu giá: 2 người × (trưa 50.000 + sáng 50.000); 2 × (100.000 + 100.000) — partial.
         assertThat(diningCost(west).amountVnd()).isEqualTo(200_000L);
@@ -204,7 +204,7 @@ class PlanPipelineDiningTest {
         GeneratedOption o = run(places, option(of("0201"), of("0204"), of("0202"))).options().get(0);
 
         assertThat(o.plan().days().get(0).activities()).extracting(a -> a.place().id()).contains(place("0202"));
-        // …02 chèn lúc 09:00–10:00, ngay trước giờ trưa ⇒ quán trưa là Quán Bắc 2 (50 m).
-        assertThat(dining(o)).containsExactly("l:Quán Bắc 2*", "d:Quán Tây 1*");
+        // …02 chèn lúc 09:00–10:00, ngay trước giờ trưa. TASK-141: cả hai quán trong 3 km ⇒ quán có giá (Quán Tây 1) trước.
+        assertThat(dining(o)).containsExactly("l:Quán Tây 1*", "d:Quán Bắc 2*");
     }
 }
