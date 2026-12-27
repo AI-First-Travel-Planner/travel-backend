@@ -20,6 +20,7 @@ Bộ đánh giá AI của afp-backend (rule 07).
 - So hai lượt: `node evals/eval-06/compare.mjs <lượt cũ> <lượt mới>`. Gemini không tất định, lệch ít giữa hai lượt chưa nói lên điều gì.
 - Từ TASK-139 có `pace_ok` (đúng số địa điểm theo ba nhịp đi) và `options_differ` tính theo "không cặp nào dùng lại quá nửa địa điểm". Số `options_differ` của các bảng v9, v11 bên dưới theo cách cũ (khác nhau ít nhất 3 địa điểm), không so thẳng với lượt mới.
 - `-PmaxCalls=N`: lượt nào có thể làm vượt N lần gọi thì không chạy và không tính vào số đo.
+- Từ TASK-144, lịch cuối cùng có thêm hai chỉ số chỉ theo dõi, không chặn: `interest_match` (nơi khớp ít nhất một sở thích, không tính nơi giữ lại) và `days_end_by_15` (ngày có hoạt động mà hoạt động cuối xong lúc 15:00 hoặc sớm hơn). Bốn chỉ số cũ của các lượt trước TASK-144 tính với code chưa thay địa điểm trùng; muốn so thì chấm lại bằng `-Preplay`.
 - Từ TASK-139, mỗi lượt còn chấm **lịch cuối cùng** sau pipeline, bù danh mục tắt và bật, trên cùng đầu ra AI: đủ ba nhịp, cặp dùng lại quá nửa, phương án có địa điểm lặp, ngày vượt trần của nhịp.
 - `./gradlew evalAi -Preplay=<lượt>[,<lượt>]`: chấm lại lịch cuối cùng của lượt đã lưu, **không gọi AI**, không cần khoá. Lượt phải có `places.json` (từ TASK-139 tự ghi).
 - Lượt gặp lỗi mạng (`io …`, `http 408`, `429`, `5xx`) được chạy lại một lần; vẫn lỗi thì không chấm lịch cuối cùng.
@@ -102,6 +103,8 @@ Mốc này **không đạt** ngưỡng `well_formed` 98%: cả 2 lần gọi c�
 | Lượt gọi AI lần hai | chỉ ghi | 104/120 (86,7%) | 38/60 (63,3%) | |
 
 Khi **bật** bù danh mục: đủ ba nhịp 56/58 (96,6%, đạt), cặp dùng lại quá nửa 43/164 (26,2%, cần ≤ 25%), phương án lặp 5/177 (2,8%, cần ≤ 2%), vượt trần 0. Cũng chưa đạt.
+
+**Chấm lại v13 với code thay địa điểm trùng (TASK-144)** — ngày 28/12/2026, cùng đầu ra AI đã lưu, không gọi AI. Bù danh mục tắt: đủ ba nhịp 55/58 (94,8%), cặp dùng lại quá nửa 5/162 (3,1%), phương án lặp 4/176 (2,3%), vượt trần 0: **đạt bốn ngưỡng lịch cuối cùng**. Gọi AI lần hai 11/60 lượt. `right_place` trên các lần gọi còn lại là 67/71 (94,4%), kém v11 5,6 điểm, **còn trượt**; cách xử lý chờ duyệt ở TASK-144 §11 Q3.
 
 ## fixtures/
 
