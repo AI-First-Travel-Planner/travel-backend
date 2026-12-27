@@ -129,4 +129,35 @@ class StayChoicesTest {
         assertThat(dining(r.diningByDay().get(1))).containsExactly("P1", "P3", "P2", "P4");
         assertThat(dining(r.diningByDay().get(2))).containsExactly("P11", "P12");
     }
+
+    static Place lodging(int n, Long vnd, Place.PriceUnit unit, String rating, Interest... tags) {
+        return new Place(UUID.fromString(String.format("01900000-0000-7000-8000-%012d", n)), X, PlaceType.LODGING,
+                "P" + n, null, List.of(tags), null, null, null, vnd == null ? null : new Place.PlacePrice(vnd,
+                Place.DataStatus.KNOWN, unit, true, "test", Instant.EPOCH),
+                rating == null ? null : new BigDecimal(rating), null, null, "test", Instant.EPOCH);
+    }
+
+    static List<String> lodging(List<Place> places) {
+        return names(StayChoices.of(List.of(X), List.of(X), places, List.of(Interest.RELAXATION)).lodging().get(0)
+                .choices());
+    }
+
+    /** TASK-141 TC-11: nơi ở có giá phòng/đêm trước; trong mỗi nhóm giữ sở thích → đánh giá → id. */
+    @Test
+    void task141_tc11_lodging_pricedFirst_thenInterestRatingId() {
+        Place.PriceUnit night = Place.PriceUnit.PER_ROOM_NIGHT;
+
+        assertThat(lodging(List.of(lodging(1, null, null, "4.9", Interest.RELAXATION), lodging(2, 900_000L, night, null),
+                lodging(3, 800_000L, night, "4.0"), lodging(4, 700_000L, night, null, Interest.RELAXATION))))
+                .containsExactly("P4", "P3", "P2");
+        assertThat(lodging(List.of(lodging(1, null, null, "4.9"), lodging(2, 900_000L, night, null))))
+                .containsExactly("P2", "P1");
+    }
+
+    /** TASK-141 TC-12: không nơi nào có giá, hoặc giá sai đơn vị ⇒ thứ tự như cũ. */
+    @Test
+    void task141_tc12_lodging_noUsablePrice_unchangedOrder() {
+        assertThat(lodging(List.of(lodging(1, null, null, "4.0"), lodging(2, null, null, "4.9"),
+                lodging(3, 500_000L, Place.PriceUnit.PER_PERSON, null)))).containsExactly("P2", "P1", "P3");
+    }
 }

@@ -3,6 +3,7 @@ package com.aitravelplanner.planner.domain;
 import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
+import com.aitravelplanner.place.domain.Place.PriceUnit;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -15,9 +16,9 @@ import java.util.UUID;
 
 /**
  * Lựa chọn lưu trú theo điểm đến và ăn uống theo ngày, do code chọn, không hỏi AI (TASK-028 §6, OQ-BE-10). Hàm thuần.
- * Thứ tự: số sở thích của chuyến khớp với thẻ của địa điểm giảm dần, rồi đánh giá giảm dần (thiếu xếp sau), rồi
- * {@code place.id} tăng dần. Ăn uống theo {@link DiningChoices} (TASK-043); pipeline tính lại cho từng phương án bằng
- * {@link Result#withDining}.
+ * Thứ tự: nơi có giá phòng/đêm trước (TASK-141), rồi số sở thích của chuyến khớp với thẻ của địa điểm giảm dần, rồi
+ * đánh giá giảm dần (thiếu xếp sau), rồi {@code place.id} tăng dần. Ăn uống theo {@link DiningChoices} (TASK-043);
+ * pipeline tính lại cho từng phương án bằng {@link Result#withDining}.
  */
 public final class StayChoices {
 
@@ -67,7 +68,7 @@ public final class StayChoices {
         Set<Interest> wanted = Set.copyOf(interests);
         List<LodgingOptions> lodging = new ArrayList<>();
         for (UUID destination : destinationIds) {
-            List<Place> ranked = ranked(places, destination, PlaceType.LODGING, wanted);
+            List<Place> ranked = ranked(places, destination, wanted);
             lodging.add(new LodgingOptions(destination, ranked.subList(0, Math.min(MAX_CHOICES, ranked.size()))));
         }
 
@@ -77,11 +78,11 @@ public final class StayChoices {
         return new Result(lodging, DiningChoices.of(days, places, interests));
     }
 
-    private static List<Place> ranked(Collection<Place> places, UUID destination, PlaceType type,
-                                      Set<Interest> wanted) {
+    private static List<Place> ranked(Collection<Place> places, UUID destination, Set<Interest> wanted) {
         return places.stream()
-                .filter(p -> p.type() == type && destination.equals(p.destinationId()))
-                .sorted(Comparator.<Place>comparingInt(p -> -matches(p, wanted))
+                .filter(p -> p.type() == PlaceType.LODGING && destination.equals(p.destinationId()))
+                .sorted(Comparator.<Place, Boolean>comparing(p -> !p.hasPrice(PriceUnit.PER_ROOM_NIGHT))
+                        .thenComparingInt(p -> -matches(p, wanted))
                         .thenComparing(Place::rating, Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder()))
                         .thenComparing(Place::id))
                 .toList();

@@ -42,6 +42,12 @@ public record Place(UUID id, UUID destinationId, PlaceType type, String name, Co
                 rating, ratingCount, providerUrl, source, updatedAt, null, null, null, null, null);
     }
 
+    /** Biết giá và đúng đơn vị {@code unit}; giá sai đơn vị coi như thiếu (FR-T028-4). 0 đồng là đã biết giá. */
+    public boolean hasPrice(PriceUnit unit) {
+        return price != null && price.status() == DataStatus.KNOWN && price.unit() == unit
+                && price.amountVnd() != null;
+    }
+
     public enum PlaceType {
         ATTRACTION("attraction"), LODGING("lodging"), DINING("dining");
 
@@ -90,7 +96,7 @@ public record Place(UUID id, UUID destinationId, PlaceType type, String name, Co
         }
     }
 
-    /** Loại quán ăn ({@code place-api.md} §3.1). Chỉ để App chọn biểu tượng và nhãn, không dùng để xếp bữa. */
+    /** Loại quán ăn ({@code place-api.md} §3.1). Cũng dùng để chia quán vào bữa hay chỗ cà phê (TASK-141). */
     public enum DiningCategory {
         RESTAURANT("restaurant"), CAFE("cafe"), STREET_FOOD("street_food"), SEAFOOD("seafood"),
         DESSERT_DRINKS("dessert_drinks"), BAR("bar");

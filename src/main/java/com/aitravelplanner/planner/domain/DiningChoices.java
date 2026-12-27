@@ -4,7 +4,9 @@ import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.costing.domain.MealSlots;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.DataStatus;
+import com.aitravelplanner.place.domain.Place.DiningCategory;
 import com.aitravelplanner.place.domain.Place.PlaceType;
+import com.aitravelplanner.place.domain.Place.PriceUnit;
 
 import java.math.BigDecimal;
 import java.text.Normalizer;
@@ -26,13 +28,16 @@ import java.util.function.Predicate;
 /**
  * Quán ăn uống của từng ngày trong một phương án, do code chọn, không hỏi AI (TASK-080 §6, OQ-BE-10). Hàm thuần. Mỗi
  * ngày ba chỗ: trưa (1 đang chọn, 1 dự phòng), tối (1 đang chọn, 1 dự phòng), cà phê (2 đang chọn, 1 dự phòng). Trong
- * một chỗ: quán biết chắc đóng ở bữa đó xếp cuối → quán phù hợp chưa gợi ý ở ngày trước → mức khớp sở thích → đánh giá
- * → không phải chuỗi → gần → {@code id} (TASK-043). Một quán không lặp trong cùng ngày; thiếu quán thì để thiếu.
+ * một chỗ: quán biết chắc đóng ở bữa đó xếp cuối → khớp ít nhất một sở thích → trong {@link #NEAR_METERS} → chưa gợi ý ở
+ * ngày trước → có giá/người → số sở thích khớp → đánh giá → không phải chuỗi → gần → {@code id} (TASK-043, TASK-141).
+ * Một quán không lặp trong cùng ngày; thiếu quán thì để thiếu.
  */
 public final class DiningChoices {
 
     static final int CAFE_CHOICES = 3;
     static final int CAFE_SELECTED = 2;
+    /** Quán ngoài bán kính này xếp sau quán trong bán kính, kể cả khi có giá (TASK-141). */
+    static final int NEAR_METERS = 3_000;
     static final int MEAL_MINUTES = MealSlots.MEAL_MINUTES;
     private static final int[] LUNCH_WINDOW = {11 * 60, 14 * 60};
     private static final int[] DINNER_WINDOW = {17 * 60, 21 * 60};
@@ -130,8 +135,8 @@ public final class DiningChoices {
     }
 
     private static List<Choice> pickDay(List<Place> dining, Day day, Set<UUID> shownBefore, Set<Interest> wanted) {
-        List<Place> restaurants = dining.stream().filter(p -> !isCafe(p.name())).toList();
-        List<Place> cafes = dining.stream().filter(p -> isCafe(p.name())).toList();
+        List<Place> restaurants = dining.stream().filter(DiningChoices::isMainMeal).toList();
+        List<Place> cafes = dining.stream().filter(DiningChoices::isCafePlace).toList();
         List<Place> lunch = day.slots().lunch() ? ranked(restaurants, shownBefore, wanted,
                 p -> closedAt(p, day.date(), LUNCH_WINDOW), lunchAnchors(day)) : List.of();
         List<Place> dinner = day.slots().dinner() ? ranked(restaurants, shownBefore, wanted,
@@ -222,7 +227,6 @@ public final class DiningChoices {
     /** Một chỗ, xếp theo §6. */
     private static List<Place> ranked(List<Place> group, Set<UUID> shownBefore, Set<Interest> wanted,
                                       Predicate<Place> closed, List<Stop> anchors) {
-        boolean anyMatch = group.stream().anyMatch(p -> matches(p, wanted) > 0);
         Map<UUID, Double> distance = new HashMap<>();
         Map<UUID, Boolean> isClosed = new HashMap<>();
         group.forEach(p -> {
@@ -231,21 +235,16 @@ public final class DiningChoices {
         });
         return group.stream()
                 .sorted(Comparator.<Place, Boolean>comparing(p -> isClosed.get(p.id()))
-                        .thenComparingInt(p -> tier(p, anyMatch, shownBefore, wanted))
+                        .thenComparing(p -> matches(p, wanted) == 0)
+                        .thenComparing(p -> distance.get(p.id()) > NEAR_METERS)
+                        .thenComparing(p -> shownBefore.contains(p.id()))
+                        .thenComparing(p -> !p.hasPrice(PriceUnit.PER_PERSON))
                         .thenComparingInt(p -> -matches(p, wanted))
                         .thenComparing(Place::rating, Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder()))
                         .thenComparing(p -> isChain(p.name()))
                         .thenComparingDouble(p -> distance.get(p.id()))
                         .thenComparing(Place::id))
                 .toList();
-    }
-
-    /** 0 phù hợp chưa gợi ý · 1 phù hợp đã gợi ý · 2 còn lại (TASK-028 §6, giữ theo Q3). */
-    private static int tier(Place p, boolean anyMatch, Set<UUID> shownBefore, Set<Interest> wanted) {
-        if (anyMatch && matches(p, wanted) == 0) {
-            return 2;
-        }
-        return shownBefore.contains(p.id()) ? 1 : 0;
     }
 
     /** Đường chim bay ngắn nhất tới một mốc; không có mốc ⇒ 0 cho mọi quán; quán thiếu toạ độ ⇒ cuối. */
@@ -272,7 +271,19 @@ public final class DiningChoices {
         return (int) place.interestTags().stream().distinct().filter(wanted::contains).count();
     }
 
-    /** Quán cà phê theo tên (Q2): chỉ để chia chỗ, không trả ra API. */
+    /** Quán vào chỗ cà phê: loại {@code cafe}, {@code dessert_drinks}; chưa có loại ⇒ theo tên (TASK-141). */
+    public static boolean isCafePlace(Place place) {
+        DiningCategory category = place.diningCategory();
+        return category == null ? isCafe(place.name())
+                : category == DiningCategory.CAFE || category == DiningCategory.DESSERT_DRINKS;
+    }
+
+    /** Quán vào bữa trưa, tối: không phải quán cà phê, tráng miệng, bar (TASK-141). */
+    static boolean isMainMeal(Place place) {
+        return !isCafePlace(place) && place.diningCategory() != DiningCategory.BAR;
+    }
+
+    /** Quán cà phê theo tên (Q2): cho quán chưa có loại và lịch lưu trước đây; không trả ra API. */
     public static boolean isCafe(String name) {
         String n = normalize(name);
         return CAFE_WORDS.stream().anyMatch(n::contains);

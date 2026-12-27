@@ -286,4 +286,156 @@ class DiningChoicesTest {
 
         assertThat(pick(places)).isEqualTo(pick(places.reversed()));
     }
+
+    /** TASK-141: quán có giá/người (đ) khi {@code vnd} khác {@code null}, loại quán, đánh giá. */
+    static Place dining(int n, String name, Coordinates at, Long vnd, Place.DiningCategory category, String rating,
+                        Interest... tags) {
+        return dining(n, name, at, vnd, Place.PriceUnit.PER_PERSON, category, rating, null, tags);
+    }
+
+    static Place dining(int n, String name, Coordinates at, Long vnd, Place.PriceUnit unit,
+                        Place.DiningCategory category, String rating, OpeningHours hours, Interest... tags) {
+        Place.PlacePrice price = vnd == null ? null
+                : new Place.PlacePrice(vnd, DataStatus.KNOWN, unit, true, "test", Instant.EPOCH);
+        return new Place(UUID.fromString(String.format("01900000-0000-7000-8000-%012d", n)), X, PlaceType.DINING, name,
+                at, List.of(tags), null, hours, null, price, rating == null ? null : new BigDecimal(rating), null, null,
+                "test", Instant.EPOCH, null, null, null, category, null);
+    }
+
+    /** TASK-141 TC-01: có giá trước, kể cả khi quán thiếu giá có đánh giá cao, khớp nhiều sở thích hơn và gần hơn. */
+    @Test
+    void task141_tc01_pricedBeforeRatingInterestAndDistance() {
+        List<Place> places = List.of(dining(1, "A1", north(100), null, null, "5.0", Interest.FOOD, Interest.NATURE),
+                dining(2, "A2", north(2000), 50_000L, null, null, Interest.FOOD),
+                dining(3, "A3", north(1000), 90_000L, null, null, Interest.FOOD));
+
+        assertThat(pick(places, List.of(Interest.FOOD, Interest.NATURE), day(SPOT)))
+                .containsExactly("l:A3*", "l:A1", "d:A2*");
+    }
+
+    /** TASK-141 TC-02: mọi quán thiếu giá ⇒ vẫn chọn, theo thứ tự còn lại; giá 0 đồng là đã biết giá. */
+    @Test
+    void task141_tc02_noPriceAtAll_stillPicked_zeroIsKnown() {
+        assertThat(pick(List.of(dining(1, "A1", null, null, null, "4.0"), dining(2, "A2", null, null, null, "4.5"))))
+                .containsExactly("l:A2*", "d:A1*");
+        assertThat(pick(List.of(dining(1, "A1", null, null, null, "4.0"), dining(2, "A2", null, 0L, null, null))))
+                .containsExactly("l:A2*", "d:A1*");
+    }
+
+    /** TASK-141 TC-03: giá sai đơn vị hoặc chưa biết ⇒ như thiếu giá. */
+    @Test
+    void task141_tc03_unusablePrice_countsAsMissing() {
+        Place wrongUnit = dining(1, "A1", null, 50_000L, Place.PriceUnit.PER_ROOM_NIGHT, null, null, null);
+        Place unknown = new Place(UUID.fromString("01900000-0000-7000-8000-000000000002"), X, PlaceType.DINING, "A2",
+                null, List.of(), null, null, null, new Place.PlacePrice(null, DataStatus.UNKNOWN,
+                Place.PriceUnit.PER_PERSON, true, null, null), null, null, null, "test", Instant.EPOCH);
+
+        assertThat(pick(List.of(wrongUnit, unknown, dining(3, "A3", null, 50_000L, null, null))))
+                .containsExactly("l:A3*", "l:A2", "d:A1*");
+    }
+
+    /** TASK-141 TC-04: quán có giá nhưng biết chắc đóng đúng bữa vẫn xếp sau quán thiếu giá đang mở. */
+    @Test
+    void task141_tc04_closedStaysLast_evenWithPrice() {
+        List<Place> places = List.of(dining(1, "A1", null, 50_000L, Place.PriceUnit.PER_PERSON, null, null,
+                closedTuesday()), dining(2, "A2"), dining(3, "A3"));
+
+        assertThat(pick(places)).containsExactly("l:A2*", "l:A1", "d:A3*");
+    }
+
+    /** TASK-141 TC-05: cafe, dessert_drinks chỉ vào chỗ cà phê; bar không vào chỗ nào; loại quán thắng tên. */
+    @Test
+    void task141_tc05_diningCategoryDecidesSlot() {
+        List<Place> places = List.of(
+                dining(1, "Trà Việt", null, 50_000L, Place.DiningCategory.CAFE, "5.0"),
+                dining(2, "Dacia Tea And Bakery", null, 50_000L, Place.DiningCategory.DESSERT_DRINKS, "5.0"),
+                dining(3, "Bar 1", null, 50_000L, Place.DiningCategory.BAR, "5.0"),
+                dining(4, "Journeys Cafe", null, null, Place.DiningCategory.RESTAURANT, "3.0"),
+                dining(5, "Ốc", null, null, Place.DiningCategory.SEAFOOD, "2.0"),
+                dining(6, "Xe đẩy", null, null, Place.DiningCategory.STREET_FOOD, "1.0"));
+
+        assertThat(pick(places)).containsExactly("l:Journeys Cafe*", "l:Xe đẩy", "d:Ốc*", "c:Trà Việt*",
+                "c:Dacia Tea And Bakery*");
+    }
+
+    /** TASK-141 TC-06: chưa có loại quán ⇒ nhận theo tên như cũ. */
+    @Test
+    void task141_tc06_nullCategory_byName() {
+        assertThat(pick(List.of(dining(1, "Trà Việt"), dining(2, "Cà phê K1")))).containsExactly("l:Trà Việt*",
+                "c:Cà phê K1*");
+    }
+
+    /** TASK-141 TC-07: không còn quán ăn ⇒ để thiếu bữa, không lấy quán trà, tráng miệng, bar để lấp. */
+    @Test
+    void task141_tc07_onlyCafeDessertBar_mealsStayEmpty() {
+        assertThat(pick(List.of(dining(1, "Trà", null, 1L, Place.DiningCategory.CAFE, null),
+                dining(2, "Kem", null, 1L, Place.DiningCategory.DESSERT_DRINKS, null),
+                dining(3, "Bar", null, 1L, Place.DiningCategory.BAR, null)))).containsExactly("c:Trà*", "c:Kem*");
+        assertThat(pick(List.of(dining(3, "Bar Coffee", null, 1L, Place.DiningCategory.BAR, null)))).isEmpty();
+    }
+
+    /** TASK-141 TC-08: trong 3 km trước rồi mới tới đánh giá; cùng trong 3 km thì đánh giá trước khoảng cách. */
+    @Test
+    void task141_tc08_within3kmBeforeRating() {
+        List<Place> places = List.of(dining(1, "Xa", north(3100), null, null, "5.0"),
+                dining(2, "Gần", north(100), null, null, "4.0"), dining(3, "Vừa", north(2900), null, null, "4.5"));
+
+        assertThat(pick(places)).containsExactly("l:Vừa*", "l:Xa", "d:Gần*");
+    }
+
+    /** TASK-141 TC-09: ngày không có hoạt động ⇒ bỏ qua bán kính; quán thiếu toạ độ ⇒ coi như ngoài bán kính. */
+    @Test
+    void task141_tc09_radius_noAnchorsOrNoCoordinates() {
+        List<Place> places = List.of(dining(1, "Xa", north(9000), null, null, "5.0"),
+                dining(2, "Gần", north(100), null, null, "4.0"));
+
+        assertThat(pick(places, List.of(), day())).containsExactly("l:Xa*", "d:Gần*");
+        assertThat(pick(List.of(dining(1, "Không toạ độ", null, null, null, "5.0"), places.get(1))))
+                .containsExactly("l:Gần*", "d:Không toạ độ*");
+    }
+
+    /** TASK-141 TC-10: chỗ cà phê cũng ưu tiên quán có giá. */
+    @Test
+    void task141_tc10_cafeSlot_pricedFirst() {
+        assertThat(pick(List.of(dining(1, "K1", null, null, Place.DiningCategory.CAFE, "5.0"),
+                dining(2, "K2", null, 30_000L, Place.DiningCategory.CAFE, null)))).containsExactly("c:K2*", "c:K1*");
+    }
+
+    /** TASK-141 TC-14: quán có giá ngoài 3 km không thắng quán chưa có giá trong 3 km; cùng trong 3 km thì có giá trước. */
+    @Test
+    void task141_tc14_within3kmBeforePrice() {
+        List<Place> places = List.of(dining(1, "Giá xa", north(3100), 50_000L, null, "5.0"),
+                dining(2, "Gần", north(100), null, null, "4.9"), dining(3, "Giá gần", north(2900), 50_000L, null, null));
+
+        assertThat(pick(places)).containsExactly("l:Giá gần*", "l:Giá xa", "d:Gần*");
+    }
+
+    /** TASK-141 TC-16: khớp sở thích trước 3 km; khớp nhiều hơn không làm quán lặp lại ngày sau. */
+    @Test
+    void task141_tc16_anyInterestBeforeRadius_countAfterNotShown() {
+        List<Place> far = List.of(dining(1, "Gần", north(100), 50_000L, null, "5.0"),
+                dining(2, "Xa khớp", north(5000), null, Interest.FOOD));
+        assertThat(pick(far, List.of(Interest.FOOD), day(SPOT))).containsExactly("l:Xa khớp*", "d:Gần*");
+
+        Interest[] two = {Interest.FOOD, Interest.NATURE};
+        List<Place> places = List.of(dining(1, "H1", null, null, two), dining(2, "H2", null, null, two),
+                dining(3, "H3", null, null, two), dining(4, "H4", null, null, two),
+                dining(5, "M1", null, null, Interest.FOOD), dining(6, "M2", null, null, Interest.FOOD));
+        List<List<DiningChoices.Choice>> r = DiningChoices.of(List.of(day(), day()), places, List.of(two));
+        assertThat(rows(r.get(1))).startsWith("l:M1*").contains("d:M2*");
+    }
+
+    /** TASK-141 TC-15: ngày sau lấy quán chưa gợi ý trước, kể cả khi quán đã gợi ý có giá; hết quán mới thì lặp, có giá trước. */
+    @Test
+    void task141_tc15_notShownBeforePrice() {
+        List<Place> places = List.of(dining(1, "G1", null, 50_000L, null, null), dining(2, "G2", null, 50_000L, null, null),
+                dining(3, "K1"), dining(4, "K2"),
+                dining(5, "K3"), dining(6, "K4"));
+
+        List<List<DiningChoices.Choice>> r = DiningChoices.of(List.of(day(), day(), day()), places, List.of());
+
+        assertThat(rows(r.get(0))).containsExactly("l:G1*", "l:K1", "d:G2*", "d:K2");
+        assertThat(rows(r.get(1))).containsExactly("l:K3*", "l:G1", "d:K4*", "d:G2");
+        assertThat(rows(r.get(2))).containsExactly("l:G1*", "l:K1", "d:G2*", "d:K2");
+    }
 }

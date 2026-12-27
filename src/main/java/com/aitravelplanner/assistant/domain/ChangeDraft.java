@@ -247,7 +247,7 @@ public final class ChangeDraft {
                     .findFirst().orElse(null);
             Activity removed = day == null ? null : day.activities().stream()
                     .filter(a -> a.id().equals(op.activityId())).findFirst().orElseThrow();
-            Meal meal = DiningChoices.isCafe(place.name()) ? Meal.CAFE : onlyRestaurantMeal(asked);
+            Meal meal = DiningChoices.isCafePlace(place) ? Meal.CAFE : onlyRestaurantMeal(asked);
             if (meal == null && removed != null) {
                 meal = mealAround(removed.start(), removed.end());
             }
@@ -380,7 +380,7 @@ public final class ChangeDraft {
      * theo thứ tự: bữa người dùng nêu, bữa AI chọn, bữa duy nhất của ngày; không rõ ⇒ hỏi lại.
      */
     private static Meal mealOf(Op op, Place place, Day day, Set<Meal> asked) {
-        if (DiningChoices.isCafe(place.name())) {
+        if (DiningChoices.isCafePlace(place)) {
             if (op.meal() != null && op.meal() != Meal.CAFE || !asked.isEmpty() && !asked.contains(Meal.CAFE)) {
                 throw new Refusal(UnsupportedReason.NO_ALTERNATIVE, null);
             }

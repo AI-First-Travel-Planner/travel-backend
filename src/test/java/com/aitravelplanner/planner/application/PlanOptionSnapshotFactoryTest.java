@@ -64,13 +64,13 @@ class PlanOptionSnapshotFactoryTest {
                 "isIntercityTravelDay", "activities", "legs", "diningOptions");
         assertThat(day.get("date").asText()).isEqualTo("2026-12-08");
         assertThat(day.get("dayIndex").asInt()).isEqualTo(1);
-        // TASK-080: 0210 (rating 4.7) là trưa, 0209 (4.1) là tối; hạng tính trong từng bữa; cả hai dùng tính tiền.
+        // TASK-141: 0209 (có giá) là trưa, 0210 (chưa có giá) là tối; hạng tính trong từng bữa; cả hai dùng tính tiền.
         JsonNode dining = day.get("diningOptions");
         assertThat(dining).hasSize(2);
         assertThat(dining.get(0).fieldNames()).toIterable().containsExactlyInAnyOrder("meal", "rank", "isSelected",
                 "place", "isUsedForCost");
         assertThat(dining.get(0).get("meal").asText()).isEqualTo("lunch");
-        assertThat(dining.get(0).get("place").get("id").asText()).isEqualTo("01900000-0000-7000-8000-0000000e0210");
+        assertThat(dining.get(0).get("place").get("id").asText()).isEqualTo("01900000-0000-7000-8000-0000000e0209");
         assertThat(dining.get(0).get("isSelected").asBoolean()).isTrue();
         assertThat(dining.get(0).get("isUsedForCost").asBoolean()).isTrue();
         assertThat(dining.get(1).get("meal").asText()).isEqualTo("dinner");
@@ -99,7 +99,7 @@ class PlanOptionSnapshotFactoryTest {
         assertThat(cost.fieldNames()).toIterable().containsExactlyInAnyOrder("isEstimate", "totalVnd", "budgetVnd",
                 "isOverBudget", "overBudgetVnd", "isIncomplete", "notIncluded", "travelerCountUsed",
                 "isTravelerCountAssumed", "categories", "calculatedAt");
-        // TASK-028: lưu trú hạng 1 có giá 600.000/phòng/đêm, 2 người = 1 phòng, 1 đêm; quán hạng 1 chưa có giá.
+        // TASK-028: lưu trú hạng 1 có giá 600.000/phòng/đêm, 2 người = 1 phòng, 1 đêm; quán tối chưa có giá.
         assertThat(cost.get("notIncluded").toString()).doesNotContain("\"lodging\"").contains("\"dining\"");
         JsonNode lodging = cost.get("categories").get(0);
         assertThat(lodging.get("category").asText()).isEqualTo("lodging");
