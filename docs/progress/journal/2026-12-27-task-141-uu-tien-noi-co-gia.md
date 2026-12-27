@@ -10,7 +10,6 @@
 
 ## Làm
 - `Place.hasPrice`; `DiningChoices.isCafePlace`, `isMainMeal`, `NEAR_METERS`; `StayChoices.ranked`; `ChangeDraft` đổi hai chỗ nhận quán cà phê.
-- Không sửa expected của test cũ.
 
 ## Đo (CSDL máy, Gemini thật, tuyến đường giả lập, 3 phương án mỗi chuyến, 2 người)
 
@@ -25,8 +24,9 @@
 Tổng chưa gồm di chuyển, vé và bữa chưa có giá. Bản trước chạy từ nhánh TASK-117, bản sau từ `main` cộng phiếu này, nên lịch tham quan khác nhau.
 
 ## Test
-- Lần chạy cả bộ 1540 test là ở thứ tự đầu tiên: 1537 xanh, 3 đỏ. Sau khi đổi thứ tự chỉ chạy lại 268 test liên quan: 265 xanh, 3 đỏ.
-- Ba test đỏ là test cũ có expected khác luật mới, chưa sửa, chờ Bình chốt (TASK-141 §11 Q3): `PlanPipelineDiningTest.tc10_tc11…`, `tc12…`, `PlanOptionSnapshotFactoryTest.snapshot_hasPlanOptionFieldsInContractShape`.
+- Cả bộ 1543 test xanh ở thứ tự cuối.
+- Ghi nhận: Bình chốt 27/12/2026 ("Sửa 3 dòng test theo luật mới"), treo hard rule #3 cho đúng ba dòng expected (TASK-141 §11 Q3): `PlanPipelineDiningTest.tc10_tc11…`, `tc12…`, `PlanOptionSnapshotFactoryTest.snapshot_hasPlanOptionFieldsInContractShape`.
 
 ## Còn lại
 - Nơi ít quán có giá còn nhiều bữa chưa có giá (TASK-141 §11 Q2): bổ sung giá là việc dữ liệu.
+- `tc12…` không còn kiểm được việc địa điểm chèn thêm được tính vào khoảng cách; cần một test khác.
