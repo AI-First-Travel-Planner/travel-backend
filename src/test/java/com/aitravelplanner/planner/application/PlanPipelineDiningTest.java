@@ -207,4 +207,20 @@ class PlanPipelineDiningTest {
         // …02 chèn lúc 09:00–10:00, ngay trước giờ trưa. TASK-141: cả hai quán trong 3 km ⇒ quán có giá (Quán Tây 1) trước.
         assertThat(dining(o)).containsExactly("l:Quán Tây 1*", "d:Quán Bắc 2*");
     }
+
+    /** TASK-141 TC-18: hai quán cùng chưa có giá ⇒ khoảng cách quyết định, tính cả địa điểm chèn thêm …02. */
+    @Test
+    void task141_tc18_insertedPlace_changesNearestRestaurant() {
+        PlaceService places = places(dining("0291", "Quán Tây 1", near("0201", 200), null, null),
+                dining("0294", "Quán Bắc 2", near("0202", 50), null, null));
+
+        GeneratedOption without = run(places, option(of("0201"), of("0204"), List.of())).options().get(0);
+        GeneratedOption with = run(places, option(of("0201"), of("0204"), of("0202"))).options().get(0);
+
+        assertThat(without.plan().days().get(0).activities()).extracting(a -> a.place().id())
+                .doesNotContain(place("0202"));
+        assertThat(dining(without)).containsExactly("l:Quán Tây 1*", "d:Quán Bắc 2*");
+        assertThat(with.plan().days().get(0).activities()).extracting(a -> a.place().id()).contains(place("0202"));
+        assertThat(dining(with)).containsExactly("l:Quán Bắc 2*", "d:Quán Tây 1*");
+    }
 }
