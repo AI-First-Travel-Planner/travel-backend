@@ -117,7 +117,7 @@ class PlannerOutputScorerTest {
     }
 
     @Test
-    void tc02_unknownId_onlyIdsValidFails_positionReported() {
+    void tc02_unknownId_idsValidFails_positionReported() {
         UUID unknown = new UUID(9, 9);
 
         Score morning = scoreFirst(option(day(1, ids(a(1), unknown), ids(a(10), a(11), a(12))),
@@ -126,8 +126,9 @@ class PlannerOutputScorerTest {
         assertThat(morning.problems()).containsExactly("ids_valid: PA1 ngày 1 sáng vị trí 2: " + unknown);
 
         Score extra = scoreFirst(option(day(1, ids(a(1), a(2)), ids(null, a(11), a(12))), good(1).days().get(1)));
-        assertOnlyFails(extra, Metric.IDS_VALID);
-        assertThat(extra.problems()).containsExactly("ids_valid: PA1 ngày 1 extra vị trí 1: không đọc được");
+        assertOnlyFails(extra, Metric.IDS_VALID, Metric.EXTRA_OK);
+        assertThat(extra.problems()).containsExactly("ids_valid: PA1 ngày 1 extra vị trí 1: không đọc được",
+                "extra_ok: PA1 ngày 1: 1 địa điểm không có trong ứng viên");
     }
 
     @Test
