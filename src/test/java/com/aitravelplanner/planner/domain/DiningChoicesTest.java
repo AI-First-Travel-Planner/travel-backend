@@ -410,6 +410,21 @@ class DiningChoicesTest {
         assertThat(pick(places)).containsExactly("l:Giá gần*", "l:Giá xa", "d:Gần*");
     }
 
+    /** TASK-141 TC-16: khớp sở thích trước 3 km; khớp nhiều hơn không làm quán lặp lại ngày sau. */
+    @Test
+    void task141_tc16_anyInterestBeforeRadius_countAfterNotShown() {
+        List<Place> far = List.of(dining(1, "Gần", north(100), 50_000L, null, "5.0"),
+                dining(2, "Xa khớp", north(5000), null, Interest.FOOD));
+        assertThat(pick(far, List.of(Interest.FOOD), day(SPOT))).containsExactly("l:Xa khớp*", "d:Gần*");
+
+        Interest[] two = {Interest.FOOD, Interest.NATURE};
+        List<Place> places = List.of(dining(1, "H1", null, null, two), dining(2, "H2", null, null, two),
+                dining(3, "H3", null, null, two), dining(4, "H4", null, null, two),
+                dining(5, "M1", null, null, Interest.FOOD), dining(6, "M2", null, null, Interest.FOOD));
+        List<List<DiningChoices.Choice>> r = DiningChoices.of(List.of(day(), day()), places, List.of(two));
+        assertThat(rows(r.get(1))).startsWith("l:M1*").contains("d:M2*");
+    }
+
     /** TASK-141 TC-15: ngày sau lấy quán chưa gợi ý trước, kể cả khi quán đã gợi ý có giá; hết quán mới thì lặp, có giá trước. */
     @Test
     void task141_tc15_notShownBeforePrice() {
