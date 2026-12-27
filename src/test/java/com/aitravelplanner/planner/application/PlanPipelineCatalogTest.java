@@ -4,6 +4,7 @@ import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.OptionChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
+import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.planner.application.PlanPipeline.PipelineResult;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.PlanValidator;
@@ -17,6 +18,7 @@ import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
 import static com.aitravelplanner.planner.application.PipelineFixtures.place;
 import static com.aitravelplanner.planner.application.PipelineFixtures.placeService;
+import static com.aitravelplanner.planner.application.PipelineFixtures.placeServicePlus;
 import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
 import static com.aitravelplanner.planner.application.PlanPipelineGapTest.ONE_DAY;
 import static com.aitravelplanner.planner.application.PlanPipelineGapTest.day;
@@ -32,7 +34,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PlanPipelineCatalogTest {
 
     static PipelineResult run(PlanningInput in, OptionChoice... options) {
-        PlanPipeline pipeline = new PlanPipeline(placeService(), req -> new PlannerResponse(List.of(options)), 15);
+        return run(placeService(), in, options);
+    }
+
+    static PipelineResult run(PlaceService places, PlanningInput in, OptionChoice... options) {
+        PlanPipeline pipeline = new PlanPipeline(places, req -> new PlannerResponse(List.of(options)), 15);
         pipeline.setCatalogFill(true);
         return pipeline.run(in, s -> { }, ids());
     }
@@ -101,10 +107,13 @@ class PlanPipelineCatalogTest {
 
     @Test
     void placeMakingOptionsTooSimilar_skippedForNextOne() {
-        // {01, 04} và {02, 04, 05} khác nhau 3 địa điểm: thêm 02 (gần nhất) thì chỉ còn 2 ⇒ lấy 06. Có 06 rồi thì thêm 02
-        // vẫn còn khác 3.
-        PipelineResult r = run(ONE_DAY, option(of("0201"), of("0204"), of()),
-                option(of("0202"), of("0204", "0205"), of()));
+        // {01, 04, 05, 11, 12} và {02, 04, 05, 11} khác nhau 3 địa điểm: thêm 02 (gần nhất) thì chỉ còn 2 ⇒ lấy 06. Có 06
+        // rồi thì thêm 02 vẫn còn khác 3. Ngày 2 để phương án đầu đủ nơi cho nhịp dày nhất (4 nơi mỗi ngày).
+        PipelineResult r = run(placeServicePlus(2), input(9_000_000L, 2, DA_NANG),
+                twoDays(new DayChoice(1, of("0201"), of("0204"), of(), of()),
+                        new DayChoice(2, of("0205", "0211"), of("0212"), of(), of())),
+                twoDays(new DayChoice(1, of("0202"), of("0204", "0205"), of(), of()),
+                        new DayChoice(2, of("0211"), of(), of(), of())));
 
         assertThat(r.options()).hasSize(2);
         List<String> first = r.options().stream().map(PlanPipelineGapTest::day)

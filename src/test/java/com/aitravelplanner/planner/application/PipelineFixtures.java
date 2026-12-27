@@ -3,6 +3,7 @@ package com.aitravelplanner.planner.application;
 import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.integrations.places.MockPlaceSource;
 import com.aitravelplanner.place.application.PlaceService;
+import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.trip.application.DestinationService;
@@ -37,6 +38,20 @@ final class PipelineFixtures {
 
     static PlaceService placeService() {
         return new PlaceService(new MockPlaceSource(), mock(DestinationService.class));
+    }
+
+    /**
+     * Địa điểm mẫu, cộng {@code n} điểm tham quan Đà Nẵng …0211, …0212… (60 phút, mở 08:00–21:00) cho test cần nhiều nơi
+     * hơn dữ liệu mẫu để đủ nhịp đi (TASK-138).
+     */
+    static PlaceService placeServicePlus(int n) {
+        List<Place> daNang = new ArrayList<>(new MockPlaceSource().placesOf(DA_NANG));
+        for (int i = 1; i <= n; i++) {
+            daNang.add(PlanPipelinePaceTest.attraction(place("02" + (10 + i)), 16.07 + 0.001 * i, 108.22, 60,
+                    List.of()));
+        }
+        return new PlaceService(d -> DA_NANG.equals(d) ? daNang : new MockPlaceSource().placesOf(d),
+                mock(DestinationService.class));
     }
 
     static PlanningInput input(long budget, int days, UUID... destinations) {

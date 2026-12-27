@@ -87,8 +87,9 @@ class PlanPipelineRepeatTest {
     @Test
     void droppingWouldEqualAnotherOption_keptSoBothOptionsSurvive() {
         PipelineResult r = run(TWO_DAYS,
-                option(day(1, of("0201", "0202"), of(), of(), of()), day(2, of("0202"), of("0204"), of(), of())),
-                option(day(1, of("0201", "0202"), of(), of(), of()), day(2, of(), of("0204"), of(), of())));
+                option(day(1, of("0201", "0202", "0205"), of(), of(), of()),
+                        day(2, of("0202"), of("0204"), of(), of())),
+                option(day(1, of("0201", "0202", "0205"), of(), of(), of()), day(2, of(), of("0204"), of(), of())));
 
         assertThat(r.options()).hasSize(2);
         assertThat(r.options()).anySatisfy(o -> assertThat(acts(o, 2))
@@ -120,10 +121,11 @@ class PlanPipelineRepeatTest {
 
     @Test
     void extraMakesOptionsTooSimilar_notUsedAsReplacement() {
-        // {01, 02, 04} và {02, 04, 05} khác nhau 2 địa điểm; thêm 05 thì giống hơn nữa.
+        // {01, 02, 04} và {01, 02, 04, 05, 06} khác nhau 2 địa điểm; thêm 05 thì giống hơn nữa.
         PipelineResult r = run(TWO_DAYS,
                 option(day(1, of("0201", "0202"), of(), of(), of()), day(2, of("0201"), of("0204"), of(), of("0205"))),
-                option(day(1, of("0205", "0202"), of(), of(), of()), day(2, of(), of("0204"), of(), of())));
+                option(day(1, of("0205", "0202", "0206"), of(), of(), of()),
+                        day(2, of("0201"), of("0204"), of(), of())));
 
         assertThat(r.options()).hasSize(2);
         assertThat(r.options()).filteredOn(o -> acts(o, 1).contains("0201 08:00-08:45")).singleElement()

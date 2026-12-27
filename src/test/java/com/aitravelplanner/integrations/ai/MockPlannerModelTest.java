@@ -73,7 +73,7 @@ class MockPlannerModelTest {
         assertThat(o1d1.evening()).isEmpty();
         assertThat(flatten(r.options().get(0).days().get(1))).containsExactly(place(4), place(5), place(6));
         assertThat(flatten(r.options().get(1).days().get(0))).containsExactly(place(2), place(3), place(4));
-        assertThat(flatten(r.options().get(2).days().get(1))).containsExactly(place(6), place(1), place(2));
+        assertThat(flatten(r.options().get(2).days().get(1))).containsExactly(place(5), place(6));
     }
 
     @Test
@@ -118,25 +118,27 @@ class MockPlannerModelTest {
 
     // TC-7
     @Test
-    void retained_placeNeverPicked_dayWithOneRetainedTakesTwo() {
+    void retained_placeNeverPicked_dayWithOneRetainedTakesOneLess() {
         PlannerResponse r = model.plan(withRetained(request(9_000_000L, 2), List.of(retained(1, 1, 9))));
 
-        assertThat(r.options()).hasSize(3).allSatisfy(o -> {
-            assertThat(flatten(o.days().get(0))).hasSize(2).doesNotContain(place(1));
-            assertThat(flatten(o.days().get(1))).hasSize(3).doesNotContain(place(1));
-        });
+        assertThat(r.options()).hasSize(3).allSatisfy(o -> assertThat(o.days()).allSatisfy(
+                d -> assertThat(flatten(d)).doesNotContain(place(1))));
+        assertThat(r.options()).extracting(o -> flatten(o.days().get(0)).size()).containsExactly(3, 2, 1);
+        // Còn 5 địa điểm: phương án đầu đã dùng 3 ở ngày 1.
+        assertThat(r.options()).extracting(o -> flatten(o.days().get(1)).size()).containsExactly(2, 3, 2);
     }
 
     // TC-8
     @Test
-    void dayWithThreeRetained_allSessionsEmpty() {
+    void dayWithThreeRetained_onlyDensestOptionTakesOne() {
         PlannerResponse r = model.plan(withRetained(request(9_000_000L, 2),
                 List.of(retained(2, 1, 9), retained(2, 2, 11), retained(2, 3, 14))));
 
-        assertThat(r.options()).allSatisfy(o -> {
-            assertThat(flatten(o.days().get(1))).isEmpty();
-            assertThat(flatten(o.days().get(0))).hasSize(3).doesNotContain(place(1), place(2), place(3));
-        });
+        assertThat(r.options()).extracting(o -> flatten(o.days().get(1)).size()).containsExactly(1, 0, 0);
+        // Còn 3 địa điểm chia cho 2 ngày.
+        assertThat(r.options()).extracting(o -> flatten(o.days().get(0)).size()).containsExactly(2, 2, 2);
+        assertThat(r.options()).allSatisfy(o -> assertThat(o.days()).allSatisfy(
+                d -> assertThat(flatten(d)).doesNotContain(place(1), place(2), place(3))));
     }
 
     // TC-9

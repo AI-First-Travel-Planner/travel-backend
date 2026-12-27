@@ -158,7 +158,7 @@ class PlanPipelineEvalTest {
         var pinned = retained(1, "0201", "09:00", "09:45", true, false);
         PlanningInput in = input(9_000_000L, 2, DA_NANG).withRetained(java.util.List.of(pinned));
 
-        PipelineResult r = new PlanPipeline(placeService(), req -> v5, 15).run(in, s -> { }, ids());
+        PipelineResult r = new PlanPipeline(PipelineFixtures.placeServicePlus(4), req -> v5, 15).run(in, s -> { }, ids());
 
         assertThat(r.rejected()).extracting(PlanPipeline.RejectedPlace::reason)
                 .doesNotContain(RejectReason.DUPLICATE_RETAINED);

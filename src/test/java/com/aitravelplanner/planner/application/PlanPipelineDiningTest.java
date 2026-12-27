@@ -45,7 +45,7 @@ import static org.mockito.Mockito.mock;
 
 /**
  * TASK-043 §10 TC-10 → TC-12, TASK-080 — quán trưa, tối, cà phê theo từng phương án, tiền ăn theo bữa. Chuyến 1 ngày Đà
- * Nẵng thứ Ba, 2 người. Khu tây: điểm tham quan …01, …04; khu bắc: …06, …02 (cách khoảng 11 km).
+ * Nẵng thứ Ba, 2 người. Khu tây: điểm tham quan …01, …05 (cùng chỗ), …04; khu bắc: …06, …02 (cách khoảng 11 km).
  */
 class PlanPipelineDiningTest {
 
@@ -54,7 +54,8 @@ class PlanPipelineDiningTest {
     static final PlanningInput ONE_DAY = input(9_000_000L, 1, DA_NANG);
     static final Map<String, Coordinates> SIGHTS = Map.of(
             "0201", coord(16.000, 108.200), "0204", coord(16.000, 108.205),
-            "0206", coord(16.100, 108.200), "0202", coord(16.100, 108.205));
+            "0206", coord(16.100, 108.200), "0202", coord(16.100, 108.205),
+            "0205", coord(16.000, 108.200));
 
     static Coordinates coord(double lat, double lng) {
         return new Coordinates(BigDecimal.valueOf(lat), BigDecimal.valueOf(lng));
@@ -146,12 +147,12 @@ class PlanPipelineDiningTest {
     void tc10_tc11_optionsInDifferentAreas_diningAndCostPerOption_lodgingShared() {
         PlaceService places = places(WEST_1, WEST_2, NORTH_1, NORTH_2);
 
-        PipelineResult r = run(places, option(of("0201"), of("0204"), List.of()),
+        PipelineResult r = run(places, option(of("0201", "0205"), of("0204"), List.of()),
                 option(of("0206"), of("0202"), List.of()));
 
         GeneratedOption west = startingWith(r, "0201");
         GeneratedOption north = startingWith(r, "0206");
-        // TASK-080: trưa gần hoạt động trước và sau giờ trưa (…01, …04), tối gần hoạt động cuối ngày (…04).
+        // TASK-080: trưa gần hoạt động trước và sau giờ trưa (…05, …04), tối gần hoạt động cuối ngày (…04).
         assertThat(dining(west)).startsWith("l:Quán Tây 1*", "l:Quán Bắc 1", "d:Quán Tây 2*");
         assertThat(dining(north)).startsWith("l:Quán Bắc 1*", "l:Quán Tây 1", "d:Quán Bắc 2*");
         assertThat(west.stayChoices().lodging()).isEqualTo(north.stayChoices().lodging());
