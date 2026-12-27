@@ -28,15 +28,15 @@ import java.util.function.Predicate;
 /**
  * Quán ăn uống của từng ngày trong một phương án, do code chọn, không hỏi AI (TASK-080 §6, OQ-BE-10). Hàm thuần. Mỗi
  * ngày ba chỗ: trưa (1 đang chọn, 1 dự phòng), tối (1 đang chọn, 1 dự phòng), cà phê (2 đang chọn, 1 dự phòng). Trong
- * một chỗ: quán biết chắc đóng ở bữa đó xếp cuối → trong {@link #NEAR_METERS} → quán phù hợp chưa gợi ý ở ngày trước → có
- * giá/người → mức khớp sở thích → đánh giá → không phải chuỗi → gần → {@code id} (TASK-043, TASK-141).
+ * một chỗ: quán biết chắc đóng ở bữa đó xếp cuối → khớp ít nhất một sở thích → trong {@link #NEAR_METERS} → chưa gợi ý ở
+ * ngày trước → có giá/người → số sở thích khớp → đánh giá → không phải chuỗi → gần → {@code id} (TASK-043, TASK-141).
  * Một quán không lặp trong cùng ngày; thiếu quán thì để thiếu.
  */
 public final class DiningChoices {
 
     static final int CAFE_CHOICES = 3;
     static final int CAFE_SELECTED = 2;
-    /** Quán ngoài bán kính này xếp sau mọi quán trong bán kính, kể cả khi có giá (TASK-141). */
+    /** Quán ngoài bán kính này xếp sau quán trong bán kính, kể cả khi có giá (TASK-141). */
     static final int NEAR_METERS = 3_000;
     static final int MEAL_MINUTES = MealSlots.MEAL_MINUTES;
     private static final int[] LUNCH_WINDOW = {11 * 60, 14 * 60};
@@ -227,7 +227,6 @@ public final class DiningChoices {
     /** Một chỗ, xếp theo §6. */
     private static List<Place> ranked(List<Place> group, Set<UUID> shownBefore, Set<Interest> wanted,
                                       Predicate<Place> closed, List<Stop> anchors) {
-        boolean anyMatch = group.stream().anyMatch(p -> matches(p, wanted) > 0);
         Map<UUID, Double> distance = new HashMap<>();
         Map<UUID, Boolean> isClosed = new HashMap<>();
         group.forEach(p -> {
@@ -236,8 +235,9 @@ public final class DiningChoices {
         });
         return group.stream()
                 .sorted(Comparator.<Place, Boolean>comparing(p -> isClosed.get(p.id()))
+                        .thenComparing(p -> matches(p, wanted) == 0)
                         .thenComparing(p -> distance.get(p.id()) > NEAR_METERS)
-                        .thenComparingInt(p -> tier(p, anyMatch, shownBefore, wanted))
+                        .thenComparing(p -> shownBefore.contains(p.id()))
                         .thenComparing(p -> !p.hasPrice(PriceUnit.PER_PERSON))
                         .thenComparingInt(p -> -matches(p, wanted))
                         .thenComparing(Place::rating, Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder()))
@@ -245,14 +245,6 @@ public final class DiningChoices {
                         .thenComparingDouble(p -> distance.get(p.id()))
                         .thenComparing(Place::id))
                 .toList();
-    }
-
-    /** 0 phù hợp chưa gợi ý · 1 phù hợp đã gợi ý · 2 còn lại (TASK-028 §6, giữ theo Q3). */
-    private static int tier(Place p, boolean anyMatch, Set<UUID> shownBefore, Set<Interest> wanted) {
-        if (anyMatch && matches(p, wanted) == 0) {
-            return 2;
-        }
-        return shownBefore.contains(p.id()) ? 1 : 0;
     }
 
     /** Đường chim bay ngắn nhất tới một mốc; không có mốc ⇒ 0 cho mọi quán; quán thiếu toạ độ ⇒ cuối. */
