@@ -76,6 +76,8 @@ Mốc này **không đạt** ngưỡng `well_formed` 98%: cả 2 lần gọi c�
 - Số địa điểm trung bình mỗi ngày của phương án 1, 2, 3 ở lần gọi một: v11 là 3,86 / 3,86 / 3,85; v12 là 3,61 / 3,28 / 2,37.
 - Nguyên nhân chính của `pace_ok`: mô hình đọc `targetPlaces` `[4, 3, 2]` thành số của ngày 1, 2, 3 thay vì của phương án 1, 2, 3 (nhiều lượt 3 ngày trả `[4,3,2] [3,3,2] [2,2,2]`), và phương án 2 chép số địa điểm của phương án 1.
 
+**Lượt thử prompt v13** (`targetPlaces` ghi theo tên phương án) — ngày 28/12/2026, lượt `20261228-041830-v13`, 10 tình huống × 1 lần, 17 lần gọi. Ở lần gọi một: `pace_ok` 3/10 (v12 trên cùng tình huống 2/20), `no_repeat` 8/10 (7/20), `extra_ok` 4/10 (5/20), `options_differ` 3/10 (9/20). Tiêu chí chốt trước là `pace_ok` từ 60% mới đo đủ, nên **dừng, chưa đo đủ 60 lượt**. Lỗi còn lại chủ yếu là phương án 2 chép số địa điểm của phương án 1.
+
 ## fixtures/
 
 Đầu ra AI cố định theo schema `PlannerResponse` (`TASK-011` §5.2), dùng thay lời gọi AI trong eval.
