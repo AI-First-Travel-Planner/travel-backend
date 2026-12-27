@@ -1,6 +1,6 @@
 # 2026-12-28 · TASK-138 · Chia phương án thành ba nhịp đi
 
-- **Trạng thái:** code, test và eval xong ở máy, chưa push, chưa mở PR. Còn chờ Sang và App (xem Căn cứ).
+- **Trạng thái:** code, test và eval xong, Bình cho mở PR ngày 28/12/2026. Còn chờ Sang và App (xem Căn cứ). Nên phát hành cùng TASK-139 (TASK-138 §11 A2).
 - **Căn cứ:** CR-015, Bình chốt hướng 27/12/2026. Sang chưa duyệt S1–S5, App chưa ACK CASC-E-038. Số 4 / 3 / 2 và bảng ngày ngắn là phương án đề xuất, khai một chỗ trong `OptionPace`.
 - **Việc đã làm:**
   - `OptionPace`: trần số nơi mỗi ngày theo nhịp và theo giờ còn xếp được. `PaceSelector`: dự định nhịp, cắt nơi vượt trần, gắn nhịp theo số nơi thật. Cả hai là hàm thuần.
