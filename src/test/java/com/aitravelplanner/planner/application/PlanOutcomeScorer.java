@@ -1,26 +1,48 @@
 package com.aitravelplanner.planner.application;
 
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerRequest;
+import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.planner.domain.GeneratedOption;
+import com.aitravelplanner.planner.domain.OptionDiversity;
+import com.aitravelplanner.planner.domain.OptionDiversity.DayTarget;
 import com.aitravelplanner.planner.domain.OptionPace;
 
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.ToIntFunction;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** Chấm các phương án cuối cùng sau khi pipeline cắt, thay và lấp địa điểm (EVAL-06, TASK-139 §10). Hàm thuần. */
 final class PlanOutcomeScorer {
 
+    /** Không nhận được phản hồi của AI. Các mã 4xx khác là yêu cầu sai, tính là trượt. */
+    private static final Pattern NETWORK_ERROR = Pattern.compile("^(io |http (408|429|5\\d\\d) ).*");
+
+    /** Điểm tham quan trong lịch. @param retained nơi người dùng giữ lại, có ở mọi phương án */
     record Stop(UUID placeId, boolean retained) {
     }
 
+    /** @param days điểm tham quan theo {@code dayIndex} */
     record Option(OptionPace pace, Map<Integer, List<Stop>> days) {
     }
 
+    /**
+     * @param allPaces     có đủ ba nhịp đi; {@code null} khi dữ liệu không cho phép đủ ba nhịp
+     * @param pairs        số cặp phương án; 0 khi không đủ địa điểm để làm khác (TASK-139 §6.2)
+     * @param reusingPairs số cặp dùng lại quá nửa địa điểm, không tính nơi giữ lại
+     * @param days         số ngày của mọi phương án
+     */
     record Outcome(int optionCount, Boolean allPaces, int pairs, int reusingPairs, int options, int repeatingOptions,
                    int days, int daysOverTarget) {
     }
 
+    /** @param metrics {@code all_paces} đếm lượt đạt; ba chỉ số còn lại đếm phần trượt */
     record Tally(int runs, Map<Integer, Integer> optionCounts, Map<String, Map<String, Integer>> metrics) {
     }
 
@@ -28,18 +50,64 @@ final class PlanOutcomeScorer {
     }
 
     static Option option(GeneratedOption option) {
-        throw new UnsupportedOperationException();
+        return new Option(option.pace(), option.plan().days().stream().collect(Collectors.toMap(d -> d.dayIndex(),
+                d -> d.activities().stream().filter(a -> a.place().type() == PlaceType.ATTRACTION)
+                        .map(a -> new Stop(a.place().id(), a.isRetained())).toList())));
     }
 
+    /** @param request yêu cầu của lần gọi AI đầu, có {@code targetPlaces} và danh sách ứng viên */
     static Outcome score(PlannerRequest request, List<Option> options) {
-        throw new UnsupportedOperationException();
+        List<DayTarget> targets = PlannerOutputScorer.targets(request);
+        Map<UUID, Integer> usable = PlannerOutputScorer.usable(request);
+        Boolean allPaces = OptionDiversity.reachablePaces(targets, usable) < OptionPace.values().length ? null
+                : options.stream().map(Option::pace).collect(Collectors.toSet())
+                        .containsAll(List.of(OptionPace.values()));
+        boolean enough = OptionDiversity.enoughPlaces(targets, usable);
+        int pairs = enough ? options.size() * (options.size() - 1) / 2 : 0;
+        int reusing = enough ? OptionDiversity.reusingPairs(options.stream().map(PlanOutcomeScorer::chosen).toList())
+                : 0;
+        int repeating = (int) options.stream().filter(PlanOutcomeScorer::repeats).count();
+        int days = options.stream().mapToInt(o -> o.days().size()).sum();
+        int over = options.stream().mapToInt(o -> daysOverTarget(request, o)).sum();
+        return new Outcome(options.size(), allPaces, pairs, reusing, options.size(), repeating, days, over);
+    }
+
+    private static Set<UUID> chosen(Option option) {
+        return option.days().values().stream().flatMap(List::stream).filter(s -> !s.retained()).map(Stop::placeId)
+                .collect(Collectors.toSet());
+    }
+
+    private static boolean repeats(Option option) {
+        Set<UUID> seen = new HashSet<>();
+        return option.days().values().stream().flatMap(List::stream).anyMatch(s -> !seen.add(s.placeId()));
+    }
+
+    private static int daysOverTarget(PlannerRequest request, Option option) {
+        return (int) request.days().stream().filter(d -> option.days().getOrDefault(d.dayIndex(), List.of()).stream()
+                .filter(s -> !s.retained()).count() > d.targetPlaces().toList().get(option.pace().ordinal())).count();
     }
 
     static Tally tally(List<Outcome> outcomes) {
-        throw new UnsupportedOperationException();
+        Map<Integer, Integer> optionCounts = new TreeMap<>();
+        outcomes.forEach(o -> optionCounts.merge(o.optionCount(), 1, Integer::sum));
+        List<Outcome> paced = outcomes.stream().filter(o -> o.allPaces() != null).toList();
+        Map<String, Map<String, Integer>> metrics = new LinkedHashMap<>();
+        metrics.put("all_paces", Map.of("count", (int) paced.stream().filter(Outcome::allPaces).count(),
+                "total", paced.size()));
+        metrics.put("reusing_pairs", sum(outcomes, Outcome::reusingPairs, Outcome::pairs));
+        metrics.put("repeating_options", sum(outcomes, Outcome::repeatingOptions, Outcome::options));
+        metrics.put("days_over_target", sum(outcomes, Outcome::daysOverTarget, Outcome::days));
+        return new Tally(outcomes.size(), optionCounts, metrics);
     }
 
+    private static Map<String, Integer> sum(List<Outcome> outcomes, ToIntFunction<Outcome> count,
+                                            ToIntFunction<Outcome> total) {
+        return Map.of("count", outcomes.stream().mapToInt(count).sum(),
+                "total", outcomes.stream().mapToInt(total).sum());
+    }
+
+    /** @param error lý do ở {@code PlannerModelException}, {@code null} khi có đầu ra */
     static boolean isNetworkError(String error) {
-        throw new UnsupportedOperationException();
+        return error != null && NETWORK_ERROR.matcher(error).matches();
     }
 }

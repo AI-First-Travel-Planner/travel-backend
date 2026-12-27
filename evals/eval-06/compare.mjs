@@ -18,7 +18,11 @@ function load(name) {
     process.exit(2);
   }
   const calls = readFileSync(join(dir, 'calls.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-  return { summary: JSON.parse(readFileSync(join(dir, 'summary.json'), 'utf8')), calls };
+  const summary = JSON.parse(readFileSync(join(dir, 'summary.json'), 'utf8'));
+  // Lượt trước TASK-139 chưa chấm lịch cuối cùng: chạy ./gradlew evalAi -Preplay=<lượt> để có outcomes.json
+  const replayed = join(dir, 'outcomes.json');
+  const outcomes = existsSync(replayed) ? JSON.parse(readFileSync(replayed, 'utf8')) : summary.outcomes;
+  return { summary, calls, outcomes };
 }
 
 const [oldRun, newRun] = args.map(load);
@@ -57,6 +61,20 @@ for (const [label, value] of [
 ]) {
   const x = value(a), y = value(b);
   console.log(`| ${label} | ${x ?? '—'} | ${y ?? '—'} | ${x && y != null ? signed((100 * (y - x)) / x, '%') : ''} |`);
+}
+
+if (oldRun.outcomes || newRun.outcomes) {
+  console.log('\n| Lịch cuối cùng | Cũ, bù tắt | Mới, bù tắt | Cũ, bù bật | Mới, bù bật |\n|---|---|---|---|---|');
+  const cell = (r, fill, key) => {
+    const m = r.outcomes?.[fill].metrics[key];
+    return m ? show({ passed: m.count, total: m.total }) : '—';
+  };
+  for (const [key, label] of [['all_paces', 'Đủ ba nhịp'], ['reusing_pairs', 'Cặp dùng lại quá nửa'],
+    ['repeating_options', 'Phương án có địa điểm lặp'], ['days_over_target', 'Ngày vượt trần của nhịp']]) {
+    console.log(`| ${label} | ${cell(oldRun, 'fillOff', key)} | ${cell(newRun, 'fillOff', key)} | ${cell(oldRun, 'fillOn', key)} | ${cell(newRun, 'fillOn', key)} |`);
+  }
+  const second = (r) => (r.outcomes ? `${r.outcomes.secondCallRuns}/${r.outcomes.fillOff.runs}` : '—');
+  console.log(`\nLượt gọi AI lần hai: cũ ${second(oldRun)}, mới ${second(newRun)}`);
 }
 
 /** Tình huống → chỉ số trượt ở ít nhất một lần gọi. */

@@ -105,8 +105,8 @@ final class PlannerOutputScorer {
      * vừa (TASK-139 §10). Chỉ tính khi dữ liệu cho phép đủ ba nhịp.
      */
     private void scorePace(List<OptionChoice> options) {
-        List<DayTarget> targets = targets();
-        if (OptionDiversity.reachablePaces(targets, usable()) < EXPECTED_OPTIONS) {
+        List<DayTarget> targets = targets(request);
+        if (OptionDiversity.reachablePaces(targets, usable(request)) < EXPECTED_OPTIONS) {
             return;
         }
         passed.put(Metric.PACE_OK, true);
@@ -143,12 +143,13 @@ final class PlannerOutputScorer {
         }
     }
 
-    private List<DayTarget> targets() {
+    static List<DayTarget> targets(PlannerRequest request) {
         return request.days().stream().map(d -> new DayTarget(d.destinationId(), d.targetPlaces().toList())).toList();
     }
 
     /** Địa điểm dùng được theo điểm đến, cùng cách đếm với pipeline (TASK-139 §6.2). */
-    private Map<UUID, Integer> usable() {
+    static Map<UUID, Integer> usable(PlannerRequest request) {
+        Set<UUID> retained = request.retained().stream().map(Retained::placeId).collect(Collectors.toSet());
         Map<UUID, Integer> usable = new HashMap<>();
         request.candidates().stream()
                 .filter(c -> c.type() == PlaceType.ATTRACTION && c.visitDurationMinutes() != null
@@ -234,7 +235,7 @@ final class PlannerOutputScorer {
 
     /** Chỉ tính khi đủ địa điểm để làm khác, cùng điều kiện với pipeline (TASK-139 §6.2). */
     private void scoreDiversity(List<Set<UUID>> mainSets) {
-        if (mainSets.size() < 2 || !OptionDiversity.enoughPlaces(targets(), usable())) {
+        if (mainSets.size() < 2 || !OptionDiversity.enoughPlaces(targets(request), usable(request))) {
             return;
         }
         // Không tính địa điểm giữ lại (FR-T139-3)
