@@ -909,7 +909,7 @@ public class PlanPipeline {
         for (int i = 1; i <= input.calendarDays(); i++) {
             TripFrame.DayWindow w = frame.windowOf(i).orElse(null);
             days.add(new PlannerModel.Day(i, frame.dateOf(i), targets.get(i - 1).destinationId(),
-                    w == null ? null : w.start(), w == null ? null : w.end(), targets.get(i - 1).places()));
+                    w == null ? null : w.start(), w == null ? null : w.end(), PlannerModel.TargetPlaces.of(targets.get(i - 1).places())));
         }
         List<Candidate> list = candidates.values().stream().map(PlanPipeline::candidate).toList();
         return new PlannerRequest(destinations, input.startDate(), input.endDate(), input.calendarDays(), days,
