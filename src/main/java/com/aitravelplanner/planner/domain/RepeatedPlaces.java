@@ -58,7 +58,8 @@ public final class RepeatedPlaces {
      * @param extras   địa điểm dự phòng theo ngày, phần tử thứ i là ngày {@code i + 1}, theo độ ưu tiên
      * @param catalog  địa điểm trong danh mục theo ngày, dùng sau {@code extras}
      * @param own      mọi địa điểm đã chọn của phương án này
-     * @param others   bộ địa điểm của từng phương án còn lại, để không làm hai phương án giống nhau hơn (TASK-042)
+     * @param others   bộ địa điểm của từng phương án còn lại, để không dùng lại quá nửa; rỗng khi không đủ địa điểm để
+     *                 làm khác (TASK-139 FR-T139-6)
      * @param order    sắp thứ tự trong buổi như phương án thật (TASK-040); các ngày độc lập
      * @param estimate xếp giờ với cận dưới thời gian chặng, không gọi tuyến: chỉ để loại sớm địa điểm thay
      * @param schedule xếp giờ như phương án thật, có tuyến; các ngày xếp độc lập
@@ -137,7 +138,7 @@ public final class RepeatedPlaces {
         Set<UUID> keep = placeIds(allActivities(i));
         for (SchedulablePlace extra : pool(i)) {
             if (own.contains(extra.id()) || extra.visitMinutes() == null
-                    || others.stream().anyMatch(o -> OptionDiversity.wouldBeTooSimilar(own, o, extra.id()))) {
+                    || others.stream().anyMatch(o -> OptionDiversity.wouldReuseMoreThanHalf(own, o, extra.id()))) {
                 continue;
             }
             List<SchedulablePlace> places = new ArrayList<>(current.places());

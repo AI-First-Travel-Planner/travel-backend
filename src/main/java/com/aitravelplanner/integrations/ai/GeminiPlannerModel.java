@@ -29,7 +29,7 @@ import java.util.UUID;
  */
 class GeminiPlannerModel implements PlannerModel {
 
-    static final String PROMPT = "plan-options.v11.md";
+    static final String PROMPT = "plan-options.v12.md";
     /** Yêu cầu AI trả đúng 3; pipeline vẫn nhận 1–3 và bỏ bản trùng hệt (TASK-011). */
     private static final int REQUESTED_OPTIONS = 3;
     /**

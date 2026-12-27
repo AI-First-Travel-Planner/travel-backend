@@ -73,7 +73,8 @@ public final class GapFiller {
      *                             vừa để không gọi {@code legs}
      * @param legs                 thời gian chặng bộ xếp giờ đã dùng
      * @param own                  mọi địa điểm đã chọn của phương án này, kể cả địa điểm không xếp được
-     * @param others               bộ địa điểm của từng phương án còn lại (FR-T042-5)
+     * @param others               bộ địa điểm của từng phương án còn lại, để không dùng lại quá nửa; rỗng khi
+     *                             không đủ địa điểm để làm khác (TASK-139 FR-T139-6)
      */
     public static Result fill(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> extras,
                               List<Integer> caps, int unknownLegBufferMins, LegTimes estimate, LegTimes legs,
@@ -229,7 +230,7 @@ public final class GapFiller {
                                   List<SchedulablePlace> extras, int from, int to) {
         for (SchedulablePlace place : extras) {
             if (own.contains(place.id()) || place.visitMinutes() == null || place.isClosedOn(day.date())
-                    || others.stream().anyMatch(o -> OptionDiversity.wouldBeTooSimilar(own, o, place.id()))
+                    || others.stream().anyMatch(o -> OptionDiversity.wouldReuseMoreThanHalf(own, o, place.id()))
                     || start(day, before, after, place, estimate, from, to) == null) {
                 continue;
             }

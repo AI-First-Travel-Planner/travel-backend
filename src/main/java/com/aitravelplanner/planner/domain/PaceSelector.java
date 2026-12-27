@@ -131,7 +131,7 @@ public final class PaceSelector {
         for (int i = 0; i < caps.size(); i++) {
             kept += Math.min(caps.get(i), OptionPace.placesIn(plan.days().get(i)));
         }
-        return most > sparser && kept >= (most + sparser + 1) / 2;
+        return most > sparser && kept >= OptionDiversity.minimumPlaces(most, sparser);
     }
 
     private Day cut(Day day, int cap) {

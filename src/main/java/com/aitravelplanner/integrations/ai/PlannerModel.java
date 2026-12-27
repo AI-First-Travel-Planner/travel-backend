@@ -102,8 +102,18 @@ public interface PlannerModel {
     record Destination(UUID destinationId, String name, int order) {
     }
 
-    /** Khung giờ của ngày; {@code windowStart = windowEnd = null} khi ngày không có giờ để xếp. */
-    record Day(int dayIndex, LocalDate date, UUID destinationId, LocalTime windowStart, LocalTime windowEnd) {
+    /**
+     * Khung giờ của ngày; {@code windowStart = windowEnd = null} khi ngày không có giờ để xếp.
+     *
+     * @param targetPlaces số địa điểm cần chọn cho phương án 1, 2, 3 = trần của nhịp dày, vừa, thưa trừ nơi giữ lại của
+     *                     ngày, không âm (TASK-139 FR-T139-1)
+     */
+    record Day(int dayIndex, LocalDate date, UUID destinationId, LocalTime windowStart, LocalTime windowEnd,
+               List<Integer> targetPlaces) {
+
+        public Day {
+            targetPlaces = List.copyOf(targetPlaces);
+        }
     }
 
     /**
