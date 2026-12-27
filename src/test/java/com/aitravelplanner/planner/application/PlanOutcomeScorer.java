@@ -1,11 +1,14 @@
 package com.aitravelplanner.planner.application;
 
+import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.integrations.ai.PlannerModel.Candidate;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerRequest;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.OptionDiversity;
 import com.aitravelplanner.planner.domain.OptionDiversity.DayTarget;
 import com.aitravelplanner.planner.domain.OptionPace;
+import com.aitravelplanner.planner.domain.ScheduledPlan;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -51,6 +54,15 @@ final class PlanOutcomeScorer {
     record Tally(int runs, Map<Integer, Integer> optionCounts, Map<String, Map<String, Integer>> metrics) {
     }
 
+    /**
+     * Hai chỉ số chỉ ghi, không chặn (TASK-144 FR-T144-6).
+     *
+     * @param matching     nơi khớp ít nhất một sở thích, trên {@code places} nơi không tính nơi giữ lại
+     * @param daysEndBy15  ngày xong hoạt động cuối lúc 15:00 hoặc sớm hơn, trên {@code days} ngày có hoạt động
+     */
+    record Tracked(int matching, int places, int daysEndBy15, int days) {
+    }
+
     private PlanOutcomeScorer() {
     }
 
@@ -75,6 +87,10 @@ final class PlanOutcomeScorer {
         int days = options.stream().mapToInt(o -> o.days().size()).sum();
         int over = options.stream().mapToInt(o -> daysOverTarget(request, o)).sum();
         return new Outcome(options.size(), allPaces, pairs, reusing, options.size(), repeating, days, over);
+    }
+
+    static Tracked tracked(List<Interest> interests, List<Candidate> candidates, List<ScheduledPlan> plans) {
+        return new Tracked(0, 0, 0, 0);
     }
 
     private static Set<UUID> chosen(Option option) {

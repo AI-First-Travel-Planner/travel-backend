@@ -1,17 +1,24 @@
 package com.aitravelplanner.planner.application;
 
+import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.integrations.ai.PlannerModel.Candidate;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerRequest;
+import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.planner.application.PlanOutcomeScorer.Option;
 import com.aitravelplanner.planner.application.PlanOutcomeScorer.Outcome;
 import com.aitravelplanner.planner.application.PlanOutcomeScorer.Stop;
 import com.aitravelplanner.planner.application.PlanOutcomeScorer.Tally;
 import com.aitravelplanner.planner.domain.OptionPace;
+import com.aitravelplanner.planner.domain.SchedulablePlace;
+import com.aitravelplanner.planner.domain.ScheduledPlan;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.aitravelplanner.planner.application.PlannerOutputScorerTest.a;
@@ -153,5 +160,39 @@ class PlanOutcomeScorerTest {
                 "output does not match schema", "finish reason MAX_TOKENS", "prompt blocked SAFETY"))
                 .noneMatch(PlanOutcomeScorer::isNetworkError);
         assertThat(PlanOutcomeScorer.isNetworkError(null)).isFalse();
+    }
+
+    /** TASK-144 TC-13. Nơi giữ lại không tính vào khớp sở thích; ngày rỗng không tính vào giờ hết lịch. */
+    @Test
+    void task144_tc13_tracked_interestAndDayEnd() {
+        PlannerRequest base = request(12);
+        List<Interest> nature =
+                List.of(Interest.NATURE);
+        List<Candidate> candidates = base.candidates().stream()
+                .map(c -> new Candidate(c.id(), c.destinationId(),
+                        c.name(), c.type(), c.id().equals(a(2)) ? List.of() : nature, c.openingHours(),
+                        c.visitDurationMinutes(), c.priceVnd())).toList();
+        ScheduledPlan plan = new ScheduledPlan(
+                List.of(day(1, activity(a(1), "08:00", "09:00", false), activity(a(2), "14:00", "15:00", false)),
+                        day(2, activity(a(3), "14:00", "15:01", true)), day(3)), List.of(), List.of());
+
+        assertThat(PlanOutcomeScorer.tracked(nature, candidates, List.of(plan)))
+                .isEqualTo(new PlanOutcomeScorer.Tracked(1, 2, 1, 2));
+        assertThat(PlanOutcomeScorer.tracked(List.of(), candidates, List.of(plan)))
+                .isEqualTo(new PlanOutcomeScorer.Tracked(0, 0, 1, 2));
+    }
+
+    private static ScheduledPlan.Day day(int index,
+                                         ScheduledPlan.Activity... activities) {
+        return new ScheduledPlan.Day(DATE.plusDays(index - 1), index,
+                new UUID(9, 9), List.of(activities), null);
+    }
+
+    private static final LocalDate DATE = LocalDate.of(2027, 3, 1);
+
+    private static ScheduledPlan.Activity activity(UUID place, String start, String end, boolean pinned) {
+        return new ScheduledPlan.Activity(UUID.randomUUID(), DATE,
+                LocalTime.parse(start), LocalTime.parse(end),
+                new SchedulablePlace(place, PlaceType.ATTRACTION, 60, null, Set.of()), pinned, false);
     }
 }
