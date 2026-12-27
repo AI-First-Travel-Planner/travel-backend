@@ -43,7 +43,7 @@ class MockPlannerModelTest {
         List<Day> ds = new ArrayList<>();
         for (int i = 1; i <= days; i++) {
             ds.add(new Day(i, START.plusDays(i - 1L), DA_NANG, LocalTime.of(8, 0), LocalTime.of(21, 0),
-                    List.of(4, 3, 2)));
+                    new PlannerModel.TargetPlaces(4, 3, 2)));
         }
         return new PlannerRequest(List.of(new PlannerModel.Destination(DA_NANG, "Đà Nẵng", 1)), START,
                 START.plusDays(days - 1L), days, ds, budget, 2, List.of(), true, TransportMode.TAXI_RIDE_HAILING,

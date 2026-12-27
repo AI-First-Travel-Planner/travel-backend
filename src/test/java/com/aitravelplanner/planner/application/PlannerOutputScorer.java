@@ -125,7 +125,7 @@ final class PlannerOutputScorer {
                 }
                 int count = (int) slots(day).values().stream().flatMap(List::stream).filter(candidates::containsKey)
                         .count();
-                int target = requested.targetPlaces().get(pace.ordinal());
+                int target = requested.targetPlaces().toList().get(pace.ordinal());
                 total += count;
                 if (count > target) {
                     fail(Metric.PACE_OK, option + " ngày " + day.dayIndex() + ": " + count + " địa điểm, tối đa "
@@ -144,7 +144,7 @@ final class PlannerOutputScorer {
     }
 
     private List<DayTarget> targets() {
-        return request.days().stream().map(d -> new DayTarget(d.destinationId(), d.targetPlaces())).toList();
+        return request.days().stream().map(d -> new DayTarget(d.destinationId(), d.targetPlaces().toList())).toList();
     }
 
     /** Địa điểm dùng được theo điểm đến, cùng cách đếm với pipeline (TASK-139 §6.2). */

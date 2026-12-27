@@ -9,6 +9,7 @@ import com.aitravelplanner.integrations.ai.PlannerModel.OptionChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerModelException;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerRequest;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
+import com.aitravelplanner.integrations.ai.PlannerModel.TargetPlaces;
 import com.aitravelplanner.integrations.routes.RouteResult;
 import com.aitravelplanner.planner.application.GenerationRunLog.Attempt;
 import com.aitravelplanner.planner.application.GenerationRunLog.Status;
@@ -366,7 +367,7 @@ class PlanPipelineDiversityTest {
         assertThatThrownBy(() -> ai.run(noTimeOnDay3)); // đầu ra 1 ngày cho chuyến 3 ngày: chỉ xem dữ liệu đã gửi
 
         assertThat(ai.requests.get(0).days()).extracting(PlannerModel.Day::targetPlaces)
-                .containsExactly(List.of(4, 3, 2), List.of(1, 0, 0), List.of(0, 0, 0));
+                .containsExactly(new TargetPlaces(4, 3, 2), new TargetPlaces(1, 0, 0), new TargetPlaces(0, 0, 0));
     }
 
     @Test

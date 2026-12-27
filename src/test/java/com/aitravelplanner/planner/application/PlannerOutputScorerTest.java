@@ -1,5 +1,6 @@
 package com.aitravelplanner.planner.application;
 
+import com.aitravelplanner.integrations.ai.PlannerModel;
 import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.integrations.ai.PlannerModel.Candidate;
@@ -67,8 +68,10 @@ class PlannerOutputScorerTest {
         candidates.add(candidate(DINING, A, PlaceType.DINING));
         return new PlannerRequest(List.of(new Destination(A, "A", 1), new Destination(B, "B", 2)), START,
                 START.plusDays(1), 2,
-                List.of(new Day(1, START, A, LocalTime.of(8, 0), LocalTime.of(21, 0), targets1),
-                        new Day(2, START.plusDays(1), B, start2, end2, targets2)),
+                List.of(new Day(1, START, A, LocalTime.of(8, 0), LocalTime.of(21, 0),
+                                PlannerModel.TargetPlaces.of(targets1)),
+                        new Day(2, START.plusDays(1), B, start2, end2,
+                                PlannerModel.TargetPlaces.of(targets2))),
                 5_000_000L, 2, List.of(Interest.NATURE), false, TransportMode.MOTORBIKE, candidates,
                 List.of(retained));
     }
