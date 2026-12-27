@@ -498,12 +498,14 @@ public class PlanPipeline {
                                 Supplier<UUID> activityIds) {
         LegTimes estimate = lowerBound(candidates, routesAvailable);
         int midDay = fillEach(drafts, (draft, others) -> GapFiller.fill(frame, draft.plan(), draft.extras(),
-                paces.caps(draft.plan(), draft.pace()), unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
-        int dayEnd = fillEach(drafts, (draft, others) -> GapFiller.fillDayEnds(frame, draft.plan(), draft.extras(),
-                paces.caps(draft.plan(), draft.pace()), draft.inserted(), unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
-        int catalog = fillEach(drafts, (draft, others) -> GapFiller.fillFromCatalog(frame, draft.plan(),
-                catalog(input, draft.plan(), candidates), paces.caps(draft.plan(), draft.pace()), draft.inserted(), unknownLegBufferMinutes, estimate, legTimes,
+                paces.caps(draft.plan(), draft.pace()), unknownLegBufferMinutes, estimate, legTimes,
                 draft.placeIds(), others, activityIds));
+        int dayEnd = fillEach(drafts, (draft, others) -> GapFiller.fillDayEnds(frame, draft.plan(), draft.extras(),
+                paces.caps(draft.plan(), draft.pace()), draft.inserted(), unknownLegBufferMinutes, estimate,
+                legTimes, draft.placeIds(), others, activityIds));
+        int catalog = fillEach(drafts, (draft, others) -> GapFiller.fillFromCatalog(frame, draft.plan(),
+                catalog(input, draft.plan(), candidates), paces.caps(draft.plan(), draft.pace()), draft.inserted(),
+                unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
         return new FillCounts(midDay, dayEnd, catalog);
     }
 
@@ -1162,8 +1164,8 @@ public class PlanPipeline {
                 input.createdAt());
     }
 
-    private record Evaluated(OptionPace pace, ScheduledPlan plan, CostEstimate cost, List<PlanValidator.Warning> warnings,
-                             StayChoices.Result stay) {
+    private record Evaluated(OptionPace pace, ScheduledPlan plan, CostEstimate cost,
+                             List<PlanValidator.Warning> warnings, StayChoices.Result stay) {
     }
 
     /** Kết quả pipeline: 1–3 phương án đã xếp hạng + ID AI chọn bị loại (dấu vết cho bản ghi chạy AI). */

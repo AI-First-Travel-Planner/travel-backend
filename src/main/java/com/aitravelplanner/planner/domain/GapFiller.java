@@ -76,8 +76,8 @@ public final class GapFiller {
      * @param others               bộ địa điểm của từng phương án còn lại (FR-T042-5)
      */
     public static Result fill(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> extras,
-                              List<Integer> caps, int unknownLegBufferMins, LegTimes estimate, LegTimes legs, Set<UUID> own,
-                              List<Set<UUID>> others, Supplier<UUID> activityIds) {
+                              List<Integer> caps, int unknownLegBufferMins, LegTimes estimate, LegTimes legs,
+                              Set<UUID> own, List<Set<UUID>> others, Supplier<UUID> activityIds) {
         GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, own, others, activityIds);
         List<Day> days = new ArrayList<>();
         for (int i = 0; i < plan.days().size(); i++) {
@@ -94,8 +94,8 @@ public final class GapFiller {
      * @param midDay id địa điểm {@link #fill} đã chèn vào phương án này, tính chung vào giới hạn mỗi ngày
      */
     public static Result fillDayEnds(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> extras,
-                                     List<Integer> caps, Set<UUID> midDay, int unknownLegBufferMins, LegTimes estimate, LegTimes legs,
-                                     Set<UUID> own, List<Set<UUID>> others, Supplier<UUID> activityIds) {
+                                     List<Integer> caps, Set<UUID> midDay, int unknownLegBufferMins,
+                                     LegTimes estimate, LegTimes legs, Set<UUID> own, List<Set<UUID>> others, Supplier<UUID> activityIds) {
         GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, own, others, activityIds);
         List<Day> days = new ArrayList<>();
         for (int i = 0; i < plan.days().size(); i++) {
@@ -119,8 +119,8 @@ public final class GapFiller {
      * @param inserted id địa điểm đã chèn vào phương án này, tính chung vào giới hạn mỗi ngày
      */
     public static Result fillFromCatalog(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> catalog,
-                                         List<Integer> caps, Set<UUID> inserted, int unknownLegBufferMins, LegTimes estimate,
-                                         LegTimes legs, Set<UUID> own, List<Set<UUID>> others,
+                                         List<Integer> caps, Set<UUID> inserted, int unknownLegBufferMins,
+                                         LegTimes estimate, LegTimes legs, Set<UUID> own, List<Set<UUID>> others,
                                          Supplier<UUID> activityIds) {
         GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, own, others, activityIds);
         List<Day> days = new ArrayList<>();
