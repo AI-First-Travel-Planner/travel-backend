@@ -7,6 +7,7 @@ import com.aitravelplanner.planner.domain.OptionDiversity;
 import com.aitravelplanner.planner.domain.OptionDiversity.DayTarget;
 import com.aitravelplanner.planner.domain.OptionPace;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +21,10 @@ import java.util.stream.Collectors;
 
 /** Chấm các phương án cuối cùng sau khi pipeline cắt, thay và lấp địa điểm (EVAL-06, TASK-139 §10). Hàm thuần. */
 final class PlanOutcomeScorer {
+
+    static final int MIN_ALL_PACES_PERCENT = 90;
+    static final int MAX_REUSING_PAIRS_PERCENT = 25;
+    static final int MAX_REPEATING_OPTIONS_PERCENT = 5;
 
     /** Không nhận được phản hồi của AI. Các mã 4xx khác là yêu cầu sai, tính là trượt. */
     private static final Pattern NETWORK_ERROR = Pattern.compile("^(io |http (408|429|5\\d\\d) ).*");
@@ -100,8 +105,23 @@ final class PlanOutcomeScorer {
         return new Tally(outcomes.size(), optionCounts, metrics);
     }
 
+    /** Điều kiện merge trên lịch cuối cùng, bù danh mục tắt (TASK-139 §10). @return chỉ số không đạt, rỗng khi đạt hết */
     static List<String> gateFailures(Tally tally) {
-        throw new UnsupportedOperationException();
+        List<String> failures = new ArrayList<>();
+        check(failures, tally, "all_paces", MIN_ALL_PACES_PERCENT, true);
+        check(failures, tally, "reusing_pairs", MAX_REUSING_PAIRS_PERCENT, false);
+        check(failures, tally, "repeating_options", MAX_REPEATING_OPTIONS_PERCENT, false);
+        check(failures, tally, "days_over_target", 0, false);
+        return failures;
+    }
+
+    private static void check(List<String> failures, Tally tally, String key, int percent, boolean atLeast) {
+        int count = tally.metrics().get(key).get("count");
+        int total = tally.metrics().get(key).get("total");
+        boolean ok = atLeast ? 100 * count >= percent * total : 100 * count <= percent * total;
+        if (!ok) {
+            failures.add(key + " " + count + "/" + total + ", cần " + (atLeast ? "từ " : "tối đa ") + percent + "%");
+        }
     }
 
     private static Map<String, Integer> sum(List<Outcome> outcomes, ToIntFunction<Outcome> count,

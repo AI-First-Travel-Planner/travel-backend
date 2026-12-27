@@ -14,12 +14,13 @@ Bộ đánh giá AI của afp-backend (rule 07).
 ## EVAL-06
 
 - Không chạy trong `./gradlew test`, `./gradlew build`, CI: tốn tiền và dùng chung khoá với staging. Kiểm số dư Gemini trước khi chạy.
-- Chặn ở hai chỉ số: `well_formed` ≥ 98% (đọc được, đủ 3 phương án, đủ ngày) và `ids_valid` tối đa 1 lần gọi trượt trong một lượt (TASK-117). Các chỉ số khác để so sánh, vì pipeline đã sửa được các lỗi đó. Cách tính từng chỉ số: TASK-116 §6.
+- Chặn ở lịch cuối cùng, bù danh mục tắt, khi chạy đủ 30 tình huống (TASK-139 §10): đủ ba nhịp ≥ 90%, cặp dùng lại quá nửa ≤ 25%, phương án có địa điểm lặp ≤ 5%, không ngày nào vượt trần; thiếu quá 3 lượt thì chưa kết luận.
+- Chặn ở hai chỉ số của câu trả lời thô, không tính lỗi mạng: `well_formed` ≥ 98% (đọc được, đủ 3 phương án, đủ ngày) và `ids_valid` tối đa 1 lần gọi trượt trong một lượt (TASK-117). Các chỉ số khác để so sánh, vì pipeline đã sửa được các lỗi đó. Cách tính từng chỉ số: TASK-116 §6.
 - Từ TASK-117, `extra_ok` trượt cả khi địa điểm dự phòng có mã không nằm trong ứng viên, vì pipeline bỏ địa điểm đó. Số `extra_ok` của các lượt trước (kể cả mốc v9 bên dưới) theo cách tính cũ, không so thẳng với lượt mới.
 - So hai lượt: `node evals/eval-06/compare.mjs <lượt cũ> <lượt mới>`. Gemini không tất định, lệch ít giữa hai lượt chưa nói lên điều gì.
 - Từ TASK-139 có `pace_ok` (đúng số địa điểm theo ba nhịp đi) và `options_differ` tính theo "không cặp nào dùng lại quá nửa địa điểm". Số `options_differ` của các bảng v9, v11 bên dưới theo cách cũ (khác nhau ít nhất 3 địa điểm), không so thẳng với lượt mới.
 - `-PmaxCalls=N`: lượt nào có thể làm vượt N lần gọi thì không chạy và không tính vào số đo.
-- Từ TASK-139, mỗi lượt còn chấm **lịch cuối cùng** sau pipeline, bù danh mục tắt và bật, trên cùng đầu ra AI: đủ ba nhịp, cặp dùng lại quá nửa, phương án có địa điểm lặp, ngày vượt trần của nhịp. Ngưỡng đang chờ duyệt ở travel-spec PR 181, nên các số này chưa chặn.
+- Từ TASK-139, mỗi lượt còn chấm **lịch cuối cùng** sau pipeline, bù danh mục tắt và bật, trên cùng đầu ra AI: đủ ba nhịp, cặp dùng lại quá nửa, phương án có địa điểm lặp, ngày vượt trần của nhịp.
 - `./gradlew evalAi -Preplay=<lượt>[,<lượt>]`: chấm lại lịch cuối cùng của lượt đã lưu, **không gọi AI**, không cần khoá. Lượt phải có `places.json` (từ TASK-139 tự ghi).
 - Lượt gặp lỗi mạng (`io …`, `http 408`, `429`, `5xx`) được chạy lại một lần; vẫn lỗi thì không chấm lịch cuối cùng.
 - Gặp nhiều `http 429` thì giảm `-Pparallel` rồi chạy lại.

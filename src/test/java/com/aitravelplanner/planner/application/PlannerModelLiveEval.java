@@ -89,6 +89,8 @@ class PlannerModelLiveEval {
     static final int MAX_CALLS_PER_RUN = 2;
     /** Lần đầu và một lần chạy lại khi gặp lỗi mạng. */
     static final int MAX_ATTEMPTS = 2;
+    /** Thiếu nhiều hơn chừng này lượt thì chưa kết luận (TASK-139 §10). */
+    static final int MAX_MISSING_RUNS = 3;
 
     private static final Path EVAL_DIR = Path.of("evals", "eval-06");
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -207,12 +209,22 @@ class PlannerModelLiveEval {
 
         assertThat(results.stream().filter(RunResult::crashed)).as("pipeline lỗi ngoài dự kiến").isEmpty();
         assertThat(results).as("tình huống không gọi AI lần nào").allSatisfy(r -> assertThat(r.calls()).isNotEmpty());
-        List<Call> calls = results.stream().flatMap(r -> r.calls().stream()).toList();
+        // Lỗi mạng không phải phản hồi của AI: ghi riêng, không tính vào hai chỉ số chặn (TASK-139 §10)
+        List<Call> calls = results.stream().flatMap(r -> r.calls().stream())
+                .filter(c -> !PlanOutcomeScorer.isNetworkError(c.error())).toList();
         double rate = rate(calls, Metric.WELL_FORMED);
         assertThat(rate).as("well_formed phải từ %.0f%%", WELL_FORMED_GATE * 100)
                 .isGreaterThanOrEqualTo(WELL_FORMED_GATE);
         assertThat(count(calls, Metric.IDS_VALID, false)).as("số lần gọi trượt ids_valid")
                 .isLessThanOrEqualTo(MAX_IDS_INVALID_CALLS);
+        if (!System.getProperty("evalAi.cases", "").isBlank()) {
+            return; // chạy vài tình huống thì mẫu không đủ để chấm lịch cuối cùng
+        }
+        List<Plans> plans = plans(results);
+        assertThat(cases.size() * repeats - plans.size()).as("số lượt thiếu lịch cuối cùng, chưa kết luận được")
+                .isLessThanOrEqualTo(MAX_MISSING_RUNS);
+        assertThat(PlanOutcomeScorer.gateFailures(PlanOutcomeScorer.tally(plans.stream().map(Plans::scoreFillOff)
+                .toList()))).as("lịch cuối cùng, bù danh mục tắt").isEmpty();
     }
 
     // ---------- chuẩn bị ----------
