@@ -14,7 +14,8 @@ Bộ đánh giá AI của afp-backend (rule 07).
 ## EVAL-06
 
 - Không chạy trong `./gradlew test`, `./gradlew build`, CI: tốn tiền và dùng chung khoá với staging. Kiểm số dư Gemini trước khi chạy.
-- Chỉ chặn ở `well_formed` ≥ 98% (đọc được, đủ 3 phương án, đủ ngày). Các chỉ số khác để so sánh, vì pipeline đã sửa được các lỗi đó. Cách tính từng chỉ số: TASK-116 §6.
+- Chặn ở hai chỉ số: `well_formed` ≥ 98% (đọc được, đủ 3 phương án, đủ ngày) và `ids_valid` tối đa 1 lần gọi trượt trong một lượt (TASK-117). Các chỉ số khác để so sánh, vì pipeline đã sửa được các lỗi đó. Cách tính từng chỉ số: TASK-116 §6.
+- Từ TASK-117, `extra_ok` trượt cả khi địa điểm dự phòng có mã không nằm trong ứng viên, vì pipeline bỏ địa điểm đó. Số `extra_ok` của các lượt trước (kể cả mốc v9 bên dưới) theo cách tính cũ, không so thẳng với lượt mới.
 - So hai lượt: `node evals/eval-06/compare.mjs <lượt cũ> <lượt mới>`. Gemini không tất định, lệch ít giữa hai lượt chưa nói lên điều gì.
 - Gặp nhiều `http 429` thì giảm `-Pparallel` rồi chạy lại.
 
@@ -34,6 +35,25 @@ Bộ đánh giá AI của afp-backend (rule 07).
 | Token vào / ra | 2.792.625 / 287.816 | 1.789.318 / 179.423 | 1.003.307 / 108.393 |
 
 Mốc này **không đạt** ngưỡng `well_formed` 98%: cả 2 lần gọi của `EV06-23` (chuyến 14 ngày) bị Gemini từ chối `http 400 INVALID_ARGUMENT`; 92 lần gọi còn lại đều đạt.
+
+**Prompt v11 so với v9 (TASK-117, mã địa điểm ngắn)** — gộp hai lượt đủ 30 tình huống × 2 lần của mỗi bản, ngày 27/12/2026. v9: `20261227-010428-v9` (`23becf8`), `20261227-015547-v9` (`7e08d23`, đã sửa BUG-013). v11: `20261227-152225-v11`, `20261227-152410-v11` (`0f31cf1`).
+
+| Chỉ số | v9 | v11 | Chênh (điểm) | Điều kiện TASK-117 §10 |
+|---|---|---|---|---|
+| `well_formed` | 185/187 (98,9%) | 189/189 (100%) | +1,1 | đạt |
+| `ids_valid` | 101/187 (54,0%) | 189/189 (100%) | +46,0 | đạt |
+| `right_place` | 175/185 (94,6%) | 189/189 (100%) | +5,4 | đạt |
+| `no_retained` | 11/13 (84,6%) | 12/13 (92,3%) | +7,7 | không đặt |
+| `no_repeat` | 141/185 (76,2%) | 148/189 (78,3%) | +2,1 | đạt |
+| `no_empty_day` | 183/185 (98,9%) | 189/189 (100%) | +1,1 | đạt |
+| `extra_ok`, cách tính cũ (TASK-116 §6) | 100/185 (54,1%) | 81/189 (42,9%) | −11,2 | **không đạt** (kém quá 5 điểm) |
+| `extra_ok`, cách tính mới | 75/185 (40,5%) | 81/189 (42,9%) | +2,3 | đạt |
+| `options_differ` | 73/185 (39,5%) | 77/189 (40,7%) | +1,3 | đạt |
+| Độ trễ p95 | 11,4 giây | 4,1 giây | | đạt |
+| Token vào / ra mỗi lần gọi | 29.681 / 3.184 | 21.756 / 785 | | đạt |
+
+- Cách tính `extra_ok` được sửa sau khi đã có kết quả đo. Cách cũ không trừ địa điểm dự phòng sai mã, nên v9 (nhiều mã sai) được tính cao hơn số địa điểm pipeline dùng được. Số theo cách mới tính lại từ `calls.jsonl` của cùng bốn lượt trên.
+- v10 (chỉ đổi sang mã ngắn) không đạt: `extra_ok` 36,8%, `no_repeat` 67,6% sau hai lượt, vì ở lần gọi hai AI chép lại nhiều địa điểm trong `previousOptions`. v11 thêm câu dặn tránh việc đó.
 
 ## fixtures/
 
