@@ -82,6 +82,27 @@ Mốc này **không đạt** ngưỡng `well_formed` 98%: cả 2 lần gọi c�
 
 **Lượt thử prompt v13** (`targetPlaces` ghi theo tên phương án) — ngày 28/12/2026, lượt `20261228-041830-v13`, 10 tình huống × 1 lần, 17 lần gọi. Ở lần gọi một: `pace_ok` 3/10 (v12 trên cùng tình huống 2/20), `no_repeat` 8/10 (7/20), `extra_ok` 4/10 (5/20), `options_differ` 3/10 (9/20). Tiêu chí chốt trước là `pace_ok` từ 60% mới đo đủ, nên **dừng, chưa đo đủ 60 lượt**. Lỗi còn lại chủ yếu là phương án 2 chép số địa điểm của phương án 1.
 
+**Đo đủ prompt v13 (TASK-139)** — ngày 28/12/2026, lượt `20261228-052243-v13`, commit `644ab02`, 30 tình huống × 2 lần, 98 lần gọi, không lỗi mạng. v11 là hai lượt ngày 27/12 chấm lại qua cùng pipeline. **Không đạt điều kiện merge.**
+
+| Lịch cuối cùng, bù danh mục tắt | Ngưỡng | v11 | v13, đủ 60 lượt | |
+|---|---|---|---|---|
+| Đủ ba nhịp, trên lượt đủ dữ liệu | ≥ 90% | 101/116 (87,1%) | 52/58 (89,7%) | không đạt, thiếu 1 lượt |
+| Cặp dùng lại quá nửa | ≤ 25% | 198/305 (64,9%) | 46/160 (28,8%) | **không đạt** |
+| Phương án có địa điểm lặp | ≤ 5% | 23/338 (6,8%) | 10/173 (5,8%) | **không đạt** |
+| Ngày vượt trần của nhịp | 0 | 0/1214 | 0/637 | đạt |
+
+| Câu trả lời thô | Yêu cầu | v11 | v13 | |
+|---|---|---|---|---|
+| `well_formed`, `ids_valid` | ≥ 98%; tối đa 1 lần trượt | 189/189 | 98/98 | đạt |
+| `right_place` | Không kém v11 quá 5 điểm | 189/189 (100%) | 92/98 (93,9%) | **không đạt** (−6,1) |
+| `no_empty_day` | Không kém v11 quá 5 điểm | 100% | 98/98 (100%) | đạt |
+| Độ trễ p95 một lần gọi | Không cao hơn v11 quá 10% | 4,1 giây | 4,1 giây | đạt |
+| `pace_ok`, lần gọi một | chỉ ghi | 0/116 | 26/58 (44,8%) | |
+| `no_repeat` · `extra_ok` · `options_differ` | chỉ ghi | 78,3% · 42,9% · 10,9% | 79,6% · 40,8% · 43,6% | |
+| Lượt gọi AI lần hai | chỉ ghi | 104/120 (86,7%) | 38/60 (63,3%) | |
+
+Khi **bật** bù danh mục: đủ ba nhịp 56/58 (96,6%, đạt), cặp dùng lại quá nửa 43/164 (26,2%, cần ≤ 25%), phương án lặp 5/177 (2,8%, cần ≤ 2%), vượt trần 0. Cũng chưa đạt.
+
 ## fixtures/
 
 Đầu ra AI cố định theo schema `PlannerResponse` (`TASK-011` §5.2), dùng thay lời gọi AI trong eval.
