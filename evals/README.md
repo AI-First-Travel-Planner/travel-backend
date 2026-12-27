@@ -9,6 +9,31 @@ Bộ đánh giá AI của afp-backend (rule 07).
 | EVAL-04 | Tất định — chuyến Hà Nội 2 ngày trên `data/places/ha_noi.json`: 3 nơi ở, mỗi ngày 3 nơi ăn của Hà Nội, hai ngày không trùng quán (TASK-028); 6 điểm đến trên `data/places/*.json` (đủ toạ độ, giờ mở cửa), mỗi điểm đến 3 ngày: cà phê không ở hạng 1 khi còn quán ăn mở giờ ăn, tối đa 1 cà phê khi đủ quán ăn, quán đóng giờ ăn không đứng trên quán mở, quán chuỗi không đứng trên quán khác khi ngang nhau; quán ăn gần nhất đóng cửa giờ ăn thì không ở hạng 1 (TASK-043) | `./gradlew test --tests 'com.aitravelplanner.planner.domain.StayChoicesEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../StayChoicesEvalTest.java` |
 | EVAL-05 | Tất định — Trợ lý La Cà: nơi lạ bị bỏ khỏi gợi ý; đề xuất sửa lịch dùng nơi lạ, chồng giờ, ngoài giờ mở cửa hay chạm hoạt động cố định thành `unsupported` (TASK-073) | `./gradlew test --tests 'com.aitravelplanner.assistant.application.AssistantEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../AssistantEvalTest.java` |
 | EVAL-01 | Người chấm — bộ 20 chuyến mẫu FL-33 (FR-BE-45; chạy lại sau khi đổi prompt, lần gần nhất theo `plan-options.v8.md` ngày 13/12/2026): script tạo chuyến và phương án qua API như App, tự kiểm AC-BE-45.4, xuất nội dung từng phương án cho người chấm | `EVAL_TOKEN=<ID token> node evals/eval-01/run.mjs --runs 3` (máy chủ mặc định staging; `EVAL_BASE_URL` để đổi; `--trips EV01-01,EV01-15` chạy thử) | `eval-01/trips.json` (bộ mẫu, chờ Sang chốt — AC-BE-45.7), `eval-01/runs/<mã lần chạy>/` (report.md, EV01-NN.md, phieu-cham.tsv, raw/) |
+| EVAL-06 | Gọi Gemini thật — chấm đầu ra AI từng lần gọi, trước khi pipeline sửa hay bù (TASK-116). Chạy khi đổi prompt, schema hoặc mô hình | `./gradlew evalAi` (cần Docker và biến môi trường `GEMINI_API_KEY`); `-Pcases=EV06-01,EV06-21` chạy vài tình huống, `-Prepeats=2`, `-Pparallel=4` | `eval-06/cases.json` (30 tình huống), `eval-06/runs/<thời gian>-<version prompt>/` (report.md, summary.json, calls.jsonl), `src/test/.../PlannerModelLiveEval.java` |
+
+## EVAL-06
+
+- Không chạy trong `./gradlew test`, `./gradlew build`, CI: tốn tiền và dùng chung khoá với staging. Kiểm số dư Gemini trước khi chạy.
+- Chỉ chặn ở `well_formed` ≥ 98% (đọc được, đủ 3 phương án, đủ ngày). Các chỉ số khác để so sánh, vì pipeline đã sửa được các lỗi đó. Cách tính từng chỉ số: TASK-116 §6.
+- So hai lượt: `node evals/eval-06/compare.mjs <lượt cũ> <lượt mới>`. Gemini không tất định, lệch ít giữa hai lượt chưa nói lên điều gì.
+- Gặp nhiều `http 429` thì giảm `-Pparallel` rồi chạy lại.
+
+**Mốc prompt v9** — lượt `20261227-010428-v9`, commit `23becf8`, `gemini-3.5-flash-lite`, 30 tình huống × 2 lần, 94 lần gọi, 140 giây:
+
+| Chỉ số | Mọi lần gọi | Lần gọi một | Lần gọi hai |
+|---|---|---|---|
+| `well_formed` | 92/94 (97,9%) | 58/60 | 34/34 |
+| `ids_valid` | 43/94 (45,7%) | 26/60 | 17/34 |
+| `right_place` | 87/92 (94,6%) | 54/58 | 33/34 |
+| `no_retained` | 4/6 (66,7%) | 2/4 | 2/2 |
+| `no_repeat` | 66/92 (71,7%) | 41/58 | 25/34 |
+| `no_empty_day` | 91/92 (98,9%) | 58/58 | 33/34 |
+| `extra_ok` | 52/92 (56,5%) | 31/58 | 21/34 |
+| `options_differ` | 36/92 (39,1%) | 24/58 | 12/34 |
+| Độ trễ p50 / p95 | 5,2 / 11,1 giây | 5,1 / 11,1 giây | 5,3 / 11,6 giây |
+| Token vào / ra | 2.792.625 / 287.816 | 1.789.318 / 179.423 | 1.003.307 / 108.393 |
+
+Mốc này **không đạt** ngưỡng `well_formed` 98%: cả 2 lần gọi của `EV06-23` (chuyến 14 ngày) bị Gemini từ chối `http 400 INVALID_ARGUMENT`; 92 lần gọi còn lại đều đạt.
 
 ## fixtures/
 

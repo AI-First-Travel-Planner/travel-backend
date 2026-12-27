@@ -67,7 +67,33 @@ sourceSets {
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+	// live-ai gọi Gemini thật (EVAL-06), chỉ chạy bằng ./gradlew evalAi
+	useJUnitPlatform { excludeTags 'live-ai' }
 	// PlaceDataFilesTest đọc data/places: đổi dữ liệu thì test chạy lại, không báo UP-TO-DATE.
 	inputs.dir('data/places').withPropertyName('placeData')
+}
+
+// EVAL-06 (TASK-116): ./gradlew evalAi [-Pcases=EV06-01,EV06-21] [-Prepeats=2] [-Pparallel=4]. Cần Docker, GEMINI_API_KEY
+tasks.register('evalAi', Test) {
+	description = 'Gọi Gemini thật cho evals/eval-06, chấm đầu ra và ghi báo cáo.'
+	group = 'verification'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform { includeTags 'live-ai' }
+	outputs.upToDateWhen { false }
+	systemProperty 'evalAi.cases', providers.gradleProperty('cases').getOrElse('')
+	systemProperty 'evalAi.repeats', providers.gradleProperty('repeats').getOrElse('2')
+	systemProperty 'evalAi.parallel', providers.gradleProperty('parallel').getOrElse('4')
+	systemProperty 'logging.level.root', 'WARN'
+	systemProperty 'spring.main.banner-mode', 'off'
+	testLogging {
+		showStandardStreams = true
+		exceptionFormat = 'full'
+	}
+	def apiKey = providers.environmentVariable('GEMINI_API_KEY')
+	doFirst {
+		if (!apiKey.getOrElse('').trim()) {
+			throw new GradleException('evalAi cần biến môi trường GEMINI_API_KEY (khoá Gemini). Chưa gọi AI lần nào.')
+		}
+	}
 }
