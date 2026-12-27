@@ -180,6 +180,11 @@ class PlanOutcomeScorerTest {
                 .isEqualTo(new PlanOutcomeScorer.Tracked(1, 2, 1, 2));
         assertThat(PlanOutcomeScorer.tracked(List.of(), candidates, List.of(plan)))
                 .isEqualTo(new PlanOutcomeScorer.Tracked(0, 0, 1, 2));
+
+        PlanOutcomeScorer.Tracked one = new PlanOutcomeScorer.Tracked(1, 2, 1, 3);
+        assertThat(PlanOutcomeScorer.withTracked(PlanOutcomeScorer.tally(List.of()), List.of(one, one)).metrics())
+                .containsEntry("interest_match", Map.of("count", 2, "total", 4))
+                .containsEntry("days_end_by_15", Map.of("count", 2, "total", 6)).containsKey("all_paces");
     }
 
     private static ScheduledPlan.Day day(int index,

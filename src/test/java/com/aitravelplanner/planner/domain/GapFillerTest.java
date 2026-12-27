@@ -346,16 +346,19 @@ class GapFillerTest {
 
     @Test
     void replace_notFittingFromOldTime_startsEarlier() {
-        // Đóng cửa 17:00: 150 phút từ 15:00 không kịp, sớm nhất là 11:15.
-        assertThat(replaced(THREE, 3, d -> true, open(9, 150)))
-                .containsExactly("1 08:00-09:00", "2 10:00-11:00", "9 11:15-13:45");
+        // Đóng cửa 17:00: 130 phút từ 15:00 không kịp, sớm nhất là 14:15.
+        ScheduledPlan afternoon = plan(at(1, "08:00", "09:00"), at(2, "13:00", "14:00"), at(3, "15:00", "16:00"));
+
+        assertThat(replaced(afternoon, 3, d -> true, open(9, 130)))
+                .containsExactly("1 08:00-09:00", "2 13:00-14:00", "9 14:15-16:25");
     }
 
     @Test
     void replace_losingLunchBreak_skipped() {
         ScheduledPlan lunch = plan(at(1, "09:00", "10:00"), at(2, "10:30", "11:30"), at(3, "13:00", "14:00"));
 
-        assertThat(replaced(lunch, 2, d -> true, open(8, 90), open(9, 60)))
+        // 110 phút sớm nhất từ 10:15 tới 12:05, tới nơi kế 12:20: chỉ còn 40 phút trống.
+        assertThat(replaced(lunch, 2, d -> true, open(8, 110), open(9, 60)))
                 .containsExactly("1 09:00-10:00", "9 10:30-11:30", "3 13:00-14:00");
     }
 

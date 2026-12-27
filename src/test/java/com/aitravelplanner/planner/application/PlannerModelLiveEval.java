@@ -17,6 +17,7 @@ import com.aitravelplanner.place.persistence.DbPlaceSource;
 import com.aitravelplanner.place.persistence.PlaceStore;
 import com.aitravelplanner.planner.application.PlanOutcomeScorer.Outcome;
 import com.aitravelplanner.planner.application.PlanOutcomeScorer.Tally;
+import com.aitravelplanner.planner.application.PlanOutcomeScorer.Tracked;
 import com.aitravelplanner.planner.application.PlannerOutputScorer.Metric;
 import com.aitravelplanner.planner.application.PlannerOutputScorer.Score;
 import com.aitravelplanner.planner.domain.GeneratedOption;
@@ -141,7 +142,8 @@ class PlannerModelLiveEval {
 
     /** Lịch cuối cùng của một lượt, bù từ danh mục tắt và bật, cùng đầu ra AI. */
     record Plans(String caseId, int repeat, boolean secondCall, List<PlanOutcomeScorer.Option> fillOff,
-                 List<PlanOutcomeScorer.Option> fillOn, Outcome scoreFillOff, Outcome scoreFillOn) {
+                 List<PlanOutcomeScorer.Option> fillOn, Outcome scoreFillOff, Outcome scoreFillOn,
+                 Tracked trackedFillOff, Tracked trackedFillOn) {
     }
 
     @Autowired
@@ -386,10 +388,15 @@ class PlannerModelLiveEval {
     private Plans plans(Case c, int repeat, PlannerModel.PlannerRequest request, List<GeneratedOption> fillOff,
                         List<PlannerModel.PlannerResponse> replies, boolean secondCall) {
         List<PlanOutcomeScorer.Option> off = fillOff.stream().map(PlanOutcomeScorer::option).toList();
-        List<PlanOutcomeScorer.Option> on = replay(c, new Replies(replies), true).stream()
-                .map(PlanOutcomeScorer::option).toList();
+        List<GeneratedOption> filled = replay(c, new Replies(replies), true);
+        List<PlanOutcomeScorer.Option> on = filled.stream().map(PlanOutcomeScorer::option).toList();
         return new Plans(c.id(), repeat, secondCall, off, on, PlanOutcomeScorer.score(request, off),
-                PlanOutcomeScorer.score(request, on));
+                PlanOutcomeScorer.score(request, on), tracked(request, fillOff), tracked(request, filled));
+    }
+
+    private static Tracked tracked(PlannerModel.PlannerRequest request, List<GeneratedOption> options) {
+        return PlanOutcomeScorer.tracked(request.interests(), request.candidates(),
+                options.stream().map(GeneratedOption::plan).toList());
     }
 
     private List<GeneratedOption> replay(Case c, Replies replies, boolean catalogFill) {
@@ -490,20 +497,28 @@ class PlannerModelLiveEval {
     private static Map<String, Object> outcomes(List<Plans> plans) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("secondCallRuns", plans.stream().filter(Plans::secondCall).count());
-        out.put("fillOff", PlanOutcomeScorer.tally(plans.stream().map(Plans::scoreFillOff).toList()));
-        out.put("fillOn", PlanOutcomeScorer.tally(plans.stream().map(Plans::scoreFillOn).toList()));
+        out.put("fillOff", tally(plans, false));
+        out.put("fillOn", tally(plans, true));
         return out;
     }
 
+    private static Tally tally(List<Plans> plans, boolean fill) {
+        return PlanOutcomeScorer.withTracked(
+                PlanOutcomeScorer.tally(plans.stream().map(p -> fill ? p.scoreFillOn() : p.scoreFillOff()).toList()),
+                plans.stream().map(p -> fill ? p.trackedFillOn() : p.trackedFillOff()).toList());
+    }
+
     private static String outcomeTable(List<Plans> plans) {
-        Tally off = PlanOutcomeScorer.tally(plans.stream().map(Plans::scoreFillOff).toList());
-        Tally on = PlanOutcomeScorer.tally(plans.stream().map(Plans::scoreFillOn).toList());
+        Tally off = tally(plans, false);
+        Tally on = tally(plans, true);
         StringBuilder sb = new StringBuilder("| Lịch cuối cùng | Bù danh mục tắt | Bù danh mục bật |\n|---|---|---|\n");
         Map<String, String> labels = new LinkedHashMap<>();
         labels.put("all_paces", "Đủ ba nhịp, trên lượt đủ dữ liệu");
         labels.put("reusing_pairs", "Cặp dùng lại quá nửa, trên lượt đủ địa điểm");
         labels.put("repeating_options", "Phương án có địa điểm lặp");
         labels.put("days_over_target", "Ngày vượt trần của nhịp");
+        labels.put("interest_match", "Nơi khớp sở thích (theo dõi)");
+        labels.put("days_end_by_15", "Ngày hết lịch lúc 15:00 hoặc sớm hơn (theo dõi)");
         labels.forEach((key, label) -> sb.append("| ").append(label).append(" | ").append(ratio(off, key))
                 .append(" | ").append(ratio(on, key)).append(" |\n"));
         sb.append("| Số lượt theo số phương án | ").append(off.optionCounts()).append(" | ").append(on.optionCounts())

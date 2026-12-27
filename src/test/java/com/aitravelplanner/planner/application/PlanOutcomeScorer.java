@@ -10,6 +10,7 @@ import com.aitravelplanner.planner.domain.OptionDiversity.DayTarget;
 import com.aitravelplanner.planner.domain.OptionPace;
 import com.aitravelplanner.planner.domain.ScheduledPlan;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -28,6 +29,7 @@ final class PlanOutcomeScorer {
     static final int MIN_ALL_PACES_PERCENT = 90;
     static final int MAX_REUSING_PAIRS_PERCENT = 25;
     static final int MAX_REPEATING_OPTIONS_PERCENT = 5;
+    private static final LocalTime TRACKED_DAY_END = LocalTime.of(15, 0);
 
     /** Không nhận được phản hồi của AI. Các mã 4xx khác là yêu cầu sai, tính là trượt. */
     private static final Pattern NETWORK_ERROR = Pattern.compile("^(io |http (408|429|5\\d\\d) ).*");
@@ -90,7 +92,25 @@ final class PlanOutcomeScorer {
     }
 
     static Tracked tracked(List<Interest> interests, List<Candidate> candidates, List<ScheduledPlan> plans) {
-        return new Tracked(0, 0, 0, 0);
+        Set<UUID> matchingIds = candidates.stream().filter(c -> c.interestTags().stream().anyMatch(interests::contains))
+                .map(Candidate::id).collect(Collectors.toSet());
+        List<UUID> places = interests.isEmpty() ? List.of() : plans.stream().flatMap(p -> p.days().stream())
+                .flatMap(d -> d.activities().stream())
+                .filter(a -> !a.isRetained() && a.place().type() == PlaceType.ATTRACTION).map(a -> a.place().id())
+                .toList();
+        List<LocalTime> ends = plans.stream().flatMap(p -> p.days().stream()).filter(d -> !d.activities().isEmpty())
+                .map(d -> d.activities().stream().map(ScheduledPlan.Activity::endTime).max(LocalTime::compareTo)
+                        .orElseThrow()).toList();
+        return new Tracked((int) places.stream().filter(matchingIds::contains).count(), places.size(),
+                (int) ends.stream().filter(e -> !e.isAfter(TRACKED_DAY_END)).count(), ends.size());
+    }
+
+    /** Thêm {@code interest_match}, {@code days_end_by_15} vào các chỉ số đã gộp. */
+    static Tally withTracked(Tally tally, List<Tracked> tracked) {
+        Map<String, Map<String, Integer>> metrics = new LinkedHashMap<>(tally.metrics());
+        metrics.put("interest_match", sum(tracked, Tracked::matching, Tracked::places));
+        metrics.put("days_end_by_15", sum(tracked, Tracked::daysEndBy15, Tracked::days));
+        return new Tally(tally.runs(), tally.optionCounts(), metrics);
     }
 
     private static Set<UUID> chosen(Option option) {
@@ -140,8 +160,7 @@ final class PlanOutcomeScorer {
         }
     }
 
-    private static Map<String, Integer> sum(List<Outcome> outcomes, ToIntFunction<Outcome> count,
-                                            ToIntFunction<Outcome> total) {
+    private static <T> Map<String, Integer> sum(List<T> outcomes, ToIntFunction<T> count, ToIntFunction<T> total) {
         return Map.of("count", outcomes.stream().mapToInt(count).sum(),
                 "total", outcomes.stream().mapToInt(total).sum());
     }

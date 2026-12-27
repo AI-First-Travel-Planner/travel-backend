@@ -70,7 +70,8 @@ if (oldRun.outcomes || newRun.outcomes) {
     return m ? show({ passed: m.count, total: m.total }) : '—';
   };
   for (const [key, label] of [['all_paces', 'Đủ ba nhịp'], ['reusing_pairs', 'Cặp dùng lại quá nửa'],
-    ['repeating_options', 'Phương án có địa điểm lặp'], ['days_over_target', 'Ngày vượt trần của nhịp']]) {
+    ['repeating_options', 'Phương án có địa điểm lặp'], ['days_over_target', 'Ngày vượt trần của nhịp'],
+    ['interest_match', 'Nơi khớp sở thích (theo dõi)'], ['days_end_by_15', 'Ngày hết lịch lúc 15:00 hoặc sớm hơn (theo dõi)']]) {
     console.log(`| ${label} | ${cell(oldRun, 'fillOff', key)} | ${cell(newRun, 'fillOff', key)} | ${cell(oldRun, 'fillOn', key)} | ${cell(newRun, 'fillOn', key)} |`);
   }
   const second = (r) => (r.outcomes ? `${r.outcomes.secondCallRuns}/${r.outcomes.fillOff.runs}` : '—');

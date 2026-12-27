@@ -71,6 +71,12 @@ public final class DuplicateSwapper {
     public static List<ScheduledPlan> swap(List<ScheduledPlan> plans, boolean enoughPlaces, Pool pool, Replace replace,
                                            Predicate<UUID> matchesInterest, Function<UUID, Point> pointOf) {
         DuplicateSwapper s = new DuplicateSwapper(plans, pool, replace, matchesInterest, pointOf);
+        for (int i = 0; i < plans.size(); i++) {
+            s.swapRepeats(i, enoughPlaces);
+        }
+        if (enoughPlaces) {
+            s.swapShared();
+        }
         return List.copyOf(s.plans);
     }
 

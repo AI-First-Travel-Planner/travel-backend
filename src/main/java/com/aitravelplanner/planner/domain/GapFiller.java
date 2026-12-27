@@ -146,6 +146,40 @@ public final class GapFiller {
     public static Optional<Day> replace(TripFrame frame, Day day, Activity old, List<SchedulablePlace> pool,
                                         Predicate<Day> accept, int unknownLegBufferMins,
                                         LegTimes estimate, LegTimes legs) {
+        GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, Set.of(), List.of(), old::id);
+        DayWindow window = frame.windowOf(day.dayIndex()).orElse(null);
+        if (window == null) {
+            return Optional.empty();
+        }
+        List<Activity> acts = sorted(day);
+        int at = acts.indexOf(old);
+        List<Activity> rest = new ArrayList<>(acts);
+        rest.remove(at);
+        Activity before = at == 0 ? null : latestEnding(rest.subList(0, at));
+        Activity after = at == rest.size() ? null : rest.get(at);
+        int to = seconds(window.end());
+        for (SchedulablePlace place : pool) {
+            if (place.visitMinutes() == null || place.isClosedOn(day.date())) {
+                continue;
+            }
+            for (int from : new int[] {seconds(old.startTime()), filler.dayStart(day, window)}) {
+                if (filler.start(day, before, after, place, estimate, from, to) == null) {
+                    continue;
+                }
+                LocalTime start = filler.start(day, before, after, place, legs, from, to);
+                if (start == null) {
+                    continue;
+                }
+                List<Activity> trial = new ArrayList<>(rest);
+                trial.add(at, new Activity(old.id(), day.date(), start, start.plusMinutes(place.visitMinutes()), place));
+                Day changed = new Day(day.date(), day.dayIndex(), day.destinationId(), trial, day.intercityLeg());
+                if (filler.losesBreak(acts, trial, LUNCH_FROM, LUNCH_TO)
+                        || filler.losesBreak(acts, trial, DINNER_FROM, DINNER_TO) || !accept.test(changed)) {
+                    continue;
+                }
+                return Optional.of(changed);
+            }
+        }
         return Optional.empty();
     }
 
