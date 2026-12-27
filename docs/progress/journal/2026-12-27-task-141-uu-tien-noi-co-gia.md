@@ -2,7 +2,9 @@
 
 ## Quyết định
 - Ghi nhận: Bình chọn "Sửa code chọn quán và khách sạn" ngày 27/12/2026. Phiếu TASK-141 (travel-spec) chờ Sang duyệt, gồm ba câu ở BRULE-ATP-28, `itinerary-api.md` §3.7, `place-api.md` §3.1.
-- Thứ tự quán: mở cửa đúng bữa → có giá → chưa gợi ý ở ngày trước → khớp sở thích → trong 3 km → đánh giá → không phải chuỗi → gần → `id`. Nơi ở: có giá → khớp sở thích → đánh giá → `id`.
+- Ghi nhận: Bình chọn "Không lặp quán giữa các ngày" ngày 27/12/2026: không lặp quán đứng trước có giá.
+- Thứ tự quán: mở cửa đúng bữa → có khớp sở thích → trong 3 km → chưa gợi ý ở ngày trước → có giá → khớp nhiều sở thích hơn → đánh giá → không phải chuỗi → gần → `id`. Nơi ở: có giá → khớp sở thích → đánh giá → `id`.
+- "Có khớp sở thích" đứng trước 3 km để giữ hành vi cũ; số sở thích khớp đứng sau có giá để quán khớp nhiều không lặp mỗi ngày. Đề xuất kỹ thuật, chờ Sang duyệt.
 - Trưa, tối bỏ `cafe`, `dessert_drinks`, `bar`; chỗ cà phê lấy `cafe`, `dessert_drinks`. Quán chưa có loại nhận theo tên như TASK-080. La Cà dùng cùng cách chia.
 - Lịch cũ chưa có `meal` (`DiningRows`) vẫn chia theo tên, vì bản ghi cũ không có loại quán.
 
@@ -14,15 +16,17 @@
 
 | | Hà Nội 3 ngày: trước → sau | Đà Nẵng + Hội An 4 ngày: trước → sau |
 |---|---|---|
-| Bữa trưa, tối đang chọn có giá | 0/18 → 18/18 | 0/24 → 24/24 |
+| Bữa trưa, tối đang chọn có giá | 0/18 → 18/18 | 0/24 → 19/24 |
 | Bữa trưa, tối sai loại quán | 7/18 → 0/18 | 5/24 → 0/24 |
-| Lặp quán giữa các ngày | 0 → 0 | 0 → 3 |
-| Quán cách mốc hơn 3 km | 0/18 → 1/18 | 6/24 → 3/24 |
+| Lặp quán giữa các ngày | 0 → 0 | 0 → 0 |
+| Quán cách mốc hơn 3 km | 0/18 → 0/18 | 6/24 → 2/24 |
+| Tổng (đồng) | 792.000 → 3.568.714 đến 3.828.000 | 462.000 → 4.317.860 đến 4.867.860 |
 
-Bản trước chạy từ nhánh TASK-117, bản sau từ `main` cộng phiếu này, nên lịch tham quan khác nhau; chênh lệch khoảng cách không chỉ do luật chọn quán.
+Tổng chưa gồm di chuyển, vé và bữa chưa có giá. Bản trước chạy từ nhánh TASK-117, bản sau từ `main` cộng phiếu này, nên lịch tham quan khác nhau.
 
 ## Test
-- Toàn bộ 1540 test: 1537 xanh, 3 đỏ. Ba test đỏ là test cũ có expected khác luật mới, chưa sửa, chờ Bình chốt (TASK-141 §11 Q3): `PlanPipelineDiningTest.tc10_tc11…`, `tc12…`, `PlanOptionSnapshotFactoryTest.snapshot_hasPlanOptionFieldsInContractShape`.
+- Lần chạy cả bộ 1540 test là ở thứ tự đầu tiên: 1537 xanh, 3 đỏ. Sau khi đổi thứ tự chỉ chạy lại 268 test liên quan: 265 xanh, 3 đỏ.
+- Ba test đỏ là test cũ có expected khác luật mới, chưa sửa, chờ Bình chốt (TASK-141 §11 Q3): `PlanPipelineDiningTest.tc10_tc11…`, `tc12…`, `PlanOptionSnapshotFactoryTest.snapshot_hasPlanOptionFieldsInContractShape`.
 
 ## Còn lại
-- Nơi ít quán có giá (Vũng Tàu, TP.HCM, Đà Lạt) sẽ lặp quán nhiều ngày: TASK-141 §11 Q2, chờ chọn.
+- Nơi ít quán có giá còn nhiều bữa chưa có giá (TASK-141 §11 Q2): bổ sung giá là việc dữ liệu.
