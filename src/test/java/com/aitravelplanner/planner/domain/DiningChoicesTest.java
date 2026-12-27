@@ -398,4 +398,13 @@ class DiningChoicesTest {
         assertThat(pick(List.of(dining(1, "K1", null, null, Place.DiningCategory.CAFE, "5.0"),
                 dining(2, "K2", null, 30_000L, Place.DiningCategory.CAFE, null)))).containsExactly("c:K2*", "c:K1*");
     }
+
+    /** TASK-141 TC-14: quán có giá ngoài 3 km không thắng quán chưa có giá trong 3 km; cùng trong 3 km thì có giá trước. */
+    @Test
+    void task141_tc14_within3kmBeforePrice() {
+        List<Place> places = List.of(dining(1, "Giá xa", north(3100), 50_000L, null, "5.0"),
+                dining(2, "Gần", north(100), null, null, "4.9"), dining(3, "Giá gần", north(2900), 50_000L, null, null));
+
+        assertThat(pick(places)).containsExactly("l:Giá gần*", "l:Giá xa", "d:Gần*");
+    }
 }
