@@ -82,19 +82,29 @@ function metadata() {
 }
 
 // ---------- kiểm tự động (AC-BE-45.4) ----------
-// BRULE-ATP-17 (PlanRanker): không vượt trước vượt · không vượt ⇒ tổng đã biết cao trước · vượt ⇒ vượt ít trước
-// · bằng nhau ⇒ ít khoản "chưa gồm" trước. Thứ tự sinh không lộ ra API nên hoà thì coi là đạt.
-const rankKey = (c) => [c.isOverBudget ? 1 : 0, c.isOverBudget ? c.overBudgetVnd : -c.totalVnd, c.notIncluded.length];
-const cmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
-function checkRank1(options) {
-  const valid = options.filter((o) => o.kind === 'valid');
-  if (valid.length <= 1) return { ok: true, note: valid.length ? 'một phương án' : 'không có phương án valid' };
-  const first = valid.find((o) => o.rank === 1);
-  if (!first) return { ok: false, note: 'không có phương án rank 1' };
-  const better = valid.filter((o) => o !== first && cmp(rankKey(o.costEstimate), rankKey(first.costEstimate)) < 0);
-  return better.length
-    ? { ok: false, note: `rank ${better.map((o) => o.rank).join(',')} đứng trước được theo BRULE-ATP-17` }
-    : { ok: true, note: '' };
+// Nhịp đi (TASK-140, BRULE-ATP-51): mỗi phương án valid một nhịp khác nhau · rank từ 1, theo thứ tự nhịp, dày trước
+// · không ngày nào quá số điểm tham quan của nhịp (ngày ngắn có trần thấp hơn, không kiểm ở đây).
+const PACES = [
+  { pace: 'packed', name: 'Khám phá nhiều', most: 4 },
+  { pace: 'balanced', name: 'Vừa phải', most: 3 },
+  { pace: 'relaxed', name: 'Thong thả', most: 2 },
+];
+const paceName = (pace) => PACES.find((p) => p.pace === pace)?.name ?? 'không có nhịp';
+const attractionsOf = (day) => day.activities.filter((a) => a.place.type === 'attraction').length;
+function checkPaces(options) {
+  const valid = options.filter((o) => o.kind === 'valid').sort((a, b) => a.rank - b.rank);
+  if (!valid.length) return { ok: true, note: 'không có phương án valid' };
+  const notes = [];
+  const order = valid.map((o) => PACES.findIndex((p) => p.pace === o.pace));
+  if (order.includes(-1)) notes.push(`rank ${valid.filter((_, i) => order[i] < 0).map((o) => o.rank).join(',')} không có nhịp`);
+  if (new Set(valid.map((o) => o.pace)).size < valid.length) notes.push('hai phương án cùng nhịp');
+  if (valid.some((o, i) => o.rank !== i + 1)) notes.push('rank không liên tục từ 1');
+  if (order.some((x, i) => i > 0 && x < order[i - 1])) notes.push(`sai thứ tự nhịp: ${valid.map((o) => o.pace).join(', ')}`);
+  valid.forEach((o, i) => {
+    const over = order[i] < 0 ? [] : o.days.filter((d) => attractionsOf(d) > PACES[order[i]].most);
+    if (over.length) notes.push(`rank ${o.rank} (${o.pace}) quá ${PACES[order[i]].most} nơi ở ngày ${over.map((d) => d.dayIndex).join(',')}`);
+  });
+  return { ok: !notes.length, note: notes.join(' · ') };
 }
 
 // ---------- nội dung cho người chấm ----------
@@ -127,7 +137,7 @@ function renderTrip(trip, input, result) {
   L.push('Sở thích khớp với chuyến được **in đậm**. Kiểm giờ: so giờ hoạt động với giờ mở cửa của đúng thứ trong tuần.', '');
   for (const o of result.options) {
     const c = o.costEstimate;
-    L.push(`## Hạng ${o.rank} · ${o.kind === 'valid' ? 'phương án' : 'PHƯƠNG ÁN THAY THẾ'} · ID \`${o.id}\``, '');
+    L.push(`## Hạng ${o.rank}${o.pace ? ` · ${paceName(o.pace)}` : ''} · ${o.kind === 'valid' ? 'phương án' : 'PHƯƠNG ÁN THAY THẾ'} · ID \`${o.id}\``, '');
     L.push(`- Số ngày lịch: ${o.days.length} (chuyến cần ${o.calendarDays})`);
     L.push(`- Chi phí đã biết ${vnd(c.totalVnd)} / ngân sách ${vnd(c.budgetVnd)}${c.isOverBudget ? ` · VƯỢT ${vnd(c.overBudgetVnd)}` : ''}${c.notIncluded.length ? ` · chưa gồm: ${c.notIncluded.join(', ')}` : ''}`);
     if (o.violations?.length) L.push(`- Vi phạm ghi nhận: ${o.violations.map((v) => v.type ?? v.code ?? JSON.stringify(v)).join(', ')}`);
@@ -214,27 +224,28 @@ async function main() {
     for (const trip of trips) {
       const { input, res } = await runTrip(trip, d0);
       const hasOption = res.options.length > 0;
-      const rank1 = hasOption ? checkRank1(res.options) : { ok: false, note: 'không có phương án' };
+      const paces = hasOption ? checkPaces(res.options) : { ok: false, note: 'không có phương án' };
       // Chặng xe nội thành không có tuyến thật: dấu hiệu Vietmap lỗi hoặc chạm trần trong ngày.
       // Đi bộ trên staging luôn là ước lượng (không dựng Valhalla) nên không tính.
       const intracity = res.options.flatMap((o) => o.days.flatMap((d) => d.legs.filter((l) => l.scope === 'intracity' && l.transportMode !== 'walking')));
       const legsMissing = intracity.filter((l) => l.duration?.minutes == null || l.routeStatus !== 'available').length;
       rows.push({ trip: trip.id, ...res, optionCount: res.options.length,
-        kinds: res.options.map((o) => o.kind), optionIds: res.options.map((o) => o.id),
-        hasOption, rank1Ok: rank1.ok, rank1Note: rank1.note, legsTotal: intracity.length, legsMissing });
+        kinds: res.options.map((o) => o.kind), optionIds: res.options.map((o) => o.id), paces: res.options.map((o) => o.pace ?? null),
+        hasOption, pacesOk: paces.ok, pacesNote: paces.note, legsTotal: intracity.length, legsMissing });
       writeFileSync(join(dir, 'raw', `${trip.id}.json`), JSON.stringify({ input, result: res }, null, 2));
       writeFileSync(join(dir, `${trip.id}.md`), renderTrip(trip, input, res));
       if (flag('--delete') && res.tripId) await api('DELETE', `/trip/trips/${res.tripId}`);
-      console.log(`${trip.id}  ${res.status.padEnd(14)} ${String(res.options.length)} PA  ${String(res.seconds ?? '-').padStart(5)}s  rank1 ${rank1.ok ? 'đạt' : 'KHÔNG ĐẠT'}  chặng xe thiếu tuyến ${legsMissing}/${intracity.length} ${res.failureCode ?? ''} ${rank1.note}`);
+      console.log(`${trip.id}  ${res.status.padEnd(14)} ${String(res.options.length)} PA  ${String(res.seconds ?? '-').padStart(5)}s  nhịp ${paces.ok ? 'đạt' : 'KHÔNG ĐẠT'}  chặng xe thiếu tuyến ${legsMissing}/${intracity.length} ${res.failureCode ?? ''} ${paces.note}`);
     }
     const n = rows.length;
     const withOption = rows.filter((x) => x.hasOption).length;
-    const rank1Ok = rows.filter((x) => x.rank1Ok).length;
+    const pacesOk = rows.filter((x) => x.pacesOk).length;
+    const threePaces = rows.filter((x) => PACES.every((p) => x.paces.includes(p.pace))).length;
     const secs = rows.map((x) => x.seconds).filter((x) => x != null).sort((a, b) => a - b);
     const p95 = secs.length ? secs[Math.min(secs.length - 1, Math.ceil(secs.length * 0.95) - 1)] : null;
-    const pass = withOption === n && rank1Ok === n;
+    const pass = withOption === n && pacesOk === n;
     const legsTotal = rows.reduce((a, x) => a + x.legsTotal, 0), legsMissing = rows.reduce((a, x) => a + x.legsMissing, 0);
-    const summary = { runId, runIndex: r, runDate: d0, ...meta, trips: n, withOption, rank1Ok, p95Seconds: p95, legsTotal, legsMissing,
+    const summary = { runId, runIndex: r, runDate: d0, ...meta, trips: n, withOption, pacesOk, threePaces, p95Seconds: p95, legsTotal, legsMissing,
       ac_be_45_4: pass ? 'đạt' : 'không đạt', fullSet: !ONLY, rows };
     writeFileSync(join(dir, 'summary.json'), JSON.stringify(summary, null, 2));
     const md = [
@@ -242,17 +253,17 @@ async function main() {
       `- Ngày chạy (D): ${d0} · máy chủ ${meta.baseUrl}${ONLY ? ' · **CHẠY THỬ, không đủ 20 chuyến**' : ''}`,
       `- Commit: \`${meta.commitSha}\` (${meta.commitNote})`,
       `- Prompt: \`${meta.promptVersion}\` · mô hình: \`${meta.model}\` · bộ mẫu: ${meta.tripSetVersion}`, '',
-      `**AC-BE-45.4: ${summary.ac_be_45_4}** — có ≥1 phương án ${withOption}/${n} · rank 1 đúng BRULE-ATP-17 ${rank1Ok}/${n} · p95 thời gian tạo ${p95 ?? '?'} giây (G-03 < 60)`,
+      `**AC-BE-45.4: ${summary.ac_be_45_4}** — có ≥1 phương án ${withOption}/${n} · đúng nhịp và thứ tự ${pacesOk}/${n} · đủ ba nhịp ${threePaces}/${n} · p95 thời gian tạo ${p95 ?? '?'} giây (G-03 < 60)`,
       `Chặng xe nội thành không có tuyến Vietmap: ${legsMissing}/${legsTotal}${legsMissing ? ' — kiểm log Railway xem có chạm trần VIETMAP_DAILY_LIMIT không; người chấm sẽ thấy các chặng này' : ''}`, '',
-      '| Chuyến | Trạng thái | Số PA hiện | Loại | Rank 1 | Giây | Chặng xe thiếu tuyến | Ghi chú |', '|---|---|---|---|---|---|---|---|',
-      ...rows.map((x) => `| [${x.trip}](${x.trip}.md) | ${x.status} | ${x.optionCount} | ${x.kinds.join(', ')} | ${x.rank1Ok ? 'đạt' : 'không đạt'} | ${x.seconds ?? ''} | ${x.legsMissing}/${x.legsTotal} | ${[x.failureCode, x.rank1Note].filter(Boolean).join(' · ')} |`),
-      '', '## ID phương án để dán vào phiếu chấm', '', '| Chuyến | Hạng | ID |', '|---|---|---|',
-      ...rows.flatMap((x) => x.optionIds.map((id, i) => `| ${x.trip} | ${i + 1} | ${id} |`)), '',
+      '| Chuyến | Trạng thái | Số PA hiện | Loại | Nhịp theo hạng | Đúng nhịp | Giây | Chặng xe thiếu tuyến | Ghi chú |', '|---|---|---|---|---|---|---|---|---|',
+      ...rows.map((x) => `| [${x.trip}](${x.trip}.md) | ${x.status} | ${x.optionCount} | ${x.kinds.join(', ')} | ${x.paces.map(paceName).join(', ')} | ${x.pacesOk ? 'đạt' : 'không đạt'} | ${x.seconds ?? ''} | ${x.legsMissing}/${x.legsTotal} | ${[x.failureCode, x.pacesNote].filter(Boolean).join(' · ')} |`),
+      '', '## ID phương án để dán vào phiếu chấm', '', '| Chuyến | Hạng | Nhịp | ID |', '|---|---|---|---|',
+      ...rows.flatMap((x) => x.optionIds.map((id, i) => `| ${x.trip} | ${i + 1} | ${paceName(x.paces[i])} | ${id} |`)), '',
     ].join('\n');
     writeFileSync(join(dir, 'report.md'), md);
     writeFileSync(join(dir, 'phieu-cham.tsv'),
       ['Mã chuyến\tHạng\tID phương án', ...rows.flatMap((x) => [1, 2, 3].map((k) => `${x.trip}\t${k}\t${x.optionIds[k - 1] ?? ''}`))].join('\n') + '\n');
-    console.log(`AC-BE-45.4: ${summary.ac_be_45_4} (${withOption}/${n} có phương án, ${rank1Ok}/${n} rank 1 đúng) · báo cáo ${join(dir, 'report.md')}`);
+    console.log(`AC-BE-45.4: ${summary.ac_be_45_4} (${withOption}/${n} có phương án, ${pacesOk}/${n} đúng nhịp) · báo cáo ${join(dir, 'report.md')}`);
   }
 }
 

@@ -30,7 +30,6 @@ import com.aitravelplanner.planner.domain.LegTimes;
 import com.aitravelplanner.planner.domain.OptionDiversity;
 import com.aitravelplanner.planner.domain.OptionPace;
 import com.aitravelplanner.planner.domain.PaceSelector;
-import com.aitravelplanner.planner.domain.PlanRanker;
 import com.aitravelplanner.planner.domain.PlanScheduler;
 import com.aitravelplanner.planner.domain.PlanStage;
 import com.aitravelplanner.planner.domain.PlanValidator;
@@ -269,7 +268,7 @@ public class PlanPipeline {
                 violations.add(violations(draft, result));
             }
         }
-        // Gắn nhịp theo số nơi thật (TASK-138 FR-T138-4); giữ thứ tự sinh để cách xếp hạng không đổi.
+        // Gắn nhịp theo số nơi thật (TASK-138 FR-T138-4). Bước thay địa điểm trùng xét theo thứ tự sinh.
         List<PaceSelector.Assigned> assigned = paces.assign(toAssign).stream()
                 .sorted(Comparator.comparingInt(PaceSelector.Assigned::index)).toList();
         for (PaceSelector.Assigned a : assigned) {
@@ -301,17 +300,13 @@ public class PlanPipeline {
             throw new PlanGenerationException(Failure.NO_OPTION, "no option passed the validator").withRunLog(runLog);
         }
 
-        List<PlanRanker.RankCandidate> rankInput = new ArrayList<>();
-        for (int i = 0; i < valid.size(); i++) {
-            rankInput.add(new PlanRanker.RankCandidate(valid.get(i).cost(), i));
+        // Hạng theo nhịp đi, dày trước, không theo chi phí (TASK-140 FR-T140-1, AC-BE-32.10); mỗi nhịp một phương án.
+        valid.sort(Comparator.comparing(Evaluated::pace));
+        List<GeneratedOption> options = new ArrayList<>();
+        for (Evaluated e : valid) {
+            options.add(new GeneratedOption(options.size() + 1, GeneratedOption.Kind.VALID, e.pace(), e.plan(),
+                    e.cost(), e.warnings(), e.stay(), intracityLegs(e.plan(), candidates, jobRoutes)));
         }
-        List<GeneratedOption> options = PlanRanker.rank(rankInput).stream()
-                .map(r -> {
-                    Evaluated e = valid.get(r.candidate().generationOrder());
-                    return new GeneratedOption(r.rank(), GeneratedOption.Kind.VALID, e.pace(), e.plan(), e.cost(),
-                            e.warnings(), e.stay(), intracityLegs(e.plan(), candidates, jobRoutes));
-                })
-                .toList();
         log.info("plan pipeline tripId={} candidates={} rejected={} options={} routeCalls={} routeRequests={}"
                         + " routeQuotaReached={} reorderedDays={}"
                         + " insertedPlaces={} insertedDayEnd={} insertedCatalog={} optionsWithoutRepeats={}"
@@ -930,7 +925,7 @@ public class PlanPipeline {
     /** Schema §5.2: 1–3 phương án, mỗi phương án đúng {@code calendarDays} ngày, mỗi ngày 1..n đúng một lần. */
     static boolean isWellFormed(PlannerResponse response, int calendarDays) {
         if (response == null || response.options() == null || response.options().isEmpty()
-                || response.options().size() > PlanRanker.MAX_OPTIONS) {
+                || response.options().size() > PaceSelector.MAX_OPTIONS) {
             return false;
         }
         for (OptionChoice option : response.options()) {
@@ -1281,7 +1276,7 @@ public class PlanPipeline {
                              List<PlanValidator.Warning> warnings, StayChoices.Result stay) {
     }
 
-    /** Kết quả pipeline: 1–3 phương án đã xếp hạng + ID AI chọn bị loại (dấu vết cho bản ghi chạy AI). */
+    /** Kết quả pipeline: 1–3 phương án theo thứ tự nhịp đi + ID AI chọn bị loại (dấu vết cho bản ghi chạy AI). */
     public record PipelineResult(List<GeneratedOption> options, List<RejectedPlace> rejected, GenerationRunLog runLog) {
 
         public PipelineResult {
