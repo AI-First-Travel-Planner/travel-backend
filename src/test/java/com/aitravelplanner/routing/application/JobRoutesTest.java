@@ -154,7 +154,7 @@ class JobRoutesTest {
     }
 
     @Test
-    void task031_tc07_vehicleSourceDown_walkingStillEstimated_vehicleNotCalledAgain() {
+    void task031_tc07_vehicleSourceDown_walkingStillEstimated_vehicleAskedTwicePerPair() {
         Place c = place(4, "21.0400", "105.8400");
         RoutingFakes.CountingProvider p = provider(prof -> prof == RouteProfile.PEDESTRIAN
                 ? RouteResult.estimated(1_440, 2_000) : null);
@@ -165,7 +165,8 @@ class JobRoutesTest {
         assertThat(job.leg(B, c).mode()).isEqualTo(TransportMode.TAXI_RIDE_HAILING);
         assertThat(job.leg(B, c).minutes()).isNull();
 
-        assertThat(p.calls).containsExactly(RouteProfile.PEDESTRIAN, RouteProfile.AUTO, RouteProfile.PEDESTRIAN);
+        assertThat(p.calls).containsExactly(RouteProfile.PEDESTRIAN, RouteProfile.AUTO, RouteProfile.AUTO,
+                RouteProfile.PEDESTRIAN, RouteProfile.AUTO, RouteProfile.AUTO);
     }
 
     @Test
@@ -209,7 +210,7 @@ class JobRoutesTest {
     }
 
     @Test
-    void quotaReached_notCountedAsRequest_failedRequestIs() {
+    void quotaReached_notCountedAsRequest_failedRequestsAre() {
         JobRoutes quota = job(provider(prof -> {
             throw new RouteQuotaExceededException("limit");
         }), TransportMode.MOTORBIKE);
@@ -220,6 +221,6 @@ class JobRoutesTest {
         assertThat(quota.quotaReached()).isTrue();
         assertThat(quota.vehicleRequests()).isZero();
         assertThat(down.quotaReached()).isFalse();
-        assertThat(down.vehicleRequests()).isEqualTo(1);
+        assertThat(down.vehicleRequests()).isEqualTo(2);
     }
 }
