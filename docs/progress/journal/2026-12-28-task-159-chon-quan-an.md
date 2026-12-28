@@ -1,6 +1,6 @@
 # 28/12/2026 — TASK-159: chọn quán ăn theo giá thật, ngân sách và độ tin cậy của điểm đánh giá
 
-Căn cứ: TASK-159 §11 Q1 → Q5, Bình chốt 28/12/2026. PR travel-spec 198 đã merge 28/12/2026 (`9319f00`); trên PR không có review của Sang, chờ xác nhận Sang duyệt bốn luật. Sang đổi luật nào thì sửa lại code.
+Căn cứ: TASK-159 §11 Q1 → Q5, Bình chốt 28/12/2026. PR travel-spec 198 đã merge 28/12/2026 (`9319f00`). Sang duyệt bốn luật, Bình báo lại 28/12/2026.
 
 ## Đã làm
 - `DiningChoices`: thứ tự mới theo TASK-159 §6. Quán chay sau ở bữa trưa, tối; giá thật trước giá ước tính; quán vừa mức trần trước; quán đáng tin trước, rồi không phải chuỗi, rồi gần hơn.
