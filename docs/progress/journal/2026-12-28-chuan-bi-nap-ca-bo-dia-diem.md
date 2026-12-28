@@ -26,3 +26,20 @@ Xếp lịch và đọc CSDL dưới 1 giây. Số lượt bản đồ gần nh�
 ## Điều kiện trước khi nạp
 - Code chỉ gửi AI điểm tham quan phải lên staging trước.
 - Sau khi nạp, không chạy `load` trên staging nữa cho tới khi lệnh đó biết giữ nơi ngoài `data/places`.
+
+## Thử 3 chuyến sau khi nạp (21:00, lượt `20261228-2059-lan1`)
+EV01-02, EV01-12, EV01-19 trên staging ở `09d4e49`: đạt AC-BE-45.4 3/3, tạo trong 8,9–11,3 giây, thiếu tuyến 0/72.
+
+| Cùng 3 chuyến | Trước khi nạp | Sau khi nạp |
+|---|---|---|
+| Phương án vượt ngân sách | 6/9 | 1/9 (vượt khoảng 43.000 đồng) |
+| Điểm tham quan khớp sở thích | 63% | 95% |
+| Phương án trùng quá nửa số điểm tham quan | 0/9 | 3/9 (TP.HCM) |
+| Ngày hết lịch trước 15:00 | 17/42 | 21/42 |
+
+Số sau khi nạp gồm cả TASK-157 và TASK-158, không tách riêng được phần do dữ liệu. Ba chuyến là ít, chưa thay cho lần đo đủ 20 chuyến.
+
+Điểm chưa tốt:
+- Hội An gợi ý nhiều tour thuyền thúng gần giống nhau; có nơi con nằm trong nơi lớn. Script ẩn nơi trùng đã thử trên bản sao staging, chưa chạy lên staging.
+- Quán do đội nhập không còn được chọn, nhiều quán chay, phần lớn giá bữa trưa và tối là giá ước tính.
+- TP.HCM có ngày toàn trung tâm thương mại.
