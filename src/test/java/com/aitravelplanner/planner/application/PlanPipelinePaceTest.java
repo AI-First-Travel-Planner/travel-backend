@@ -1,6 +1,7 @@
 package com.aitravelplanner.planner.application;
 
 import com.aitravelplanner.common.domain.Interest;
+import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.OptionChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
@@ -28,6 +29,7 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 
 import static com.aitravelplanner.planner.application.PipelineFixtures.DA_NANG;
+import static com.aitravelplanner.planner.application.PipelineFixtures.HOI_AN;
 import static com.aitravelplanner.planner.application.PipelineFixtures.NOW;
 import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
@@ -151,6 +153,29 @@ class PlanPipelinePaceTest {
             assertThat(o.pace()).isEqualTo(OptionPace.PACKED);
             assertThat(perDay(o)).containsExactly(4, 4);
         });
+    }
+
+    /** TC-16: ngày 2 đi tàu 923 phút, dài hơn khung 780 phút nên không xếp được nơi nào. */
+    @Test
+    void tc16_trainLongerThanDay_dayHasNoCap_threePacesKept() {
+        PlanningInput in = PlanIntercityLegTest.withIntercity(input(9_000_000L, 2, DA_NANG, HOI_AN),
+                TransportMode.TRAIN);
+        PlaceService places = fiftySpots();
+        PlaceService both = new PlaceService(d -> HOI_AN.equals(d) ? new MockPlaceSource().placesOf(d)
+                : places.placesOf(d), mock(DestinationService.class));
+        List<OptionChoice> options = IntStream.of(1, 11, 21).mapToObj(first -> new OptionChoice(List.of(
+                fourPerDay(1, first).days().get(0),
+                new DayChoice(2, List.of(place("0301")), List.of(), List.of(), List.of())))).toList();
+        PlanPipeline pipeline = new PlanPipeline(both, req -> new PlannerResponse(options), 15);
+        pipeline.setIntercityLegs(new PlanIntercityLegTest.FakeLookup().with(TransportMode.TRAIN, 923, null, "Tàu"));
+
+        PipelineResult r = pipeline.run(in, s -> { }, ids());
+
+        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactlyInAnyOrder(OptionPace.values());
+        assertThat(perDay(of(r, OptionPace.PACKED))).containsExactly(4, 0);
+        assertThat(perDay(of(r, OptionPace.BALANCED))).containsExactly(3, 0);
+        assertThat(perDay(of(r, OptionPace.RELAXED))).containsExactly(2, 0);
+        assertAllValid(in, r);
     }
 
     @Test
