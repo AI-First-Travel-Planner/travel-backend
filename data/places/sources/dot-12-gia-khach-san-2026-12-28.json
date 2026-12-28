@@ -1,7 +1,7 @@
 {
   "ngay": "2026-12-28",
   "nguon": "trang chính thức của từng khách sạn, xem ngày 28/12/2026",
-  "cachLam": "giá 1 phòng 1 đêm, phòng 2 người rẻ nhất có cửa sổ, ngày thường; trang ghi khoảng giá thì lấy mức thấp; không có giá rõ thì để trống. Toạ độ nơi mới lấy từ OpenStreetMap, riêng Ngọc Nguyên Anh và Zen Boutique lấy từ dữ liệu toạ độ khai báo trên trang của khách sạn",
+  "cachLam": "giá 1 phòng 1 đêm, phòng 2 người rẻ nhất có cửa sổ, ngày thường; trang ghi khoảng giá thì lấy mức thấp; không có giá rõ thì để trống. Toạ độ nơi mới lấy từ OpenStreetMap, riêng Ngọc Nguyên Anh và Zen Boutique lấy từ dữ liệu toạ độ khai báo trên trang của khách sạn. Phần lớn là \"giá từ\", trang nào không ghi thuế phí thì ghi \"không ghi\" ở thuePhi",
   "gia_tri": [
     {
       "destination": "ha_noi",
@@ -122,6 +122,17 @@
       "url": "https://oceanstarhotel.vn/rooms/",
       "loaiPhong": "Superior Double, Chủ nhật đến thứ 6, mùa thấp điểm 01/01–27/5; thứ 7 là 900.000",
       "thuePhi": "đã gồm VAT và ăn sáng"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1331399604",
+      "name": "Khách sạn G8 Luxury",
+      "field": "price",
+      "value": 1250000,
+      "url": "https://g8luxury.com/dat-phong/",
+      "loaiPhong": "Superior Double, 2 người lớn",
+      "thuePhi": "không ghi",
+      "ghiChu": "thay giá cũ 286.596 (nguồn Expedia)"
     }
   ]
 }
