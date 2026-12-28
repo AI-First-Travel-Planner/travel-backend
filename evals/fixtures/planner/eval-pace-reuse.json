@@ -1,5 +1,5 @@
 {
-  "_comment": "EVAL-02 + dùng lại địa điểm giữa ba nhịp đi (TASK-139). Hai đầu ra AI cố định cho chuyến 3 ngày Đà Nẵng, đều đủ 4, 3, 2 nơi mỗi ngày, và có 30 địa điểm nên đủ để làm khác (cần 17). Lần 1: phương án 2, 3 nằm trọn trong phương án 1. Lần 2: mỗi cặp chung không quá một nửa số nơi của phương án ít nơi hơn. Kết quả phải là các phương án của lần 2, mang ba nhịp, 100% qua bộ kiểm.",
+  "_comment": "EVAL-02 + dùng lại địa điểm giữa ba nhịp đi (TASK-139). Hai đầu ra AI cố định cho chuyến 3 ngày Đà Nẵng, đều đủ 4, 3, 2 nơi mỗi ngày, và có 30 địa điểm nên đủ để làm khác (cần 17). Lần 1: phương án 2, 3 nằm trọn trong phương án 1. Lần 2: mỗi cặp chung không quá một nửa số nơi của phương án ít nơi hơn. Pipeline chỉ gọi một lần (TASK-144): code thay nơi trùng của lần 1, kết quả mang ba nhịp, không cặp nào dùng lại quá nửa, 100% qua bộ kiểm. Lần 2 không được dùng, giữ lại để test bắt được nếu gọi thừa.",
   "places": [
     {"id": "01900000-0000-7000-8000-0000000e0211", "lat": 16.044, "lng": 108.2, "visitMinutes": 90, "interestTag": "culture_history"},
     {"id": "01900000-0000-7000-8000-0000000e0212", "lat": 16.048, "lng": 108.2, "visitMinutes": 60, "interestTag": "nature"},

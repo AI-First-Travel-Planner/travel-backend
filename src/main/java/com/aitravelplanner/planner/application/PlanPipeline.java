@@ -84,7 +84,7 @@ public class PlanPipeline {
     private static final Logger log = LoggerFactory.getLogger(PlanPipeline.class);
     /** Thử lại 1 lần khi AI lỗi hoặc sai schema (OQ-22, Bình chốt 01/12/2026). */
     static final int MAX_ATTEMPTS = 2;
-    /** Lần gọi đầu lâu hơn mức này ⇒ không gọi thêm vì thiếu nhịp (TASK-041, Bình chốt 12/12/2026). */
+    /** Lần gọi đầu lâu hơn mức này ⇒ không gọi thêm khi chưa có phương án nào (TASK-041, Bình chốt 12/12/2026). */
     static final long MAX_FIRST_CALL_NANOS = TimeUnit.SECONDS.toNanos(20);
     /** Địa điểm dự phòng dùng tối đa mỗi ngày (TASK-042 FR-T042-1). */
     static final int MAX_EXTRAS_PER_DAY = 3;
@@ -206,9 +206,9 @@ public class PlanPipeline {
         } catch (PlanGenerationException e) {
             throw e.withRunLog(new GenerationRunLog(attempts));
         }
-        ModelReply chosen = moreDiverse(first, request, beforeModelCall, attempts,
+        ModelReply chosen = againIfNoOption(first, request, beforeModelCall, attempts,
                 new Trial(input, frame, dayDestinations, candidates, retainedPlaceIds, intercity,
-                        enoughPlaces, OptionDiversity.reachablePaces(targets, usable)));
+                        OptionDiversity.reachablePaces(targets, usable)));
         PlannerResponse response = chosen.response();
 
         stages.accept(PlanStage.VALIDATING_AND_COSTING);
@@ -672,35 +672,35 @@ public class PlanPipeline {
     }
 
     /**
-     * Gọi AI thêm đúng một lần khi lần đầu ra ít nhịp hơn dữ liệu cho phép, rồi chọn trọn một trong hai đầu ra (TASK-139
-     * FR-T139-4, 5; TASK-144 FR-T144-5). Lần hai lỗi hoặc không tốt hơn ⇒ giữ lần đầu. So bằng lịch xếp thử, không gọi
-     * tuyến.
+     * Gọi AI thêm đúng một lần khi đầu ra đầu tiên xếp thử không được phương án nào. Thiếu nhịp hay trùng địa điểm thì
+     * không gọi thêm (TASK-144 FR-T144-5, Q3 (a)). Lần hai lỗi hoặc cũng không ra phương án nào ⇒ giữ lần đầu. Xếp thử
+     * không gọi tuyến.
      */
-    private ModelReply moreDiverse(ModelReply first, PlannerRequest request, Runnable beforeModelCall,
-                                   List<GenerationRunLog.Attempt> attempts, Trial trial) {
+    private ModelReply againIfNoOption(ModelReply first, PlannerRequest request, Runnable beforeModelCall,
+                                       List<GenerationRunLog.Attempt> attempts, Trial trial) {
         if (first.attempt() >= MAX_ATTEMPTS || first.nanos() > MAX_FIRST_CALL_NANOS) {
             return first;
         }
-        List<Set<UUID>> firstSets = trial.placeSets(first.response());
         int firstPaces = trial.paces(first.response());
-        if (firstPaces >= trial.reachablePaces()) {
-            return first; // các phương án trùng nhau thì code thay địa điểm (TASK-144 FR-T144-5)
+        if (firstPaces < trial.reachablePaces()) {
+            log.info("plan pipeline paces tripId={} paces={} reachablePaces={}", trial.input().tripId(), firstPaces,
+                    trial.reachablePaces());
         }
-        int firstPairs = trial.reusingPairs(firstSets);
+        if (firstPaces > 0 || trial.reachablePaces() == 0) {
+            return first;
+        }
         ModelReply second;
         try {
-            second = callOnce(request.withPreviousOptions(firstSets.stream().map(s -> List.copyOf(s)).toList()),
-                    request.calendarDays(), first.attempt() + 1, beforeModelCall, attempts);
+            second = callOnce(request.withPreviousOptions(trial.placeSets(first.response()).stream()
+                    .map(s -> List.copyOf(s)).toList()), request.calendarDays(), first.attempt() + 1, beforeModelCall,
+                    attempts);
         } catch (ModelCallFailed e) {
             return first;
         }
-        int secondPairs = trial.reusingPairs(trial.placeSets(second.response()));
         int secondPaces = trial.paces(second.response());
-        boolean better = secondPaces > firstPaces || secondPaces == firstPaces && secondPairs < firstPairs;
-        log.info("plan pipeline diversity tripId={} paces={}->{} reachablePaces={} reusingPairs={}->{} chosenAttempt={}",
-                trial.input().tripId(), firstPaces, secondPaces, trial.reachablePaces(), firstPairs, secondPairs,
-                better ? second.attempt() : first.attempt());
-        return better ? second : first;
+        log.info("plan pipeline second call tripId={} paces=0->{} chosenAttempt={}", trial.input().tripId(),
+                secondPaces, secondPaces > 0 ? second.attempt() : first.attempt());
+        return secondPaces > 0 ? second : first;
     }
 
     private static List<DayChoice> sortedDays(OptionChoice option) {
@@ -732,7 +732,7 @@ public class PlanPipeline {
         }
     }
 
-    /** Xếp thử đầu ra AI để so hai lần gọi: không gọi tuyến, không dùng nguồn id thật, không ghi ID bị loại. */
+    /** Xếp thử đầu ra AI để biết có phương án nào không: không gọi tuyến, không dùng nguồn id thật, không ghi ID bị loại. */
     private final class Trial {
         private final PlanningInput input;
         private final TripFrame frame;
@@ -740,19 +740,17 @@ public class PlanPipeline {
         private final Map<UUID, Place> candidates;
         private final Set<UUID> retainedPlaceIds;
         private final Map<IntercityLegLookup.Pair, IntercityLegLookup.Leg> intercity;
-        private final boolean enoughPlaces;
         private final int reachablePaces;
 
         Trial(PlanningInput input, TripFrame frame, List<UUID> dayDestinations, Map<UUID, Place> candidates,
               Set<UUID> retainedPlaceIds, Map<IntercityLegLookup.Pair, IntercityLegLookup.Leg> intercity,
-              boolean enoughPlaces, int reachablePaces) {
+              int reachablePaces) {
             this.input = input;
             this.frame = frame;
             this.dayDestinations = dayDestinations;
             this.candidates = candidates;
             this.retainedPlaceIds = retainedPlaceIds;
             this.intercity = intercity;
-            this.enoughPlaces = enoughPlaces;
             this.reachablePaces = reachablePaces;
         }
 
@@ -772,11 +770,6 @@ public class PlanPipeline {
                 out.add(placeIds(select(sortedDays(option))));
             }
             return out;
-        }
-
-        /** Số cặp dùng lại quá nửa; không đủ địa điểm để làm khác thì không xét (FR-T139-3). */
-        int reusingPairs(List<Set<UUID>> placeSets) {
-            return enoughPlaces ? OptionDiversity.reusingPairs(placeSets) : 0;
         }
 
         int reachablePaces() {

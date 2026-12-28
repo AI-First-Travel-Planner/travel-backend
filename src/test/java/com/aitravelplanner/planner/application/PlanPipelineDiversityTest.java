@@ -37,10 +37,11 @@ import static com.aitravelplanner.planner.application.PipelineFixtures.placeServ
 import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 /**
- * TASK-041 §10 TC-5 → TC-10, TASK-139 §10 TC-06 → TC-11 — gọi AI thêm tối đa một lần khi thiếu nhịp hoặc các phương án
- * dùng lại quá nửa địa điểm của nhau. Chuyến 1 ngày Đà Nẵng cần 4 + 2 = 6 địa điểm có thời lượng để làm khác; ở đây có 8:
+ * TASK-041 §10 TC-5 → TC-10, TASK-139 §10 TC-06 → TC-11 — gọi AI thêm tối đa một lần, chỉ khi lần đầu không ra phương
+ * án nào; thiếu nhịp hay trùng địa điểm thì không gọi thêm (TASK-144 Q3 (a)). Chuyến 1 ngày Đà Nẵng cần 4 + 2 = 6 địa điểm có thời lượng để làm khác; ở đây có 8:
  * …01, 02, 04, 05, 06, 11, 12, 13.
  */
 class PlanPipelineDiversityTest {
@@ -59,6 +60,9 @@ class PlanPipelineDiversityTest {
             of("0201", "0204"));
     /** Mỗi phương án 2 nơi, không chung địa điểm: chỉ đủ nhịp thưa. */
     static final PlannerResponse TWO_EACH = options(of("0201", "0202"), of("0204", "0205"), of("0211", "0212"));
+
+    /** Chỉ có id lạ: đúng schema nhưng không xếp được phương án nào. */
+    static final PlannerResponse NONE = options(of("0299"));
 
     static List<UUID> of(String... ddss) {
         return Arrays.stream(ddss).map(PipelineFixtures::place).toList();
@@ -115,11 +119,22 @@ class PlanPipelineDiversityTest {
                 .map(a -> a.place().id()).collect(Collectors.toSet())).collect(Collectors.toSet());
     }
 
-    /** Ba phương án của {@link #SAME} sau khi cắt còn 4, 3, 2 nơi; 05 chỉ có ở lần gọi hai. */
-    static void assertFirstReturned(PipelineResult r) {
-        Set<UUID> same = Set.copyOf(of("0201", "0202", "0204", "0206"));
-        assertThat(placeSets(r)).extracting(Set::size).containsExactlyInAnyOrder(4, 3, 2);
-        assertThat(placeSets(r)).contains(same).allSatisfy(s -> assertThat(same).containsAll(s));
+    /** Một lần gọi, ba phương án 4, 3, 2 nơi dựng từ {@link #SAME}; code thay được một nơi bằng 05 (TASK-144). */
+    static void assertFirstReturned(Script ai, PipelineResult r) {
+        assertThat(ai.requests).hasSize(1);
+        assertSameSwapped(r);
+    }
+
+    static void assertSameSwapped(PipelineResult r) {
+        assertThat(placeSets(r)).containsExactlyInAnyOrder(Set.copyOf(of("0201", "0204", "0205", "0206")),
+                Set.copyOf(of("0201", "0202", "0204")), Set.copyOf(of("0201", "0202")));
+    }
+
+    /** Không ra phương án nào; trả bản ghi các lần gọi AI. */
+    static List<Attempt> assertNoOption(Script ai) {
+        PlanGenerationException e = catchThrowableOfType(PlanGenerationException.class, ai::run);
+        assertThat(e.failure()).isEqualTo(PlanGenerationException.Failure.NO_OPTION);
+        return e.runLog().attempts();
     }
 
     static void assertDiverseReturned(PipelineResult r) {
@@ -129,8 +144,23 @@ class PlanPipelineDiversityTest {
     }
 
     @Test
-    void tc5_sameSets_secondCallDiverse_returnsSecond_previousOptionsSent() {
+    void tc5_sameSets_oneCall_duplicatesReplacedByCode() {
         Script ai = new Script(() -> SAME, () -> DIVERSE);
+        List<PlanStage> stages = new ArrayList<>();
+
+        PipelineResult r = ai.pipeline().run(input(9_000_000L, 1, DA_NANG), stages::add, ids());
+
+        assertFirstReturned(ai, r);
+        assertThat(ai.requests.get(0).previousOptions()).isEmpty();
+        assertThat(stages).containsExactly(PlanStage.ANALYZING_REQUEST, PlanStage.LOADING_PLACE_DATA,
+                PlanStage.GENERATING_CANDIDATES, PlanStage.VALIDATING_AND_COSTING);
+    }
+
+    /** TASK-144 Q3 (a): lần đầu không ra phương án nào ⇒ vẫn gọi thêm, gửi bộ địa điểm lần trước, đã bỏ id lạ. */
+    @Test
+    void task144_noOptionFirst_secondCallUsed_previousOptionsSent() {
+        PlannerResponse foreignOnly = options(of("0299"), of("0299", "0299"));
+        Script ai = new Script(() -> foreignOnly, () -> DIVERSE);
         List<PlanStage> stages = new ArrayList<>();
 
         PipelineResult r = ai.pipeline().run(input(9_000_000L, 1, DA_NANG), stages::add, ids());
@@ -138,8 +168,7 @@ class PlanPipelineDiversityTest {
         assertThat(ai.requests).hasSize(2);
         assertDiverseReturned(r);
         assertThat(ai.requests.get(0).previousOptions()).isEmpty();
-        assertThat(ai.requests.get(1).previousOptions()).containsExactly(of("0201", "0202", "0204", "0206"),
-                of("0202", "0201", "0204", "0206"), of("0204", "0202", "0201", "0206"));
+        assertThat(ai.requests.get(1).previousOptions()).containsExactly(List.of(), List.of());
         assertThat(ai.requests.get(1).candidates()).isEqualTo(ai.requests.get(0).candidates());
         assertThat(stages).containsExactly(PlanStage.ANALYZING_REQUEST, PlanStage.LOADING_PLACE_DATA,
                 PlanStage.GENERATING_CANDIDATES, PlanStage.VALIDATING_AND_COSTING);
@@ -155,16 +184,16 @@ class PlanPipelineDiversityTest {
 
     @Test
     void tc6b_firstCallOver20Seconds_noSecondCall() {
-        Script ai = new Script(() -> SAME, () -> DIVERSE);
+        Script ai = new Script(() -> NONE, () -> DIVERSE);
         ai.nanosPerCall = 20 * SECOND + 1_000_000L;
 
-        assertFirstReturned(ai.run());
+        assertThat(assertNoOption(ai)).hasSize(1);
         assertThat(ai.requests).hasSize(1);
     }
 
     @Test
     void tc6c_firstCallExactly20Seconds_secondCall() {
-        Script ai = new Script(() -> SAME, () -> DIVERSE);
+        Script ai = new Script(() -> NONE, () -> DIVERSE);
         ai.nanosPerCall = 20 * SECOND;
 
         assertDiverseReturned(ai.run());
@@ -172,16 +201,12 @@ class PlanPipelineDiversityTest {
     }
 
     @Test
-    void tc7_secondCallFails_returnsFirst_outcomeOnFirstRow() {
-        PlannerResponse sameWithForeign = options(of("0201", "0202", "0204", "0206", "0299"),
-                of("0202", "0201", "0204", "0206"), of("0204", "0202", "0201", "0206"));
-        Script ai = new Script(() -> sameWithForeign, PlanPipelineDiversityTest::fail);
+    void tc7_secondCallFails_keepsFirst_outcomeOnFirstRow() {
+        Script ai = new Script(() -> NONE, PlanPipelineDiversityTest::fail);
 
-        PipelineResult r = ai.run();
+        List<Attempt> attempts = assertNoOption(ai);
 
-        assertFirstReturned(r);
         assertThat(ai.requests.get(1).previousOptions()).allSatisfy(o -> assertThat(o).doesNotContain(FOREIGN));
-        List<Attempt> attempts = r.runLog().attempts();
         assertThat(attempts).extracting(Attempt::status).containsExactly(Status.SUCCEEDED, Status.FAILED);
         assertThat(attempts.get(0).rejected()).extracting(GenerationRunLog.Rejected::placeId).containsExactly(FOREIGN);
         assertThat(attempts.get(0).latencyMs()).containsKey("total");
@@ -191,27 +216,23 @@ class PlanPipelineDiversityTest {
     }
 
     @Test
-    void tc7_secondCallMalformed_returnsFirst() {
-        Script ai = new Script(() -> SAME, () -> new PlannerResponse(List.of()));
+    void tc7_secondCallMalformed_keepsFirst() {
+        List<Attempt> attempts = assertNoOption(new Script(() -> NONE, () -> new PlannerResponse(List.of())));
 
-        PipelineResult r = ai.run();
-
-        assertFirstReturned(r);
-        assertThat(r.runLog().attempts()).extracting(Attempt::status).containsExactly(Status.SUCCEEDED, Status.FAILED);
+        assertThat(attempts).extracting(Attempt::status).containsExactly(Status.SUCCEEDED, Status.FAILED);
+        assertThat(attempts.get(0).latencyMs()).containsKey("total");
     }
 
     @Test
-    void tc8_secondMoreDiverseButFewerOptions_returnsFirst() {
+    void tc8_sameSets_moreDiverseOutputNotAskedFor_threeOptionsKept() {
         Script ai = new Script(() -> SAME, () -> options(of("0201", "0202"), of("0204", "0205")));
 
         PipelineResult r = ai.run();
 
-        assertFirstReturned(r);
+        assertFirstReturned(ai, r);
         assertThat(r.options()).hasSize(3);
-        assertThat(r.runLog().attempts()).extracting(Attempt::status)
-                .containsExactly(Status.SUCCEEDED, Status.SUCCEEDED);
+        assertThat(r.runLog().attempts()).extracting(Attempt::status).containsExactly(Status.SUCCEEDED);
         assertThat(r.runLog().attempts().get(0).latencyMs()).containsKey("total");
-        assertThat(r.runLog().attempts().get(1).latencyMs()).doesNotContainKey("total");
     }
 
     @Test
@@ -228,19 +249,27 @@ class PlanPipelineDiversityTest {
     }
 
     @Test
-    void secondNotBetter_keepsFirst() {
-        Script ai = new Script(() -> SAME,
-                () -> options(of("0204", "0205", "0206"), of("0205", "0204", "0206"), of("0206", "0205", "0204")));
+    void secondAlsoNoOption_keepsFirst() {
+        Script ai = new Script(() -> NONE, () -> options(of("0298")));
 
-        assertFirstReturned(ai.run());
+        List<Attempt> attempts = assertNoOption(ai);
+
+        assertThat(ai.requests).hasSize(2);
+        assertThat(attempts.get(0).rejected()).extracting(GenerationRunLog.Rejected::placeId).containsExactly(FOREIGN);
+        assertThat(attempts.get(0).latencyMs()).containsKey("total");
+        assertThat(attempts.get(1).rejected()).isEmpty();
+        assertThat(attempts.get(1).latencyMs()).doesNotContainKey("total");
     }
 
     @Test
-    void tc9_firstFails_retrySame_noThirdCall() {
-        Script ai = new Script(PlanPipelineDiversityTest::fail, () -> SAME, () -> DIVERSE);
+    void tc9_firstFails_retryUsed_noThirdCall() {
+        Script same = new Script(PlanPipelineDiversityTest::fail, () -> SAME, () -> DIVERSE);
+        assertSameSwapped(same.run());
+        assertThat(same.requests).hasSize(2);
 
-        assertFirstReturned(ai.run());
-        assertThat(ai.requests).hasSize(2);
+        Script none = new Script(PlanPipelineDiversityTest::fail, () -> NONE, () -> DIVERSE);
+        assertNoOption(none);
+        assertThat(none.requests).hasSize(2);
     }
 
     @Test
@@ -250,7 +279,7 @@ class PlanPipelineDiversityTest {
         RoutingFakes.CountingProvider once = new RoutingFakes.CountingProvider(
                 p -> RouteResult.available(600, 2_000, "poly"));
 
-        new PlanPipeline(placeServicePlus(3), new Script(() -> SAME, () -> DIVERSE), RoutingFakes.service(twice), 15)
+        new PlanPipeline(placeServicePlus(3), new Script(() -> NONE, () -> DIVERSE), RoutingFakes.service(twice), 15)
                 .run(input(9_000_000L, 1, DA_NANG), s -> { }, ids());
         new PlanPipeline(placeServicePlus(3), new Script(() -> DIVERSE), RoutingFakes.service(once), 15)
                 .run(input(9_000_000L, 1, DA_NANG), s -> { }, ids());
@@ -271,13 +300,17 @@ class PlanPipelineDiversityTest {
         assertThat(r.options()).extracting(GeneratedOption::pace).containsExactlyInAnyOrder(OptionPace.values());
     }
 
-    /** TC-07 · AC-T139-2. */
+    /** TC-07 sửa theo TASK-144 FR-T144-5: phương án thưa nằm trọn trong phương án dày cũng không gọi thêm. */
     @Test
-    void task139_tc07_threePacesButNested_enoughPlaces_secondCallUsed() {
+    void task139_tc07_threePacesButNested_enoughPlaces_oneCall_duplicatesReplacedByCode() {
         Script ai = new Script(() -> NESTED, () -> DIVERSE);
 
-        assertDiverseReturned(ai.run());
-        assertThat(ai.requests).hasSize(2);
+        PipelineResult r = ai.run();
+
+        assertThat(ai.requests).hasSize(1);
+        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactlyInAnyOrder(OptionPace.values());
+        assertThat(placeSets(r)).isNotEqualTo(Set.of(Set.copyOf(of("0201", "0202", "0204", "0206")),
+                Set.copyOf(of("0201", "0202", "0204")), Set.copyOf(of("0201", "0204"))));
     }
 
     /** TC-08 · AC-T139-4: 5 địa điểm < 6. */
@@ -291,18 +324,18 @@ class PlanPipelineDiversityTest {
         assertThat(r.options()).extracting(GeneratedOption::pace).containsExactlyInAnyOrder(OptionPace.values());
     }
 
-    /** TC-09 · AC-T139-5. */
+    /** TC-09 sửa theo TASK-144 Q3 (a): lần đầu đã có phương án thì không gọi thêm, dù thiếu nhịp hay trùng nhau. */
     @Test
-    void task139_tc09_morePacesWins_evenWithMoreReuse_tieKeepsFirst() {
-        PipelineResult more = new Script(() -> TWO_EACH, () -> NESTED).run();
-        assertThat(more.options()).hasSize(3);
-        assertThat(placeSets(more)).contains(Set.copyOf(of("0201", "0202", "0204", "0206")));
+    void task139_tc09_fewerPacesOrReuse_oneCall_keepsFirst() {
+        Script fewer = new Script(() -> TWO_EACH, () -> NESTED);
+        assertThat(fewer.run().options()).extracting(GeneratedOption::pace).containsExactly(OptionPace.RELAXED);
+        assertThat(fewer.requests).hasSize(1);
 
         PlannerResponse alsoNested = options(of("0205", "0211", "0212", "0213"), of("0205", "0211", "0212"),
                 of("0205", "0212"));
-        Script tie = new Script(() -> NESTED, () -> alsoNested);
-        assertThat(placeSets(tie.run())).contains(Set.copyOf(of("0201", "0202", "0204", "0206")));
-        assertThat(tie.requests).hasSize(2);
+        Script nested = new Script(() -> NESTED, () -> alsoNested);
+        assertThat(nested.run()).isEqualTo(new Script(() -> NESTED).run());
+        assertThat(nested.requests).hasSize(1);
     }
 
     /** TC-10. */
@@ -328,9 +361,9 @@ class PlanPipelineDiversityTest {
         assertThat(r.options()).extracting(GeneratedOption::pace).containsExactly(OptionPace.RELAXED);
     }
 
-    /** §6.2: 2 ngày, ngày 1 giữ 2 nơi ⇒ cần 6 + 2 = 8 địa điểm chưa giữ. */
+    /** §6.2: 2 ngày, ngày 1 giữ 2 nơi ⇒ cần 6 + 2 = 8 địa điểm chưa giữ thì code mới thay nơi chung (TASK-144). */
     @Test
-    void ac3_retainedPlacesNotCounted_oneCall() {
+    void ac3_retainedPlacesNotCounted_replacedOnlyWhenEnough() {
         PlannerResponse nested = new PlannerResponse(List.of(
                 twoDays(of("0204", "0205"), of("0206", "0211", "0212", "0213")),
                 twoDays(of("0204"), of("0206", "0211", "0212")), twoDays(of(), of("0206", "0211"))));
@@ -338,13 +371,19 @@ class PlanPipelineDiversityTest {
                 retained(1, "0201", "14:00", "14:45", true, false),
                 retained(1, "0202", "16:00", "17:00", true, false)));
 
-        Script seven = new Script(() -> nested);
-        seven.pipeline(placeServicePlus(4)).run(in, s -> { }, ids());
+        Script seven = new Script(() -> nested, () -> nested);
+        PipelineResult ofSeven = seven.pipeline(placeServicePlus(4)).run(in, s -> { }, ids());
         assertThat(seven.requests).hasSize(1);
+        assertThat(allPlaces(ofSeven)).doesNotContain(place("0214"));
 
         Script eight = new Script(() -> nested, () -> nested);
-        eight.pipeline(placeServicePlus(5)).run(in, s -> { }, ids());
-        assertThat(eight.requests).hasSize(2);
+        PipelineResult ofEight = eight.pipeline(placeServicePlus(5)).run(in, s -> { }, ids());
+        assertThat(eight.requests).hasSize(1);
+        assertThat(allPlaces(ofEight)).containsAnyOf(place("0214"), place("0215"));
+    }
+
+    private static Set<UUID> allPlaces(PipelineResult r) {
+        return placeSets(r).stream().flatMap(Set::stream).collect(Collectors.toSet());
     }
 
     static OptionChoice twoDays(List<UUID> day1, List<UUID> day2) {
@@ -372,7 +411,7 @@ class PlanPipelineDiversityTest {
 
     @Test
     void jobStoppedBeforeSecondCall_notCalled_errorPropagates() {
-        Script ai = new Script(() -> SAME, () -> DIVERSE);
+        Script ai = new Script(() -> NONE, () -> DIVERSE);
         int[] checks = {0};
 
         assertThatThrownBy(() -> ai.pipeline().run(input(9_000_000L, 1, DA_NANG), s -> { }, ids(), () -> {
