@@ -11,7 +11,8 @@ Căn cứ: TASK-160, Bình chốt hướng và Q1 (a) 29/12/2026. PR travel-spec
 
 ## Test
 - Mới: 3 ca `BudgetLimitTest`, 7 ca `TicketReducerTest`, 3 ca `DiningChoicesTest`, 7 ca `PlanPipelineBudgetTest`. 16 ca đỏ trước khi có code.
-- Build đủ: 1.724 test, 1 ca đỏ, 0 bỏ qua. Ca đỏ là `PlanPipelineDiningTest.task159_tc10_tc11_lowBudget_prefersMealWithinCap`: đòi lịch ở ngân sách 900.000 giống lịch ở 9.000.000. Nay điểm …01 (vé 120.000) được thay bằng …05 (vé 40.000) vì vượt ngân sách. Chưa sửa, chờ Bình cho phép.
+- Build đủ: 1.724 test, 0 lỗi, 0 bỏ qua.
+- Một test cũ phải sửa: `PlanPipelineDiningTest.task159_tc10_tc11_lowBudget_prefersMealWithinCap`: đòi lịch ở ngân sách 900.000 giống lịch ở 9.000.000. Nay điểm …01 (vé 120.000) được thay bằng …05 (vé 40.000) vì vượt ngân sách. Bình cho sửa 29/12/2026 (chọn "Sửa test, cập nhật #202, rồi mở PR"): chỉ đổi phần kiểm địa điểm; phần kiểm quán, hạng, nhịp giữ nguyên.
 
 ## Tính lại bằng code thật trên máy
 Lịch 20 chuyến EVAL-01 đã lưu, đưa vào pipeline như đầu ra AI, giờ đi đường ước lượng, không gọi Gemini hay Vietmap. Pipeline dựng 58 phương án; 2 chuyến chỉ ra 2 nhịp, cả trước và sau.
@@ -27,6 +28,5 @@ Lịch 20 chuyến EVAL-01 đã lưu, đưa vào pipeline như đầu ra AI, gi�
 - Lượt hỏi tuyến tăng nhiều hơn số ước tính trong phiếu: 58, 117, 307 lượt cho 20 chuyến, vì nhiều điểm bị thử rồi loại.
 
 ## Còn lại
-- Bình quyết định test cũ ở trên. Sang duyệt PR travel-spec 202.
-- Sửa phiếu: số lượt hỏi tuyến ở §8, thêm `DuplicateSwapper.java` và `PlanPipelineDiningTest.java` vào §12.
-- Mở PR sau khi PR 157 merge. Sau đó tạo lại EV01-08 và chuyến Vũng Tàu 3 triệu.
+- Sang duyệt PR travel-spec 202.
+- Mở PR sau khi PR 202 và PR 157 merge. Sau đó tạo lại EV01-08 và chuyến Vũng Tàu 3 triệu.

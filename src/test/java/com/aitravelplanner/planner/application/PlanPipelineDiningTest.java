@@ -229,7 +229,7 @@ class PlanPipelineDiningTest {
         assertThat(dining(with)).containsExactly("l:Quán Bắc 2*", "d:Quán Tây 1*");
     }
 
-    /** TASK-159 TC-10, TC-11: ngân sách thấp ⇒ quán vừa mức trần trước dù xa hơn; lịch, hạng, nhịp không đổi. */
+    /** TASK-159 TC-10, TC-11: ngân sách thấp ⇒ quán vừa mức trần trước dù xa hơn; hạng, nhịp không đổi. TASK-160: điểm vé đắt …01 đổi sang …05. */
     @Test
     void task159_tc10_tc11_lowBudget_prefersMealWithinCap() {
         PlaceService places = places(dining("0291", "Quán Đắt", near("0201", 100), 300_000L, null),
@@ -246,8 +246,8 @@ class PlanPipelineDiningTest {
                 .isEqualTo(high.options().stream().map(GeneratedOption::rank).toList());
         assertThat(low.options()).extracting(GeneratedOption::pace)
                 .isEqualTo(high.options().stream().map(GeneratedOption::pace).toList());
-        assertThat(low.options()).extracting(o -> activityIds(o))
-                .isEqualTo(high.options().stream().map(PlanPipelineDiningTest::activityIds).toList());
+        assertThat(low.options()).extracting(o -> activityIds(o)).containsExactly(of("0205", "0204"));
+        assertThat(high.options()).extracting(o -> activityIds(o)).containsExactly(of("0201", "0204"));
         assertThat(again.options()).extracting(PlanPipelineDiningTest::dining)
                 .isEqualTo(low.options().stream().map(PlanPipelineDiningTest::dining).toList());
     }
