@@ -104,7 +104,22 @@ Mốc này **không đạt** ngưỡng `well_formed` 98%: cả 2 lần gọi c�
 
 Khi **bật** bù danh mục: đủ ba nhịp 56/58 (96,6%, đạt), cặp dùng lại quá nửa 43/164 (26,2%, cần ≤ 25%), phương án lặp 5/177 (2,8%, cần ≤ 2%), vượt trần 0. Cũng chưa đạt.
 
-**Chấm lại v13 với code thay địa điểm trùng (TASK-144)** — ngày 28/12/2026, cùng đầu ra AI đã lưu, không gọi AI. Bù danh mục tắt: đủ ba nhịp 55/58 (94,8%), cặp dùng lại quá nửa 5/162 (3,1%), phương án lặp 4/176 (2,3%), vượt trần 0: **đạt bốn ngưỡng lịch cuối cùng**. Gọi AI lần hai 11/60 lượt. `right_place` trên các lần gọi còn lại là 67/71 (94,4%), kém v11 5,6 điểm, **còn trượt**; cách xử lý chờ duyệt ở TASK-144 §11 Q3.
+**Chấm lại v13 với code thay địa điểm trùng (TASK-144)** — ngày 28/12/2026, cùng đầu ra AI đã lưu, không gọi AI. Bù danh mục tắt: đủ ba nhịp 55/58 (94,8%), cặp dùng lại quá nửa 5/162 (3,1%), phương án lặp 4/176 (2,3%), vượt trần 0: **đạt bốn ngưỡng lịch cuối cùng**. Gọi AI lần hai 11/60 lượt. `right_place` trên các lần gọi còn lại là 67/71 (94,4%), kém v11 5,6 điểm, **còn trượt** khi vẫn gọi AI lần hai.
+
+**Bỏ lần gọi AI thứ hai vì thiếu nhịp (TASK-144 Q3 (a), Sang duyệt, Bình báo lại 28/12/2026)** — chấm lại cùng đầu ra, chỉ dùng câu trả lời đầu. **Đạt mọi điều kiện merge đã đo:**
+
+| Bù danh mục tắt | Ngưỡng | v13 |
+|---|---|---|
+| Đủ ba nhịp | ≥ 90% | 54/58 (93,1%) |
+| Cặp dùng lại quá nửa | ≤ 25% | 5/160 (3,1%) |
+| Phương án có địa điểm lặp | ≤ 5% | 4/175 (2,3%) |
+| Ngày vượt trần của nhịp | 0 | 0/651 |
+| `right_place`, lần gọi đầu | Không kém v11 (120/120) quá 5 điểm | 59/60 (98,3%) |
+| `well_formed`, `ids_valid`, lần gọi đầu | ≥ 98%; tối đa 1 lần trượt | 60/60 |
+| `no_empty_day`, lần gọi đầu | Không kém v11 (120/120) quá 5 điểm | 60/60 |
+| Lượt gọi AI lần hai | chỉ ghi | 0/60 |
+
+Pipeline vẫn gọi lại một lần khi lỗi mạng, sai schema, hoặc đầu ra không xếp được phương án nào; 60 lượt này không có lượt nào như vậy.
 
 ## fixtures/
 
@@ -114,7 +129,7 @@ Khi **bật** bù danh mục: đủ ba nhịp 56/58 (96,6%, đạt), cặp dùng
 - `planner/eval-regenerate.json` — chuyến tạo lại 2 ngày Đà Nẵng, giữ lại `…0e0201` ngày 1 09:00–09:45; đầu ra làm đúng prompt v5 (không chọn lại địa điểm giữ lại, 3 phương án khác nhau). TASK-024.
 - `planner/eval-slots.json` — chuyến 2 ngày Đà Nẵng, có địa điểm ở cả ba buổi; mọi phương án hợp lệ, hoạt động buổi chiều bắt đầu từ 12:00, buổi tối từ 17:00 (mốc buổi là cận dưới, AC-BE-23.8). Case `evalSlots_…` trong `PlanPipelineEvalTest`. TASK-039.
 - `planner/eval-order.json` — chuyến 1 ngày Đà Nẵng, 4 điểm buổi sáng theo thứ tự vòng vèo; phương án hợp lệ, đi theo thứ tự ngắn nhất (giữ điểm đầu AI chọn), tổng quãng đường đường chim bay nhỏ hơn thứ tự AI (AC-BE-23.9). Case `evalOrder_…` trong `PlanPipelineEvalTest`. TASK-040.
-- `planner/eval-diversity.json` — chuyến 1 ngày Đà Nẵng, hai đầu ra AI (`calls`): lần 1 ba phương án cùng bộ địa điểm, lần 2 khác nhau; kết quả là phương án của lần 2, mỗi cặp khác nhau từ 3 địa điểm, 100% qua bộ kiểm (AC-BE-22.8). Case `evalDiversity_…` trong `PlanPipelineEvalTest`. TASK-041.
+- `planner/eval-diversity.json` — chuyến 1 ngày Đà Nẵng, hai đầu ra AI (`calls`): lần 1 ba phương án cùng bộ địa điểm; pipeline gọi AI một lần, code thay nơi trùng, không cặp nào dùng lại quá nửa, 100% qua bộ kiểm (AC-BE-22.8, 23.15). Lần 2 không được dùng (TASK-144). Case `evalDiversity_…` trong `PlanPipelineEvalTest`. TASK-041.
 - `planner/eval-gaps.json` — chuyến 2 ngày Đà Nẵng, Hội An, mỗi ngày trống 180 phút trước 12:00 và có `extra` vừa giờ; kết quả không còn khoảng trống từ 120 phút, 100% qua bộ kiểm (AC-BE-23.10). Case `evalGaps_…` trong `PlanPipelineEvalTest`. TASK-042.
 - `planner/eval-day-end.json` — chuyến 2 ngày Đà Nẵng, Hội An, mỗi ngày hết lịch lúc 13:30 và có `extra` vừa giờ; kết quả không ngày nào hết lịch trước 15:00, 100% qua bộ kiểm (AC-BE-23.11). Case `evalDayEnd_…` trong `PlanPipelineEvalTest`. TASK-104.
 - `planner/eval-repeat.json` — chuyến 3 ngày Đà Nẵng, AI chọn cùng một địa điểm cho cả 3 ngày; kết quả không địa điểm nào lặp, ngày nào cũng có hoạt động, 100% qua bộ kiểm. Case `evalRepeat_…` trong `PlanPipelineEvalTest`. BUG-012.

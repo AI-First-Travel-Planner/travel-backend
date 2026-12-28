@@ -251,25 +251,45 @@ class PlanPipelineEvalTest {
     }
 
     /**
-     * TASK-041 §10 EVAL (rule 07, EVAL-02): {@code eval-diversity.json}, 1 ngày Đà Nẵng, lần gọi đầu ba phương án cùng
-     * bộ địa điểm, lần hai khác nhau ⇒ trả ba phương án hợp lệ, mỗi cặp khác nhau từ 3 địa điểm (AC-BE-22.8).
+     * TASK-041 §10 EVAL (rule 07, EVAL-02): {@code eval-diversity.json}, 1 ngày Đà Nẵng, ba phương án AI cùng một
+     * bộ địa điểm ⇒ gọi AI một lần, code thay nơi trùng: ba phương án hợp lệ, không cặp nào dùng lại quá nửa (AC-BE-22.8,
+     * 23.15; TASK-144 Q3 (a)). Cạnh mỗi nơi AI
+     * chọn có hai nơi cùng thời lượng chưa dùng.
      */
     @Test
-    void evalDiversity_sameSetsFirst_returnsDiverseOptions_allValid() throws IOException {
+    void evalDiversity_sameSets_oneCall_returnsDiverseOptions_allValid() throws IOException {
         var calls = JSON.readTree(Path.of("evals/fixtures/planner/eval-diversity.json").toFile()).get("calls");
         PlanningInput in = input(9_000_000L, 1, DA_NANG);
         int[] n = {0};
         PlannerModel model = req -> JSON.convertValue(calls.get(Math.min(n[0]++, calls.size() - 1)),
                 PlannerResponse.class);
 
-        PipelineResult r = new PlanPipeline(PipelineFixtures.placeServicePlus(3), model, 15).run(in, s -> { }, ids());
+        PipelineResult r = new PlanPipeline(daNangWithNeighbours("0201", "0202", "0204", "0206"), model, 15).run(in, s -> { }, ids());
 
-        assertThat(n[0]).isEqualTo(2);
+        assertThat(n[0]).isEqualTo(1);
         assertThat(r.options()).hasSize(3).allSatisfy(o -> {
             assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
             assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
         });
         assertNoPairReusesMoreThanHalf(r);
+    }
+
+    /** Dữ liệu mẫu Đà Nẵng, cộng hai địa điểm cách mỗi nơi {@code ddss} khoảng 100, 200 m, cùng thời lượng. */
+    private static com.aitravelplanner.place.application.PlaceService daNangWithNeighbours(String... ddss) {
+        java.util.List<com.aitravelplanner.place.domain.Place> all = new java.util.ArrayList<>(
+                new com.aitravelplanner.integrations.places.MockPlaceSource().placesOf(DA_NANG).stream()
+                        .filter(q -> q.type() == com.aitravelplanner.place.domain.Place.PlaceType.ATTRACTION).toList());
+        int n = 20;
+        for (String near : ddss) {
+            var p = all.stream().filter(q -> q.id().equals(PipelineFixtures.place(near))).findFirst().orElseThrow();
+            for (int k = 1; k <= 2; k++) {
+                all.add(PlanPipelinePaceTest.attraction(PipelineFixtures.place("02" + ++n),
+                        p.coordinates().lat().doubleValue() + 0.001 * k, p.coordinates().lng().doubleValue(),
+                        p.visitDuration().minutes(),
+                        p.interestTags()));
+            }
+        }
+        return PlanPipelinePaceTest.placeServiceWith(all);
     }
 
     /**
@@ -399,12 +419,12 @@ class PlanPipelineEvalTest {
     }
 
     /**
-     * TASK-139 §10 EVAL (rule 07, EVAL-02): {@code eval-pace-reuse.json}, 3 ngày, đủ địa điểm. Lần gọi đầu đủ ba nhịp
-     * nhưng phương án 2, 3 nằm trọn trong phương án 1 ⇒ gọi thêm, trả lần hai: ba nhịp, không cặp nào dùng lại quá nửa,
-     * đều qua bộ kiểm (AC-BE-22.9).
+     * TASK-139 §10 EVAL (rule 07, EVAL-02): {@code eval-pace-reuse.json}, 3 ngày, đủ địa điểm. Đầu ra đủ ba nhịp nhưng
+     * phương án 2, 3 nằm trọn trong phương án 1 ⇒ gọi AI một lần, code thay nơi trùng: ba nhịp, không cặp nào dùng lại
+     * quá nửa, đều qua bộ kiểm (AC-BE-22.9, 23.15; TASK-144).
      */
     @Test
-    void evalPaceReuse_sparserOptionsInsideDenserFirst_returnsSecond_allValid() throws IOException {
+    void evalPaceReuse_sparserOptionsInsideDenser_oneCall_replacedByCode_allValid() throws IOException {
         var root = JSON.readTree(Path.of("evals/fixtures/planner/eval-pace-reuse.json").toFile());
         PlanningInput in = input(9_000_000L, 3, DA_NANG);
         int[] n = {0};
@@ -414,7 +434,7 @@ class PlanPipelineEvalTest {
         PipelineResult r = new PlanPipeline(PlanPipelinePaceTest.placeServiceWith(places(root)), model, 15)
                 .run(in, s -> { }, ids());
 
-        assertThat(n[0]).isEqualTo(2);
+        assertThat(n[0]).isEqualTo(1);
         assertThat(r.options()).extracting(GeneratedOption::pace).containsExactlyInAnyOrder(OptionPace.values());
         assertThat(r.options()).allSatisfy(o -> assertThat(
                 new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty());
