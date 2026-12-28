@@ -40,6 +40,9 @@ EV01-02, EV01-12, EV01-19 trên staging ở `09d4e49`: đạt AC-BE-45.4 3/3, t�
 Số sau khi nạp gồm cả TASK-157 và TASK-158, không tách riêng được phần do dữ liệu. Ba chuyến là ít, chưa thay cho lần đo đủ 20 chuyến.
 
 Điểm chưa tốt:
-- Hội An gợi ý nhiều tour thuyền thúng gần giống nhau; có nơi con nằm trong nơi lớn. Script ẩn nơi trùng đã thử trên bản sao staging, chưa chạy lên staging.
+- Hội An gợi ý nhiều tour thuyền thúng gần giống nhau; có nơi con nằm trong nơi lớn. Đã ẩn 54 nơi lúc 22:08 cùng ngày, xem mục dưới.
 - Quán do đội nhập không còn được chọn, nhiều quán chay, phần lớn giá bữa trưa và tối là giá ước tính.
 - TP.HCM có ngày toàn trung tâm thương mại.
+
+## Ẩn nơi trùng (22:08)
+Bình chạy script `an-noi-trung-staging.ps1` và xác nhận ẩn 54 nơi: 41 nơi trùng hoặc gần giống nhau, 13 vườn dâu ở Đà Lạt. Còn hiện 4.511 nơi. Không xoá dòng nào, chạy lại với `-HoanTac` là hiện lại. Ba chuyến thử lúc 21:00 chạy trước lần ẩn này.
