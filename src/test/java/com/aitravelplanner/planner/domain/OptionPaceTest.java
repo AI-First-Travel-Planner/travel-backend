@@ -65,8 +65,19 @@ class OptionPaceTest {
     }
 
     @Test
-    void legLongerThanWindow_countsAsUnderTwoHours() {
+    void legLongerThanWindow_zero() {
         assertThat(caps(frame(1, t("18:00"), null, CREATED_EARLIER), day(new IntercityLeg(HOI_AN, DA_NANG, 600))))
+                .containsExactly(0, 0, 0);
+    }
+
+    /** TC-01b: khung 08:00–21:00 = 780 phút. */
+    @Test
+    void tc01b_legEqualToWindow_zero_oneMinuteShorter_one() {
+        TripFrame frame = frame(1, null, null, CREATED_EARLIER);
+
+        assertThat(caps(frame, day(new IntercityLeg(HOI_AN, DA_NANG, 780)))).containsExactly(0, 0, 0);
+        assertThat(caps(frame, day(new IntercityLeg(HOI_AN, DA_NANG, 779)))).containsExactly(1, 1, 1);
+        assertThat(caps(frame, day(new IntercityLeg(HOI_AN, DA_NANG, 780), pinned(1, "08:00", "09:00"))))
                 .containsExactly(1, 1, 1);
     }
 

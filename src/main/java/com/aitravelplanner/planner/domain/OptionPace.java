@@ -6,7 +6,7 @@ import com.aitravelplanner.planner.domain.ScheduledPlan.Day;
 
 /**
  * Nhịp đi của phương án (CR-015, BRULE-ATP-51; TASK-138), khai từ dày tới thưa. Số nơi tối đa mỗi ngày chỉ khai ở đây
- * (⏳ CR-015 S2: đổi số thì sửa bảng hằng này). "Nơi" là hoạt động có giờ tại điểm tham quan, tính cả hoạt động giữ lại.
+ * (CR-015 S2: đổi số thì sửa bảng hằng này). "Nơi" là hoạt động có giờ tại điểm tham quan, tính cả hoạt động giữ lại.
  */
 public enum OptionPace {
     /** Khám phá nhiều. */
@@ -58,7 +58,8 @@ public enum OptionPace {
     }
 
     private int capOfSeconds(long usable) {
-        return usable >= FULL_DAY_SECONDS ? fullDay
+        return usable <= 0 ? 0 // chặng liên tỉnh chiếm hết ngày
+                : usable >= FULL_DAY_SECONDS ? fullDay
                 : usable >= HALF_DAY_SECONDS ? halfDay
                 : usable >= SHORT_DAY_SECONDS ? shortDay
                 : underTwoHours;
