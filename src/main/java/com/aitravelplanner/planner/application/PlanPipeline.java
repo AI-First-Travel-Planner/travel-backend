@@ -434,7 +434,9 @@ public class PlanPipeline {
         LegTimes estimate = lowerBound(candidates, jobRoutes != null);
         BooleanSupplier routesDown = () -> jobRoutes != null && jobRoutes.isSourceDown();
         return (day, old, pool, accept) -> routesDown.getAsBoolean() ? Optional.empty()
-                : GapFiller.replace(frame, day, old, pool, accept, unknownLegBufferMinutes, estimate, legTimes)
+                : GapFiller.replace(frame, day, old, pool,
+                        accept.and(changed -> !gainsFailedLeg(day, changed, candidates, jobRoutes)),
+                        unknownLegBufferMinutes, estimate, legTimes)
                 .filter(changed -> !routesDown.getAsBoolean());
     }
 
@@ -504,6 +506,26 @@ public class PlanPipeline {
     private static long unpricedMeals(Evaluated option) {
         return option.stay().diningByDay().stream().flatMap(List::stream).filter(DiningChoices.Choice::usedForCost)
                 .filter(c -> !c.place().hasPrice(Place.PriceUnit.PER_PERSON)).count();
+    }
+
+    /** Nơi vừa thay có chặng bị nguồn tuyến báo lỗi (BUG-014): nhận thì chặng đang có giờ thật thành chưa xác định. */
+    private static boolean gainsFailedLeg(ScheduledPlan.Day before, ScheduledPlan.Day after,
+                                          Map<UUID, Place> candidates, JobRoutes jobRoutes) {
+        if (jobRoutes == null) {
+            return false;
+        }
+        Set<UUID> old = before.activities().stream().map(a -> a.place().id())
+                .collect(java.util.stream.Collectors.toSet());
+        List<ScheduledPlan.Activity> acts = after.activities();
+        for (int i = 1; i < acts.size(); i++) {
+            UUID from = acts.get(i - 1).place().id();
+            UUID to = acts.get(i).place().id();
+            if ((!old.contains(from) || !old.contains(to)) && candidates.containsKey(from) && candidates.containsKey(to)
+                    && jobRoutes.isFailed(candidates.get(from), candidates.get(to))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Số hoạt động đổi địa điểm; chỉ ghi log. */
