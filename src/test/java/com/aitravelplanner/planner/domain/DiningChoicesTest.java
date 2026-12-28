@@ -558,4 +558,40 @@ class DiningChoicesTest {
                 rated(3, "Quán E", 50, 40_000L, ESTIMATED, "5.0", 900, Place.DiningCategory.CAFE)))
                 .containsExactly("c:Vegan Cafe*", "c:Quán K*", "c:Quán E");
     }
+
+    static List<String> pickWithOrder(DiningChoices.PriceOrder order, Place... places) {
+        return rows(DiningChoices.of(List.of(day(SPOT)), List.of(places), List.of(), 60_000L, order).get(0));
+    }
+
+    /** TASK-160 TC-03: phương án vượt hạn chi ⇒ quán vừa mức trần trước quán giá thật. */
+    @Test
+    void task160_tc03_withinCapBeforeRealPrice() {
+        Place real = rated(1, "A", 100, 300_000L, REVIEWS, "4.8", 900);
+        Place estimate = rated(2, "B", 500, 50_000L, ESTIMATED, "4.0", 50);
+
+        assertThat(pickWithOrder(DiningChoices.PriceOrder.REAL_PRICE_FIRST, real, estimate))
+                .containsExactly("l:A*", "d:B*");
+        assertThat(pickWithOrder(DiningChoices.PriceOrder.WITHIN_CAP_FIRST, real, estimate))
+                .containsExactly("l:B*", "d:A*");
+    }
+
+    /** TASK-160 TC-04: rẻ nhất trước, chưa có giá sau cùng; quán chay, quán xa vẫn sau. */
+    @Test
+    void task160_tc04_cheapestFirst_missingPriceLast() {
+        assertThat(pickWithOrder(DiningChoices.PriceOrder.CHEAPEST_FIRST,
+                rated(1, "A", 100, 80_000L, REVIEWS, "4.8", 900), rated(2, "B", 500, 40_000L, ESTIMATED, "4.0", 50),
+                rated(3, "C", 50, null, null, "5.0", 900), rated(4, "Cơm chay D", 50, 10_000L, REVIEWS, "5.0", 900),
+                rated(5, "E", 3_100, 10_000L, REVIEWS, "5.0", 900)))
+                .containsExactly("l:B*", "l:C", "d:A*", "d:Cơm chay D");
+    }
+
+    /** TASK-160: chỗ cà phê không tính tiền nên không đổi cách xếp. */
+    @Test
+    void task160_cafeOrderUnchanged() {
+        Place real = rated(1, "Quán K", 100, 90_000L, REVIEWS, "4.8", 900, Place.DiningCategory.CAFE);
+        Place cheap = rated(2, "Quán E", 100, 20_000L, ESTIMATED, "4.8", 900, Place.DiningCategory.CAFE);
+
+        assertThat(pickWithOrder(DiningChoices.PriceOrder.CHEAPEST_FIRST, cheap, real))
+                .containsExactly("c:Quán K*", "c:Quán E*");
+    }
 }

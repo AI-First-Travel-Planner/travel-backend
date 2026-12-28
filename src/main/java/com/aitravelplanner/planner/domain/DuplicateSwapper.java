@@ -55,7 +55,7 @@ public final class DuplicateSwapper {
     private final Predicate<UUID> matchesInterest;
     private final Function<UUID, Point> pointOf;
 
-    private DuplicateSwapper(List<ScheduledPlan> plans, Pool pool, Replace replace, Predicate<UUID> matchesInterest,
+    DuplicateSwapper(List<ScheduledPlan> plans, Pool pool, Replace replace, Predicate<UUID> matchesInterest,
                              Function<UUID, Point> pointOf) {
         this.plans = new ArrayList<>(plans);
         this.pool = pool;
@@ -138,7 +138,12 @@ public final class DuplicateSwapper {
         return out;
     }
 
-    private boolean tryReplace(int i, Activity old, Predicate<UUID> blocked) {
+    ScheduledPlan plan(int i) {
+        return plans.get(i);
+    }
+
+    /** Thay {@code old} của phương án {@code i} bằng nơi vừa chỗ đầu tiên không bị {@code blocked}; {@code false} ⇒ giữ nguyên. */
+    boolean tryReplace(int i, Activity old, Predicate<UUID> blocked) {
         ScheduledPlan plan = plans.get(i);
         Day day = plan.days().stream().filter(d -> d.activities().contains(old)).findFirst().orElseThrow();
         Set<UUID> own = activities(plan).stream().map(a -> a.place().id())
@@ -188,16 +193,16 @@ public final class DuplicateSwapper {
         return gaps;
     }
 
-    private static boolean swappable(Activity a) {
+    static boolean swappable(Activity a) {
         return !a.isRetained() && OptionPace.isPlace(a);
     }
 
-    private Set<UUID> chosen(int i) {
+    Set<UUID> chosen(int i) {
         return activities(plans.get(i)).stream().filter(DuplicateSwapper::swappable).map(a -> a.place().id())
                 .collect(Collectors.toSet());
     }
 
-    private List<Set<UUID>> others(int i) {
+    List<Set<UUID>> others(int i) {
         List<Set<UUID>> out = new ArrayList<>();
         for (int j = 0; j < plans.size(); j++) {
             if (j != i) {
@@ -207,7 +212,7 @@ public final class DuplicateSwapper {
         return out;
     }
 
-    private static List<Activity> activities(ScheduledPlan plan) {
+    static List<Activity> activities(ScheduledPlan plan) {
         return plan.days().stream().flatMap(d -> sorted(d).stream()).toList();
     }
 

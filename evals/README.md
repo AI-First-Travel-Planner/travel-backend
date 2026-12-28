@@ -139,3 +139,15 @@ Pipeline vẫn gọi lại một lần khi lỗi mạng, sai schema, hoặc đ�
 - `assistant/cases.json` — đầu ra AI cố định của Trợ lý La Cà cho một chuyến 2 ngày Đà Nẵng, mỗi case ghi kết quả mong đợi. TASK-073.
 
 Thêm fixture: một file một kịch bản, ghi mục đích ở `_comment`, dùng ID của `MockPlaceSource` (`01900000-0000-7000-8000-0000000e{DD}{SS}`).
+
+**EVAL-01 sau khi nạp cả bộ địa điểm** — ngày 29/12/2026, staging commit `6b07bdf` (chưa có TASK-159, TASK-160), prompt v13, đủ 20 chuyến. Lượt `20261229-0131-lan1` (EV01-01 → 14), `20261229-0135-lan1` (EV01-15 → 20), riêng EV01-17 lấy lượt chạy lại `20261229-0149-lan1` vì lượt trước thiếu 24/30 tuyến do Vietmap trả `ERROR_UNKNOWN`. Mốc so là 20 chuyến ngày 28/12/2026, trước khi nạp. **AC-BE-45.4: đạt**, 20/20 đủ ba nhịp.
+
+| Chỉ số | Trước khi nạp | Sau khi nạp |
+|---|---|---|
+| Hoạt động khớp sở thích | 286/558 | 431/556 |
+| Phương án vượt ngân sách | 26/60 | 8/60 |
+| Cặp phương án dùng chung quá nửa địa điểm | 2/60 | 4/60 |
+| Ngày hết trước 15:00 | 105/198 | 117/198 |
+| Ngày hết trước 17:00 | 138/198 | 151/198 |
+| Ngày có khoảng trống từ 2 giờ | 99/198 | 104/198 |
+| Chặng xe thiếu tuyến | 0 | 0 |
