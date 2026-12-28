@@ -28,6 +28,7 @@ import static com.aitravelplanner.planner.application.PipelineFixtures.placeServ
 import static com.aitravelplanner.planner.application.PipelineFixtures.placeServicePlus;
 import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * TASK-042 §10 TC-9 → TC-12 — địa điểm dự phòng AI đề xuất đi qua pipeline (FR-T042-1 → FR-T042-6). Chuyến 1 ngày Đà
@@ -185,11 +186,16 @@ class PlanPipelineGapTest {
         List<PlannerRequest> requests = new ArrayList<>();
         PlannerModel ai = req -> {
             requests.add(req);
-            return new PlannerResponse(List.of(option(of("0201"), of("0204"), of("0202")),
-                    option(of("0204"), of("0201"), of("0206"))));
+            // Lần đầu ngày 2 không có địa điểm nào nên không ra phương án ⇒ gọi thêm (TASK-144 Q3 (a)).
+            return new PlannerResponse(List.of(
+                    new OptionChoice(List.of(option(of("0201"), of("0204"), of("0202")).days().get(0),
+                            new DayChoice(2, of(), of(), of()))),
+                    new OptionChoice(List.of(option(of("0204"), of("0201"), of("0206")).days().get(0),
+                            new DayChoice(2, of(), of(), of())))));
         };
 
-        new PlanPipeline(placeService(), ai, 15).run(ONE_DAY, s -> { }, ids());
+        assertThatThrownBy(() -> new PlanPipeline(placeService(), ai, 15)
+                .run(input(9_000_000L, 2, DA_NANG), s -> { }, ids())).isInstanceOf(PlanGenerationException.class);
 
         assertThat(requests).hasSize(2);
         assertThat(requests.get(1).previousOptions()).containsExactly(of("0201", "0204"), of("0204", "0201"));
