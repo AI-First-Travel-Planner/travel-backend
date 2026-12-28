@@ -10,7 +10,7 @@ Căn cứ: TASK-159 §11 Q1 → Q5, Bình chốt 28/12/2026, chờ Sang duyệt 
 
 ## Test
 - Mới: 10 ca ở `DiningChoicesTest`, 2 ca ở `MealBudgetTest`, 1 ca ở `PlanPipelineDiningTest`. 9 ca đỏ trước khi có code.
-- Một test cũ đỏ, đang chờ Bình cho phép sửa: `StayChoicesEvalTest.eval04_task043_nearestRestaurantClosed_notFirst`. Test lấy quán gần nhất làm quán mốc và đòi quán đó được chọn khi không xét giờ mở cửa. Ở Công viên Bến Bạch Đằng, quán gần nhất là quán chay "Mang's Mania Vegan Restaurant", nay xếp sau. Đã thử bỏ quán chay khỏi danh sách quán mốc: test xanh. Chưa đưa vào nhánh.
+- Một test cũ phải sửa: `StayChoicesEvalTest.eval04_task043_nearestRestaurantClosed_notFirst`. Test lấy quán gần nhất làm quán mốc và đòi quán đó được chọn khi không xét giờ mở cửa. Ở Công viên Bến Bạch Đằng, quán gần nhất là quán chay "Mang's Mania Vegan Restaurant", nay xếp sau. Bình cho sửa 28/12/2026 (chọn "Sửa test, xong mở PR code"): bỏ quán chay khỏi danh sách quán mốc. Phần kiểm quán đóng cửa không được chọn giữ nguyên.
 
 ## Tính lại bằng code thật trên máy
 Lịch của 3 chuyến thử 21:00 và 20 chuyến EVAL-01, ghép với bản sao quán trên staging. 960/960 dòng quán trưa, tối khớp số trong phiếu.
@@ -24,6 +24,5 @@ Lịch của 3 chuyến thử 21:00 và 20 chuyến EVAL-01, ghép với bản s
 | Phương án vượt ngân sách | 1/9 | 0/9 |
 
 ## Còn lại
-- Sửa test cũ ở trên khi được phép, rồi chạy build đủ.
 - Ghim specs sau khi PR travel-spec 198 merge.
 - Sau khi merge: tạo lại EV01-02, 12, 19 trên staging để so.
