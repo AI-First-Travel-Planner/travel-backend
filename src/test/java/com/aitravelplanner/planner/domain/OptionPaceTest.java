@@ -65,7 +65,7 @@ class OptionPaceTest {
     }
 
     @Test
-    void legLongerThanWindow_countsAsUnderTwoHours() {
+    void legLongerThanWindow_zero() {
         assertThat(caps(frame(1, t("18:00"), null, CREATED_EARLIER), day(new IntercityLeg(HOI_AN, DA_NANG, 600))))
                 .containsExactly(0, 0, 0);
     }
