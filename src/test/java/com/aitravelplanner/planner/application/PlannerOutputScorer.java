@@ -9,6 +9,8 @@ import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
 import com.aitravelplanner.integrations.ai.PlannerModel.Retained;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.planner.domain.OptionDiversity;
+import com.aitravelplanner.planner.domain.OptionDiversity.DayTarget;
+import com.aitravelplanner.planner.domain.OptionPace;
 import com.aitravelplanner.planner.domain.TripFrame;
 
 import java.time.Duration;
@@ -33,7 +35,7 @@ final class PlannerOutputScorer {
     static final int EXTRAS_PER_DAY = 3;
 
     enum Metric {
-        WELL_FORMED, IDS_VALID, RIGHT_PLACE, NO_RETAINED, NO_REPEAT, NO_EMPTY_DAY, EXTRA_OK, OPTIONS_DIFFER;
+        WELL_FORMED, IDS_VALID, RIGHT_PLACE, NO_RETAINED, NO_REPEAT, NO_EMPTY_DAY, EXTRA_OK, PACE_OK, OPTIONS_DIFFER;
 
         String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -94,7 +96,66 @@ final class PlannerOutputScorer {
                 mainSets.add(scoreOption("PA" + (i + 1), options.get(i)));
             }
         }
+        scorePace(options);
         scoreDiversity(mainSets);
+    }
+
+    /**
+     * Không ngày nào nhiều địa điểm hơn {@code targetPlaces}; tổng của phương án 1, 2 đạt mức tối thiểu của nhịp dày,
+     * vừa (TASK-139 §10). Chỉ tính khi dữ liệu cho phép đủ ba nhịp.
+     */
+    private void scorePace(List<OptionChoice> options) {
+        List<DayTarget> targets = targets(request);
+        if (OptionDiversity.reachablePaces(targets, usable(request)) < EXPECTED_OPTIONS) {
+            return;
+        }
+        passed.put(Metric.PACE_OK, true);
+        for (OptionPace pace : OptionPace.values()) {
+            String option = "PA" + (pace.ordinal() + 1);
+            if (options.size() <= pace.ordinal() || options.get(pace.ordinal()) == null
+                    || options.get(pace.ordinal()).days() == null) {
+                fail(Metric.PACE_OK, option + ": không có");
+                continue;
+            }
+            int total = 0;
+            for (DayChoice day : options.get(pace.ordinal()).days()) {
+                Day requested = day == null ? null : days.get(day.dayIndex());
+                if (requested == null) {
+                    continue;
+                }
+                int count = (int) slots(day).values().stream().flatMap(List::stream).filter(candidates::containsKey)
+                        .count();
+                int target = requested.targetPlaces().toList().get(pace.ordinal());
+                total += count;
+                if (count > target) {
+                    fail(Metric.PACE_OK, option + " ngày " + day.dayIndex() + ": " + count + " địa điểm, tối đa "
+                            + target);
+                }
+            }
+            if (pace == OptionPace.RELAXED) {
+                continue; // nhịp thưa không có mức tối thiểu
+            }
+            int least = OptionDiversity.minimumPlaces(OptionDiversity.total(targets, pace),
+                    OptionDiversity.total(targets, OptionPace.values()[pace.ordinal() + 1]));
+            if (total < least) {
+                fail(Metric.PACE_OK, option + ": " + total + " địa điểm, cần từ " + least);
+            }
+        }
+    }
+
+    static List<DayTarget> targets(PlannerRequest request) {
+        return request.days().stream().map(d -> new DayTarget(d.destinationId(), d.targetPlaces().toList())).toList();
+    }
+
+    /** Địa điểm dùng được theo điểm đến, cùng cách đếm với pipeline (TASK-139 §6.2). */
+    static Map<UUID, Integer> usable(PlannerRequest request) {
+        Set<UUID> retained = request.retained().stream().map(Retained::placeId).collect(Collectors.toSet());
+        Map<UUID, Integer> usable = new HashMap<>();
+        request.candidates().stream()
+                .filter(c -> c.type() == PlaceType.ATTRACTION && c.visitDurationMinutes() != null
+                        && !retained.contains(c.id()))
+                .forEach(c -> usable.merge(c.destinationId(), 1, Integer::sum));
+        return usable;
     }
 
     /** @return bộ địa điểm ba buổi, chỉ gồm ID có trong ứng viên */
@@ -172,23 +233,17 @@ final class PlannerOutputScorer {
         return known;
     }
 
-    /** Chỉ tính khi đủ địa điểm để làm khác, cùng điều kiện với pipeline (TASK-041 FR-T041-2). */
+    /** Chỉ tính khi đủ địa điểm để làm khác, cùng điều kiện với pipeline (TASK-139 §6.2). */
     private void scoreDiversity(List<Set<UUID>> mainSets) {
-        Map<UUID, Integer> daysByDestination = new HashMap<>();
-        request.days().forEach(d -> daysByDestination.merge(d.destinationId(), d.windowStart() == null ? 0 : 1,
-                Integer::sum));
-        Map<UUID, Integer> usable = new HashMap<>();
-        request.candidates().stream()
-                .filter(c -> c.type() == PlaceType.ATTRACTION && c.visitDurationMinutes() != null
-                        && !retained.contains(c.id()))
-                .forEach(c -> usable.merge(c.destinationId(), 1, Integer::sum));
-        if (mainSets.size() < 2 || !OptionDiversity.enoughPlaces(daysByDestination, usable)) {
+        if (mainSets.size() < 2 || !OptionDiversity.enoughPlaces(targets(request), usable(request))) {
             return;
         }
-        int similar = OptionDiversity.similarPairs(mainSets);
+        // Không tính địa điểm giữ lại (FR-T139-3)
+        int reusing = OptionDiversity.reusingPairs(mainSets.stream().map(s -> s.stream()
+                .filter(id -> !retained.contains(id)).collect(Collectors.toSet())).toList());
         passed.put(Metric.OPTIONS_DIFFER, true);
-        if (similar > 0) {
-            fail(Metric.OPTIONS_DIFFER, similar + " cặp giống nhau");
+        if (reusing > 0) {
+            fail(Metric.OPTIONS_DIFFER, reusing + " cặp dùng lại quá nửa");
         }
     }
 

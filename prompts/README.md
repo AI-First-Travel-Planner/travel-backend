@@ -9,7 +9,9 @@ Prompt gửi nhà cung cấp AI (rule 07, FR-AI-04). Thư mục này là nguồn
 | Prompt | Dùng ở | Đầu ra |
 |---|---|---|
 | `assistant.v1.md` | `integrations/ai/GeminiAssistantModel` (TASK-073) | `AssistantModel.Reply` (TASK-073 §5) |
-| `plan-options.v11.md` | `integrations/ai/GeminiPlannerModel` (từ TASK-117) | `PlannerResponse` (TASK-011 §5.2, thêm `extra` ở TASK-042 §5), ID là mã ngắn |
+| `plan-options.v13.md` | `integrations/ai/GeminiPlannerModel` (từ TASK-139) | `PlannerResponse` (TASK-011 §5.2, thêm `extra` ở TASK-042 §5), ID là mã ngắn |
+| `plan-options.v12.md` | chỉ dùng để đo ở TASK-139, `pace_ok` 22%; v13 = v12 + `targetPlaces` ghi theo tên phương án (`option1`, `option2`, `option3`) thay mảng ba số, nhắc kỹ không dùng lại địa điểm giữa các ngày. v12 không khớp dữ liệu code đang gửi | như trên |
+| `plan-options.v11.md` | không dùng từ TASK-139; v12 = v11 + số địa điểm mỗi ngày theo `targetPlaces` cho từng phương án, dùng lại tối đa một nửa thay cho "khác nhau ít nhất 3 địa điểm". Quay lại v11: đổi hằng `PROMPT`, v11 bỏ qua `targetPlaces` | như trên |
 | `plan-options.v10.md` | chỉ dùng để đo ở TASK-117; v11 = v10 + nói rõ `previousOptions` là danh sách cần tránh, không viết lại mã đã dùng (v10 làm AI chép lại địa điểm cũ ở lần gọi thứ hai) | như trên |
 | `plan-options.v9.md` | không dùng từ TASK-117; v10 = v9 + địa điểm, điểm đến mang mã ngắn `p12`, `d1` thay UUID. Quay lại v9 phải hoàn tác cả code, v9 không hiểu mã ngắn | như trên |
 | `plan-options.v8.md` | không dùng từ BUG-009; v9 = v8 + quy tắc 17 đòi đúng 3 địa điểm dự phòng mỗi ngày (v8 "tối đa 3", AI chỉ trả 0–1) | như trên |

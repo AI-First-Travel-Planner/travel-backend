@@ -77,13 +77,14 @@ class PlanPipelineDayEndTest {
     @Test
     void midDayFillOfEveryOptionRunsBeforeAnyDayEndFill() {
         // Cả hai phương án cùng muốn 05. Nếu phương án 1 lấp cuối ngày trước thì phương án 2 mất địa điểm giữa ngày vì
-        // hai phương án giống nhau hơn. Ngày 2 (4 và 3 nơi) để hai phương án đủ nơi cho nhịp dày và vừa.
+        // hai phương án giống nhau hơn. Ngày 2 (4 và 3 nơi) để hai phương án đủ nơi cho nhịp dày và vừa. 11 địa
+        // điểm: đủ để làm khác cho 2 ngày (TASK-139 §6.2).
         PlannerModel ai = req -> new PlannerResponse(List.of(
                 new OptionChoice(List.of(new DayChoice(1, of("0201", "0202"), of("0204"), List.of(), of("0205")),
                         new DayChoice(2, of("0211", "0212"), of("0213", "0214"), List.of(), List.of()))),
                 new OptionChoice(List.of(new DayChoice(1, of("0202"), of("0204"), List.of(), of("0205")),
                         new DayChoice(2, of("0211", "0212"), of("0213"), List.of(), List.of())))));
-        PipelineResult r = new PlanPipeline(placeServicePlus(4), ai, 15)
+        PipelineResult r = new PlanPipeline(placeServicePlus(6), ai, 15)
                 .run(input(9_000_000L, 2, DA_NANG), s -> { }, ids());
 
         assertThat(day(r, "0202")).containsExactly("0202 08:00-09:00", "0205 09:15-10:15", "0204 12:00-13:30");

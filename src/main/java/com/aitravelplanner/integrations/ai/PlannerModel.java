@@ -102,8 +102,32 @@ public interface PlannerModel {
     record Destination(UUID destinationId, String name, int order) {
     }
 
-    /** Khung giờ của ngày; {@code windowStart = windowEnd = null} khi ngày không có giờ để xếp. */
-    record Day(int dayIndex, LocalDate date, UUID destinationId, LocalTime windowStart, LocalTime windowEnd) {
+    /**
+     * Khung giờ của ngày; {@code windowStart = windowEnd = null} khi ngày không có giờ để xếp.
+     *
+     * @param targetPlaces số địa điểm cần chọn của ngày (TASK-139 FR-T139-1)
+     */
+    record Day(int dayIndex, LocalDate date, UUID destinationId, LocalTime windowStart, LocalTime windowEnd,
+               TargetPlaces targetPlaces) {
+    }
+
+    /**
+     * Số địa điểm cần chọn cho phương án 1, 2, 3 = trần của nhịp dày, vừa, thưa trừ nơi giữ lại của ngày, không âm. Có tên
+     * phương án vì AI đọc mảng ba số thành số của ngày 1, 2, 3.
+     */
+    record TargetPlaces(int option1, int option2, int option3) {
+
+        /** @param places ba số theo thứ tự phương án */
+        public static TargetPlaces of(List<Integer> places) {
+            if (places.size() != 3) {
+                throw new IllegalArgumentException("target places need 3 options");
+            }
+            return new TargetPlaces(places.get(0), places.get(1), places.get(2));
+        }
+
+        public List<Integer> toList() {
+            return List.of(option1, option2, option3);
+        }
     }
 
     /**

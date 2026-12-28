@@ -75,9 +75,11 @@ class GenerationRunLogTest {
 
         PipelineResult r = pipeline(model).run(input(9_000_000L, 2, DA_NANG), s -> { }, ids());
 
-        Attempt last = r.runLog().attempts().get(r.runLog().attempts().size() - 1);
-        assertThat(last.rejected()).extracting(GenerationRunLog.Rejected::placeId).contains(stranger);
-        assertThat(last.rejected()).filteredOn(x -> x.placeId().equals(stranger))
+        // Ít nhịp hơn dữ liệu cho phép nên gọi thêm lần hai (TASK-139); ID bị loại nằm ở lần gọi được dùng.
+        Attempt used = r.runLog().attempts().stream().filter(a -> a.latencyMs().containsKey("total")).findFirst()
+                .orElseThrow();
+        assertThat(used.rejected()).extracting(GenerationRunLog.Rejected::placeId).contains(stranger);
+        assertThat(used.rejected()).filteredOn(x -> x.placeId().equals(stranger))
                 .extracting(GenerationRunLog.Rejected::reason).containsExactly("unknown_place");
     }
 
@@ -87,7 +89,8 @@ class GenerationRunLogTest {
                 () -> pipeline(new MockPlannerModel()).run(input(1_000_002L, 2, DA_NANG), s -> { }, ids()));
 
         assertThat(e.runLog()).isNotNull();
-        assertThat(e.runLog().attempts()).hasSize(1);
+        // Lịch rỗng: không ra nhịp nào nên gọi thêm một lần (TASK-139 FR-T139-4).
+        assertThat(e.runLog().attempts()).hasSize(2);
         assertThat(e.runLog().attempts().get(0).status()).isEqualTo(Status.SUCCEEDED);
     }
 

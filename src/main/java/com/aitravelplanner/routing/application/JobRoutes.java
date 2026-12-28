@@ -93,6 +93,11 @@ public final class JobRoutes {
         return quotaReached;
     }
 
+    /** Có nguồn tuyến đã lỗi hoặc hết hạn mức trong job: chặng mới của nguồn đó sẽ chưa xác định. */
+    public boolean isSourceDown() {
+        return !downSources.isEmpty();
+    }
+
     private Resolved resolve(Place from, Place to) {
         TransportMode fallback = fixedMode != null ? fixedMode : TransportMode.TAXI_RIDE_HAILING;
         if (from.id().equals(to.id())) {

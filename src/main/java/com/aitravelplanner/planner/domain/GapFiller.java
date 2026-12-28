@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -73,7 +74,8 @@ public final class GapFiller {
      *                             vừa để không gọi {@code legs}
      * @param legs                 thời gian chặng bộ xếp giờ đã dùng
      * @param own                  mọi địa điểm đã chọn của phương án này, kể cả địa điểm không xếp được
-     * @param others               bộ địa điểm của từng phương án còn lại (FR-T042-5)
+     * @param others               bộ địa điểm của từng phương án còn lại, để không dùng lại quá nửa; rỗng khi
+     *                             không đủ địa điểm để làm khác (TASK-139 FR-T139-6)
      */
     public static Result fill(TripFrame frame, ScheduledPlan plan, List<List<SchedulablePlace>> extras,
                               List<Integer> caps, int unknownLegBufferMins, LegTimes estimate, LegTimes legs,
@@ -132,6 +134,53 @@ public final class GapFiller {
             days.add(filler.fillDayEnd(middle, catalog.get(i), caps.get(i), count));
         }
         return filler.result(plan, days);
+    }
+
+    /**
+     * Thay một hoạt động bằng địa điểm đầu tiên trong {@code pool} vừa chỗ của nó (TASK-144 §6.2), giữ id hoạt động, không
+     * dời hoạt động khác. Ưu tiên bắt đầu từ giờ cũ, không được thì sớm hơn.
+     *
+     * @param accept điều kiện thêm của người gọi trên ngày sau khi thay
+     * @return ngày sau khi thay; rỗng khi không địa điểm nào vừa
+     */
+    public static Optional<Day> replace(TripFrame frame, Day day, Activity old, List<SchedulablePlace> pool,
+                                        Predicate<Day> accept, int unknownLegBufferMins,
+                                        LegTimes estimate, LegTimes legs) {
+        GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, Set.of(), List.of(), old::id);
+        DayWindow window = frame.windowOf(day.dayIndex()).orElse(null);
+        if (window == null) {
+            return Optional.empty();
+        }
+        List<Activity> acts = sorted(day);
+        int at = acts.indexOf(old);
+        List<Activity> rest = new ArrayList<>(acts);
+        rest.remove(at);
+        Activity before = at == 0 ? null : latestEnding(rest.subList(0, at));
+        Activity after = at == rest.size() ? null : rest.get(at);
+        int to = seconds(window.end());
+        for (SchedulablePlace place : pool) {
+            if (place.visitMinutes() == null || place.isClosedOn(day.date())) {
+                continue;
+            }
+            for (int from : new int[] {seconds(old.startTime()), filler.dayStart(day, window)}) {
+                if (filler.start(day, before, after, place, estimate, from, to) == null) {
+                    continue;
+                }
+                LocalTime start = filler.start(day, before, after, place, legs, from, to);
+                if (start == null) {
+                    continue;
+                }
+                List<Activity> trial = new ArrayList<>(rest);
+                trial.add(at, new Activity(old.id(), day.date(), start, start.plusMinutes(place.visitMinutes()), place));
+                Day changed = new Day(day.date(), day.dayIndex(), day.destinationId(), trial, day.intercityLeg());
+                if (filler.losesBreak(acts, trial, LUNCH_FROM, LUNCH_TO)
+                        || filler.losesBreak(acts, trial, DINNER_FROM, DINNER_TO) || !accept.test(changed)) {
+                    continue;
+                }
+                return Optional.of(changed);
+            }
+        }
+        return Optional.empty();
     }
 
     private static int countOf(Day day, Set<UUID> placeIds) {
@@ -229,7 +278,7 @@ public final class GapFiller {
                                   List<SchedulablePlace> extras, int from, int to) {
         for (SchedulablePlace place : extras) {
             if (own.contains(place.id()) || place.visitMinutes() == null || place.isClosedOn(day.date())
-                    || others.stream().anyMatch(o -> OptionDiversity.wouldBeTooSimilar(own, o, place.id()))
+                    || others.stream().anyMatch(o -> OptionDiversity.wouldReuseMoreThanHalf(own, o, place.id()))
                     || start(day, before, after, place, estimate, from, to) == null) {
                 continue;
             }
@@ -252,7 +301,8 @@ public final class GapFiller {
     /** Giờ bắt đầu sớm nhất vừa hai chặng, giờ mở cửa và khung giờ ngày; {@code null} khi không vừa. */
     private LocalTime start(Day day, Activity before, Activity after, SchedulablePlace place, LegTimes times, int from,
                             int to) {
-        int earliest = Math.max(from, seconds(before.endTime()) + legSeconds(times, before.place(), place));
+        int earliest = before == null ? from
+                : Math.max(from, seconds(before.endTime()) + legSeconds(times, before.place(), place));
         int latest = after == null ? to
                 : Math.min(to, seconds(after.startTime()) - legSeconds(times, place, after.place()));
         return earliest >= latest ? null : PlanScheduler.findStart(place, day.date(),

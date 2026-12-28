@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 import static com.aitravelplanner.planner.application.PipelineFixtures.DA_NANG;
@@ -182,32 +183,43 @@ class PlanPipelineEvalTest {
 
         PipelineResult r = new PlanPipeline(placeService(), req -> slots, 15).run(in, s -> { }, ids());
 
-        // Buổi của (ngày, địa điểm) theo fixture; fixture giữ một buổi cho mỗi cặp ở mọi phương án.
-        java.util.Map<java.util.List<Object>, java.time.LocalTime> bound = new java.util.HashMap<>();
+        // Buổi của (ngày, địa điểm) trong từng phương án AI trả.
+        List<java.util.Map<List<Object>, java.time.LocalTime>> slotStarts = new java.util.ArrayList<>();
         for (PlannerModel.OptionChoice c : slots.options()) {
+            java.util.Map<List<Object>, java.time.LocalTime> bound = new java.util.HashMap<>();
             for (PlannerModel.DayChoice d : c.days()) {
-                d.afternoon().forEach(id -> bound.put(java.util.List.of(d.dayIndex(), id),
-                        java.time.LocalTime.of(12, 0)));
-                d.evening().forEach(id -> bound.put(java.util.List.of(d.dayIndex(), id),
-                        java.time.LocalTime.of(17, 0)));
+                d.morning().forEach(id -> bound.put(List.of(d.dayIndex(), id), java.time.LocalTime.MIN));
+                d.afternoon().forEach(id -> bound.put(List.of(d.dayIndex(), id), java.time.LocalTime.of(12, 0)));
+                d.evening().forEach(id -> bound.put(List.of(d.dayIndex(), id), java.time.LocalTime.of(17, 0)));
             }
+            slotStarts.add(bound);
         }
-        assertThat(r.options()).hasSize(2);
+        // Phương án 1 của AI có 5 nơi nên là nhịp vừa phải, phương án 2 là nhịp thư giãn.
+        assertThat(r.options()).extracting(GeneratedOption::pace)
+                .containsExactlyInAnyOrder(OptionPace.BALANCED, OptionPace.RELAXED);
         int[] checked = {0, 0};
+        List<List<Object>> replacedByCode = new java.util.ArrayList<>();
         for (GeneratedOption o : r.options()) {
             assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
             assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+            int source = o.pace() == OptionPace.BALANCED ? 1 : 2;
             for (var d : o.plan().days()) {
                 for (var a : d.activities()) {
-                    java.time.LocalTime min = bound.get(java.util.List.of(d.dayIndex(), a.place().id()));
-                    if (min != null) {
-                        assertThat(a.startTime()).as("ngày %d %s", d.dayIndex(), a.place().id())
-                                .isAfterOrEqualTo(min);
+                    java.time.LocalTime min = slotStarts.get(source - 1).get(List.of(d.dayIndex(), a.place().id()));
+                    if (min == null) {
+                        replacedByCode.add(List.of(source, d.dayIndex(), a.place().id()));
+                        continue;
+                    }
+                    assertThat(a.startTime()).as("phương án %d ngày %d %s", source, d.dayIndex(), a.place().id())
+                            .isAfterOrEqualTo(min);
+                    if (min.getHour() >= 12) {
                         checked[min.getHour() == 17 ? 1 : 0]++;
                     }
                 }
             }
         }
+        // TASK-144: chỉ nơi lặp …0206 sáng ngày 2 của phương án 2 được thay, nên không có buổi do AI chọn.
+        assertThat(replacedByCode).containsExactly(List.of(2, 2, PipelineFixtures.place("0205")));
         assertThat(checked[0]).as("hoạt động buổi chiều đã kiểm").isPositive();
         assertThat(checked[1]).as("hoạt động buổi tối đã kiểm").isPositive();
     }
@@ -239,37 +251,45 @@ class PlanPipelineEvalTest {
     }
 
     /**
-     * TASK-041 §10 EVAL (rule 07, EVAL-02): {@code eval-diversity.json}, 1 ngày Đà Nẵng, lần gọi đầu ba phương án cùng
-     * bộ địa điểm, lần hai khác nhau ⇒ trả ba phương án hợp lệ, mỗi cặp khác nhau từ 3 địa điểm (AC-BE-22.8).
+     * TASK-041 §10 EVAL (rule 07, EVAL-02): {@code eval-diversity.json}, 1 ngày Đà Nẵng, ba phương án AI cùng một
+     * bộ địa điểm ⇒ gọi AI một lần, code thay nơi trùng: ba phương án hợp lệ, không cặp nào dùng lại quá nửa (AC-BE-22.8,
+     * 23.15; TASK-144 Q3 (a)). Cạnh mỗi nơi AI
+     * chọn có hai nơi cùng thời lượng chưa dùng.
      */
     @Test
-    void evalDiversity_sameSetsFirst_returnsDiverseOptions_allValid() throws IOException {
+    void evalDiversity_sameSets_oneCall_returnsDiverseOptions_allValid() throws IOException {
         var calls = JSON.readTree(Path.of("evals/fixtures/planner/eval-diversity.json").toFile()).get("calls");
         PlanningInput in = input(9_000_000L, 1, DA_NANG);
         int[] n = {0};
         PlannerModel model = req -> JSON.convertValue(calls.get(Math.min(n[0]++, calls.size() - 1)),
                 PlannerResponse.class);
 
-        PipelineResult r = new PlanPipeline(placeService(), model, 15).run(in, s -> { }, ids());
+        PipelineResult r = new PlanPipeline(daNangWithNeighbours("0201", "0202", "0204", "0206"), model, 15).run(in, s -> { }, ids());
 
-        assertThat(n[0]).isEqualTo(2);
+        assertThat(n[0]).isEqualTo(1);
         assertThat(r.options()).hasSize(3).allSatisfy(o -> {
             assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
             assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
         });
-        java.util.List<java.util.Set<UUID>> sets = r.options().stream()
-                .map(o -> o.plan().days().stream().flatMap(d -> d.activities().stream()).map(a -> a.place().id())
-                        .collect(java.util.stream.Collectors.toSet()))
-                .toList();
-        for (int i = 0; i < sets.size(); i++) {
-            for (int j = i + 1; j < sets.size(); j++) {
-                java.util.Set<UUID> a = sets.get(i);
-                java.util.Set<UUID> b = sets.get(j);
-                long different = a.stream().filter(x -> !b.contains(x)).count()
-                        + b.stream().filter(x -> !a.contains(x)).count();
-                assertThat(different).as("cặp %d-%d", i + 1, j + 1).isGreaterThanOrEqualTo(3);
+        assertNoPairReusesMoreThanHalf(r);
+    }
+
+    /** Dữ liệu mẫu Đà Nẵng, cộng hai địa điểm cách mỗi nơi {@code ddss} khoảng 100, 200 m, cùng thời lượng. */
+    private static com.aitravelplanner.place.application.PlaceService daNangWithNeighbours(String... ddss) {
+        java.util.List<com.aitravelplanner.place.domain.Place> all = new java.util.ArrayList<>(
+                new com.aitravelplanner.integrations.places.MockPlaceSource().placesOf(DA_NANG).stream()
+                        .filter(q -> q.type() == com.aitravelplanner.place.domain.Place.PlaceType.ATTRACTION).toList());
+        int n = 20;
+        for (String near : ddss) {
+            var p = all.stream().filter(q -> q.id().equals(PipelineFixtures.place(near))).findFirst().orElseThrow();
+            for (int k = 1; k <= 2; k++) {
+                all.add(PlanPipelinePaceTest.attraction(PipelineFixtures.place("02" + ++n),
+                        p.coordinates().lat().doubleValue() + 0.001 * k, p.coordinates().lng().doubleValue(),
+                        p.visitDuration().minutes(),
+                        p.interestTags()));
             }
         }
+        return PlanPipelinePaceTest.placeServiceWith(all);
     }
 
     /**
@@ -376,16 +396,11 @@ class PlanPipelineEvalTest {
     @Test
     void evalPace_threeEquallyFullOptions_becomeThreePaces_allValid() throws IOException {
         var root = JSON.readTree(Path.of("evals/fixtures/planner/eval-pace.json").toFile());
-        java.util.List<com.aitravelplanner.place.domain.Place> places = new java.util.ArrayList<>();
-        root.get("places").forEach(p -> places.add(PlanPipelinePaceTest.attraction(UUID.fromString(p.get("id").asText()),
-                p.get("lat").asDouble(), p.get("lng").asDouble(), p.get("visitMinutes").asInt(),
-                java.util.List.of(JSON.convertValue(p.get("interestTag"),
-                        com.aitravelplanner.common.domain.Interest.class)))));
         PlannerResponse full = new PlannerResponse(JSON.convertValue(root.get("options"),
                 JSON.getTypeFactory().constructCollectionType(java.util.List.class, PlannerModel.OptionChoice.class)));
         PlanningInput in = input(9_000_000L, 3, DA_NANG);
 
-        PipelineResult r = new PlanPipeline(PlanPipelinePaceTest.placeServiceWith(places), req -> full, 15)
+        PipelineResult r = new PlanPipeline(PlanPipelinePaceTest.placeServiceWith(places(root)), req -> full, 15)
                 .run(in, s -> { }, ids());
 
         java.util.Map<OptionPace, Integer> cap = java.util.Map.of(OptionPace.PACKED, 4, OptionPace.BALANCED, 3,
@@ -401,6 +416,54 @@ class PlanPipelineEvalTest {
                     .isGreaterThanOrEqualTo(least.get(o.pace()));
             assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
         });
+    }
+
+    /**
+     * TASK-139 §10 EVAL (rule 07, EVAL-02): {@code eval-pace-reuse.json}, 3 ngày, đủ địa điểm. Đầu ra đủ ba nhịp nhưng
+     * phương án 2, 3 nằm trọn trong phương án 1 ⇒ gọi AI một lần, code thay nơi trùng: ba nhịp, không cặp nào dùng lại
+     * quá nửa, đều qua bộ kiểm (AC-BE-22.9, 23.15; TASK-144).
+     */
+    @Test
+    void evalPaceReuse_sparserOptionsInsideDenser_oneCall_replacedByCode_allValid() throws IOException {
+        var root = JSON.readTree(Path.of("evals/fixtures/planner/eval-pace-reuse.json").toFile());
+        PlanningInput in = input(9_000_000L, 3, DA_NANG);
+        int[] n = {0};
+        PlannerModel model = req -> JSON.convertValue(root.get("calls").get(Math.min(n[0]++, 1)),
+                PlannerResponse.class);
+
+        PipelineResult r = new PlanPipeline(PlanPipelinePaceTest.placeServiceWith(places(root)), model, 15)
+                .run(in, s -> { }, ids());
+
+        assertThat(n[0]).isEqualTo(1);
+        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactlyInAnyOrder(OptionPace.values());
+        assertThat(r.options()).allSatisfy(o -> assertThat(
+                new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty());
+        assertNoPairReusesMoreThanHalf(r);
+    }
+
+    private static java.util.List<com.aitravelplanner.place.domain.Place> places(
+            com.fasterxml.jackson.databind.JsonNode root) {
+        java.util.List<com.aitravelplanner.place.domain.Place> places = new java.util.ArrayList<>();
+        root.get("places").forEach(p -> places.add(PlanPipelinePaceTest.attraction(UUID.fromString(p.get("id").asText()),
+                p.get("lat").asDouble(), p.get("lng").asDouble(), p.get("visitMinutes").asInt(),
+                java.util.List.of(JSON.convertValue(p.get("interestTag"),
+                        com.aitravelplanner.common.domain.Interest.class)))));
+        return places;
+    }
+
+    /** Số nơi chung của mỗi cặp không quá một nửa số nơi của phương án ít nơi hơn (TASK-139 FR-T139-3). */
+    private static void assertNoPairReusesMoreThanHalf(PipelineResult r) {
+        java.util.List<java.util.Set<UUID>> sets = r.options().stream()
+                .map(o -> o.plan().days().stream().flatMap(d -> d.activities().stream()).map(a -> a.place().id())
+                        .collect(java.util.stream.Collectors.toSet()))
+                .toList();
+        for (int i = 0; i < sets.size(); i++) {
+            for (int j = i + 1; j < sets.size(); j++) {
+                long common = sets.get(i).stream().filter(sets.get(j)::contains).count();
+                assertThat(2 * common).as("cặp %d-%d", i + 1, j + 1)
+                        .isLessThanOrEqualTo(Math.min(sets.get(i).size(), sets.get(j).size()));
+            }
+        }
     }
 
     /** Tổng quãng đường đường chim bay (mét) qua các địa điểm theo thứ tự. */

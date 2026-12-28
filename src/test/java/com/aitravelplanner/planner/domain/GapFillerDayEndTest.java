@@ -163,10 +163,20 @@ class GapFillerDayEndTest {
     }
 
     @Test
-    void tooSimilarToOtherOption_notInserted() {
-        // {1} và {2, 3} khác nhau 3; chèn 3 ⇒ còn 2.
+    void sharesOnlyHalfWithOtherOption_inserted() {
+        // {1} và {2, 3}; chèn 3 ⇒ chung 1 trong 2 địa điểm, không quá nửa (TASK-139 FR-T139-3).
         GapFiller.Result r = fillEnds(frame(1, null, null, CREATED_EARLIER), plan(at(1, "14:00", "15:00")),
                 List.of(List.of(open(3, 60))), Set.of(), LEG_15, List.of(setOf(2, 3)));
+
+        assertThat(r.inserted()).containsExactly(placeId(3));
+    }
+
+    @Test
+    void wouldReuseMoreThanHalf_notInserted() {
+        // {1, 2} và {2, 3}; chèn 3 ⇒ chung cả 2 địa điểm của phương án kia.
+        GapFiller.Result r = fillEnds(frame(1, null, null, CREATED_EARLIER),
+                plan(at(2, "12:00", "13:00"), at(1, "14:00", "15:00")), List.of(List.of(open(3, 60))), Set.of(),
+                LEG_15, List.of(setOf(2, 3)));
 
         assertThat(r.inserted()).isEmpty();
     }

@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import static com.aitravelplanner.planner.domain.PlanSchedulerTest.BUFFER;
 import static com.aitravelplanner.planner.domain.PlanSchedulerTest.CREATED_EARLIER;
@@ -242,7 +243,7 @@ class GapFillerTest {
 
     @Test
     void ac6_wouldMakePairTooSimilar_skipped() {
-        // {1, 2} và {2, 3, 4} khác nhau 3 địa điểm; chèn 3 ⇒ còn 2.
+        // {1, 2} và {2, 3, 4}; chèn 3 ⇒ chung 2 trong 3 địa điểm, quá nửa (TASK-139 FR-T139-3).
         ScheduledPlan before = plan(at(1, "08:00", "09:00"), at(2, "12:00", "13:00"));
         TripFrame frame = frame(1, null, null, CREATED_EARLIER);
 
@@ -250,8 +251,11 @@ class GapFillerTest {
                 .isEqualTo(before);
         assertThat(fill(frame, before, LEG_15, LEG_15, List.of(setOf(2, 3, 4)), open(3, 60), open(5, 60)).inserted())
                 .containsExactly(placeId(5));
-        // {1, 2} và {3, 4, 5} khác nhau 5 ⇒ chèn 3 còn 4, được chèn.
+        // {1, 2} và {3, 4, 5}; chèn 3 ⇒ chung 1 trong 3, được chèn.
         assertThat(fill(frame, before, LEG_15, LEG_15, List.of(setOf(3, 4, 5)), open(3, 60)).inserted())
+                .containsExactly(placeId(3));
+        // Không đủ địa điểm để làm khác ⇒ nơi gọi không truyền phương án khác, được dùng lại (FR-T139-6).
+        assertThat(fill(frame, before, LEG_15, LEG_15, List.of(), open(3, 60)).inserted())
                 .containsExactly(placeId(3));
     }
 
@@ -304,5 +308,63 @@ class GapFillerTest {
     static GapFiller.Result fillWithCap(int cap, ScheduledPlan plan, SchedulablePlace... extras) {
         return GapFiller.fill(frame(1, null, null, CREATED_EARLIER), plan, List.of(List.of(extras)), List.of(cap),
                 BUFFER, LEG_15, LEG_15, setOf(1, 2), List.of(), sequentialIds());
+    }
+
+    // ---------- thay tại chỗ (TASK-144 TC-08) ----------
+
+    private static List<String> replaced(ScheduledPlan plan, int old, Predicate<Day> accept,
+                                         SchedulablePlace... pool) {
+        Day day = plan.days().get(0);
+        Activity target = day.activities().stream().filter(a -> a.place().id().equals(placeId(old))).findFirst()
+                .orElseThrow();
+        return GapFiller.replace(frame(1, null, null, CREATED_EARLIER), day, target, List.of(pool), accept, BUFFER,
+                        LEG_15, LEG_15)
+                .map(d -> day(new GapFiller.Result(new ScheduledPlan(List.of(d), List.of(), List.of()), List.of())))
+                .orElse(null);
+    }
+
+    private static final ScheduledPlan THREE = plan(at(1, "08:00", "09:00"), at(2, "10:00", "11:00"),
+            at(3, "15:00", "16:00"));
+
+    @Test
+    void replace_firstMiddleLast_othersKeepTime() {
+        assertThat(replaced(THREE, 1, d -> true, open(9, 60)))
+                .containsExactly("9 08:00-09:00", "2 10:00-11:00", "3 15:00-16:00");
+        assertThat(replaced(THREE, 2, d -> true, open(9, 60)))
+                .containsExactly("1 08:00-09:00", "9 10:00-11:00", "3 15:00-16:00");
+        assertThat(replaced(THREE, 3, d -> true, open(9, 60)))
+                .containsExactly("1 08:00-09:00", "2 10:00-11:00", "9 15:00-16:00");
+    }
+
+    @Test
+    void replace_unknownDurationClosedOrTooLong_skipped() {
+        assertThat(replaced(THREE, 1, d -> true, place(7, null),
+                placeOpen(8, 60, t("08:00"), t("17:00"), DayOfWeek.SUNDAY), open(6, 106), open(9, 105)))
+                .containsExactly("9 08:00-09:45", "2 10:00-11:00", "3 15:00-16:00");
+        assertThat(replaced(THREE, 1, d -> true, open(6, 106))).isNull();
+    }
+
+    @Test
+    void replace_notFittingFromOldTime_startsEarlier() {
+        // Đóng cửa 17:00: 130 phút từ 15:00 không kịp, sớm nhất là 14:15.
+        ScheduledPlan afternoon = plan(at(1, "08:00", "09:00"), at(2, "13:00", "14:00"), at(3, "15:00", "16:00"));
+
+        assertThat(replaced(afternoon, 3, d -> true, open(9, 130)))
+                .containsExactly("1 08:00-09:00", "2 13:00-14:00", "9 14:15-16:25");
+    }
+
+    @Test
+    void replace_losingLunchBreak_skipped() {
+        ScheduledPlan lunch = plan(at(1, "09:00", "10:00"), at(2, "10:30", "11:30"), at(3, "13:00", "14:00"));
+
+        // 110 phút sớm nhất từ 10:15 tới 12:05, tới nơi kế 12:20: chỉ còn 40 phút trống.
+        assertThat(replaced(lunch, 2, d -> true, open(8, 110), open(9, 60)))
+                .containsExactly("1 09:00-10:00", "9 10:30-11:30", "3 13:00-14:00");
+    }
+
+    @Test
+    void replace_rejectedByCaller_nextTried() {
+        assertThat(replaced(THREE, 1, d -> d.activities().stream().noneMatch(a -> a.place().id().equals(placeId(8))),
+                open(8, 60), open(9, 60))).first().isEqualTo("9 08:00-09:00");
     }
 }

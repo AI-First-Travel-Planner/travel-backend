@@ -1,5 +1,5 @@
 {
-  "_comment": "EVAL-02 + độ khác nhau giữa các phương án (TASK-041). Hai đầu ra AI cố định cho chuyến 1 ngày Đà Nẵng. Lần 1: ba phương án cùng bộ {01, 02, 04, 06}, chỉ đổi thứ tự. Lần 2: {01, 02, 04, 06}, {01, 02, 05}, {04, 05} — mỗi cặp khác nhau từ 3 địa điểm, 4, 3, 2 nơi nên đủ ba nhịp đi (TASK-138). Kết quả phải là các phương án của lần 2.",
+  "_comment": "EVAL-02 + độ khác nhau giữa các phương án (TASK-041). Hai đầu ra AI cố định cho chuyến 1 ngày Đà Nẵng. Lần 1: ba phương án cùng bộ {01, 02, 04, 06}, chỉ đổi thứ tự. Lần 2: {01, 02, 04, 06}, {01, 05, 11}, {04, 05} — mỗi cặp chung một địa điểm, không quá một nửa (TASK-139), 4, 3, 2 nơi nên đủ ba nhịp đi (TASK-138). Pipeline chỉ gọi một lần (TASK-144): code thay nơi trùng của lần 1, không cặp nào dùng lại quá nửa. Lần 2 không được dùng, giữ lại để test bắt được nếu gọi thừa.",
   "calls": [
     {
       "options": [
@@ -11,7 +11,7 @@
     {
       "options": [
         { "days": [ { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0201", "01900000-0000-7000-8000-0000000e0202"], "afternoon": ["01900000-0000-7000-8000-0000000e0204", "01900000-0000-7000-8000-0000000e0206"], "evening": [] } ] },
-        { "days": [ { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0201", "01900000-0000-7000-8000-0000000e0202"], "afternoon": ["01900000-0000-7000-8000-0000000e0205"], "evening": [] } ] },
+        { "days": [ { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0201", "01900000-0000-7000-8000-0000000e0205"], "afternoon": ["01900000-0000-7000-8000-0000000e0211"], "evening": [] } ] },
         { "days": [ { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0204"], "afternoon": ["01900000-0000-7000-8000-0000000e0205"], "evening": [] } ] }
       ]
     }
