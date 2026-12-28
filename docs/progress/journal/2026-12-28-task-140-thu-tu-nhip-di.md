@@ -1,6 +1,6 @@
 # 28/12/2026 — TASK-140: thứ tự phương án theo nhịp đi, `pace` qua API
 
-**Trạng thái:** code xong ở nhánh `backend/feat/task-140-thu-tu-nhip-di`, chồng trên `backend/feat/task-139-prompt-v12`, chưa push. `clean build`: 1662 test, 1646 xanh, 16 đỏ: 15 test TASK-144 đã biết và 1 test chờ duyệt ở dưới.
+**Trạng thái:** code xong ở nhánh `backend/feat/task-140-thu-tu-nhip-di`, chồng trên `backend/feat/task-139-prompt-v12`, chưa push. `clean build`: 1662 test, 1646 xanh, 16 đỏ: 15 test TASK-144 đã biết và 1 test ở mục "Test cũ đã sửa". Sau khi sửa test đó, chỉ chạy lại lớp chứa nó: xanh hết.
 
 Căn cứ: CR-015 S3 (a), Sang duyệt 28/12/2026. App đã ACK CASC-E-038 ngày 28/12/2026 (Sang ghi ở travel-spec `5721c38`, `CASCADE-ALERTS.md`); phiếu trên nhánh PR travel-spec 181 còn câu cũ "chờ App ACK".
 
@@ -16,7 +16,9 @@ Căn cứ: CR-015 S3 (a), Sang duyệt 28/12/2026. App đã ACK CASC-E-038 ngày
 - Theo danh sách phiếu §10 đã duyệt: xoá `PlanRankerTest`; tập khoá trong `ListPlanOptionsIT.succeededJob_…` thêm `pace`.
 - Ngoài danh sách §12: `PlanJobTestSupport.createTrip` thêm tham số số ngày.
 
-## Test cũ chờ duyệt, chưa sửa (hard rule #3)
+## Test cũ đã sửa theo quyết định của Bình (hard rule #3)
+Bình chốt 28/12/2026 15:51, chọn "Làm cả hai" trên thẻ, trong đó có câu "Test bản lưu phương án đòi 8 trường thay vì 7."
+
 | Test | Cũ | Mới | Lý do |
 |---|---|---|---|
 | `PlanOptionSnapshotFactoryTest.snapshot_hasPlanOptionFieldsInContractShape` | Bản chụp có đúng 7 khoá | Thêm khoá `pace`, thành 8 | TC-03 yêu cầu lưu `pace` trong bản chụp; test này không có tên trong §10 |
@@ -24,4 +26,4 @@ Căn cứ: CR-015 S3 (a), Sang duyệt 28/12/2026. App đã ACK CASC-E-038 ngày
 15 test đỏ khác là của TASK-144, chờ Sang trả lời Q3.
 
 ## Còn lại
-- Bình duyệt test trên. Merge sau TASK-138, 139, 144. Sau deploy: EVAL-01, đổi version `GET …/options` ở `registry.md`.
+- Merge sau TASK-138, 139, 144. Sau deploy: EVAL-01, đổi version `GET …/options` ở `registry.md`.

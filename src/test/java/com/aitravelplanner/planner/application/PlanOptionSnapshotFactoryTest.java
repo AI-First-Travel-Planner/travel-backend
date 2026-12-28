@@ -42,7 +42,7 @@ class PlanOptionSnapshotFactoryTest {
         JsonNode root = JSON.readTree(new PlanOptionSnapshotFactory(JSON).toJson(option, in, places));
 
         assertThat(root.fieldNames()).toIterable().containsExactlyInAnyOrder("violations", "calendarDays",
-                "timezone", "days", "unscheduledSuggestions", "lodgingOptions", "costEstimate");
+                "timezone", "days", "unscheduledSuggestions", "lodgingOptions", "costEstimate", "pace");
         // TASK-115 TC-10: có nơi mẫu 0201 (có ảnh) nhưng bản chụp không giữ ảnh.
         assertThat(root.findValues("coverPhoto")).isNotEmpty().allMatch(JsonNode::isNull);
         assertThat(root.get("violations").isEmpty()).isTrue();
