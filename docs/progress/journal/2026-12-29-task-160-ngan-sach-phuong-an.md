@@ -1,6 +1,6 @@
 # 29/12/2026 — TASK-160: tối đa một phương án vượt ngân sách
 
-Căn cứ: TASK-160, Bình chốt hướng và Q1 (a) 29/12/2026. PR travel-spec 202 đã merge 29/12/2026 (`aeefd29`). Sang đồng ý năm luật, Bình báo lại 29/12/2026. Xếp trên nhánh TASK-159 (PR travel-backend 157).
+Căn cứ: TASK-160, Bình chốt hướng và Q1 (a) 29/12/2026. PR travel-spec 202 đã merge 29/12/2026 (`aeefd29`). Sang đồng ý năm luật, Bình báo lại 29/12/2026. PR travel-backend 157 (TASK-159) đã merge 29/12/2026, nhánh này đã đưa lên main sau đó.
 
 ## Đã làm
 - `BudgetLimit` (hàm thuần): hạn chi của "Khám phá nhiều" là 120% ngân sách, hai nhịp kia 100%.
@@ -33,4 +33,4 @@ Lịch 20 chuyến EVAL-01 đã lưu, đưa vào pipeline như đầu ra AI, gi�
 EV01-17 phải chạy lại: lượt đầu Vietmap trả `ERROR_UNKNOWN` ở yêu cầu đầu tiên, `JobRoutes` bỏ mọi chặng sau đó. Cần phiếu BUG riêng, không gộp vào phiếu này.
 
 ## Còn lại
-- Mở PR sau khi PR 157 merge. Sau đó tạo lại EV01-08 và chuyến Vũng Tàu 3 triệu.
+- Sau khi merge: tạo lại EV01-08 và chuyến Vũng Tàu 3 triệu.
