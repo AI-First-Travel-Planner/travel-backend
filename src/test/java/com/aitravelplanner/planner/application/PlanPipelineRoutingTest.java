@@ -149,7 +149,7 @@ class PlanPipelineRoutingTest {
     }
 
     @Test
-    void tc11_providerDown_allLegsUnavailable_oneCall_optionsStillCreated() {
+    void tc11_providerDown_allLegsUnavailable_stopsAfterThreePairs_optionsStillCreated() {
         RoutingFakes.CountingProvider down = new RoutingFakes.CountingProvider(p -> (RouteResult) null);
         RouteService routes = RoutingFakes.service(down);
 
@@ -164,7 +164,7 @@ class PlanPipelineRoutingTest {
             assertThat(l.durationMinutes()).isNull();
             assertThat(l.distanceMeters()).isNull();
         });
-        assertThat(down.calls).hasSize(1);
+        assertThat(down.calls).hasSize(6);
     }
 
     @Test

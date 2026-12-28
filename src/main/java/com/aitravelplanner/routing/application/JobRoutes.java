@@ -28,6 +28,12 @@ public final class JobRoutes {
 
     /** Ngưỡng đi bộ khi không có phương tiện hiệu lực nội thành (OQ-BE-11(b), Bình chốt 08/12/2026). */
     static final int WALKING_MAX_METERS = 1_000;
+    /** Nguồn tuyến lỗi thì chờ rồi hỏi lại một lần (FR-T030-9, BUG-014, Bình chốt 29/12/2026). */
+    static final long RETRY_DELAY_MILLIS = 300;
+    /** Số cặp lỗi liên tiếp thì ngừng hỏi nguồn đó trong job. */
+    static final int MAX_FAILED_PAIRS_IN_A_ROW = 3;
+    /** Tổng thời gian chờ các lần lỗi của một nguồn trong job; đủ thì ngừng hỏi, để job không quá lâu. */
+    static final long MAX_FAILED_WAIT_MILLIS = 10_000;
     private static final List<TransportMode> INTRACITY = List.of(TransportMode.WALKING, TransportMode.MOTORBIKE,
             TransportMode.TAXI_RIDE_HAILING, TransportMode.PRIVATE_CAR);
 
@@ -49,7 +55,10 @@ public final class JobRoutes {
     }
 
     private final Map<List<UUID>, Resolved> memo = new HashMap<>();
+    private final Set<List<UUID>> failedPairs = new HashSet<>();
     private final Set<String> downSources = new HashSet<>();
+    private final Map<String, Integer> failedInARow = new HashMap<>();
+    private final Map<String, Long> failedWaitMillis = new HashMap<>();
     private int calls;
     private int vehicleRequests;
     private boolean quotaReached;
@@ -93,7 +102,12 @@ public final class JobRoutes {
         return quotaReached;
     }
 
-    /** Có nguồn tuyến đã lỗi hoặc hết hạn mức trong job: chặng mới của nguồn đó sẽ chưa xác định. */
+    /** Chặng thiếu giờ vì nguồn tuyến lỗi hoặc đã ngừng hỏi (không tính "không có đường" và thiếu toạ độ). */
+    public boolean isFailed(Place from, Place to) {
+        return failedPairs.contains(List.of(from.id(), to.id()));
+    }
+
+    /** Có nguồn tuyến đã ngừng hỏi trong job (FR-T030-9): chặng của nguồn đó chỉ còn lấy từ lưu đệm. */
     public boolean isSourceDown() {
         return !downSources.isEmpty();
     }
@@ -108,13 +122,21 @@ public final class JobRoutes {
         }
         if (fixedMode != null) {
             RouteProfile profile = profileOf(fixedMode);
-            return toLeg(fixedMode, call(from, to, profile), profile);
+            return toLeg(from, to, fixedMode, profile);
         }
         RouteResult walk = call(from, to, RouteProfile.PEDESTRIAN);
         if (walk != null && walk.hasDuration() && walk.meters() < WALKING_MAX_METERS) {
             return toLeg(TransportMode.WALKING, walk, RouteProfile.PEDESTRIAN);
         }
-        return toLeg(TransportMode.TAXI_RIDE_HAILING, call(from, to, RouteProfile.AUTO), RouteProfile.AUTO);
+        return toLeg(from, to, TransportMode.TAXI_RIDE_HAILING, RouteProfile.AUTO);
+    }
+
+    private Resolved toLeg(Place from, Place to, TransportMode mode, RouteProfile profile) {
+        RouteResult r = call(from, to, profile);
+        if (r == null) {
+            failedPairs.add(List.of(from.id(), to.id()));
+        }
+        return toLeg(mode, r, profile);
     }
 
     private Resolved toLeg(TransportMode mode, RouteResult r, RouteProfile profile) {
@@ -125,25 +147,58 @@ public final class JobRoutes {
                 r.isAvailable() ? r.polyline5() : null);
     }
 
-    /** {@code null} khi dịch vụ lỗi (lần này hoặc trước đó trong job). */
+    /** {@code null} khi nguồn lỗi cả hai lần hỏi, hoặc đã ngừng hỏi mà cặp này chưa có trong lưu đệm. */
     private RouteResult call(Place from, Place to, RouteProfile profile) {
         String source = routes.dataVersion(profile);
         if (downSources.contains(source)) {
-            return null;
+            return routes.saved(from, to, profile).orElse(null);
         }
+        RouteResult first = ask(from, to, profile, source);
+        if (first != null) {
+            return first;
+        }
+        if (!downSources.contains(source) && pause(source)) {
+            RouteResult second = ask(from, to, profile, source);
+            if (second != null) {
+                return second;
+            }
+        }
+        if (failedInARow.merge(source, 1, Integer::sum) >= MAX_FAILED_PAIRS_IN_A_ROW) {
+            downSources.add(source);
+        }
+        return null;
+    }
+
+    private boolean pause(String source) {
+        failedWaitMillis.merge(source, RETRY_DELAY_MILLIS, Long::sum);
+        return routes.pause(RETRY_DELAY_MILLIS);
+    }
+
+    /** Hỏi một lần; {@code null} khi lỗi. Hết hạn mức hoặc đã chờ lỗi đủ lâu ⇒ ngừng hỏi nguồn. */
+    private RouteResult ask(Place from, Place to, RouteProfile profile, String source) {
         calls++;
+        boolean[] asked = {false};
+        long started = routes.nowMillis();
         try {
-            return routes.route(from, to, profile, () -> {
+            RouteResult result = routes.route(from, to, profile, () -> {
+                asked[0] = true;
                 if (profile != RouteProfile.PEDESTRIAN) {
                     vehicleRequests++;
                 }
             });
+            if (asked[0]) {
+                failedInARow.remove(source);
+            }
+            return result;
         } catch (RouteUnavailableException e) {
             if (e instanceof RouteQuotaExceededException) {
                 quotaReached = true;
                 vehicleRequests--;
+                downSources.add(source);
             }
-            downSources.add(source);
+            if (failedWaitMillis.merge(source, routes.nowMillis() - started, Long::sum) >= MAX_FAILED_WAIT_MILLIS) {
+                downSources.add(source);
+            }
             log.warn("route provider unavailable fromPlace={} toPlace={} profile={}: {}", from.id(), to.id(),
                     profile.value(), e.getMessage());
             return null;
