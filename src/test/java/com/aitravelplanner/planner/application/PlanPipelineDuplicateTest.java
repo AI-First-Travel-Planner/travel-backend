@@ -115,15 +115,21 @@ class PlanPipelineDuplicateTest {
     }
 
     @Test
-    void tc12_missingPaceOrMalformedFirst_secondCall() {
+    void tc12_missingPace_oneCall_malformedOrNoOptionFirst_secondCall() {
         Script missing = new Script(() -> new PlannerResponse(List.of(option(List.of(1, 2), List.of(3, 4)))),
                 () -> NESTED);
-        assertThat(run(fiftySpots(), missing).options()).hasSize(3);
-        assertThat(missing.requests).hasSize(2);
+        assertThat(run(fiftySpots(), missing).options()).extracting(GeneratedOption::pace)
+                .containsExactly(OptionPace.RELAXED);
+        assertThat(missing.requests).hasSize(1);
 
         Script malformed = new Script(() -> new PlannerResponse(List.of()), () -> NESTED);
         assertThat(run(fiftySpots(), malformed).options()).hasSize(3);
         assertThat(malformed.requests).hasSize(2);
+
+        Script noOption = new Script(() -> new PlannerResponse(List.of(option(List.of(98), List.of(99)))),
+                () -> NESTED);
+        assertThat(run(fiftySpots(), noOption).options()).hasSize(3);
+        assertThat(noOption.requests).hasSize(2);
     }
 
     private static Place openAt(Place p, LocalTime opens, LocalTime closes) {

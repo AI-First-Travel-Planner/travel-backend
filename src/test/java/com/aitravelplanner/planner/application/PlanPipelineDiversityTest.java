@@ -236,16 +236,17 @@ class PlanPipelineDiversityTest {
     }
 
     @Test
-    void tc8b_firstHasOneOption_secondHasThree_returnsSecond() {
-        // Cặp 1–2 dùng lại quá nửa, nhưng lần 2 có nhiều nhịp hơn.
+    void tc8b_firstHasOneOption_oneCall_optionReturned() {
+        // Lần 2 có ba phương án nhưng không được hỏi tới (TASK-144 Q3 (a)).
         Script ai = new Script(() -> options(of("0201", "0202")),
                 () -> options(of("0201", "0202", "0204", "0206"), of("0201", "0202", "0204"), of("0205", "0206")));
 
         PipelineResult r = ai.run();
 
-        assertThat(ai.requests).hasSize(2);
-        assertThat(r.options()).hasSize(3);
-        assertThat(r.runLog().attempts().get(1).latencyMs()).containsKey("total");
+        assertThat(ai.requests).hasSize(1);
+        assertThat(placeSets(r)).containsExactly(Set.copyOf(of("0201", "0202")));
+        assertThat(r.runLog().attempts()).singleElement()
+                .satisfies(a -> assertThat(a.latencyMs()).containsKey("total"));
     }
 
     @Test
@@ -288,16 +289,15 @@ class PlanPipelineDiversityTest {
         assertThat(twice.calls).hasSameSizeAs(once.calls);
     }
 
-    /** TC-06 · AC-T139-3. */
+    /** TC-06 sửa theo TASK-144 AC-T144-7: thiếu nhịp thì trả các nhịp có được, không gọi thêm. */
     @Test
-    void task139_tc06_fewerPacesThanDataAllows_secondCallUsed() {
+    void task139_tc06_fewerPacesThanDataAllows_oneCall() {
         Script ai = new Script(() -> TWO_EACH, () -> DIVERSE);
 
         PipelineResult r = ai.run();
 
-        assertThat(ai.requests).hasSize(2);
-        assertDiverseReturned(r);
-        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactlyInAnyOrder(OptionPace.values());
+        assertThat(ai.requests).hasSize(1);
+        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactly(OptionPace.RELAXED);
     }
 
     /** TC-07 sửa theo TASK-144 FR-T144-5: phương án thưa nằm trọn trong phương án dày cũng không gọi thêm. */

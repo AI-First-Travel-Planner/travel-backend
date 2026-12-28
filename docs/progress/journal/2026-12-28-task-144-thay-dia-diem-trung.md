@@ -100,16 +100,18 @@ Cách sửa: test nói về lần gọi hai nay bắt đầu bằng lịch rỗn
 
 Phá thử rồi khôi phục: không gọi lại khi rỗng ⇒ 7 test đã sửa hoặc mới đỏ; gọi lại khi thiếu nhịp ⇒ `task139_tc09` đỏ.
 
-`clean build`: 1664 test, 1660 xanh, 4 đỏ, đúng 4 test ở mục dưới.
+`clean build` trước khi sửa 4 test ở mục dưới: 1664 test, 1660 xanh, 4 đỏ. Sau khi sửa: 1664 test, xanh hết.
 
-### 4 test cũ khác bị ảnh hưởng, chưa sửa, chờ duyệt (hard rule #3)
-| Test | Cũ | Đề xuất mới |
+### Đã sửa 4 test cũ khác bị ảnh hưởng (hard rule #3)
+Bình chốt 28/12/2026 16:14, chọn "Sửa, push và mở PR" trên thẻ, trong đó có câu "Sửa 4 test theo luật mới."
+
+| Test (tên cũ) | Cũ | Mới |
 |---|---|---|
 | `PlanPipelineDiversityTest.tc8b_firstHasOneOption_secondHasThree_returnsSecond` | Lần đầu 1 phương án: gọi thêm, lấy lần hai | 1 lần gọi, trả 1 phương án |
 | `PlanPipelineDiversityTest.task139_tc06_fewerPacesThanDataAllows_secondCallUsed` | Chỉ đủ nhịp thưa: gọi thêm, ra ba nhịp | 1 lần gọi, trả 1 phương án nhịp thưa |
 | `PlanPipelineDuplicateTest.tc12_missingPaceOrMalformedFirst_secondCall` | Thiếu nhịp và sai schema đều 2 lần gọi | Thiếu nhịp 1 lần; sai schema 2 lần; thêm lịch rỗng 2 lần |
-| `PlanPipelineGapTest.extraNotSentAsPreviousOption` | Hai phương án: gọi thêm, không gửi `extra` | Lần đầu rỗng nhưng có `extra`: gọi thêm, không gửi `extra` |
+| `PlanPipelineGapTest.extraNotSentAsPreviousOption` | Hai phương án: gọi thêm, không gửi `extra` | Lần đầu không ra phương án (ngày 2 trống): gọi thêm, bộ gửi đi vẫn không có `extra` |
 
 ## Còn lại
-- Bình duyệt 4 test trên. Merge cùng TASK-138, 139.
+- Merge cùng TASK-138, 139.
 - Chưa gọi Gemini thêm (115/130 lần).
