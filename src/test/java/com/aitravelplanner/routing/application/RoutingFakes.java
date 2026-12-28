@@ -86,8 +86,13 @@ public final class RoutingFakes {
         }
     }
 
+    /** Không chờ thật giữa hai lần hỏi (BUG-014). */
     public static RouteService service(RouteProvider provider) {
-        return new RouteService(provider, new MemoryCache(), CLOCK, new BigDecimal("1.5"));
+        return service(provider, new MemoryCache(), CLOCK);
+    }
+
+    static RouteService service(RouteProvider provider, RouteCacheStore cache, Clock clock) {
+        return new RouteService(provider, cache, clock, new BigDecimal("1.5"), millis -> { });
     }
 
     public static Place place(int n, String lat, String lng) {

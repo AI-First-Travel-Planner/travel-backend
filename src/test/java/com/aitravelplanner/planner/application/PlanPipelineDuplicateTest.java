@@ -188,6 +188,55 @@ class PlanPipelineDuplicateTest {
         }
     }
 
+    /** Nguồn tuyến trả 5 phút cho mọi chặng, riêng chặng chạm {@code broken} thì luôn lỗi. */
+    private static RouteService routesFailingAt(Place broken) {
+        return RoutingFakes.service(new RouteProvider() {
+            @Override
+            public RouteResult route(BigDecimal fromLat, BigDecimal fromLng, BigDecimal toLat, BigDecimal toLng,
+                                     RouteProfile profile) {
+                if (broken != null && (broken.coordinates().equals(new Place.Coordinates(fromLat, fromLng))
+                        || broken.coordinates().equals(new Place.Coordinates(toLat, toLng)))) {
+                    throw new RouteUnavailableException("ERROR_UNKNOWN");
+                }
+                return RouteResult.available(200, 1_000, "x");
+            }
+
+            @Override
+            public String dataVersion() {
+                return "v1";
+            }
+
+            @Override
+            public Instant sourceUpdatedAt() {
+                return Instant.EPOCH;
+            }
+        });
+    }
+
+    private static PipelineResult runNested(RouteService routes) {
+        return new PlanPipeline(fiftySpots(), new Script(() -> NESTED), routes, 15).run(TWO_DAYS, s -> { }, ids());
+    }
+
+    /** BUG-014: nơi thay có chặng lỗi thì thử nơi khác, không ngừng thay và không để chặng thành chưa xác định. */
+    @Test
+    void bug014_oneReplacementHasFailedLeg_anotherPlaceTaken_legsStillKnown() {
+        Set<UUID> nested = IntStream.rangeClosed(1, 8).mapToObj(PlanPipelinePaceTest::spot)
+                .collect(Collectors.toSet());
+        UUID firstTaken = runNested(routesFailingAt(null)).options().stream().flatMap(o -> placesOf(o).stream())
+                .filter(id -> !nested.contains(id)).findFirst().orElseThrow();
+        Place broken = fiftySpots().placesOf(DA_NANG).stream().filter(p -> p.id().equals(firstTaken)).findFirst()
+                .orElseThrow();
+
+        PipelineResult r = runNested(routesFailingAt(broken));
+
+        assertThat(r.options()).hasSize(3);
+        assertThat(r.options()).flatExtracting(PlanPipelineDuplicateTest::placesOf).doesNotContain(firstTaken);
+        assertThat(reusingPairs(r)).isZero();
+        assertThat(r.options().stream().flatMap(o -> o.intracityLegs().stream()).flatMap(List::stream))
+                .isNotEmpty().allSatisfy(leg -> assertThat(leg.durationMinutes()).isNotNull());
+        assertAllValid(TWO_DAYS, r);
+    }
+
     private static Place openAt(Place p, LocalTime opens, LocalTime closes) {
         List<Place.DayHours> weekly = IntStream.rangeClosed(1, 7).mapToObj(d -> new Place.DayHours(d, false,
                 List.of(new Place.Period(opens, closes)))).toList();

@@ -105,15 +105,15 @@ class JobRoutesTest {
     }
 
     @Test
-    void providerDown_onceThenNoMoreCalls_memoizedPerPair() {
+    void providerDown_askedTwicePerPair_memoizedPerPair() {
         RoutingFakes.CountingProvider p = provider(prof -> null);
         JobRoutes job = job(p, TransportMode.MOTORBIKE);
 
         assertThat(job.leg(A, B).available()).isFalse();
         assertThat(job.leg(B, A).available()).isFalse();
         assertThat(job.leg(A, B).minutes()).isNull();
-        assertThat(p.calls).hasSize(1);
-        assertThat(job.calls()).isEqualTo(1);
+        assertThat(p.calls).hasSize(4);
+        assertThat(job.calls()).isEqualTo(4);
     }
 
     @Test
