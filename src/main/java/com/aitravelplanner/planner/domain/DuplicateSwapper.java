@@ -141,10 +141,15 @@ public final class DuplicateSwapper {
     private boolean tryReplace(int i, Activity old, Predicate<UUID> blocked) {
         ScheduledPlan plan = plans.get(i);
         Day day = plan.days().stream().filter(d -> d.activities().contains(old)).findFirst().orElseThrow();
-        Set<UUID> own = activities(plan).stream().map(a -> a.place().id()).collect(Collectors.toSet());
+        Set<UUID> own = activities(plan).stream().map(a -> a.place().id())
+                .collect(Collectors.toCollection(HashSet::new));
+        plan.unscheduledSuggestions().forEach(s -> own.add(s.place().id())); // không vừa có giờ vừa là gợi ý chưa xếp
         boolean needsInterest = matchesInterest.test(old.place().id());
+        double maxMeters = meters(day, null, null) + MAX_EXTRA_METERS;
+        // Quãng đường không phụ thuộc giờ bắt đầu ⇒ loại nơi quá xa ở đây, trước khi Replace hỏi tuyến.
         List<SchedulablePlace> usable = pool.of(i, day).stream().filter(p -> !own.contains(p.id())
-                && !blocked.test(p.id()) && (!needsInterest || matchesInterest.test(p.id()))).toList();
+                && !blocked.test(p.id()) && (!needsInterest || matchesInterest.test(p.id()))
+                && meters(day, old, p.id()) <= maxMeters).toList();
         Day changed = replace.apply(day, old, usable, d -> noWorse(day, d)).orElse(null);
         if (changed == null) {
             return false;
@@ -156,13 +161,14 @@ public final class DuplicateSwapper {
     }
 
     private boolean noWorse(Day before, Day after) {
-        return meters(after) - meters(before) <= MAX_EXTRA_METERS
-                && Duration.between(end(after), end(before)).toMinutes() <= MAX_EARLIER_DAY_END_MINUTES
+        return Duration.between(end(after), end(before)).toMinutes() <= MAX_EARLIER_DAY_END_MINUTES
                 && longGaps(after) <= longGaps(before);
     }
 
-    private double meters(Day day) {
-        return DayOrderOptimizer.pathMeters(sorted(day).stream().map(a -> pointOf.apply(a.place().id()))
+    /** Quãng đường chim bay của ngày khi {@code old} ({@code null} ⇒ không thay) đổi thành {@code replacement}. */
+    private double meters(Day day, Activity old, UUID replacement) {
+        return DayOrderOptimizer.pathMeters(sorted(day).stream()
+                .map(a -> pointOf.apply(a.equals(old) ? replacement : a.place().id()))
                 .filter(Objects::nonNull).toList());
     }
 

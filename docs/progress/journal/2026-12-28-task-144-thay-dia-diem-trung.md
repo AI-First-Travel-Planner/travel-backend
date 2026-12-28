@@ -1,6 +1,6 @@
 # 28/12/2026 — TASK-144: code thay địa điểm trùng giữa các phương án
 
-**Trạng thái:** code xong ở nhánh `backend/feat/task-139-prompt-v12`, chưa push. `clean build`: 1663 test, 1640 xanh, **23 test cũ đỏ, chờ duyệt đổi** (hard rule #3). Sau đó đã sửa 8 test theo lời Bình, xem mục "Đã sửa 8 test"; còn 15 test đỏ chờ Sang trả lời Q3. Bình chọn hướng này 28/12/2026; Sang chưa duyệt (travel-spec PR 181, TASK-144 §11 Q1 → Q4).
+**Trạng thái:** PR travel-backend 150, gồm TASK-139. `clean build` sau lần sửa cuối: 1669 test, xanh hết. Q1 → Q4 của phiếu: Sang duyệt, Bình báo lại 28/12/2026. Còn chờ Sang: mục A4, 4 test sửa lúc 16:14, luật dừng thay khi nguồn tuyến hỏng. Các số test ở mục dưới là số lúc làm bước đó.
 
 ## Đã làm
 - `DuplicateSwapper` (mới): sau khi gắn nhịp, thay địa điểm lặp trong một phương án, rồi địa điểm chung của cặp dùng lại quá nửa. `GapFiller.replace`: thay một hoạt động tại chỗ, không dời hoạt động khác, giữ giờ ăn.
@@ -111,6 +111,22 @@ Bình chốt 28/12/2026 16:14, chọn "Sửa, push và mở PR" trên thẻ, tro
 | `PlanPipelineDiversityTest.task139_tc06_fewerPacesThanDataAllows_secondCallUsed` | Chỉ đủ nhịp thưa: gọi thêm, ra ba nhịp | 1 lần gọi, trả 1 phương án nhịp thưa |
 | `PlanPipelineDuplicateTest.tc12_missingPaceOrMalformedFirst_secondCall` | Thiếu nhịp và sai schema đều 2 lần gọi | Thiếu nhịp 1 lần; sai schema 2 lần; thêm lịch rỗng 2 lần |
 | `PlanPipelineGapTest.extraNotSentAsPreviousOption` | Hai phương án: gọi thêm, không gửi `extra` | Lần đầu không ra phương án (ngày 2 trống): gọi thêm, bộ gửi đi vẫn không có `extra` |
+
+## Sửa sau khi soát code, 28/12/2026
+Agent `reviewer` soát PR 150. Bình chốt 17:03, chọn "Sửa cả 5 rồi push" trên thẻ. Ba mục thuộc nhánh này:
+
+| Lỗi | Sửa |
+|---|---|
+| Hỏi tuyến cả cho nơi sẽ bị loại vì làm ngày dài thêm quá 1 km | `DuplicateSwapper` xét quãng đường chim bay trước, rồi mới hỏi tuyến |
+| Nguồn tuyến lỗi hoặc hết hạn mức giữa bước thay mà vẫn thay, làm chặng đang có giờ thật thành chưa xác định | Bỏ lần thay đang thử và dừng thay (`JobRoutes.isSourceDown`). Luật mới ở TASK-144 FR-T144-4, chờ Sang duyệt |
+| Nơi được thay vào có thể đang nằm trong gợi ý chưa xếp giờ của chính phương án đó | Loại các nơi này khỏi danh sách thay |
+
+- Test mới: `tc14_…`, `tc15_…` (`DuplicateSwapperTest`), `tc16_…` (`PlanPipelineDuplicateTest`); đỏ trước khi sửa. Không đổi test cũ nào.
+- Số lượt hỏi tuyến xe mỗi lần tạo lịch, 60 lượt v13 đã lưu, tuyến giả như trước, lưu đệm trống: trung bình 29,2 → 25,1; nhiều nhất 114 → 81.
+- Chấm lại 60 lượt v13, không gọi AI: mọi chỉ số lịch cuối cùng y như trước khi sửa (54/58, 5/160, 4/175, 0/651), vẫn đạt điều kiện merge.
+- Đánh đổi: hết hạn mức Vietmap trong ngày thì lịch tạo sau đó có thể còn địa điểm trùng, nếu lịch đó phải hỏi tuyến mới.
+
+Chưa làm, để sau: `task139_tc10_…` không còn kiểm lần gọi hai (đã có `tc7_…` kiểm); chuyến dài xếp lại danh mục nhiều lần.
 
 ## Còn lại
 - Merge cùng TASK-138, 139.

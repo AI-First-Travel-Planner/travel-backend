@@ -4,6 +4,11 @@ import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.OptionChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.PlannerResponse;
+import com.aitravelplanner.integrations.routes.RouteProfile;
+import com.aitravelplanner.integrations.routes.RouteProvider;
+import com.aitravelplanner.integrations.routes.RouteQuotaExceededException;
+import com.aitravelplanner.integrations.routes.RouteResult;
+import com.aitravelplanner.integrations.routes.RouteUnavailableException;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.application.PlanPipeline.PipelineResult;
@@ -12,13 +17,18 @@ import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.OptionDiversity;
 import com.aitravelplanner.planner.domain.OptionPace;
 import com.aitravelplanner.planner.domain.PlanningInput;
+import com.aitravelplanner.routing.application.RouteService;
+import com.aitravelplanner.routing.application.RoutingFakes;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -130,6 +140,52 @@ class PlanPipelineDuplicateTest {
                 () -> NESTED);
         assertThat(run(fiftySpots(), noOption).options()).hasSize(3);
         assertThat(noOption.requests).hasSize(2);
+    }
+
+    /** Nguồn tuyến trả 5 phút cho mọi chặng giữa 8 nơi của {@link #NESTED}; hỏi tới nơi khác ⇒ {@code failure}. */
+    private static RouteService routesOnlyBetweenNested(RuntimeException failure) {
+        Set<List<BigDecimal>> known = fiftySpots().placesOf(DA_NANG).stream()
+                .filter(p -> IntStream.rangeClosed(1, 8).anyMatch(n -> spot(n).equals(p.id())))
+                .map(p -> List.of(p.coordinates().lat(), p.coordinates().lng())).collect(Collectors.toSet());
+        return RoutingFakes.service(new RouteProvider() {
+            @Override
+            public RouteResult route(BigDecimal fromLat, BigDecimal fromLng, BigDecimal toLat, BigDecimal toLng,
+                                     RouteProfile profile) {
+                if (!known.contains(List.of(fromLat, fromLng)) || !known.contains(List.of(toLat, toLng))) {
+                    throw failure;
+                }
+                return RouteResult.available(200, 1_000, "x");
+            }
+
+            @Override
+            public String dataVersion() {
+                return "v1";
+            }
+
+            @Override
+            public Instant sourceUpdatedAt() {
+                return Instant.EPOCH;
+            }
+        });
+    }
+
+    /** TC-16: bỏ lần thay đang thử, không thay thêm, chặng đang có giờ thật giữ nguyên. */
+    @Test
+    void tc16_routeSourceFailsWhileSwapping_scheduleKept_legsStillKnown() {
+        for (RuntimeException failure : List.of(new RouteQuotaExceededException("đủ hạn mức"),
+                new RouteUnavailableException("http 503"))) {
+            PlanPipeline pipeline = new PlanPipeline(fiftySpots(), new Script(() -> NESTED),
+                    routesOnlyBetweenNested(failure), 15);
+
+            PipelineResult r = pipeline.run(TWO_DAYS, s -> { }, ids());
+
+            assertThat(r.options()).hasSize(3);
+            assertThat(r.options()).flatExtracting(PlanPipelineDuplicateTest::placesOf)
+                    .isSubsetOf(IntStream.rangeClosed(1, 8).mapToObj(PlanPipelinePaceTest::spot).toList());
+            assertThat(r.options().stream().flatMap(o -> o.intracityLegs().stream()).flatMap(List::stream))
+                    .hasSizeGreaterThanOrEqualTo(8).allSatisfy(leg -> assertThat(leg.durationMinutes()).isNotNull());
+            assertAllValid(TWO_DAYS, r);
+        }
     }
 
     private static Place openAt(Place p, LocalTime opens, LocalTime closes) {
