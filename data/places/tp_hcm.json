@@ -4083,6 +4083,13 @@
         }
       },
       "providerUrl": "https://www.knkinn.com",
+      "price": {
+        "amountVnd": 900000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.knkinn.com/rooms.php"
+        }
+      },
       "address": "96 Đề Thám, TP.HCM"
     },
     {
@@ -6133,6 +6140,30 @@
         }
       },
       "category": "park_nature"
+    },
+    {
+      "sourceRef": "osm:node/12475292501",
+      "type": "lodging",
+      "name": "Lantern Hotel",
+      "coordinates": {
+        "lat": 10.7694108,
+        "lng": 106.692205
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12475292501",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://neo-hospitality.com/",
+      "price": {
+        "amountVnd": 900000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://neo-hospitality.com/en/rooms"
+        }
+      },
+      "address": "Hẻm 120 Lê Lai, TP.HCM"
     }
   ]
 }

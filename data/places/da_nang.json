@@ -3513,10 +3513,10 @@
       },
       "providerUrl": "https://g8luxury.com/",
       "price": {
-        "amountVnd": 286596,
+        "amountVnd": 1250000,
         "source": {
           "name": "nhập tay",
-          "url": "https://www.expedia.com.vn/Da-Nang-Khach-San-GIC-LAND-LUXURY-HOTEL-AND-SPA.h39032150.Thong-tin-khach-san?equalTargetTab=tab-4"
+          "url": "https://g8luxury.com/dat-phong/"
         }
       },
       "address": "59 Lê Duẩn, Đà Nẵng",
@@ -4845,7 +4845,14 @@
         "url": "https://www.openstreetmap.org/way/1050159048",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "providerUrl": "https://www.danamarinahotel.com/"
+      "providerUrl": "https://www.danamarinahotel.com/",
+      "price": {
+        "amountVnd": 800000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://www.danamarinahotel.com/"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/1314616042",
@@ -5802,6 +5809,13 @@
         "url": "https://www.openstreetmap.org/way/693394242",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
+      "price": {
+        "amountVnd": 1040000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://seafronthotel.vn/room_type/"
+        }
+      },
       "address": "240 Võ Nguyên Giáp, Đà Nẵng"
     },
     {
@@ -5932,6 +5946,30 @@
         }
       },
       "category": "park_nature"
+    },
+    {
+      "sourceRef": "osm:node/12129062601",
+      "type": "lodging",
+      "name": "Star near me Hotel",
+      "coordinates": {
+        "lat": 16.0735167,
+        "lng": 108.2414618
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/12129062601",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://danangstarhotel.vn/",
+      "price": {
+        "amountVnd": 450000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://danangstarhotel.vn/phong/"
+        }
+      },
+      "address": "42 Loseby, Đà Nẵng"
     }
   ]
 }
