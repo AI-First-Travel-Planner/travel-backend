@@ -17,6 +17,7 @@ import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.DataStatus;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.planner.application.PlanGenerationException.Failure;
+import com.aitravelplanner.planner.domain.AiCandidates;
 import com.aitravelplanner.planner.domain.CatalogPlaces;
 import com.aitravelplanner.planner.domain.DayOrderOptimizer;
 import com.aitravelplanner.planner.domain.DaySelection;
@@ -954,7 +955,14 @@ public class PlanPipeline {
             days.add(new PlannerModel.Day(i, frame.dateOf(i), targets.get(i - 1).destinationId(),
                     w == null ? null : w.start(), w == null ? null : w.end(), PlannerModel.TargetPlaces.of(targets.get(i - 1).places())));
         }
-        List<Candidate> list = candidates.values().stream().map(PlanPipeline::candidate).toList();
+        // Hoạt động giữ lại có thể là quán ăn, nơi ở: vẫn gửi để retained.placeId luôn có trong candidates (TASK-158).
+        Set<UUID> sent = input.retained().stream().map(RetainedActivity::placeId)
+                .collect(java.util.stream.Collectors.toCollection(HashSet::new));
+        sent.addAll(AiCandidates.select(candidates.values().stream()
+                        .filter(p -> isSelectableByAi(p) && !sent.contains(p.id())).toList(),
+                targets.stream().map(OptionDiversity.DayTarget::destinationId).toList(), input.interests()));
+        List<Candidate> list = candidates.values().stream().filter(p -> sent.contains(p.id()))
+                .map(PlanPipeline::candidate).toList();
         return new PlannerRequest(destinations, input.startDate(), input.endDate(), input.calendarDays(), days,
                 input.budgetVnd(), input.travelerCountUsed(), input.interests(), input.usePopularPlaces(),
                 input.transportMode(), list, retained(input));
@@ -1121,11 +1129,16 @@ public class PlanPipeline {
         return intercityLegs.find(input.intercityTransport(), new java.util.LinkedHashSet<>(dayDestinations));
     }
 
+    /** Loại địa điểm AI được chọn; dùng chung cho danh sách gửi AI và bộ lọc đầu ra. */
+    private static boolean isSelectableByAi(Place place) {
+        return place.type() == PlaceType.ATTRACTION;
+    }
+
     /** Lý do loại một ID AI trả cho ngày thuộc {@code destination}; {@code null} khi dùng được. */
     private static RejectReason rejectReason(Place place, UUID destination, Set<UUID> retainedPlaceIds) {
         return place == null ? RejectReason.UNKNOWN_PLACE
                 : !place.destinationId().equals(destination) ? RejectReason.WRONG_DESTINATION
-                : place.type() != PlaceType.ATTRACTION ? RejectReason.NOT_ATTRACTION
+                : !isSelectableByAi(place) ? RejectReason.NOT_ATTRACTION
                 : retainedPlaceIds.contains(place.id()) ? RejectReason.DUPLICATE_RETAINED
                 : null;
     }

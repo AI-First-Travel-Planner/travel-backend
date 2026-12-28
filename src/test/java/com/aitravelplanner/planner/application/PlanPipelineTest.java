@@ -293,7 +293,7 @@ class PlanPipelineTest {
 
         assertThat(captured[0].candidates()).extracting(PlannerModel.Candidate::destinationId)
                 .containsOnly(DA_NANG, HOI_AN);
-        assertThat(captured[0].candidates()).hasSize(20);
+        assertThat(captured[0].candidates()).hasSize(12);
         assertThat(captured[0].days()).extracting(PlannerModel.Day::destinationId)
                 .containsExactly(DA_NANG, DA_NANG, HOI_AN);
         assertThat(captured[0].travelerCount()).isEqualTo(2);
