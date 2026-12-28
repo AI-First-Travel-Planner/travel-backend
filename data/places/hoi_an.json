@@ -4470,6 +4470,53 @@
         }
       },
       "category": "landmark"
+    },
+    {
+      "sourceRef": "manual:hoi-an-zen-boutique-villa",
+      "type": "lodging",
+      "name": "Zen Boutique Villa Hoi An",
+      "coordinates": {
+        "lat": 15.8821434,
+        "lng": 108.329712
+      },
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://zenboutiquevillahoian.com/"
+      },
+      "providerUrl": "https://zenboutiquevillahoian.com/",
+      "price": {
+        "amountVnd": 600000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://zenboutiquevillahoian.com/"
+        }
+      },
+      "address": "87 Lý Thường Kiệt, Hội An"
+    },
+    {
+      "sourceRef": "osm:node/1037736909",
+      "type": "lodging",
+      "name": "Golden Holiday",
+      "coordinates": {
+        "lat": 15.887589,
+        "lng": 108.3279837
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/1037736909",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://goldenholidayhoianhotel.com/",
+      "price": {
+        "amountVnd": 1190000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://goldenholidayhoianhotel.com/"
+        }
+      },
+      "address": "467 Hai Bà Trưng, Hội An"
     }
   ]
 }

@@ -5255,6 +5255,29 @@
         }
       },
       "category": "entertainment"
+    },
+    {
+      "sourceRef": "manual:da-lat-ngoc-nguyen-anh",
+      "type": "lodging",
+      "name": "Khách sạn Ngọc Nguyên Anh",
+      "coordinates": {
+        "lat": 11.9464735,
+        "lng": 108.4401194
+      },
+      "interestTags": [],
+      "source": {
+        "name": "nhập tay",
+        "url": "https://ngocnguyenanhhotel.com/"
+      },
+      "providerUrl": "https://ngocnguyenanhhotel.com/",
+      "price": {
+        "amountVnd": 430000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://ngocnguyenanhhotel.com/"
+        }
+      },
+      "address": "101-103 Bùi Thị Xuân, Đà Lạt"
     }
   ]
 }

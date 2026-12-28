@@ -3399,6 +3399,13 @@
         "url": "https://download.geofabrik.de/asia/vietnam.html",
         "updatedAt": "2026-12-01T20:58:13.000Z"
       },
+      "price": {
+        "amountVnd": 500000,
+        "source": {
+          "name": "nhập tay",
+          "url": "http://kimnganhotel.com/phong-don"
+        }
+      },
       "address": "243 Lê Hồng Phong, Vũng Tàu",
       "phone": "+842543513300"
     },
@@ -4369,7 +4376,14 @@
         "url": "https://www.openstreetmap.org/way/790292901",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "providerUrl": "https://oceanstarhotel.vn/"
+      "providerUrl": "https://oceanstarhotel.vn/",
+      "price": {
+        "amountVnd": 600000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://oceanstarhotel.vn/rooms/"
+        }
+      }
     },
     {
       "sourceRef": "osm:way/788644896",

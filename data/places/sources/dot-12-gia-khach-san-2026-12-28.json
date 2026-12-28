@@ -1,0 +1,127 @@
+{
+  "ngay": "2026-12-28",
+  "nguon": "trang chính thức của từng khách sạn, xem ngày 28/12/2026",
+  "cachLam": "giá 1 phòng 1 đêm, phòng 2 người rẻ nhất có cửa sổ, ngày thường; trang ghi khoảng giá thì lấy mức thấp; không có giá rõ thì để trống. Toạ độ nơi mới lấy từ OpenStreetMap, riêng Ngọc Nguyên Anh và Zen Boutique lấy từ dữ liệu toạ độ khai báo trên trang của khách sạn",
+  "gia_tri": [
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/13536421742",
+      "name": "D'Lux Hotel",
+      "field": "price",
+      "value": 600000,
+      "url": "https://dluxhotel.com/rooms-rates",
+      "loaiPhong": "Standard, 1 giường đôi, tối đa 2 người, giá từ",
+      "thuePhi": "không ghi"
+    },
+    {
+      "destination": "ha_noi",
+      "sourceRef": "osm:node/11683982778",
+      "name": "Hà Nội Posh Boutique",
+      "field": "price",
+      "value": 650000,
+      "url": "https://hanoiposhboutiquehotel.com/en/rooms--amp--rates.html",
+      "loaiPhong": "phòng 18,3 m² cửa sổ trong nhà, 2 người lớn, giá từ",
+      "thuePhi": "không ghi"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:node/12129062601",
+      "name": "Star near me Hotel",
+      "field": "price",
+      "value": 450000,
+      "url": "https://danangstarhotel.vn/phong/",
+      "loaiPhong": "Superior Double, 2 người",
+      "thuePhi": "không ghi"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/1050159048",
+      "name": "Dana Marina Hotel",
+      "field": "price",
+      "value": 800000,
+      "url": "https://www.danamarinahotel.com/",
+      "loaiPhong": "Superior Double King hoặc Twin",
+      "thuePhi": "không ghi"
+    },
+    {
+      "destination": "da_nang",
+      "sourceRef": "osm:way/693394242",
+      "name": "Sea Front Hotel",
+      "field": "price",
+      "value": 1040000,
+      "url": "https://seafronthotel.vn/room_type/",
+      "loaiPhong": "Superior Double, 2 người lớn, giá từ",
+      "thuePhi": "không ghi"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "manual:hoi-an-zen-boutique-villa",
+      "name": "Zen Boutique Villa Hoi An",
+      "field": "price",
+      "value": 600000,
+      "url": "https://zenboutiquevillahoian.com/",
+      "loaiPhong": "phòng 25 m², 2 người, giá đặt trực tiếp từ, đổi theo mùa",
+      "thuePhi": "không ghi"
+    },
+    {
+      "destination": "hoi_an",
+      "sourceRef": "osm:node/1037736909",
+      "name": "Golden Holiday",
+      "field": "price",
+      "value": 1190000,
+      "url": "https://goldenholidayhoianhotel.com/",
+      "loaiPhong": "Superior Double/Twin có cửa sổ, giá từ",
+      "thuePhi": "không ghi"
+    },
+    {
+      "destination": "da_lat",
+      "sourceRef": "manual:da-lat-ngoc-nguyen-anh",
+      "name": "Khách sạn Ngọc Nguyên Anh",
+      "field": "price",
+      "value": 430000,
+      "url": "https://ngocnguyenanhhotel.com/",
+      "loaiPhong": "Superior có cửa sổ, 2 người lớn và 1 trẻ em, giá từ, đổi theo mùa",
+      "thuePhi": "đã gồm VAT, chưa gồm ăn sáng"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/4143264008",
+      "name": "KnK Inn (Homestay) Sports Pub Rooftop Garden",
+      "field": "price",
+      "value": 900000,
+      "url": "https://www.knkinn.com/rooms.php",
+      "loaiPhong": "Basic, giá từ",
+      "thuePhi": "không ghi"
+    },
+    {
+      "destination": "tp_hcm",
+      "sourceRef": "osm:node/12475292501",
+      "name": "Lantern Hotel",
+      "field": "price",
+      "value": 900000,
+      "url": "https://neo-hospitality.com/en/rooms",
+      "loaiPhong": "Standard 18–21 m², khoảng 900.000–2.000.000 tuỳ ngày, lấy mức thấp",
+      "thuePhi": "không ghi; ăn sáng tính thêm"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:node/7118673492",
+      "name": "Khách sạn Kim Ngân",
+      "field": "price",
+      "value": 500000,
+      "url": "http://kimnganhotel.com/phong-don",
+      "loaiPhong": "Phòng Đơn, giá ngày thường, trang không ghi số người",
+      "thuePhi": "không ghi"
+    },
+    {
+      "destination": "vung_tau",
+      "sourceRef": "osm:way/790292901",
+      "name": "Ocean Star Hotel",
+      "field": "price",
+      "value": 600000,
+      "url": "https://oceanstarhotel.vn/rooms/",
+      "loaiPhong": "Superior Double, Chủ nhật đến thứ 6, mùa thấp điểm 01/01–27/5; thứ 7 là 900.000",
+      "thuePhi": "đã gồm VAT và ăn sáng"
+    }
+  ]
+}

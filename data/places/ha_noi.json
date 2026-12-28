@@ -2151,7 +2151,14 @@
         "name": "OpenStreetMap",
         "updatedAt": "2026-12-01T20:58:13Z"
       },
-      "providerUrl": "https://dluxhotel.com/"
+      "providerUrl": "https://dluxhotel.com/",
+      "price": {
+        "amountVnd": 600000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://dluxhotel.com/rooms-rates"
+        }
+      }
     },
     {
       "sourceRef": "osm:node/5713788598",
@@ -4902,6 +4909,30 @@
         }
       },
       "category": "landmark"
+    },
+    {
+      "sourceRef": "osm:node/11683982778",
+      "type": "lodging",
+      "name": "Hà Nội Posh Boutique",
+      "coordinates": {
+        "lat": 21.0398034,
+        "lng": 105.8477526
+      },
+      "interestTags": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/11683982778",
+        "updatedAt": "2026-12-01T20:58:13Z"
+      },
+      "providerUrl": "https://hanoiposhboutiquehotel.com/",
+      "price": {
+        "amountVnd": 650000,
+        "source": {
+          "name": "nhập tay",
+          "url": "https://hanoiposhboutiquehotel.com/en/rooms--amp--rates.html"
+        }
+      },
+      "address": "4A Hàng Giấy, Hà Nội"
     }
   ]
 }
