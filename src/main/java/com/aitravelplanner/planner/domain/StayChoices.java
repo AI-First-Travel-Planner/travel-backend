@@ -17,8 +17,8 @@ import java.util.UUID;
 /**
  * Lựa chọn lưu trú theo điểm đến và ăn uống theo ngày, do code chọn, không hỏi AI (TASK-028 §6, OQ-BE-10). Hàm thuần.
  * Thứ tự: nơi có giá phòng/đêm trước (TASK-141), rồi số sở thích của chuyến khớp với thẻ của địa điểm giảm dần, rồi
- * đánh giá giảm dần (thiếu xếp sau), rồi {@code place.id} tăng dần. Ăn uống theo {@link DiningChoices} (TASK-043);
- * pipeline tính lại cho từng phương án bằng {@link Result#withDining}.
+ * đánh giá giảm dần (thiếu xếp sau), rồi {@code place.id} tăng dần. Ăn uống theo {@link DiningChoices} (TASK-043).
+ * Pipeline xét ngân sách ({@link LodgingBudget}, TASK-157) và tính ăn uống riêng cho từng phương án.
  */
 public final class StayChoices {
 
@@ -27,7 +27,7 @@ public final class StayChoices {
     private StayChoices() {
     }
 
-    /** {@code choices} theo hạng 1..n, tối đa 3; rỗng khi điểm đến không có nơi ở. */
+    /** {@code choices} theo hạng 1..n; rỗng khi điểm đến không có nơi ở. Trong {@link Result} thì tối đa 3. */
     public record LodgingOptions(UUID destinationId, List<Place> choices) {
 
         public LodgingOptions {
@@ -47,11 +47,6 @@ public final class StayChoices {
             diningByDay = diningByDay.stream().map(List::copyOf).toList();
         }
 
-        /** Cùng lưu trú, ăn uống tính riêng cho một phương án (TASK-043 FR-T043-1). */
-        public Result withDining(List<List<DiningChoices.Choice>> dining) {
-            return new Result(lodging, dining);
-        }
-
         public static Result empty(int days) {
             return new Result(List.of(), java.util.Collections.nCopies(days, List.of()));
         }
@@ -65,17 +60,26 @@ public final class StayChoices {
      */
     public static Result of(List<UUID> destinationIds, List<UUID> dayDestinations, Collection<Place> places,
                             List<Interest> interests) {
-        Set<Interest> wanted = Set.copyOf(interests);
         List<LodgingOptions> lodging = new ArrayList<>();
-        for (UUID destination : destinationIds) {
-            List<Place> ranked = ranked(places, destination, wanted);
-            lodging.add(new LodgingOptions(destination, ranked.subList(0, Math.min(MAX_CHOICES, ranked.size()))));
+        for (LodgingOptions all : rankedLodging(destinationIds, places, interests)) {
+            lodging.add(top(all.destinationId(), all.choices()));
         }
 
         // Chưa biết lịch của phương án: không xét giờ mở cửa, khoảng cách
         List<DiningChoices.Day> days = dayDestinations.stream()
                 .map(d -> DiningChoices.Day.of(d, null, List.of())).toList();
         return new Result(lodging, DiningChoices.of(days, places, interests));
+    }
+
+    /** Mọi nơi ở của từng điểm đến theo thứ tự ở đầu lớp, chưa cắt còn 3 và chưa xét ngân sách. */
+    public static List<LodgingOptions> rankedLodging(List<UUID> destinationIds, Collection<Place> places,
+                                                     List<Interest> interests) {
+        Set<Interest> wanted = Set.copyOf(interests);
+        return destinationIds.stream().map(d -> new LodgingOptions(d, ranked(places, d, wanted))).toList();
+    }
+
+    static LodgingOptions top(UUID destination, List<Place> ranked) {
+        return new LodgingOptions(destination, ranked.subList(0, Math.min(MAX_CHOICES, ranked.size())));
     }
 
     private static List<Place> ranked(Collection<Place> places, UUID destination, Set<Interest> wanted) {
