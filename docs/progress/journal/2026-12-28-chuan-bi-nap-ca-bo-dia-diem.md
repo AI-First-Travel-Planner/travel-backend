@@ -1,6 +1,6 @@
 # 28/12/2026 — Chuẩn bị nạp cả bộ địa điểm trên máy lên staging
 
-**Trạng thái:** mới chuẩn bị, chưa nạp staging.
+**Trạng thái:** đã nạp staging lúc 20:58 ngày 28/12/2026, số khớp lần thử trên CSDL tạm (xem `docs/progress/DEPLOYS.md`).
 
 ## Quyết định
 Bình, 28/12/2026 19:14: "không cần tôi được toàn quyền quyết định", rồi chọn "Nạp cả bộ" trên thẻ. Thẻ ghi: "Bạn chấp nhận rủi ro Google Maps và giá ước tính, và bỏ quy ước cũ của dự án." Chỉ nạp sau khi đo xong EVAL-01 nhóm 2 (EV01-15 → 20). Tệp dữ liệu quét để ngoài git.
