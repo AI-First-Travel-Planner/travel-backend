@@ -29,6 +29,7 @@ import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.IntracityLeg;
 import com.aitravelplanner.planner.domain.LegTimes;
 import com.aitravelplanner.planner.domain.LodgingBudget;
+import com.aitravelplanner.planner.domain.MealBudget;
 import com.aitravelplanner.planner.domain.OptionDiversity;
 import com.aitravelplanner.planner.domain.OptionPace;
 import com.aitravelplanner.planner.domain.PaceSelector;
@@ -1247,12 +1248,12 @@ public class PlanPipeline {
                             a.endTime()))
                     .toList(), mealSlots(input, day.dayIndex())));
         }
-        return DiningChoices.of(days, candidates.values(), input.interests());
+        return DiningChoices.of(days, candidates.values(), input.interests(),
+                MealBudget.capPerMeal(input.budgetVnd(), input.travelerCountUsed(), input.calendarDays()));
     }
 
     private static MealSlots mealSlots(PlanningInput input, int dayIndex) {
-        int calendarDays = (int) java.time.temporal.ChronoUnit.DAYS.between(input.startDate(), input.endDate()) + 1;
-        return MealSlots.of(dayIndex, calendarDays, input.departureTime(), input.returnTime());
+        return MealSlots.of(dayIndex, input.calendarDays(), input.departureTime(), input.returnTime());
     }
 
     /** Chọn quán, nơi ở vừa ngân sách rồi tính chi phí cho một phương án đã xếp giờ (TASK-043, TASK-157). */

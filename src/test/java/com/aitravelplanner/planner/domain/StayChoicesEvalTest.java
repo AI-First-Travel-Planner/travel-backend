@@ -189,7 +189,8 @@ class StayChoicesEvalTest {
         for (UUID destination : DESTINATIONS.values()) {
             List<Place> ps = all.get(destination);
             List<Place> candidates = ps.stream().filter(p -> p.type() == PlaceType.DINING && p.coordinates() != null
-                    && !cafe(p) && !DiningChoices.isChain(p.name())).toList();
+                    && !cafe(p) && !DiningChoices.isChain(p.name())
+                    && !DiningChoices.isVegetarian(p.name())).toList();
             for (Place sight : ps.stream().filter(p -> p.type() == PlaceType.ATTRACTION && p.coordinates() != null)
                     .sorted(Comparator.comparing(Place::id)).toList()) {
                 Place nearest = candidates.stream().min(Comparator.comparingDouble(p -> meters(p, sight))).orElseThrow();

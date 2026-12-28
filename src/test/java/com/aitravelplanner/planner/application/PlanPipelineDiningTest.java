@@ -110,7 +110,11 @@ class PlanPipelineDiningTest {
     }
 
     static PipelineResult run(PlaceService places, OptionChoice... options) {
-        return new PlanPipeline(places, req -> new PlannerResponse(List.of(options)), 15).run(ONE_DAY, s -> { },
+        return run(ONE_DAY, places, options);
+    }
+
+    static PipelineResult run(PlanningInput input, PlaceService places, OptionChoice... options) {
+        return new PlanPipeline(places, req -> new PlannerResponse(List.of(options)), 15).run(input, s -> { },
                 ids());
     }
 
@@ -223,5 +227,32 @@ class PlanPipelineDiningTest {
         assertThat(dining(without)).containsExactly("l:Quán Tây 1*", "d:Quán Bắc 2*");
         assertThat(with.plan().days().get(0).activities()).extracting(a -> a.place().id()).contains(place("0202"));
         assertThat(dining(with)).containsExactly("l:Quán Bắc 2*", "d:Quán Tây 1*");
+    }
+
+    /** TASK-159 TC-10, TC-11: ngân sách thấp ⇒ quán vừa mức trần trước dù xa hơn; lịch, hạng, nhịp không đổi. */
+    @Test
+    void task159_tc10_tc11_lowBudget_prefersMealWithinCap() {
+        PlaceService places = places(dining("0291", "Quán Đắt", near("0201", 100), 300_000L, null),
+                dining("0292", "Quán Rẻ", near("0201", 900), 60_000L, null));
+        OptionChoice choice = option(of("0201"), of("0204"), List.of());
+        // 2 người, 1 ngày: trần = ngân sách × 40% ÷ 6.
+        PipelineResult low = run(input(900_000L, 1, DA_NANG), places, choice);
+        PipelineResult again = run(input(900_000L, 1, DA_NANG), places, choice);
+        PipelineResult high = run(input(9_000_000L, 1, DA_NANG), places, choice);
+
+        assertThat(dining(low.options().get(0))).containsExactly("l:Quán Rẻ*", "d:Quán Đắt*");
+        assertThat(dining(high.options().get(0))).containsExactly("l:Quán Đắt*", "d:Quán Rẻ*");
+        assertThat(low.options()).extracting(GeneratedOption::rank)
+                .isEqualTo(high.options().stream().map(GeneratedOption::rank).toList());
+        assertThat(low.options()).extracting(GeneratedOption::pace)
+                .isEqualTo(high.options().stream().map(GeneratedOption::pace).toList());
+        assertThat(low.options()).extracting(o -> activityIds(o))
+                .isEqualTo(high.options().stream().map(PlanPipelineDiningTest::activityIds).toList());
+        assertThat(again.options()).extracting(PlanPipelineDiningTest::dining)
+                .isEqualTo(low.options().stream().map(PlanPipelineDiningTest::dining).toList());
+    }
+
+    static List<UUID> activityIds(GeneratedOption o) {
+        return o.plan().days().stream().flatMap(d -> d.activities().stream()).map(a -> a.place().id()).toList();
     }
 }
