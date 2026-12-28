@@ -41,11 +41,12 @@ class PlanPipelineDiversityTest {
     static final long SECOND = 1_000_000_000L;
     static final UUID FOREIGN = place("0299");
 
-    /** Ba phương án cùng bộ {01, 02, 04}, khác thứ tự. */
-    static final PlannerResponse SAME = options(of("0201", "0202", "0204"), of("0202", "0201", "0204"),
-            of("0204", "0202", "0201"));
-    /** Mỗi cặp khác nhau từ 3 địa điểm. */
-    static final PlannerResponse DIVERSE = options(of("0201", "0202"), of("0204", "0205"), of("0201", "0205", "0206"));
+    /** Ba phương án cùng bộ {01, 02, 04, 06}, khác thứ tự. */
+    static final PlannerResponse SAME = options(of("0201", "0202", "0204", "0206"), of("0202", "0201", "0204", "0206"),
+            of("0204", "0202", "0201", "0206"));
+    /** Mỗi cặp khác nhau từ 3 địa điểm; 4, 3, 2 nơi nên đủ ba nhịp đi mà không bị cắt (TASK-138). */
+    static final PlannerResponse DIVERSE = options(of("0201", "0202", "0204", "0206"), of("0201", "0202", "0205"),
+            of("0204", "0205"));
 
     static List<UUID> of(String... ddss) {
         return Arrays.stream(ddss).map(PipelineFixtures::place).toList();
@@ -98,14 +99,17 @@ class PlanPipelineDiversityTest {
                 .map(a -> a.place().id()).collect(Collectors.toSet())).collect(Collectors.toSet());
     }
 
+    /** Ba phương án của {@link #SAME} sau khi cắt còn 4, 3, 2 nơi; 05 chỉ có ở lần gọi hai. */
     static void assertFirstReturned(PipelineResult r) {
-        assertThat(placeSets(r)).containsExactly(Set.copyOf(of("0201", "0202", "0204")));
+        Set<UUID> same = Set.copyOf(of("0201", "0202", "0204", "0206"));
+        assertThat(placeSets(r)).extracting(Set::size).containsExactlyInAnyOrder(4, 3, 2);
+        assertThat(placeSets(r)).contains(same).allSatisfy(s -> assertThat(same).containsAll(s));
     }
 
     static void assertDiverseReturned(PipelineResult r) {
         assertThat(r.options()).hasSize(3);
-        assertThat(placeSets(r)).containsExactlyInAnyOrder(Set.copyOf(of("0201", "0202")),
-                Set.copyOf(of("0204", "0205")), Set.copyOf(of("0201", "0205", "0206")));
+        assertThat(placeSets(r)).containsExactlyInAnyOrder(Set.copyOf(of("0201", "0202", "0204", "0206")),
+                Set.copyOf(of("0201", "0202", "0205")), Set.copyOf(of("0204", "0205")));
     }
 
     @Test
@@ -118,8 +122,8 @@ class PlanPipelineDiversityTest {
         assertThat(ai.requests).hasSize(2);
         assertDiverseReturned(r);
         assertThat(ai.requests.get(0).previousOptions()).isEmpty();
-        assertThat(ai.requests.get(1).previousOptions()).containsExactly(of("0201", "0202", "0204"),
-                of("0202", "0201", "0204"), of("0204", "0202", "0201"));
+        assertThat(ai.requests.get(1).previousOptions()).containsExactly(of("0201", "0202", "0204", "0206"),
+                of("0202", "0201", "0204", "0206"), of("0204", "0202", "0201", "0206"));
         assertThat(ai.requests.get(1).candidates()).isEqualTo(ai.requests.get(0).candidates());
         assertThat(stages).containsExactly(PlanStage.ANALYZING_REQUEST, PlanStage.LOADING_PLACE_DATA,
                 PlanStage.GENERATING_CANDIDATES, PlanStage.VALIDATING_AND_COSTING);
@@ -153,8 +157,8 @@ class PlanPipelineDiversityTest {
 
     @Test
     void tc7_secondCallFails_returnsFirst_outcomeOnFirstRow() {
-        PlannerResponse sameWithForeign = options(of("0201", "0202", "0204", "0299"), of("0202", "0201", "0204"),
-                of("0204", "0202", "0201"));
+        PlannerResponse sameWithForeign = options(of("0201", "0202", "0204", "0206", "0299"),
+                of("0202", "0201", "0204", "0206"), of("0204", "0202", "0201", "0206"));
         Script ai = new Script(() -> sameWithForeign, PlanPipelineDiversityTest::fail);
 
         PipelineResult r = ai.run();
@@ -196,9 +200,9 @@ class PlanPipelineDiversityTest {
 
     @Test
     void tc8b_firstHasOneOption_secondHasThree_returnsSecond() {
-        // Cặp 1–2 khác nhau 2 địa điểm ⇒ quá giống, nhưng lần 2 có nhiều phương án hợp lệ hơn.
+        // Cặp 1–2 khác nhau 1 địa điểm ⇒ quá giống, nhưng lần 2 có nhiều phương án hợp lệ hơn.
         Script ai = new Script(() -> options(of("0201", "0202")),
-                () -> options(of("0201", "0202"), of("0201", "0204"), of("0205", "0206")));
+                () -> options(of("0201", "0202", "0204", "0206"), of("0201", "0202", "0204"), of("0205", "0206")));
 
         PipelineResult r = ai.run();
 

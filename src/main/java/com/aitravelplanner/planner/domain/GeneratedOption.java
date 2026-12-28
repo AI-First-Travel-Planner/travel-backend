@@ -10,11 +10,12 @@ import java.util.Objects;
  * ({@code itinerary-api.md} §3.2).
  *
  * @param rank        1–3 theo {@code PlanRanker}
+ * @param pace        nhịp đi theo số nơi thật (TASK-138); {@code null} với phương án thay thế
  * @param stayChoices    lựa chọn lưu trú (TASK-028) giống nhau giữa các phương án của một job; ăn uống tính theo
  *                       từng phương án (TASK-043)
  * @param intracityLegs  chặng nội thành theo thứ tự ngày của {@code plan} (TASK-030); rỗng khi không tính tuyến
  */
-public record GeneratedOption(int rank, Kind kind, ScheduledPlan plan, CostEstimate costEstimate,
+public record GeneratedOption(int rank, Kind kind, OptionPace pace, ScheduledPlan plan, CostEstimate costEstimate,
                               List<PlanValidator.Warning> warnings, StayChoices.Result stayChoices,
                               List<List<IntracityLeg>> intracityLegs) {
 

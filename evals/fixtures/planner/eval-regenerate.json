@@ -1,16 +1,16 @@
 {
-  "_comment": "EVAL-02 (TASK-024). Đầu ra AI làm đúng prompt v5 cho chuyến tạo lại 2 ngày Đà Nẵng: hoạt động giữ lại …0e0201 ngày 1 09:00–09:45; AI không chọn lại …0e0201, chọn vừa khoảng trống, 3 phương án khác nhau.",
+  "_comment": "EVAL-02 (TASK-024). Đầu ra AI làm đúng prompt v5 cho chuyến tạo lại 2 ngày Đà Nẵng: hoạt động giữ lại …0e0201 ngày 1 09:00–09:45; AI không chọn lại …0e0201, chọn vừa khoảng trống, 3 phương án khác nhau, có 8, 6, 5 nơi tính cả nơi giữ lại để đủ ba nhịp đi (TASK-138). …0e0211 → …0e0214 do test tự khai.",
   "options": [
     {
       "days": [
-        { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0204"], "afternoon": ["01900000-0000-7000-8000-0000000e0206"], "evening": [] },
-        { "dayIndex": 2, "morning": ["01900000-0000-7000-8000-0000000e0202", "01900000-0000-7000-8000-0000000e0205"], "afternoon": [], "evening": [] }
+        { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0204"], "afternoon": ["01900000-0000-7000-8000-0000000e0206", "01900000-0000-7000-8000-0000000e0211"], "evening": [] },
+        { "dayIndex": 2, "morning": ["01900000-0000-7000-8000-0000000e0202", "01900000-0000-7000-8000-0000000e0205"], "afternoon": ["01900000-0000-7000-8000-0000000e0212", "01900000-0000-7000-8000-0000000e0213"], "evening": [] }
       ]
     },
     {
       "days": [
         { "dayIndex": 1, "morning": ["01900000-0000-7000-8000-0000000e0202"], "afternoon": ["01900000-0000-7000-8000-0000000e0205"], "evening": [] },
-        { "dayIndex": 2, "morning": ["01900000-0000-7000-8000-0000000e0204"], "afternoon": ["01900000-0000-7000-8000-0000000e0206"], "evening": [] }
+        { "dayIndex": 2, "morning": ["01900000-0000-7000-8000-0000000e0204"], "afternoon": ["01900000-0000-7000-8000-0000000e0206", "01900000-0000-7000-8000-0000000e0214"], "evening": [] }
       ]
     },
     {

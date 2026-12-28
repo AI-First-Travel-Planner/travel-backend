@@ -12,6 +12,7 @@ import java.util.UUID;
 
 import static com.aitravelplanner.planner.domain.GapFillerTest.EVERY_DAY;
 import static com.aitravelplanner.planner.domain.GapFillerTest.LEG_15;
+import static com.aitravelplanner.planner.domain.GapFillerTest.NO_CAP;
 import static com.aitravelplanner.planner.domain.GapFillerTest.at;
 import static com.aitravelplanner.planner.domain.GapFillerTest.day;
 import static com.aitravelplanner.planner.domain.GapFillerTest.pinned;
@@ -49,7 +50,8 @@ class GapFillerDayEndTest {
                                      Set<UUID> midDay, LegTimes legs, List<Set<UUID>> others) {
         Set<UUID> own = new HashSet<>();
         plan.days().forEach(d -> d.activities().forEach(a -> own.add(a.place().id())));
-        return GapFiller.fillDayEnds(frame, plan, extras, midDay, BUFFER, legs, legs, own, others, sequentialIds());
+        return GapFiller.fillDayEnds(frame, plan, extras, NO_CAP, midDay, BUFFER, legs, legs, own, others,
+                sequentialIds());
     }
 
     static GapFiller.Result fillEnds(LocalTime returnTime, ScheduledPlan plan, SchedulablePlace... extras) {
@@ -193,5 +195,21 @@ class GapFillerDayEndTest {
         return new Day(MONDAY.plusDays(dayIndex - 1L), dayIndex, destination,
                 List.of(new Activity(new UUID(1L, 20 + dayIndex), MONDAY.plusDays(dayIndex - 1L), t("18:00"),
                         t("19:00"), place(20 + dayIndex, 60))), null);
+    }
+
+    /** TASK-138 TC-11: ngày đã đủ trần của nhịp thì không chèn, kể cả khi hết lịch 13:00 (AC-BE-23.14). */
+    @Test
+    void task138_tc11_capReached_nothingInserted_capFour_twoInserted() {
+        ScheduledPlan before = plan(at(1, "08:00", "08:30"), at(2, "12:30", "13:00"));
+
+        assertThat(fillEndsWithCap(2, before, open(3, 60), open(4, 60)).inserted()).isEmpty();
+        assertThat(fillEndsWithCap(3, before, open(3, 60), open(4, 60)).inserted()).containsExactly(placeId(3));
+        assertThat(fillEndsWithCap(4, before, open(3, 60), open(4, 60)).inserted())
+                .containsExactly(placeId(3), placeId(4));
+    }
+
+    static GapFiller.Result fillEndsWithCap(int cap, ScheduledPlan plan, SchedulablePlace... extras) {
+        return GapFiller.fillDayEnds(frame(1, null, null, CREATED_EARLIER), plan, List.of(List.of(extras)),
+                List.of(cap), Set.of(), BUFFER, LEG_15, LEG_15, setOf(1, 2), List.of(), sequentialIds());
     }
 }

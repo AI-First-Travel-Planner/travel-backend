@@ -9,6 +9,7 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -30,6 +31,8 @@ class GapFillerTest {
 
     static final DayOfWeek[] EVERY_DAY = DayOfWeek.values();
     static final LegTimes LEG_15 = (a, b) -> 15;
+    /** Không giới hạn số nơi mỗi ngày. */
+    static final List<Integer> NO_CAP = Collections.nCopies(31, Integer.MAX_VALUE);
 
     static LocalTime t(String hhmm) {
         return LocalTime.parse(hhmm);
@@ -59,7 +62,7 @@ class GapFillerTest {
                                  List<Set<UUID>> others, SchedulablePlace... extras) {
         Set<UUID> own = new HashSet<>();
         plan.days().forEach(d -> d.activities().forEach(a -> own.add(a.place().id())));
-        return GapFiller.fill(frame, plan, List.of(List.of(extras)), BUFFER, estimate, legs, own, others,
+        return GapFiller.fill(frame, plan, List.of(List.of(extras)), NO_CAP, BUFFER, estimate, legs, own, others,
                 sequentialIds());
     }
 
@@ -285,5 +288,21 @@ class GapFillerTest {
         assertThat(fill(one, open(3, 60)).plan()).isEqualTo(one);
         assertThat(fill(empty, open(3, 60)).plan()).isEqualTo(empty);
         assertThat(fill(two).plan()).isEqualTo(two);
+    }
+
+    /** TASK-138 TC-11: ngày đã đủ trần của nhịp thì không chèn, kể cả khi trống 4 giờ (AC-BE-23.14). */
+    @Test
+    void task138_tc11_capReached_nothingInserted_capFour_twoInserted() {
+        ScheduledPlan before = plan(at(1, "08:00", "08:30"), at(2, "12:30", "13:00"));
+
+        assertThat(fillWithCap(2, before, open(3, 60), open(4, 60)).inserted()).isEmpty();
+        assertThat(fillWithCap(3, before, open(3, 60), open(4, 60)).inserted()).containsExactly(placeId(3));
+        assertThat(fillWithCap(4, before, open(3, 60), open(4, 60)).inserted())
+                .containsExactly(placeId(3), placeId(4));
+    }
+
+    static GapFiller.Result fillWithCap(int cap, ScheduledPlan plan, SchedulablePlace... extras) {
+        return GapFiller.fill(frame(1, null, null, CREATED_EARLIER), plan, List.of(List.of(extras)), List.of(cap),
+                BUFFER, LEG_15, LEG_15, setOf(1, 2), List.of(), sequentialIds());
     }
 }

@@ -73,7 +73,7 @@ class MockPlannerModelTest {
         assertThat(o1d1.evening()).isEmpty();
         assertThat(flatten(r.options().get(0).days().get(1))).containsExactly(place(4), place(5), place(6));
         assertThat(flatten(r.options().get(1).days().get(0))).containsExactly(place(2), place(3), place(4));
-        assertThat(flatten(r.options().get(2).days().get(1))).containsExactly(place(6), place(1), place(2));
+        assertThat(flatten(r.options().get(2).days().get(1))).containsExactly(place(5), place(6));
     }
 
     @Test
@@ -118,25 +118,27 @@ class MockPlannerModelTest {
 
     // TC-7
     @Test
-    void retained_placeNeverPicked_dayWithOneRetainedTakesTwo() {
+    void retained_placeNeverPicked_dayWithOneRetainedTakesOneLess() {
         PlannerResponse r = model.plan(withRetained(request(9_000_000L, 2), List.of(retained(1, 1, 9))));
 
-        assertThat(r.options()).hasSize(3).allSatisfy(o -> {
-            assertThat(flatten(o.days().get(0))).hasSize(2).doesNotContain(place(1));
-            assertThat(flatten(o.days().get(1))).hasSize(3).doesNotContain(place(1));
-        });
+        assertThat(r.options()).hasSize(3).allSatisfy(o -> assertThat(o.days()).allSatisfy(
+                d -> assertThat(flatten(d)).doesNotContain(place(1))));
+        assertThat(r.options()).extracting(o -> flatten(o.days().get(0)).size()).containsExactly(3, 2, 1);
+        // Còn 5 địa điểm: phương án đầu đã dùng 3 ở ngày 1.
+        assertThat(r.options()).extracting(o -> flatten(o.days().get(1)).size()).containsExactly(2, 3, 2);
     }
 
     // TC-8
     @Test
-    void dayWithThreeRetained_allSessionsEmpty() {
+    void dayWithThreeRetained_onlyDensestOptionTakesOne() {
         PlannerResponse r = model.plan(withRetained(request(9_000_000L, 2),
                 List.of(retained(2, 1, 9), retained(2, 2, 11), retained(2, 3, 14))));
 
-        assertThat(r.options()).allSatisfy(o -> {
-            assertThat(flatten(o.days().get(1))).isEmpty();
-            assertThat(flatten(o.days().get(0))).hasSize(3).doesNotContain(place(1), place(2), place(3));
-        });
+        assertThat(r.options()).extracting(o -> flatten(o.days().get(1)).size()).containsExactly(1, 0, 0);
+        // Còn 3 địa điểm chia cho 2 ngày.
+        assertThat(r.options()).extracting(o -> flatten(o.days().get(0)).size()).containsExactly(2, 2, 2);
+        assertThat(r.options()).allSatisfy(o -> assertThat(o.days()).allSatisfy(
+                d -> assertThat(flatten(d)).doesNotContain(place(1), place(2), place(3))));
     }
 
     // TC-9
@@ -146,5 +148,36 @@ class MockPlannerModelTest {
 
         assertThat(before.retained()).isEmpty();
         assertThat(model.plan(withRetained(before, List.of()))).isEqualTo(model.plan(before));
+    }
+
+    /** TASK-138 §12: mock trả 4, 3, 2 nơi mỗi ngày khi đủ địa điểm. */
+    @Test
+    void task138_enoughPlaces_4_3_2PerDay() {
+        assertThat(model.plan(request(9_000_000L, 1)).options())
+                .extracting(o -> flatten(o.days().get(0)).size()).containsExactly(4, 3, 2);
+    }
+
+    /** TASK-138: không đủ địa điểm thì chia cho các ngày, không lặp nơi trong một phương án. */
+    @Test
+    void task138_fewPlaces_noPlaceRepeatedInAnOption_noDayLeftEmpty() {
+        assertThat(model.plan(request(9_000_000L, 3)).options()).hasSize(3).allSatisfy(o -> {
+            assertThat(o.days().stream().flatMap(d -> flatten(d).stream()).toList()).doesNotHaveDuplicates();
+            assertThat(o.days()).allSatisfy(d -> assertThat(flatten(d)).isNotEmpty());
+        });
+    }
+
+    /** TASK-138: địa điểm chưa biết thời lượng không xếp được giờ nên đứng sau địa điểm đã biết. */
+    @Test
+    void task138_unknownDurationPickedLast() {
+        PlannerRequest r = request(9_000_000L, 1);
+        List<Candidate> candidates = r.candidates().stream().map(c -> c.id().equals(place(3))
+                ? new Candidate(c.id(), c.destinationId(), c.name(), c.type(), c.interestTags(), null, null, null)
+                : c).toList();
+        PlannerRequest unknown = new PlannerRequest(r.destinations(), r.startDate(), r.endDate(), r.calendarDays(),
+                r.days(), r.budgetVnd(), r.travelerCount(), r.interests(), r.usePopularPlaces(), r.transportMode(),
+                candidates);
+
+        assertThat(model.plan(unknown).options()).allSatisfy(o -> assertThat(flatten(o.days().get(0)))
+                .doesNotContain(place(3)));
     }
 }

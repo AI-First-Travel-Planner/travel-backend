@@ -30,8 +30,11 @@ class PlanOptionSnapshotFactoryTest {
     @Test
     void snapshot_hasPlanOptionFieldsInContractShape() throws Exception {
         PlanningInput in = input(9_000_000L, 2, DA_NANG);
+        // Phương án đầu của mock (bắt đầu từ 0201); hạng của nó đổi theo số nơi của các phương án khác (TASK-138).
         GeneratedOption option = new PlanPipeline(placeService(), new MockPlannerModel(), 15)
-                .run(in, s -> { }, ids()).options().get(0);
+                .run(in, s -> { }, ids()).options().stream()
+                .filter(o -> o.plan().days().get(0).activities().get(0).place().id()
+                        .equals(PipelineFixtures.place("0201"))).findFirst().orElseThrow();
         Map<UUID, Place> places = new LinkedHashMap<>();
         new MockPlaceSource().placesOf(DA_NANG).forEach(p -> places.put(p.id(), p));
 

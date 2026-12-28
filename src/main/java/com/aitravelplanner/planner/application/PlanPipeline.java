@@ -27,6 +27,8 @@ import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.IntracityLeg;
 import com.aitravelplanner.planner.domain.LegTimes;
 import com.aitravelplanner.planner.domain.OptionDiversity;
+import com.aitravelplanner.planner.domain.OptionPace;
+import com.aitravelplanner.planner.domain.PaceSelector;
 import com.aitravelplanner.planner.domain.PlanRanker;
 import com.aitravelplanner.planner.domain.PlanScheduler;
 import com.aitravelplanner.planner.domain.PlanStage;
@@ -48,6 +50,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -64,7 +67,9 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * Pipeline sinh phương án (FR-BE-22, TASK-011): nạp ứng viên → AI chọn ID → lọc ID lạ → xếp giờ → kiểm → chi phí →
@@ -216,7 +221,6 @@ public class PlanPipeline {
         };
         List<RejectedPlace> rejected = new ArrayList<>();
         List<Draft> drafts = new ArrayList<>();
-        List<List<DaySelection>> draftSelections = new ArrayList<>();
         List<Evaluated> valid = new ArrayList<>();
         Set<List<DayChoice>> seen = new HashSet<>();
         Set<List<List<Object>>> seenPlans = new HashSet<>();
@@ -238,21 +242,38 @@ public class PlanPipeline {
             if (!seenPlans.add(scheduleKey(plan))) {
                 continue; // khác nhau ở đầu ra AI nhưng giống hệt sau khi lọc và xếp giờ ⇒ giữ một (BRULE-ATP-10)
             }
-            drafts.add(new Draft(optionIndex, plan, placeIds, extras, Set.of()));
-            draftSelections.add(selections);
+            drafts.add(new Draft(optionIndex, plan, placeIds, extras, Set.of(), selections, null));
         }
-        int withoutRepeats = dropRepeats(frame, input, drafts, draftSelections, candidates, legTimes, jobRoutes != null,
-                activityIds, reorderedDays);
-        FillCounts inserted = fillGaps(frame, input, drafts, candidates, legTimes, jobRoutes != null, activityIds);
-        for (Draft draft : drafts) {
-            ScheduledPlan plan = draft.plan();
+        int withoutRepeats = dropRepeats(frame, input, drafts, candidates, legTimes, jobRoutes != null, activityIds,
+                reorderedDays);
+        PaceSelector paces = new PaceSelector(frame, unknownLegBufferMinutes, interestMatcher(input, candidates),
+                id -> point(candidates.get(id)));
+        int trimmed = trimToIntendedPaces(paces, frame, input, drafts, legTimes);
+        FillCounts inserted = fillGaps(frame, input, drafts, paces, candidates, legTimes, jobRoutes != null,
+                activityIds);
+        List<PaceSelector.Candidate> toAssign = new ArrayList<>();
+        for (int i = 0; i < drafts.size(); i++) {
+            Draft draft = drafts.get(i);
+            PlanValidator.ValidationResult result = validator.validate(frame, draft.plan(), input.retained());
+            if (result.isValid()) {
+                toAssign.add(new PaceSelector.Candidate(i, draft.pace(), draft.plan(),
+                        rescheduler(frame, input, draft, legTimes)));
+            } else {
+                violations.add(violations(draft, result));
+            }
+        }
+        // Gắn nhịp theo số nơi thật (TASK-138 FR-T138-4); giữ thứ tự sinh để cách xếp hạng không đổi.
+        List<PaceSelector.Assigned> assigned = paces.assign(toAssign).stream()
+                .sorted(Comparator.comparingInt(PaceSelector.Assigned::index)).toList();
+        for (PaceSelector.Assigned a : assigned) {
+            ScheduledPlan plan = a.plan();
+            trimmed += placeCount(drafts.get(a.index()).plan()) - placeCount(plan);
             PlanValidator.ValidationResult result = validator.validate(frame, plan, input.retained());
             if (result.isValid()) {
                 StayChoices.Result stay = stayChoices.withDining(dining(input, plan, candidates));
-                valid.add(new Evaluated(plan, cost(input, plan, candidates, stay), result.warnings(), stay));
+                valid.add(new Evaluated(a.pace(), plan, cost(input, plan, candidates, stay), result.warnings(), stay));
             } else {
-                violations.add(new GenerationRunLog.OptionViolations(draft.optionIndex(), result.violations().stream()
-                        .map(v -> v.type().value()).distinct().toList()));
+                violations.add(violations(drafts.get(a.index()), result));
             }
         }
         GenerationRunLog runLog = finalLog(attempts, chosen.attempt(), rejected, violations, Map.of(
@@ -275,27 +296,30 @@ public class PlanPipeline {
         List<GeneratedOption> options = PlanRanker.rank(rankInput).stream()
                 .map(r -> {
                     Evaluated e = valid.get(r.candidate().generationOrder());
-                    return new GeneratedOption(r.rank(), GeneratedOption.Kind.VALID, e.plan(), e.cost(), e.warnings(),
-                            e.stay(), intracityLegs(e.plan(), candidates, jobRoutes));
+                    return new GeneratedOption(r.rank(), GeneratedOption.Kind.VALID, e.pace(), e.plan(), e.cost(),
+                            e.warnings(), e.stay(), intracityLegs(e.plan(), candidates, jobRoutes));
                 })
                 .toList();
         log.info("plan pipeline tripId={} candidates={} rejected={} options={} routeCalls={} routeRequests={}"
                         + " routeQuotaReached={} reorderedDays={}"
-                        + " insertedPlaces={} insertedDayEnd={} insertedCatalog={} optionsWithoutRepeats={}",
+                        + " insertedPlaces={} insertedDayEnd={} insertedCatalog={} optionsWithoutRepeats={}"
+                        + " paces={} trimmedPlaces={}",
                 input.tripId(), candidates.size(), rejected.size(), options.size(),
                 jobRoutes == null ? 0 : jobRoutes.calls(),
                 jobRoutes == null ? 0 : jobRoutes.vehicleRequests(),
                 jobRoutes != null && jobRoutes.quotaReached(), reorderedDays[0], inserted.midDay(), inserted.dayEnd(),
-                inserted.catalog(), withoutRepeats);
+                inserted.catalog(), withoutRepeats, paceSummary(drafts, assigned), trimmed);
         return new PipelineResult(options, rejected, runLog);
     }
 
     /**
      * Một phương án đã xếp giờ, chưa qua bộ kiểm. {@code placeIds}: địa điểm chính sau khi lọc, cộng địa điểm đã chèn
-     * ({@code inserted}).
+     * ({@code inserted}). {@code selections}: địa điểm và buổi đã đưa vào bộ xếp giờ. {@code pace}: nhịp dự định,
+     * {@code null} trước bước chia nhịp (TASK-138).
      */
     private record Draft(int optionIndex, ScheduledPlan plan, Set<UUID> placeIds,
-                         List<List<SchedulablePlace>> extras, Set<UUID> inserted) {
+                         List<List<SchedulablePlace>> extras, Set<UUID> inserted, List<DaySelection> selections,
+                         OptionPace pace) {
     }
 
     /** Số địa điểm đã chèn: dự phòng AI giữa ngày, cuối ngày, và từ danh mục (TASK-105); chỉ ghi log. */
@@ -314,8 +338,8 @@ public class PlanPipeline {
      * @return số phương án đã đổi
      */
     private int dropRepeats(TripFrame frame, PlanningInput input, List<Draft> drafts,
-                            List<List<DaySelection>> draftSelections, Map<UUID, Place> candidates, LegTimes legTimes,
-                            boolean routesAvailable, Supplier<UUID> activityIds, int[] reorderedDays) {
+                            Map<UUID, Place> candidates, LegTimes legTimes, boolean routesAvailable,
+                            Supplier<UUID> activityIds, int[] reorderedDays) {
         LegTimes estimate = lowerBound(candidates, routesAvailable);
         int[] n = {0};
         Supplier<UUID> trialIds = () -> new UUID(0L, ++n[0]);
@@ -324,7 +348,7 @@ public class PlanPipeline {
             Draft draft = drafts.get(i);
             List<Draft> others = new ArrayList<>(drafts);
             others.remove(i);
-            RepeatedPlaces.Result result = RepeatedPlaces.drop(draftSelections.get(i), draft.extras(),
+            RepeatedPlaces.Result result = RepeatedPlaces.drop(draft.selections(), draft.extras(),
                     catalog(input, draft.plan(), candidates), draft.placeIds(),
                     others.stream().map(Draft::placeIds).toList(),
                     days -> withinSlotOrder(frame, input, days, candidates, new int[1]),
@@ -335,9 +359,9 @@ public class PlanPipeline {
             if (result == null) {
                 continue;
             }
-            ScheduledPlan plan = scheduler.schedule(frame,
-                    withinSlotOrder(frame, input, result.days(), candidates, reorderedDays), unknownLegBufferMinutes,
-                    activityIds, retainedActivities(input, candidates, activityIds), legTimes);
+            List<DaySelection> selections = withinSlotOrder(frame, input, result.days(), candidates, reorderedDays);
+            ScheduledPlan plan = scheduler.schedule(frame, selections, unknownLegBufferMinutes, activityIds,
+                    retainedActivities(input, candidates, activityIds), legTimes);
             if (losesDay(draft.plan(), plan) || !scheduledPlaces(plan).containsAll(scheduledPlaces(draft.plan()))
                     || others.stream().anyMatch(o -> scheduleKey(o.plan()).equals(scheduleKey(plan)))
                     || validator.validate(frame, draft.plan(), input.retained()).isValid()
@@ -346,10 +370,106 @@ public class PlanPipeline {
             }
             Set<UUID> placeIds = new HashSet<>(draft.placeIds());
             placeIds.addAll(result.replacements());
-            drafts.set(i, new Draft(draft.optionIndex(), plan, placeIds, draft.extras(), draft.inserted()));
+            drafts.set(i, new Draft(draft.optionIndex(), plan, placeIds, draft.extras(), draft.inserted(),
+                    selections, draft.pace()));
             changed++;
         }
         return changed;
+    }
+
+    /** Dự định nhịp cho từng phương án rồi cắt nơi vượt trần (TASK-138 FR-T138-2); trả số nơi đã cắt. */
+    private int trimToIntendedPaces(PaceSelector paces, TripFrame frame, PlanningInput input, List<Draft> drafts,
+                                    LegTimes legTimes) {
+        List<OptionPace> intended = PaceSelector.intended(drafts.stream().map(Draft::plan).toList());
+        int cut = 0;
+        for (int i = 0; i < drafts.size(); i++) {
+            Draft draft = drafts.get(i);
+            ScheduledPlan plan = paces.trim(draft.plan(), intended.get(i), rescheduler(frame, input, draft, legTimes));
+            // Nơi bị cắt không còn trong phương án ⇒ không tính khi so với phương án khác.
+            Set<UUID> gone = scheduledPlaces(draft.plan());
+            gone.removeAll(scheduledPlaces(plan));
+            Set<UUID> placeIds = new HashSet<>(draft.placeIds());
+            placeIds.removeAll(gone);
+            cut += placeCount(draft.plan()) - placeCount(plan);
+            drafts.set(i, new Draft(draft.optionIndex(), plan, placeIds, draft.extras(), draft.inserted(),
+                    draft.selections(), intended.get(i)));
+        }
+        return cut;
+    }
+
+    /**
+     * Xếp lại giờ các nơi còn lại của một ngày đã cắt (TASK-138 §6.2), giữ thứ tự đang có, buổi AI đã đặt và id hoạt
+     * động. Địa điểm được chèn không có buổi AI đặt ⇒ lấy buổi theo giờ đang có.
+     */
+    private UnaryOperator<ScheduledPlan.Day> rescheduler(TripFrame frame, PlanningInput input, Draft draft,
+                                                         LegTimes legTimes) {
+        return day -> {
+            DaySelection chosen = draft.selections().get(day.dayIndex() - 1);
+            List<UUID> chosenIds = chosen.places().stream().map(SchedulablePlace::id).toList();
+            List<SchedulablePlace> kept = new ArrayList<>();
+            List<DaySlot> slots = new ArrayList<>();
+            List<UUID> activityIds = new ArrayList<>();
+            List<ScheduledPlan.Activity> retained = new ArrayList<>();
+            for (ScheduledPlan.Activity a : day.activities()) {
+                if (a.isRetained()) {
+                    retained.add(a);
+                    continue;
+                }
+                int at = chosenIds.indexOf(a.place().id());
+                kept.add(a.place());
+                slots.add(at >= 0 ? chosen.slots().get(at) : slotAt(a.startTime()));
+                activityIds.add(a.id());
+            }
+            // Các ngày xếp độc lập ⇒ để trống ngày khác. Có nơi không xếp được thì bản này bị bỏ, nên id luôn đúng nơi.
+            List<DaySelection> days = new ArrayList<>();
+            for (int i = 1; i <= input.calendarDays(); i++) {
+                days.add(i == day.dayIndex()
+                        ? new DaySelection(day.destinationId(), kept, chosen.legMinutesBefore(), day.intercityLeg(),
+                        slots)
+                        : new DaySelection(day.destinationId(), List.of(), Map.of(), null));
+            }
+            return scheduler.schedule(frame, days, unknownLegBufferMinutes, activityIds.iterator()::next,
+                    Map.of(day.date(), retained), legTimes).days().get(day.dayIndex() - 1);
+        };
+    }
+
+    private static DaySlot slotAt(LocalTime start) {
+        return !start.isBefore(DaySlot.EVENING.earliestStart()) ? DaySlot.EVENING
+                : !start.isBefore(DaySlot.AFTERNOON.earliestStart()) ? DaySlot.AFTERNOON : DaySlot.MORNING;
+    }
+
+    /** Địa điểm khớp ít nhất một sở thích; chuyến không có sở thích ⇒ mọi địa điểm như nhau (TASK-138 §6.2). */
+    private static Predicate<UUID> interestMatcher(PlanningInput input, Map<UUID, Place> candidates) {
+        if (input.interests().isEmpty()) {
+            return id -> true;
+        }
+        return id -> {
+            Place place = candidates.get(id);
+            return place != null && place.interestTags() != null
+                    && place.interestTags().stream().anyMatch(input.interests()::contains);
+        };
+    }
+
+    private static int placeCount(ScheduledPlan plan) {
+        return plan.days().stream().mapToInt(OptionPace::placesIn).sum();
+    }
+
+    /** Nhịp dự định, nhịp thật và số nơi của từng phương án, để ghi log; không có id hay tên địa điểm. */
+    private static List<String> paceSummary(List<Draft> drafts, List<PaceSelector.Assigned> assigned) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < drafts.size(); i++) {
+            int index = i;
+            Draft draft = drafts.get(i);
+            out.add(draft.pace().value() + "->" + assigned.stream().filter(a -> a.index() == index).findFirst()
+                    .map(a -> a.pace().value() + ":" + placeCount(a.plan()))
+                    .orElse("none:" + placeCount(draft.plan())));
+        }
+        return out;
+    }
+
+    private static GenerationRunLog.OptionViolations violations(Draft draft, PlanValidator.ValidationResult result) {
+        return new GenerationRunLog.OptionViolations(draft.optionIndex(), result.violations().stream()
+                .map(v -> v.type().value()).distinct().toList());
     }
 
     private static Set<UUID> scheduledPlaces(ScheduledPlan plan) {
@@ -370,19 +490,22 @@ public class PlanPipeline {
     /**
      * Chèn địa điểm dự phòng vào khoảng trống giữa ngày của mọi phương án (TASK-042), rồi mới tới cuối ngày (TASK-104),
      * để lấp cuối ngày không đổi kết quả lấp giữa ngày. Xong mọi phương án mới lấp phần còn trống bằng địa điểm trong
-     * danh mục (TASK-105), để địa điểm AI đề xuất luôn được dùng trước.
+     * danh mục (TASK-105), để địa điểm AI đề xuất luôn được dùng trước. Ngày đủ trần của nhịp dự định thì không chèn
+     * (TASK-138 FR-T138-3).
      */
-    private FillCounts fillGaps(TripFrame frame, PlanningInput input, List<Draft> drafts,
+    private FillCounts fillGaps(TripFrame frame, PlanningInput input, List<Draft> drafts, PaceSelector paces,
                                 Map<UUID, Place> candidates, LegTimes legTimes, boolean routesAvailable,
                                 Supplier<UUID> activityIds) {
         LegTimes estimate = lowerBound(candidates, routesAvailable);
         int midDay = fillEach(drafts, (draft, others) -> GapFiller.fill(frame, draft.plan(), draft.extras(),
-                unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
-        int dayEnd = fillEach(drafts, (draft, others) -> GapFiller.fillDayEnds(frame, draft.plan(), draft.extras(),
-                draft.inserted(), unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
-        int catalog = fillEach(drafts, (draft, others) -> GapFiller.fillFromCatalog(frame, draft.plan(),
-                catalog(input, draft.plan(), candidates), draft.inserted(), unknownLegBufferMinutes, estimate, legTimes,
+                paces.caps(draft.plan(), draft.pace()), unknownLegBufferMinutes, estimate, legTimes,
                 draft.placeIds(), others, activityIds));
+        int dayEnd = fillEach(drafts, (draft, others) -> GapFiller.fillDayEnds(frame, draft.plan(), draft.extras(),
+                paces.caps(draft.plan(), draft.pace()), draft.inserted(), unknownLegBufferMinutes, estimate,
+                legTimes, draft.placeIds(), others, activityIds));
+        int catalog = fillEach(drafts, (draft, others) -> GapFiller.fillFromCatalog(frame, draft.plan(),
+                catalog(input, draft.plan(), candidates), paces.caps(draft.plan(), draft.pace()), draft.inserted(),
+                unknownLegBufferMinutes, estimate, legTimes, draft.placeIds(), others, activityIds));
         return new FillCounts(midDay, dayEnd, catalog);
     }
 
@@ -407,7 +530,8 @@ public class PlanPipeline {
             placeIds.addAll(filled.inserted());
             Set<UUID> inserted = new HashSet<>(draft.inserted());
             inserted.addAll(filled.inserted());
-            drafts.set(i, new Draft(draft.optionIndex(), filled.plan(), placeIds, draft.extras(), inserted));
+            drafts.set(i, new Draft(draft.optionIndex(), filled.plan(), placeIds, draft.extras(), inserted,
+                    draft.selections(), draft.pace()));
             count += filled.inserted().size();
         }
         return count;
@@ -1040,8 +1164,8 @@ public class PlanPipeline {
                 input.createdAt());
     }
 
-    private record Evaluated(ScheduledPlan plan, CostEstimate cost, List<PlanValidator.Warning> warnings,
-                             StayChoices.Result stay) {
+    private record Evaluated(OptionPace pace, ScheduledPlan plan, CostEstimate cost,
+                             List<PlanValidator.Warning> warnings, StayChoices.Result stay) {
     }
 
     /** Kết quả pipeline: 1–3 phương án đã xếp hạng + ID AI chọn bị loại (dấu vết cho bản ghi chạy AI). */
