@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 import static com.aitravelplanner.planner.application.PipelineFixtures.DA_NANG;
@@ -182,32 +183,43 @@ class PlanPipelineEvalTest {
 
         PipelineResult r = new PlanPipeline(placeService(), req -> slots, 15).run(in, s -> { }, ids());
 
-        // Buổi của (ngày, địa điểm) theo fixture; fixture giữ một buổi cho mỗi cặp ở mọi phương án.
-        java.util.Map<java.util.List<Object>, java.time.LocalTime> bound = new java.util.HashMap<>();
+        // Buổi của (ngày, địa điểm) trong từng phương án AI trả.
+        List<java.util.Map<List<Object>, java.time.LocalTime>> slotStarts = new java.util.ArrayList<>();
         for (PlannerModel.OptionChoice c : slots.options()) {
+            java.util.Map<List<Object>, java.time.LocalTime> bound = new java.util.HashMap<>();
             for (PlannerModel.DayChoice d : c.days()) {
-                d.afternoon().forEach(id -> bound.put(java.util.List.of(d.dayIndex(), id),
-                        java.time.LocalTime.of(12, 0)));
-                d.evening().forEach(id -> bound.put(java.util.List.of(d.dayIndex(), id),
-                        java.time.LocalTime.of(17, 0)));
+                d.morning().forEach(id -> bound.put(List.of(d.dayIndex(), id), java.time.LocalTime.MIN));
+                d.afternoon().forEach(id -> bound.put(List.of(d.dayIndex(), id), java.time.LocalTime.of(12, 0)));
+                d.evening().forEach(id -> bound.put(List.of(d.dayIndex(), id), java.time.LocalTime.of(17, 0)));
             }
+            slotStarts.add(bound);
         }
-        assertThat(r.options()).hasSize(2);
+        // Phương án 1 của AI có 5 nơi nên là nhịp vừa phải, phương án 2 là nhịp thư giãn.
+        assertThat(r.options()).extracting(GeneratedOption::pace)
+                .containsExactlyInAnyOrder(OptionPace.BALANCED, OptionPace.RELAXED);
         int[] checked = {0, 0};
+        List<List<Object>> replacedByCode = new java.util.ArrayList<>();
         for (GeneratedOption o : r.options()) {
             assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
             assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+            int source = o.pace() == OptionPace.BALANCED ? 1 : 2;
             for (var d : o.plan().days()) {
                 for (var a : d.activities()) {
-                    java.time.LocalTime min = bound.get(java.util.List.of(d.dayIndex(), a.place().id()));
-                    if (min != null) {
-                        assertThat(a.startTime()).as("ngày %d %s", d.dayIndex(), a.place().id())
-                                .isAfterOrEqualTo(min);
+                    java.time.LocalTime min = slotStarts.get(source - 1).get(List.of(d.dayIndex(), a.place().id()));
+                    if (min == null) {
+                        replacedByCode.add(List.of(source, d.dayIndex(), a.place().id()));
+                        continue;
+                    }
+                    assertThat(a.startTime()).as("phương án %d ngày %d %s", source, d.dayIndex(), a.place().id())
+                            .isAfterOrEqualTo(min);
+                    if (min.getHour() >= 12) {
                         checked[min.getHour() == 17 ? 1 : 0]++;
                     }
                 }
             }
         }
+        // TASK-144: chỉ nơi lặp …0206 sáng ngày 2 của phương án 2 được thay, nên không có buổi do AI chọn.
+        assertThat(replacedByCode).containsExactly(List.of(2, 2, PipelineFixtures.place("0205")));
         assertThat(checked[0]).as("hoạt động buổi chiều đã kiểm").isPositive();
         assertThat(checked[1]).as("hoạt động buổi tối đã kiểm").isPositive();
     }
