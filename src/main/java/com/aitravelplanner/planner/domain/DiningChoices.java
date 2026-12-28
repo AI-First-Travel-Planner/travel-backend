@@ -24,12 +24,14 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 /**
  * Quán ăn uống của từng ngày trong một phương án, do code chọn, không hỏi AI (TASK-080 §6, OQ-BE-10). Hàm thuần. Mỗi
  * ngày ba chỗ: trưa (1 đang chọn, 1 dự phòng), tối (1 đang chọn, 1 dự phòng), cà phê (2 đang chọn, 1 dự phòng). Trong
  * một chỗ: quán biết chắc đóng ở bữa đó xếp cuối → khớp ít nhất một sở thích → trong {@link #NEAR_METERS} → chưa gợi ý ở
- * ngày trước → có giá/người → số sở thích khớp → đánh giá → không phải chuỗi → gần → {@code id} (TASK-043, TASK-141).
+ * ngày trước → không phải quán chay (trưa, tối) → giá thật, giá ước tính theo loại, chưa có giá → không vượt mức trần mỗi
+ * suất → số sở thích khớp → quán đáng tin → không phải chuỗi → gần → đánh giá → {@code id} (TASK-141, TASK-159).
  * Một quán không lặp trong cùng ngày; thiếu quán thì để thiếu.
  */
 public final class DiningChoices {
@@ -39,6 +41,16 @@ public final class DiningChoices {
     /** Quán ngoài bán kính này xếp sau quán trong bán kính, kể cả khi có giá (TASK-141). */
     static final int NEAR_METERS = 3_000;
     static final int MEAL_MINUTES = MealSlots.MEAL_MINUTES;
+    /** Quán đáng tin: đủ điểm và đủ lượt đánh giá, hoặc có giá do đội dự án nhập (TASK-159). */
+    static final BigDecimal TRUSTED_RATING = new BigDecimal("4.5");
+    static final int TRUSTED_RATING_COUNT = 200;
+    /** Nhãn nguồn của giá do đội dự án nhập. */
+    private static final String MANUAL_SOURCE = "nhập tay";
+    private static final Pattern VEGETARIAN_VI = Pattern.compile("(?<!\\p{L})chay(?!\\p{L})");
+    private static final Pattern VEGETARIAN_EN = Pattern.compile("vegan|vegetarian|vegeterian|plant[- ]based");
+    /** Quán có món thường, chỉ ghi thêm món chay ở cuối tên ("… Cuisine & Vegetarian Food"). */
+    private static final Pattern ALSO_VEGETARIAN =
+            Pattern.compile("(&|(?<!\\p{L})and(?!\\p{L})|/|,)\\s*(vegetarian|vegan)[^&]*$");
     private static final int[] LUNCH_WINDOW = {11 * 60, 14 * 60};
     private static final int[] DINNER_WINDOW = {17 * 60, 21 * 60};
     private static final List<String> CAFE_WORDS = List.of("coffee", "cafe", "ca phe", "caphe", "tra sua",
@@ -117,8 +129,18 @@ public final class DiningChoices {
         }
     }
 
-    /** Theo thứ tự ngày; mỗi ngày trưa, tối, cà phê, trong từng chỗ theo hạng. "Đã gợi ý" tính trong lần gọi này. */
+    /** Như {@link #of(List, Collection, List, Long)}, không xét mức trần. */
     public static List<List<Choice>> of(List<Day> days, Collection<Place> places, List<Interest> interests) {
+        return of(days, places, interests, null);
+    }
+
+    /**
+     * Theo thứ tự ngày; mỗi ngày trưa, tối, cà phê, trong từng chỗ theo hạng. "Đã gợi ý" tính trong lần gọi này.
+     *
+     * @param mealCapVnd mức trần mỗi suất ({@link MealBudget}), {@code null} ⇒ không xét
+     */
+    public static List<List<Choice>> of(List<Day> days, Collection<Place> places, List<Interest> interests,
+                                        Long mealCapVnd) {
         Set<Interest> wanted = Set.copyOf(interests);
         Map<UUID, Set<UUID>> shown = new HashMap<>();
         List<List<Choice>> out = new ArrayList<>();
@@ -127,22 +149,23 @@ public final class DiningChoices {
                     .filter(p -> p.type() == PlaceType.DINING && day.destinationId().equals(p.destinationId()))
                     .toList();
             Set<UUID> before = shown.computeIfAbsent(day.destinationId(), d -> new HashSet<>());
-            List<Choice> picked = pickDay(dining, day, before, wanted);
+            List<Choice> picked = pickDay(dining, day, before, wanted, mealCapVnd);
             picked.forEach(c -> before.add(c.place().id()));
             out.add(picked);
         }
         return out;
     }
 
-    private static List<Choice> pickDay(List<Place> dining, Day day, Set<UUID> shownBefore, Set<Interest> wanted) {
+    private static List<Choice> pickDay(List<Place> dining, Day day, Set<UUID> shownBefore, Set<Interest> wanted,
+                                        Long mealCapVnd) {
         List<Place> restaurants = dining.stream().filter(DiningChoices::isMainMeal).toList();
         List<Place> cafes = dining.stream().filter(DiningChoices::isCafePlace).toList();
         List<Place> lunch = day.slots().lunch() ? ranked(restaurants, shownBefore, wanted,
-                p -> closedAt(p, day.date(), LUNCH_WINDOW), lunchAnchors(day)) : List.of();
+                p -> closedAt(p, day.date(), LUNCH_WINDOW), lunchAnchors(day), true, mealCapVnd) : List.of();
         List<Place> dinner = day.slots().dinner() ? ranked(restaurants, shownBefore, wanted,
-                p -> closedAt(p, day.date(), DINNER_WINDOW), dinnerAnchors(day)) : List.of();
+                p -> closedAt(p, day.date(), DINNER_WINDOW), dinnerAnchors(day), true, mealCapVnd) : List.of();
         List<Place> cafe = day.slots().open() ? ranked(cafes, shownBefore, wanted,
-                p -> closedAllDay(p, day.date()), day.stops()) : List.of();
+                p -> closedAllDay(p, day.date()), day.stops(), false, mealCapVnd) : List.of();
 
         // Thứ tự chọn: trưa đang chọn → tối đang chọn → dự phòng trưa, tối (§6).
         Set<UUID> used = new HashSet<>();
@@ -224,25 +247,33 @@ public final class DiningChoices {
         return List.of(day.stops().stream().max(Comparator.comparing(Stop::end)).orElseThrow());
     }
 
-    /** Một chỗ, xếp theo §6. */
+    /** Một chỗ, xếp theo TASK-159 §6; {@code meal} = bữa trưa, tối (chỗ cà phê không xét quán chay). */
     private static List<Place> ranked(List<Place> group, Set<UUID> shownBefore, Set<Interest> wanted,
-                                      Predicate<Place> closed, List<Stop> anchors) {
+                                      Predicate<Place> closed, List<Stop> anchors, boolean meal,
+                                      Long mealCapVnd) {
         Map<UUID, Double> distance = new HashMap<>();
         Map<UUID, Boolean> isClosed = new HashMap<>();
+        Set<UUID> vegetarian = new HashSet<>();
         group.forEach(p -> {
             distance.put(p.id(), distance(p, anchors));
             isClosed.put(p.id(), closed.test(p));
+            if (meal && isVegetarian(p.name())) {
+                vegetarian.add(p.id());
+            }
         });
         return group.stream()
                 .sorted(Comparator.<Place, Boolean>comparing(p -> isClosed.get(p.id()))
                         .thenComparing(p -> matches(p, wanted) == 0)
                         .thenComparing(p -> distance.get(p.id()) > NEAR_METERS)
                         .thenComparing(p -> shownBefore.contains(p.id()))
-                        .thenComparing(p -> !p.hasPrice(PriceUnit.PER_PERSON))
+                        .thenComparing(p -> vegetarian.contains(p.id()))
+                        .thenComparingInt(DiningChoices::priceKind)
+                        .thenComparing(p -> overCap(p, mealCapVnd))
                         .thenComparingInt(p -> -matches(p, wanted))
-                        .thenComparing(Place::rating, Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder()))
+                        .thenComparing(p -> !isTrusted(p))
                         .thenComparing(p -> isChain(p.name()))
                         .thenComparingDouble(p -> distance.get(p.id()))
+                        .thenComparing(Place::rating, Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder()))
                         .thenComparing(Place::id))
                 .toList();
     }
@@ -262,6 +293,37 @@ public final class DiningChoices {
 
     private static DayOrderOptimizer.Point point(Place.Coordinates c) {
         return new DayOrderOptimizer.Point(c.lat().doubleValue(), c.lng().doubleValue());
+    }
+
+    /** 0 = giá thật, 1 = giá ước tính theo loại, 2 = chưa có giá/người. */
+    private static int priceKind(Place place) {
+        if (!place.hasPrice(PriceUnit.PER_PERSON)) {
+            return 2;
+        }
+        return AiCandidates.ESTIMATED_BY_TYPE.equals(place.price().source()) ? 1 : 0;
+    }
+
+    private static boolean overCap(Place place, Long mealCapVnd) {
+        return mealCapVnd != null && place.hasPrice(PriceUnit.PER_PERSON) && place.price().amountVnd() > mealCapVnd;
+    }
+
+    /** Có điểm mà không biết số lượt thì chỉ xét điểm. */
+    private static boolean isTrusted(Place place) {
+        if (place.hasPrice(PriceUnit.PER_PERSON) && MANUAL_SOURCE.equals(place.price().source())) {
+            return true;
+        }
+        return place.rating() != null && place.rating().compareTo(TRUSTED_RATING) >= 0
+                && (place.ratingCount() == null || place.ratingCount() >= TRUSTED_RATING_COUNT);
+    }
+
+    /** Quán chay theo tên, giữ dấu để không nhận "cháy", "chạy" (TASK-159 §6). */
+    static boolean isVegetarian(String name) {
+        if (name == null) {
+            return false;
+        }
+        String n = Normalizer.normalize(name, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        return VEGETARIAN_VI.matcher(n).find()
+                || VEGETARIAN_EN.matcher(ALSO_VEGETARIAN.matcher(n).replaceAll(" ")).find();
     }
 
     private static int matches(Place place, Set<Interest> wanted) {

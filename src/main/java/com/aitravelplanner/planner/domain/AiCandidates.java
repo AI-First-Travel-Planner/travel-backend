@@ -21,8 +21,8 @@ public final class AiCandidates {
 
     static final int MIN_PER_DESTINATION = 60;
     static final int PER_DAY = 12;
-    /** Nhãn nguồn của thời lượng đặt sẵn theo loại nơi ({@code place-api.md} §3.3). */
-    private static final String ESTIMATED_BY_TYPE = "ước tính theo loại địa điểm";
+    /** Nhãn nguồn của thời lượng, giá đặt sẵn theo loại nơi ({@code place-api.md} §3.3, §3.4). */
+    static final String ESTIMATED_BY_TYPE = "ước tính theo loại địa điểm";
 
     private AiCandidates() {
     }
