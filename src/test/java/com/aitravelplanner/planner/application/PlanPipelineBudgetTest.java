@@ -49,13 +49,13 @@ import static org.mockito.Mockito.mock;
  */
 class PlanPipelineBudgetTest {
 
-    /** Nơi AI không chọn (33–50) miễn phí, đặt cùng chỗ với nơi AI chọn. */
+    /** Nơi AI không chọn (33–50) miễn phí, cách khoảng 11 m với nơi AI chọn. */
     private static List<Place> places(boolean restaurants) {
         List<Place> all = new ArrayList<>(IntStream.rangeClosed(1, 32).mapToObj(PlanPipelineLodgingTest::ticketed)
                 .toList());
         IntStream.rangeClosed(33, 50).forEach(n -> {
             Place p = ticketed(n);
-            all.add(new Place(p.id(), p.destinationId(), p.type(), p.name(), ticketed(n * 2 % 32 + 1).coordinates(),
+            all.add(new Place(p.id(), p.destinationId(), p.type(), p.name(), beside(n * 2 % 32 + 1),
                     p.interestTags(), p.dishes(), p.openingHours(), p.visitDuration(), new PlacePrice(0L,
                     DataStatus.KNOWN, PriceUnit.PER_PERSON, true, "thử", NOW), p.rating(), p.ratingCount(),
                     p.providerUrl(), p.source(), p.updatedAt()));
@@ -68,6 +68,11 @@ class PlanPipelineBudgetTest {
             });
         }
         return all;
+    }
+
+    private static Place.Coordinates beside(int n) {
+        Place.Coordinates at = ticketed(n).coordinates();
+        return new Place.Coordinates(at.lat().add(new BigDecimal("0.0001")), at.lng());
     }
 
     private static Place restaurant(String ddss, String name, long vnd, String source) {

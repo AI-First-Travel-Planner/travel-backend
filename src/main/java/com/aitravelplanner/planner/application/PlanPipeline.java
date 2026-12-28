@@ -18,6 +18,7 @@ import com.aitravelplanner.place.domain.Place.DataStatus;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.planner.application.PlanGenerationException.Failure;
 import com.aitravelplanner.planner.domain.AiCandidates;
+import com.aitravelplanner.planner.domain.BudgetLimit;
 import com.aitravelplanner.planner.domain.CatalogPlaces;
 import com.aitravelplanner.planner.domain.DayOrderOptimizer;
 import com.aitravelplanner.planner.domain.DaySelection;
@@ -42,6 +43,7 @@ import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.planner.domain.ScheduledPlan;
 import com.aitravelplanner.planner.domain.SchedulablePlace;
 import com.aitravelplanner.planner.domain.StayChoices;
+import com.aitravelplanner.planner.domain.TicketReducer;
 import com.aitravelplanner.planner.domain.TripFrame;
 import com.aitravelplanner.routing.application.IntercityLegLookup;
 import com.aitravelplanner.routing.application.JobRoutes;
@@ -283,15 +285,19 @@ public class PlanPipeline {
         List<PaceSelector.Assigned> paced = assigned;
         assigned = swapDuplicates(paced, frame, input, drafts, enoughPlaces, candidates, legTimes, jobRoutes);
         int swapped = changedPlaces(paced, assigned);
+        List<PaceSelector.Assigned> passed = new ArrayList<>();
         for (PaceSelector.Assigned a : assigned) {
-            ScheduledPlan plan = a.plan();
-            PlanValidator.ValidationResult result = validator.validate(frame, plan, input.retained());
+            PlanValidator.ValidationResult result = validator.validate(frame, a.plan(), input.retained());
             if (result.isValid()) {
-                valid.add(evaluated(input, a.pace(), plan, candidates, rankedLodging, result.warnings()));
+                passed.add(a);
+                valid.add(evaluated(input, a.pace(), a.plan(), candidates, rankedLodging, result.warnings(),
+                        DiningChoices.PriceOrder.REAL_PRICE_FIRST));
             } else {
                 violations.add(violations(drafts.get(a.index()), result));
             }
         }
+        int budgetSwapped = keepWithinBudget(valid, frame, input, passed.stream().map(a -> drafts.get(a.index()))
+                .toList(), candidates, rankedLodging, legTimes, jobRoutes);
         GenerationRunLog runLog = finalLog(attempts, chosen.attempt(), rejected, violations, Map.of(
                 "loadingPlaceData", loadingMillis,
                 "validatingAndCosting", millisSince(validatingStarted),
@@ -315,12 +321,13 @@ public class PlanPipeline {
         log.info("plan pipeline tripId={} candidates={} rejected={} options={} routeCalls={} routeRequests={}"
                         + " routeQuotaReached={} reorderedDays={}"
                         + " insertedPlaces={} insertedDayEnd={} insertedCatalog={} optionsWithoutRepeats={}"
-                        + " paces={} trimmedPlaces={} swappedPlaces={}",
+                        + " paces={} trimmedPlaces={} swappedPlaces={} budgetSwappedPlaces={} mealPriceOrder={}",
                 input.tripId(), candidates.size(), rejected.size(), options.size(),
                 jobRoutes == null ? 0 : jobRoutes.calls(),
                 jobRoutes == null ? 0 : jobRoutes.vehicleRequests(),
                 jobRoutes != null && jobRoutes.quotaReached(), reorderedDays[0], inserted.midDay(), inserted.dayEnd(),
-                inserted.catalog(), withoutRepeats, paceSummary(drafts, assigned), trimmed, swapped);
+                inserted.catalog(), withoutRepeats, paceSummary(drafts, assigned), trimmed, swapped, budgetSwapped,
+                valid.stream().map(Evaluated::mealOrder).toList());
         return new PipelineResult(options, rejected, runLog);
     }
 
@@ -399,19 +406,10 @@ public class PlanPipeline {
                                                        PlanningInput input, List<Draft> drafts, boolean enoughPlaces,
                                                        Map<UUID, Place> candidates, LegTimes legTimes,
                                                        JobRoutes jobRoutes) {
-        LegTimes estimate = lowerBound(candidates, jobRoutes != null);
-        BooleanSupplier routesDown = () -> jobRoutes != null && jobRoutes.isSourceDown();
         List<ScheduledPlan> swapped = DuplicateSwapper.swap(
                 assigned.stream().map(PaceSelector.Assigned::plan).toList(), enoughPlaces,
-                (i, day) -> {
-                    Draft draft = drafts.get(assigned.get(i).index());
-                    Set<SchedulablePlace> pool = new LinkedHashSet<>(draft.extras().get(day.dayIndex() - 1));
-                    pool.addAll(catalogOf(day, input, candidates));
-                    return List.copyOf(pool);
-                },
-                (day, old, pool, accept) -> routesDown.getAsBoolean() ? Optional.empty()
-                        : GapFiller.replace(frame, day, old, pool, accept, unknownLegBufferMinutes, estimate, legTimes)
-                        .filter(changed -> !routesDown.getAsBoolean()),
+                (i, day) -> replacementsFor(day, drafts.get(assigned.get(i).index()), input, candidates),
+                replaceInPlace(frame, candidates, legTimes, jobRoutes),
                 interestMatcher(input, candidates), id -> point(candidates.get(id)));
         List<PaceSelector.Assigned> out = new ArrayList<>();
         for (int i = 0; i < assigned.size(); i++) {
@@ -420,6 +418,92 @@ public class PlanPipeline {
                     ? new PaceSelector.Assigned(a.index(), a.pace(), swapped.get(i)) : a);
         }
         return out;
+    }
+
+    /** Địa điểm có thể thay vào một ngày: dự phòng AI đề xuất trước, rồi danh mục (TASK-144 §6.2). */
+    private static List<SchedulablePlace> replacementsFor(ScheduledPlan.Day day, Draft draft, PlanningInput input,
+                                                          Map<UUID, Place> candidates) {
+        Set<SchedulablePlace> pool = new LinkedHashSet<>(draft.extras().get(day.dayIndex() - 1));
+        pool.addAll(catalogOf(day, input, candidates));
+        return List.copyOf(pool);
+    }
+
+    /** Thay tại chỗ; nguồn tuyến đã lỗi hoặc lỗi trong lúc thử ⇒ không thay. */
+    private DuplicateSwapper.Replace replaceInPlace(TripFrame frame, Map<UUID, Place> candidates, LegTimes legTimes,
+                                                    JobRoutes jobRoutes) {
+        LegTimes estimate = lowerBound(candidates, jobRoutes != null);
+        BooleanSupplier routesDown = () -> jobRoutes != null && jobRoutes.isSourceDown();
+        return (day, old, pool, accept) -> routesDown.getAsBoolean() ? Optional.empty()
+                : GapFiller.replace(frame, day, old, pool, accept, unknownLegBufferMinutes, estimate, legTimes)
+                .filter(changed -> !routesDown.getAsBoolean());
+    }
+
+    /**
+     * Giảm chi phí phương án quá hạn chi của nhịp đi (TASK-160 §6.2): nơi ở đã xét ngân sách, rồi đổi quán, rồi thay từng
+     * điểm có vé đắt. Dừng ngay khi vừa hạn chi; hết cách ⇒ giữ mức thấp nhất tìm được.
+     *
+     * @param valid  phương án hợp lệ, được thay bằng bản đã giảm
+     * @param drafts bản nháp cùng thứ tự với {@code valid}
+     * @return số điểm đã thay
+     */
+    private int keepWithinBudget(List<Evaluated> valid, TripFrame frame, PlanningInput input, List<Draft> drafts,
+                                 Map<UUID, Place> candidates, List<StayChoices.LodgingOptions> rankedLodging,
+                                 LegTimes legTimes, JobRoutes jobRoutes) {
+        DuplicateSwapper.Replace replace = replaceInPlace(frame, candidates, legTimes, jobRoutes);
+        int swapped = 0;
+        for (OptionPace pace : OptionPace.values()) {
+            for (int i = 0; i < valid.size(); i++) {
+                if (valid.get(i).pace() != pace) {
+                    continue;
+                }
+                for (DiningChoices.PriceOrder order : List.of(DiningChoices.PriceOrder.WITHIN_CAP_FIRST,
+                        DiningChoices.PriceOrder.CHEAPEST_FIRST)) {
+                    Evaluated now = valid.get(i);
+                    if (isOverLimit(input, now)) {
+                        Evaluated cheaper = evaluated(input, pace, now.plan(), candidates, rankedLodging,
+                                now.warnings(), order);
+                        valid.set(i, isCheaper(cheaper, now) ? cheaper : now);
+                    }
+                }
+                Set<UUID> tried = new HashSet<>();
+                while (isOverLimit(input, valid.get(i))) {
+                    Evaluated now = valid.get(i);
+                    ScheduledPlan plan = TicketReducer.next(valid.stream().map(Evaluated::plan).toList(), i, tried,
+                            id -> PlanCostInputs.ticketPrice(candidates.get(id)).amountVnd(),
+                            (k, day) -> replacementsFor(day, drafts.get(k), input, candidates), replace,
+                            interestMatcher(input, candidates), id -> point(candidates.get(id)))
+                            .map(TicketReducer.Change::plan).orElse(null);
+                    if (plan == null) {
+                        break;
+                    }
+                    PlanValidator.ValidationResult result = validator.validate(frame, plan, input.retained());
+                    if (!result.isValid()) {
+                        continue;
+                    }
+                    Evaluated cheaper = evaluated(input, pace, plan, candidates, rankedLodging, result.warnings(),
+                            now.mealOrder());
+                    if (isCheaper(cheaper, now)) {
+                        valid.set(i, cheaper);
+                        swapped++;
+                    }
+                }
+            }
+        }
+        return swapped;
+    }
+
+    private static boolean isOverLimit(PlanningInput input, Evaluated option) {
+        return BudgetLimit.exceeds(option.cost().totalVnd(), input.budgetVnd(), option.pace());
+    }
+
+    /** Tổng giảm thật, không phải vì có thêm bữa chưa biết giá (FR-T160-5). */
+    private static boolean isCheaper(Evaluated a, Evaluated b) {
+        return a.cost().totalVnd() < b.cost().totalVnd() && unpricedMeals(a) <= unpricedMeals(b);
+    }
+
+    private static long unpricedMeals(Evaluated option) {
+        return option.stay().diningByDay().stream().flatMap(List::stream).filter(DiningChoices.Choice::usedForCost)
+                .filter(c -> !c.place().hasPrice(Place.PriceUnit.PER_PERSON)).count();
     }
 
     /** Số hoạt động đổi địa điểm; chỉ ghi log. */
@@ -1239,7 +1323,8 @@ public class PlanPipeline {
 
     /** Quán ăn uống theo ngày của chính phương án: ngày, giờ và toạ độ các hoạt động, bữa có trong ngày (TASK-080). */
     private static List<List<DiningChoices.Choice>> dining(PlanningInput input, ScheduledPlan plan,
-                                                          Map<UUID, Place> candidates) {
+                                                          Map<UUID, Place> candidates,
+                                                          DiningChoices.PriceOrder order) {
         List<DiningChoices.Day> days = new ArrayList<>();
         for (ScheduledPlan.Day day : plan.days()) {
             days.add(new DiningChoices.Day(day.destinationId(), day.date(), day.activities().stream()
@@ -1249,7 +1334,8 @@ public class PlanPipeline {
                     .toList(), mealSlots(input, day.dayIndex())));
         }
         return DiningChoices.of(days, candidates.values(), input.interests(),
-                MealBudget.capPerMeal(input.budgetVnd(), input.travelerCountUsed(), input.calendarDays()));
+                MealBudget.capPerMeal(input.budgetVnd(), input.travelerCountUsed(), input.calendarDays()),
+                order);
     }
 
     private static MealSlots mealSlots(PlanningInput input, int dayIndex) {
@@ -1259,8 +1345,8 @@ public class PlanPipeline {
     /** Chọn quán, nơi ở vừa ngân sách rồi tính chi phí cho một phương án đã xếp giờ (TASK-043, TASK-157). */
     private static Evaluated evaluated(PlanningInput input, OptionPace pace, ScheduledPlan plan,
                                        Map<UUID, Place> candidates, List<StayChoices.LodgingOptions> rankedLodging,
-                                       List<PlanValidator.Warning> warnings) {
-        List<List<DiningChoices.Choice>> dining = dining(input, plan, candidates);
+                                       List<PlanValidator.Warning> warnings, DiningChoices.PriceOrder mealOrder) {
+        List<List<DiningChoices.Choice>> dining = dining(input, plan, candidates, mealOrder);
         Function<Map<UUID, Place>, CostEstimate> costWith = costWithLodging(input, plan, candidates, dining);
         List<StayChoices.LodgingOptions> lodging = LodgingBudget.choose(rankedLodging,
                 plan.days().stream().map(ScheduledPlan.Day::destinationId).toList(),
@@ -1268,7 +1354,8 @@ public class PlanPipeline {
         Map<UUID, Place> first = new HashMap<>();
         lodging.stream().filter(l -> !l.choices().isEmpty())
                 .forEach(l -> first.put(l.destinationId(), l.choices().get(0)));
-        return new Evaluated(pace, plan, costWith.apply(first), warnings, new StayChoices.Result(lodging, dining));
+        return new Evaluated(pace, plan, costWith.apply(first), warnings, new StayChoices.Result(lodging, dining),
+                mealOrder);
     }
 
     /**
@@ -1302,7 +1389,8 @@ public class PlanPipeline {
     }
 
     private record Evaluated(OptionPace pace, ScheduledPlan plan, CostEstimate cost,
-                             List<PlanValidator.Warning> warnings, StayChoices.Result stay) {
+                             List<PlanValidator.Warning> warnings, StayChoices.Result stay,
+                             DiningChoices.PriceOrder mealOrder) {
     }
 
     /** Kết quả pipeline: 1–3 phương án theo thứ tự nhịp đi + ID AI chọn bị loại (dấu vết cho bản ghi chạy AI). */

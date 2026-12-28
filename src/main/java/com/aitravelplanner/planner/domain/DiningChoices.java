@@ -165,7 +165,7 @@ public final class DiningChoices {
                     .filter(p -> p.type() == PlaceType.DINING && day.destinationId().equals(p.destinationId()))
                     .toList();
             Set<UUID> before = shown.computeIfAbsent(day.destinationId(), d -> new HashSet<>());
-            List<Choice> picked = pickDay(dining, day, before, wanted, mealCapVnd);
+            List<Choice> picked = pickDay(dining, day, before, wanted, mealCapVnd, order);
             picked.forEach(c -> before.add(c.place().id()));
             out.add(picked);
         }
@@ -173,15 +173,16 @@ public final class DiningChoices {
     }
 
     private static List<Choice> pickDay(List<Place> dining, Day day, Set<UUID> shownBefore, Set<Interest> wanted,
-                                        Long mealCapVnd) {
+                                        Long mealCapVnd, PriceOrder order) {
         List<Place> restaurants = dining.stream().filter(DiningChoices::isMainMeal).toList();
         List<Place> cafes = dining.stream().filter(DiningChoices::isCafePlace).toList();
         List<Place> lunch = day.slots().lunch() ? ranked(restaurants, shownBefore, wanted,
-                p -> closedAt(p, day.date(), LUNCH_WINDOW), lunchAnchors(day), true, mealCapVnd) : List.of();
+                p -> closedAt(p, day.date(), LUNCH_WINDOW), lunchAnchors(day), true, mealCapVnd, order) : List.of();
         List<Place> dinner = day.slots().dinner() ? ranked(restaurants, shownBefore, wanted,
-                p -> closedAt(p, day.date(), DINNER_WINDOW), dinnerAnchors(day), true, mealCapVnd) : List.of();
+                p -> closedAt(p, day.date(), DINNER_WINDOW), dinnerAnchors(day), true, mealCapVnd, order) : List.of();
         List<Place> cafe = day.slots().open() ? ranked(cafes, shownBefore, wanted,
-                p -> closedAllDay(p, day.date()), day.stops(), false, mealCapVnd) : List.of();
+                p -> closedAllDay(p, day.date()), day.stops(), false, mealCapVnd,
+                PriceOrder.REAL_PRICE_FIRST) : List.of();
 
         // Thứ tự chọn: trưa đang chọn → tối đang chọn → dự phòng trưa, tối (§6).
         Set<UUID> used = new HashSet<>();
@@ -266,7 +267,7 @@ public final class DiningChoices {
     /** Một chỗ, xếp theo TASK-159 §6; {@code meal} = bữa trưa, tối (chỗ cà phê không xét quán chay). */
     private static List<Place> ranked(List<Place> group, Set<UUID> shownBefore, Set<Interest> wanted,
                                       Predicate<Place> closed, List<Stop> anchors, boolean meal,
-                                      Long mealCapVnd) {
+                                      Long mealCapVnd, PriceOrder order) {
         Map<UUID, Double> distance = new HashMap<>();
         Map<UUID, Boolean> isClosed = new HashMap<>();
         Set<UUID> vegetarian = new HashSet<>();
@@ -283,8 +284,7 @@ public final class DiningChoices {
                         .thenComparing(p -> distance.get(p.id()) > NEAR_METERS)
                         .thenComparing(p -> shownBefore.contains(p.id()))
                         .thenComparing(p -> vegetarian.contains(p.id()))
-                        .thenComparingInt(DiningChoices::priceKind)
-                        .thenComparing(p -> overCap(p, mealCapVnd))
+                        .thenComparing(byPrice(order, mealCapVnd))
                         .thenComparingInt(p -> -matches(p, wanted))
                         .thenComparing(p -> !isTrusted(p))
                         .thenComparing(p -> isChain(p.name()))
@@ -309,6 +309,19 @@ public final class DiningChoices {
 
     private static DayOrderOptimizer.Point point(Place.Coordinates c) {
         return new DayOrderOptimizer.Point(c.lat().doubleValue(), c.lng().doubleValue());
+    }
+
+    /** Quán chưa có giá luôn sau quán có giá: thiếu giá không làm phương án rẻ đi (TASK-160 FR-T160-5). */
+    private static Comparator<Place> byPrice(PriceOrder order, Long mealCapVnd) {
+        Comparator<Place> kind = Comparator.comparingInt(DiningChoices::priceKind);
+        return switch (order) {
+            case REAL_PRICE_FIRST -> kind.thenComparing(p -> overCap(p, mealCapVnd));
+            case WITHIN_CAP_FIRST -> Comparator.<Place, Boolean>comparing(p -> priceKind(p) == 2)
+                    .thenComparing(p -> overCap(p, mealCapVnd)).thenComparing(kind);
+            case CHEAPEST_FIRST -> Comparator.<Place, Long>comparing(p -> p.hasPrice(PriceUnit.PER_PERSON)
+                    ? p.price().amountVnd() : null, Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(kind);
+        };
     }
 
     /** 0 = giá thật, 1 = giá ước tính theo loại, 2 = chưa có giá/người. */
