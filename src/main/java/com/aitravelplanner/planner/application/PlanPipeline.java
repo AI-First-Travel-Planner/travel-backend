@@ -64,9 +64,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
@@ -276,7 +278,7 @@ public class PlanPipeline {
             trimmed += placeCount(drafts.get(a.index()).plan()) - placeCount(a.plan());
         }
         List<PaceSelector.Assigned> paced = assigned;
-        assigned = swapDuplicates(paced, frame, input, drafts, enoughPlaces, candidates, legTimes, jobRoutes != null);
+        assigned = swapDuplicates(paced, frame, input, drafts, enoughPlaces, candidates, legTimes, jobRoutes);
         int swapped = changedPlaces(paced, assigned);
         for (PaceSelector.Assigned a : assigned) {
             ScheduledPlan plan = a.plan();
@@ -392,13 +394,15 @@ public class PlanPipeline {
 
     /**
      * Thay địa điểm lặp và địa điểm chung sau khi gắn nhịp (TASK-144, AC-BE-23.15). Bản thay không qua bộ kiểm ⇒ giữ bản
-     * cũ của phương án đó.
+     * cũ của phương án đó. Nguồn tuyến lỗi hoặc hết hạn mức ⇒ bỏ lần thay đang thử và không thay nữa, để chặng đang có giờ
+     * thật không thành chưa xác định.
      */
     private List<PaceSelector.Assigned> swapDuplicates(List<PaceSelector.Assigned> assigned, TripFrame frame,
                                                        PlanningInput input, List<Draft> drafts, boolean enoughPlaces,
                                                        Map<UUID, Place> candidates, LegTimes legTimes,
-                                                       boolean routesAvailable) {
-        LegTimes estimate = lowerBound(candidates, routesAvailable);
+                                                       JobRoutes jobRoutes) {
+        LegTimes estimate = lowerBound(candidates, jobRoutes != null);
+        BooleanSupplier routesDown = () -> jobRoutes != null && jobRoutes.isSourceDown();
         List<ScheduledPlan> swapped = DuplicateSwapper.swap(
                 assigned.stream().map(PaceSelector.Assigned::plan).toList(), enoughPlaces,
                 (i, day) -> {
@@ -407,8 +411,9 @@ public class PlanPipeline {
                     pool.addAll(catalogOf(day, input, candidates));
                     return List.copyOf(pool);
                 },
-                (day, old, pool, accept) -> GapFiller.replace(frame, day, old, pool, accept, unknownLegBufferMinutes,
-                        estimate, legTimes),
+                (day, old, pool, accept) -> routesDown.getAsBoolean() ? Optional.empty()
+                        : GapFiller.replace(frame, day, old, pool, accept, unknownLegBufferMinutes, estimate, legTimes)
+                        .filter(changed -> !routesDown.getAsBoolean()),
                 interestMatcher(input, candidates), id -> point(candidates.get(id)));
         List<PaceSelector.Assigned> out = new ArrayList<>();
         for (int i = 0; i < assigned.size(); i++) {
