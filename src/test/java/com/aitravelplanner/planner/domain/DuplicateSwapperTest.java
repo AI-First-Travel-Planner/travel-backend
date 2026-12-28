@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -48,9 +49,14 @@ class DuplicateSwapperTest {
     }
 
     private List<ScheduledPlan> swap(boolean enoughPlaces, List<ScheduledPlan> plans, SchedulablePlace... pool) {
+        return swap(LEG_15, enoughPlaces, plans, pool);
+    }
+
+    private List<ScheduledPlan> swap(LegTimes legs, boolean enoughPlaces, List<ScheduledPlan> plans,
+                                     SchedulablePlace... pool) {
         return DuplicateSwapper.swap(plans, enoughPlaces, (plan, day) -> List.of(pool),
                 (day, old, candidates, accept) -> GapFiller.replace(FRAME, day, old, candidates, accept, BUFFER, LEG_15,
-                        LEG_15),
+                        legs),
                 id -> matching == null || matching.contains(id),
                 id -> points.getOrDefault(id, new Point(16.0, 108.0)));
     }
@@ -153,6 +159,33 @@ class DuplicateSwapperTest {
 
         assertThat(places(swap(true, List.of(DENSE, INSIDE), open(9, 60), open(10, 60)).get(0)))
                 .containsExactly(10, 2, 3);
+    }
+
+    @Test
+    void tc14_moreThanOneKmLonger_routeNotAsked() {
+        points.put(placeId(9), new Point(16.0091, 108.0));
+        Set<UUID> asked = new HashSet<>();
+        LegTimes legs = (a, b) -> {
+            asked.add(a.id());
+            asked.add(b.id());
+            return 15;
+        };
+
+        List<ScheduledPlan> r = swap(legs, true, List.of(DENSE, INSIDE), open(9, 60), open(10, 60));
+
+        assertThat(places(r.get(0))).containsExactly(10, 2, 3);
+        assertThat(asked).contains(placeId(10)).doesNotContain(placeId(9));
+    }
+
+    @Test
+    void tc15_placeInOwnUnscheduledSuggestions_nextTaken() {
+        ScheduledPlan dense = new ScheduledPlan(DENSE.days(), List.of(new ScheduledPlan.UnscheduledSuggestion(
+                open(9, 60), ScheduledPlan.UnscheduledReason.NO_TIME_SLOT, MONDAY)), List.of());
+
+        List<ScheduledPlan> r = swap(true, List.of(dense, INSIDE), open(9, 60), open(10, 60));
+
+        assertThat(places(r.get(0))).containsExactly(10, 2, 3);
+        assertThat(r.get(0).unscheduledSuggestions()).isEqualTo(dense.unscheduledSuggestions());
     }
 
     @Test
