@@ -10,6 +10,7 @@ import com.aitravelplanner.place.domain.Place.PlaceType;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -437,5 +438,124 @@ class DiningChoicesTest {
         assertThat(rows(r.get(0))).containsExactly("l:G1*", "l:K1", "d:G2*", "d:K2");
         assertThat(rows(r.get(1))).containsExactly("l:K3*", "l:G1", "d:K4*", "d:G2");
         assertThat(rows(r.get(2))).containsExactly("l:G1*", "l:K1", "d:G2*", "d:K2");
+    }
+
+    static final String ESTIMATED = "ước tính theo loại địa điểm";
+    static final String REVIEWS = "Bài đánh giá Google Maps";
+    static final String MANUAL = "nhập tay";
+
+    /** TASK-159: quán cách {@link #SPOT} {@code meters}, giá có nguồn, điểm và số lượt đánh giá. */
+    static Place rated(int n, String name, int meters, Long vnd, String priceSource, String rating, Integer count) {
+        return rated(n, name, meters, vnd, priceSource, rating, count, null);
+    }
+
+    static Place rated(int n, String name, int meters, Long vnd, String priceSource, String rating, Integer count,
+                       Place.DiningCategory category) {
+        Place.PlacePrice price = vnd == null ? null
+                : new Place.PlacePrice(vnd, DataStatus.KNOWN, Place.PriceUnit.PER_PERSON, true, priceSource,
+                Instant.EPOCH);
+        return new Place(UUID.fromString(String.format("01900000-0000-7000-8000-%012d", n)), X, PlaceType.DINING, name,
+                north(meters), List.of(), null, null, null, price, rating == null ? null : new BigDecimal(rating), count,
+                null, "test", Instant.EPOCH, null, null, null, category, null);
+    }
+
+    static List<String> pickWithCap(Long cap, Place... places) {
+        return rows(DiningChoices.of(List.of(day(SPOT)), List.of(places), List.of(), cap).get(0));
+    }
+
+    /** TASK-159 TC-01: giá thật → giá ước tính theo loại → chưa có giá, trước điểm và số lượt đánh giá. */
+    @Test
+    void task159_tc01_realPriceThenEstimateThenMissing() {
+        assertThat(pickWithCap(null, rated(1, "A", 100, 50_000L, ESTIMATED, "5.0", 900),
+                rated(2, "B", 100, 60_000L, REVIEWS, "4.0", 50), rated(3, "C", 100, null, null, "5.0", 900)))
+                .containsExactly("l:B*", "l:C", "d:A*");
+    }
+
+    /** TASK-159 TC-02: bằng đúng mức trần là vừa; hơn 1 đồng xếp sau, dù gần hơn. Mức trần không loại quán. */
+    @Test
+    void task159_tc02_withinCapFirst() {
+        Place over = rated(1, "A", 100, 120_001L, REVIEWS, "4.8", 900);
+        Place equal = rated(2, "B", 500, 120_000L, REVIEWS, "4.8", 900);
+
+        assertThat(pickWithCap(120_000L, over, equal)).containsExactly("l:B*", "d:A*");
+        assertThat(pickWithCap(null, over, equal)).containsExactly("l:A*", "d:B*");
+        assertThat(pickWithCap(1L, over, equal)).containsExactly("l:A*", "d:B*");
+    }
+
+    /** TASK-159: mức trần đứng sau loại giá — giá thật vượt trần vẫn trước giá ước tính vừa trần. */
+    @Test
+    void task159_priceKindBeforeCap() {
+        assertThat(pickWithCap(100_000L, rated(1, "A", 100, 50_000L, ESTIMATED, "4.8", 900),
+                rated(2, "B", 500, 200_000L, REVIEWS, "4.8", 900))).containsExactly("l:B*", "d:A*");
+    }
+
+    /** TASK-159 TC-04: quán chay sau quán khác ở bữa trưa, tối, kể cả khi có giá thật và điểm cao hơn. */
+    @Test
+    void task159_tc04_vegetarianLastForMeals() {
+        assertThat(pickWithCap(null, rated(1, "Cơm chay X", 100, 50_000L, REVIEWS, "5.0", 900),
+                rated(2, "Phở Y", 200, 60_000L, ESTIMATED, "4.0", 50),
+                rated(3, "Bún Z", 300, null, null, null, null)))
+                .containsExactly("l:Phở Y*", "l:Cơm chay X", "d:Bún Z*");
+    }
+
+    /** TASK-159 TC-05: trong 3 km chỉ còn quán chay ⇒ chọn quán chay, không lấy quán xa. */
+    @Test
+    void task159_tc05_onlyVegetarianNearby_stillPicked() {
+        assertThat(pickWithCap(null, rated(1, "Cơm chay X", 100, 50_000L, REVIEWS, "5.0", 900),
+                rated(2, "Phở Y", 3_100, 60_000L, REVIEWS, "5.0", 900)))
+                .containsExactly("l:Cơm chay X*", "d:Phở Y*");
+    }
+
+    /** TASK-159 TC-06: từ 4,5 sao và 200 lượt là đáng tin; trong nhóm so khoảng cách, không so điểm. */
+    @Test
+    void task159_tc06_trustedThenNearer() {
+        assertThat(pickWithCap(null, rated(1, "A", 100, 50_000L, REVIEWS, "5.0", 199),
+                rated(2, "B", 900, 50_000L, REVIEWS, "4.5", 200),
+                rated(3, "C", 1_500, 50_000L, REVIEWS, "4.9", 5_000)))
+                .containsExactly("l:B*", "l:A", "d:C*");
+        assertThat(pickWithCap(null, rated(1, "A", 100, 50_000L, REVIEWS, "4.4", 5_000),
+                rated(2, "B", 900, 50_000L, REVIEWS, "4.5", 200))).containsExactly("l:B*", "d:A*");
+    }
+
+    /** TASK-159 TC-07: giá nhập tay ⇒ đáng tin dù chưa có điểm. */
+    @Test
+    void task159_tc07_manualPriceIsTrusted() {
+        assertThat(pickWithCap(null, rated(1, "B", 800, 50_000L, REVIEWS, "4.9", 5_000),
+                rated(2, "A", 200, 50_000L, MANUAL, null, null))).containsExactly("l:A*", "d:B*");
+        assertThat(pickWithCap(null, rated(1, "B", 800, 50_000L, REVIEWS, "4.9", 5_000),
+                rated(2, "A", 200, 50_000L, REVIEWS, null, null))).containsExactly("l:B*", "d:A*");
+    }
+
+    /** TASK-159: cùng nhóm, cùng khoảng cách ⇒ so điểm rồi {@code id}. */
+    @Test
+    void task159_ratingBreaksDistanceTie() {
+        assertThat(pickWithCap(null, rated(1, "A", 100, 50_000L, REVIEWS, "4.6", 900),
+                rated(2, "B", 100, 50_000L, REVIEWS, "4.9", 900))).containsExactly("l:B*", "d:A*");
+    }
+
+    /** TASK-159 TC-08: nhận quán chay theo tên, giữ dấu. */
+    @Test
+    void task159_tc08_vegetarianByName() {
+        for (String name : List.of("Cơm chay Hà Thành", "CHAY TÂM KHỞI", "iVegan Supershop", "Ăn Chay Hông ? plant-based",
+                "Roots Plant-based Cafe - Ben Thanh", "Ba Nhất Vegetarian Restaurant", "Katze Vegan & Vegetarian",
+                Normalizer.normalize("Cơm chay Hà Thành", Normalizer.Form.NFD))) {
+            assertThat(DiningChoices.isVegetarian(name)).as(name).isTrue();
+        }
+        for (String name : List.of("Cơm cháy Ninh Bình", "Quán Bán Chạy", "Chayote", "Vietnamese Cuisine & Vegetarian Food",
+                "MẸT Vietnamese restaurant & Vegetarian Food 3", "Noodle & Roll traditional food and vegetarian restaurant",
+                "Oriana Vietnamese Restaurant and Vegetarian/Vegan Foods", "Phở Thìn")) {
+            assertThat(DiningChoices.isVegetarian(name)).as(name).isFalse();
+        }
+        assertThat(DiningChoices.isVegetarian(null)).isFalse();
+    }
+
+    /** TASK-159 TC-09: chỗ cà phê không xét quán chay, các luật khác vẫn áp. */
+    @Test
+    void task159_tc09_cafeSlotIgnoresVegetarian() {
+        assertThat(pickWithCap(null,
+                rated(1, "Quán K", 500, 40_000L, REVIEWS, "4.8", 900, Place.DiningCategory.CAFE),
+                rated(2, "Vegan Cafe", 100, 40_000L, REVIEWS, "4.8", 900, Place.DiningCategory.CAFE),
+                rated(3, "Quán E", 50, 40_000L, ESTIMATED, "5.0", 900, Place.DiningCategory.CAFE)))
+                .containsExactly("c:Vegan Cafe*", "c:Quán K*", "c:Quán E");
     }
 }
