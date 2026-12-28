@@ -75,7 +75,7 @@ class ListPlanOptionsIT {
         assertThat(data).hasSize(optionCount);
         assertThat(data).extracting(o -> o.get("rank")).isSorted()
                 .containsExactlyElementsOf(java.util.stream.IntStream.rangeClosed(1, optionCount).boxed().toList());
-        assertThat(data.get(0).keySet()).containsExactlyInAnyOrder("id", "jobId", "rank", "kind", "violations",
+        assertThat(data.get(0).keySet()).containsExactlyInAnyOrder("id", "jobId", "rank", "pace", "kind", "violations",
                 "calendarDays", "timezone", "days", "unscheduledSuggestions", "lodgingOptions", "costEstimate",
                 "createdAt");
         assertThat(data).allSatisfy(o -> {
@@ -93,6 +93,39 @@ class ListPlanOptionsIT {
 
         // Không có hạn tự xoá: đọc lại vẫn còn (AC-BE-33.5).
         assertThat(options(jobId, TOKEN_USER_A, "").getStatus()).isEqualTo(200);
+    }
+
+    /** TASK-140 TC-04 · AC-T140-2: chuyến mẫu 1 ngày đủ ba nhịp, {@code pace} theo thứ tự {@code rank}. */
+    @Test
+    void task140_tc04_newJob_paceInRankOrder() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L, 1));
+
+        String json = options(jobId, TOKEN_USER_A, "").getContentAsString();
+
+        assertThat((List<Integer>) JsonPath.read(json, "$.data[*].rank")).containsExactly(1, 2, 3);
+        assertThat((List<String>) JsonPath.read(json, "$.data[*].pace"))
+                .containsExactly("packed", "balanced", "relaxed");
+    }
+
+    /**
+     * TASK-140 TC-05 · AC-T140-3: phương án lưu trước v0.14, xếp theo ngân sách, bản chụp không có {@code pace} ⇒ trả
+     * khoá {@code pace} là {@code null}, giữ {@code rank} đã lưu.
+     */
+    @Test
+    void task140_tc05_legacySnapshot_paceNull_rankKept() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L, 1));
+        UUID job = UUID.fromString(jobId);
+        List<String> ids = JsonPath.read(options(jobId, TOKEN_USER_A, "").getContentAsString(), "$.data[*].id");
+        jdbc.update("DELETE FROM plan_option WHERE job_id = ? AND rank = 2", job);
+        jdbc.update("UPDATE plan_option SET rank = 2 WHERE job_id = ? AND rank = 1", job);
+        jdbc.update("UPDATE plan_option SET rank = 1 WHERE job_id = ? AND rank = 3", job);
+        jdbc.update("UPDATE plan_option SET snapshot = snapshot - 'pace' WHERE job_id = ?", job);
+
+        List<Map<String, Object>> data = JsonPath.read(options(jobId, TOKEN_USER_A, "").getContentAsString(), "$.data");
+
+        assertThat(data).extracting(o -> o.get("id")).containsExactly(ids.get(2), ids.get(0));
+        assertThat(data).extracting(o -> o.get("rank")).containsExactly(1, 2);
+        assertThat(data).allSatisfy(o -> assertThat(o).containsEntry("pace", null));
     }
 
     /** TASK-032 TC-03: đường vẽ lưu trong bản chụp không lộ ra danh sách phương án ({@code Leg} không có field này). */
