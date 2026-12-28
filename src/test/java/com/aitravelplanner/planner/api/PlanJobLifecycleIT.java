@@ -112,6 +112,24 @@ class PlanJobLifecycleIT {
         assertThat(place).containsKeys("id", "destinationId", "type", "name", "openingHours", "visitDuration", "price");
     }
 
+    /** TASK-140 TC-06: chuyến mẫu 1 ngày ⇒ ba nhịp; {@code 1000005} ⇒ hai phương án khác nhịp. */
+    @Test
+    void task140_tc06_oneDayMock_pacesByBudget() throws Exception {
+        assertThat(savedPaces(9_000_000L)).containsExactly("packed", "balanced", "relaxed");
+        assertThat(savedPaces(1_000_005L)).hasSize(2).doesNotContainNull().doesNotHaveDuplicates();
+    }
+
+    private List<String> savedPaces(long budget) throws Exception {
+        String body = mvc.perform(createJob(createTrip(mvc, TOKEN_USER_A, budget, 1), TOKEN_USER_A,
+                        UUID.randomUUID().toString()))
+                .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
+        String jobId = JsonPath.read(body, "$.data.id");
+        assertThat((String) JsonPath.read(awaitFinished(mvc, jobId, TOKEN_USER_A), "$.data.status"))
+                .isEqualTo("succeeded");
+        return jdbc.queryForList("SELECT snapshot ->> 'pace' FROM plan_option WHERE job_id = ? ORDER BY rank",
+                String.class, UUID.fromString(jobId));
+    }
+
     @Test
     void mockBudget1000001_failedAiUnavailable_noOptions() throws Exception {
         String jobId = startJob(1_000_001L);

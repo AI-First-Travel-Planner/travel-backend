@@ -31,9 +31,13 @@ final class PlanJobTestSupport {
 
     /** Chuyến đi 2 ngày Đà Nẵng bắt đầu sau 10 ngày; {@code budget} chọn kịch bản mock (TASK-011 §6). */
     static String createTrip(MockMvc mvc, String token, long budget) throws Exception {
+        return createTrip(mvc, token, budget, 2);
+    }
+
+    static String createTrip(MockMvc mvc, String token, long budget, int days) throws Exception {
         LocalDate start = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(10);
         String json = "{\"destinationIds\":[\"" + DA_NANG + "\"],\"startDate\":\"" + start + "\",\"endDate\":\""
-                + start.plusDays(1) + "\",\"budgetVnd\":" + budget + ",\"travelerCount\":2}";
+                + start.plusDays(days - 1L) + "\",\"budgetVnd\":" + budget + ",\"travelerCount\":2}";
         String response = mvc.perform(authed(post(ApiPaths.TRIP_TRIPS), token)
                         .header(IdempotencyInterceptor.HEADER, UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)

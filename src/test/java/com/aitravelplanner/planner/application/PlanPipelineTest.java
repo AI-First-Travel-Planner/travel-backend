@@ -11,12 +11,16 @@ import com.aitravelplanner.integrations.ai.PlannerModel.Retained;
 import com.aitravelplanner.planner.application.PlanGenerationException.Failure;
 import com.aitravelplanner.planner.application.PlanPipeline.PipelineResult;
 import com.aitravelplanner.planner.application.PlanPipeline.RejectReason;
+import com.aitravelplanner.place.application.PlaceService;
+import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.domain.GeneratedOption;
+import com.aitravelplanner.planner.domain.OptionPace;
 import com.aitravelplanner.planner.domain.PlanStage;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.planner.domain.ScheduledPlan;
 import com.aitravelplanner.costing.domain.CostEstimate;
+import com.aitravelplanner.trip.application.DestinationService;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalTime;
@@ -72,6 +76,63 @@ class PlanPipelineTest {
             assertThat(o.costEstimate().travelerCountUsed()).isEqualTo(2);
         });
         assertThat(PlanStage.VALIDATING_AND_COSTING.value()).isEqualTo("validating_and_costing");
+    }
+
+    /** Như {@code place}, có giá vé mỗi người. */
+    static Place priced(Place place, long ticketVnd) {
+        return new Place(place.id(), place.destinationId(), place.type(), place.name(), place.coordinates(),
+                place.interestTags(), place.dishes(), place.openingHours(), place.visitDuration(),
+                new Place.PlacePrice(ticketVnd, Place.DataStatus.KNOWN, Place.PriceUnit.PER_PERSON, true, "thử",
+                        PipelineFixtures.NOW),
+                place.rating(), place.ratingCount(), place.providerUrl(), place.source(), place.updatedAt());
+    }
+
+    /**
+     * Chuyến 1 ngày, 2 khách; phương án thứ i lấy {@code counts[i]} nơi riêng, tổng tiền vé là {@code tickets[i]}. Không
+     * có nơi ở, quán ăn nên tổng chi phí là tiền vé cộng dự phòng 10%, làm tròn lên bội 1.000 đồng.
+     */
+    static PipelineResult runPriced(long budget, int[] counts, long[] tickets) {
+        List<Place> places = new ArrayList<>();
+        List<OptionChoice> options = new ArrayList<>();
+        for (int i = 0; i < counts.length; i++) {
+            List<UUID> ids = new ArrayList<>();
+            for (int k = 0; k < counts[i]; k++) {
+                UUID id = place("02" + (11 + places.size()));
+                places.add(priced(PlanPipelinePaceTest.attraction(id, 16.04 + 0.002 * places.size(), 108.20, 60,
+                        List.of()), tickets[i] / 2 / counts[i]));
+                ids.add(id);
+            }
+            int split = Math.min(2, ids.size());
+            options.add(new OptionChoice(List.of(day(1, ids.subList(0, split), ids.subList(split, ids.size())))));
+        }
+        PlaceService service = new PlaceService(d -> places, mock(DestinationService.class));
+        return new PlanPipeline(service, req -> new PlannerResponse(options), BUFFER)
+                .run(input(budget, 1, DA_NANG), s -> { }, ids());
+    }
+
+    /** TASK-140 TC-01 · AC-T140-1, 4: phương án dày đứng đầu dù vượt ngân sách, vẫn báo đúng số tiền vượt. */
+    @Test
+    void task140_tc01_packedOverBudget_stillRankOne_overBudgetReported() {
+        PipelineResult r = runPriced(10_000_000L, new int[] {2, 4}, new long[] {6_363_000L, 9_545_000L});
+
+        assertThat(r.options()).extracting(GeneratedOption::rank).containsExactly(1, 2);
+        assertThat(r.options()).extracting(GeneratedOption::pace)
+                .containsExactly(OptionPace.PACKED, OptionPace.RELAXED);
+        assertThat(r.options()).extracting(o -> o.costEstimate().totalVnd()).containsExactly(10_500_000L, 7_000_000L);
+        assertThat(r.options()).extracting(o -> o.costEstimate().isOverBudget()).containsExactly(true, false);
+        assertThat(r.options()).extracting(o -> o.costEstimate().overBudgetVnd()).containsExactly(500_000L, 0L);
+    }
+
+    /** TASK-140 TC-02 · AC-T140-1: thứ tự không theo tổng chi phí. */
+    @Test
+    void task140_tc02_relaxedMostExpensive_ranksFollowPace() {
+        PipelineResult r = runPriced(100_000_000L, new int[] {2, 3, 4},
+                new long[] {30_000_000L, 12_000_000L, 8_000_000L});
+
+        assertThat(r.options()).extracting(GeneratedOption::rank).containsExactly(1, 2, 3);
+        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactly(OptionPace.values());
+        assertThat(r.options()).extracting(o -> o.costEstimate().totalVnd())
+                .containsExactly(8_800_000L, 13_200_000L, 33_000_000L);
     }
 
     @Test

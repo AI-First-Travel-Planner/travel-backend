@@ -140,6 +140,7 @@ public class PlanOptionService {
         out.put("id", e.getId());
         out.put("jobId", e.getJobId());
         out.put("rank", e.getRank());
+        out.put("pace", null); // bản chụp lưu trước v0.14 không có khoá này; không suy nhịp từ số nơi (TASK-140 FR-T140-3)
         out.put("kind", e.getKind());
         try {
             out.putAll(withIntercityCostFlag(withMealRows(withoutLegPolylines(json.readValue(e.getSnapshot(), MAP)))));

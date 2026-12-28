@@ -4,6 +4,7 @@ import com.aitravelplanner.integrations.ai.MockPlannerModel;
 import com.aitravelplanner.integrations.places.MockPlaceSource;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.domain.GeneratedOption;
+import com.aitravelplanner.planner.domain.OptionPace;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -41,7 +42,7 @@ class PlanOptionSnapshotFactoryTest {
         JsonNode root = JSON.readTree(new PlanOptionSnapshotFactory(JSON).toJson(option, in, places));
 
         assertThat(root.fieldNames()).toIterable().containsExactlyInAnyOrder("violations", "calendarDays",
-                "timezone", "days", "unscheduledSuggestions", "lodgingOptions", "costEstimate");
+                "timezone", "days", "unscheduledSuggestions", "lodgingOptions", "costEstimate", "pace");
         // TASK-115 TC-10: có nơi mẫu 0201 (có ảnh) nhưng bản chụp không giữ ảnh.
         assertThat(root.findValues("coverPhoto")).isNotEmpty().allMatch(JsonNode::isNull);
         assertThat(root.get("violations").isEmpty()).isTrue();
@@ -111,6 +112,26 @@ class PlanOptionSnapshotFactoryTest {
         assertThat(lodging.get("basedOnTopChoice").asBoolean()).isTrue();
         assertThat(cost.get("calculatedAt").asText()).isEqualTo("2026-12-01T02:00:00Z");
     }
+
+    /** TASK-140 TC-03 · FR-T140-2: bản chụp lưu nhịp đi; phương án thay thế có khoá {@code pace} là {@code null}. */
+    @Test
+    void task140_tc03_paceStored_alternativeNull() throws Exception {
+        PlanningInput in = input(9_000_000L, 1, DA_NANG);
+        GeneratedOption balanced = new PlanPipeline(placeService(), new MockPlannerModel(), 15)
+                .run(in, s -> { }, ids()).options().stream().filter(o -> o.pace() == OptionPace.BALANCED)
+                .findFirst().orElseThrow();
+        GeneratedOption alternative = new GeneratedOption(1, GeneratedOption.Kind.ALTERNATIVE, null, balanced.plan(),
+                balanced.costEstimate(), balanced.warnings(), balanced.stayChoices(), balanced.intracityLegs());
+        Map<UUID, Place> places = new LinkedHashMap<>();
+        new MockPlaceSource().placesOf(DA_NANG).forEach(p -> places.put(p.id(), p));
+        PlanOptionSnapshotFactory factory = new PlanOptionSnapshotFactory(JSON);
+
+        assertThat(JSON.readTree(factory.toJson(balanced, in, places)).path("pace").asText()).isEqualTo("balanced");
+        JsonNode root = JSON.readTree(factory.toJson(alternative, in, places));
+        assertThat(root.has("pace")).isTrue();
+        assertThat(root.get("pace").isNull()).isTrue();
+    }
+
     /** TASK-012 FR-T012-6 · {@code itinerary-api.md} v0.3 §3.6: ngày liên tỉnh có một chặng intercity, phương tiện null. */
     @Test
     void intercityDay_hasOneIntercityLeg_transportModeNull_unknownMetrics() throws Exception {

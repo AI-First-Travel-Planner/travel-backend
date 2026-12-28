@@ -22,6 +22,9 @@ import java.util.function.UnaryOperator;
  */
 public final class PaceSelector {
 
+    /** Mỗi nhịp tối đa một phương án. */
+    public static final int MAX_OPTIONS = OptionPace.values().length;
+
     private final TripFrame frame;
     private final int unknownLegBufferMins;
     private final Predicate<UUID> matchesInterest;
@@ -55,8 +58,8 @@ public final class PaceSelector {
     /** Nhịp dự định của từng phương án: nhiều nơi nhất ⇒ dày nhất, bằng nhau ⇒ theo thứ tự sinh (FR-T138-2). */
     public static List<OptionPace> intended(List<ScheduledPlan> plans) {
         OptionPace[] paces = OptionPace.values();
-        if (plans.size() > paces.length) {
-            throw new IllegalArgumentException("at most " + paces.length + " plan options");
+        if (plans.size() > MAX_OPTIONS) {
+            throw new IllegalArgumentException("at most " + MAX_OPTIONS + " plan options");
         }
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < plans.size(); i++) {

@@ -441,13 +441,41 @@ class PlanPipelineEvalTest {
         assertNoPairReusesMoreThanHalf(r);
     }
 
+    /**
+     * TASK-140 §10 EVAL (rule 07, EVAL-02): {@code eval-pace-order.json}, 2 ngày, AI trả phương án thưa trước, dày sau;
+     * phương án dày vượt ngân sách ⇒ {@code rank} vẫn theo nhịp, dày trước (AC-BE-32.10, AC-BE-32.11).
+     */
+    @Test
+    void evalPaceOrder_sparseFirst_packedOverBudget_rankedByPace_allValid() throws IOException {
+        var root = JSON.readTree(Path.of("evals/fixtures/planner/eval-pace-order.json").toFile());
+        PlannerResponse sparseFirst = new PlannerResponse(JSON.convertValue(root.get("options"),
+                JSON.getTypeFactory().constructCollectionType(List.class, PlannerModel.OptionChoice.class)));
+        PlanningInput in = input(root.get("budgetVnd").asLong(), 2, DA_NANG);
+
+        PipelineResult r = new PlanPipeline(PlanPipelinePaceTest.placeServiceWith(places(root)), req -> sparseFirst, 15)
+                .run(in, s -> { }, ids());
+
+        assertThat(r.options()).extracting(GeneratedOption::rank).containsExactly(1, 2, 3);
+        assertThat(r.options()).extracting(GeneratedOption::pace).containsExactly(OptionPace.values());
+        assertThat(r.options()).extracting(o -> o.costEstimate().isOverBudget()).containsExactly(true, false, false);
+        assertThat(r.options()).allSatisfy(o -> {
+            assertThat(o.kind()).isEqualTo(GeneratedOption.Kind.VALID);
+            assertThat(o.costEstimate().overBudgetVnd())
+                    .isEqualTo(Math.max(0, o.costEstimate().totalVnd() - in.budgetVnd()));
+            assertThat(new PlanValidator().validate(in.toFrame(), o.plan()).violations()).isEmpty();
+        });
+    }
+
     private static java.util.List<com.aitravelplanner.place.domain.Place> places(
             com.fasterxml.jackson.databind.JsonNode root) {
         java.util.List<com.aitravelplanner.place.domain.Place> places = new java.util.ArrayList<>();
-        root.get("places").forEach(p -> places.add(PlanPipelinePaceTest.attraction(UUID.fromString(p.get("id").asText()),
-                p.get("lat").asDouble(), p.get("lng").asDouble(), p.get("visitMinutes").asInt(),
-                java.util.List.of(JSON.convertValue(p.get("interestTag"),
-                        com.aitravelplanner.common.domain.Interest.class)))));
+        root.get("places").forEach(p -> {
+            var place = PlanPipelinePaceTest.attraction(UUID.fromString(p.get("id").asText()),
+                    p.get("lat").asDouble(), p.get("lng").asDouble(), p.get("visitMinutes").asInt(),
+                    java.util.List.of(JSON.convertValue(p.get("interestTag"),
+                            com.aitravelplanner.common.domain.Interest.class)));
+            places.add(p.has("ticketVnd") ? PlanPipelineTest.priced(place, p.get("ticketVnd").asLong()) : place);
+        });
         return places;
     }
 

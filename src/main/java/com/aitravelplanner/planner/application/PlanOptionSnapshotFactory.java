@@ -102,6 +102,7 @@ public class PlanOptionSnapshotFactory {
         }
 
         Map<String, Object> out = new LinkedHashMap<>();
+        out.put("pace", option.pace() == null ? null : option.pace().value());
         out.put("violations", List.of());
         out.put("calendarDays", input.calendarDays());
         out.put("timezone", input.timezone());

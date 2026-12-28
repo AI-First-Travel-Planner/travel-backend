@@ -9,7 +9,7 @@ import java.util.Objects;
  * Một phương án pipeline sinh ra (TASK-011), chưa lưu. TASK-015 lưu thành {@code PlanOption}
  * ({@code itinerary-api.md} §3.2).
  *
- * @param rank        1–3 theo {@code PlanRanker}
+ * @param rank        thứ tự theo nhịp đi, dày trước, liên tục từ 1 (TASK-140); không phụ thuộc chi phí
  * @param pace        nhịp đi theo số nơi thật (TASK-138); {@code null} với phương án thay thế
  * @param stayChoices    lựa chọn lưu trú (TASK-028) giống nhau giữa các phương án của một job; ăn uống tính theo
  *                       từng phương án (TASK-043)
