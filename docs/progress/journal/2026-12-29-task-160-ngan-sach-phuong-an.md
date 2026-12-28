@@ -27,5 +27,10 @@ Lịch 20 chuyến EVAL-01 đã lưu, đưa vào pipeline như đầu ra AI, gi�
 - Không cặp phương án nào dùng chung quá nửa địa điểm, trước và sau. Hoạt động khớp sở thích không giảm: 258 trong 512 trước; 258, 259, 262, 273 sau.
 - Lượt hỏi tuyến tăng nhiều hơn số ước tính trong phiếu: 58, 117, 307 lượt cho 20 chuyến, vì nhiều điểm bị thử rồi loại.
 
+## EVAL-01 trước khi merge TASK-159
+Đủ 20 chuyến trên staging ngày 29/12/2026, commit `6b07bdf`: đạt. Bảng số ở `evals/README.md`. Đây là mốc "trước" để so khi TASK-159 và TASK-160 lên staging: 8/60 phương án vượt ngân sách, 4/60 cặp dùng chung quá nửa địa điểm.
+
+EV01-17 phải chạy lại: lượt đầu Vietmap trả `ERROR_UNKNOWN` ở yêu cầu đầu tiên, `JobRoutes` bỏ mọi chặng sau đó. Cần phiếu BUG riêng, không gộp vào phiếu này.
+
 ## Còn lại
 - Mở PR sau khi PR 157 merge. Sau đó tạo lại EV01-08 và chuyến Vũng Tàu 3 triệu.
