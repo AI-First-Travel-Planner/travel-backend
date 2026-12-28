@@ -89,6 +89,16 @@ public final class DiningChoices {
         }
     }
 
+    /** Cách xét giá quán trưa, tối (TASK-160 §6.2); mức sau chỉ dùng khi phương án vượt hạn chi. */
+    public enum PriceOrder {
+        /** TASK-159: giá thật trước, rồi giá vừa mức trần. */
+        REAL_PRICE_FIRST,
+        /** Giá vừa mức trần trước, rồi giá thật. */
+        WITHIN_CAP_FIRST,
+        /** Giá thấp nhất trước. */
+        CHEAPEST_FIRST
+    }
+
     /** Một dòng quán của ngày; {@code selected} = đang chọn, còn lại là dự phòng. */
     public record Choice(Meal meal, Place place, boolean selected) {
 
@@ -141,6 +151,12 @@ public final class DiningChoices {
      */
     public static List<List<Choice>> of(List<Day> days, Collection<Place> places, List<Interest> interests,
                                         Long mealCapVnd) {
+        return of(days, places, interests, mealCapVnd, PriceOrder.REAL_PRICE_FIRST);
+    }
+
+    /** Như {@link #of(List, Collection, List, Long)}, với cách xét giá {@code order} cho bữa trưa, tối. */
+    public static List<List<Choice>> of(List<Day> days, Collection<Place> places, List<Interest> interests,
+                                        Long mealCapVnd, PriceOrder order) {
         Set<Interest> wanted = Set.copyOf(interests);
         Map<UUID, Set<UUID>> shown = new HashMap<>();
         List<List<Choice>> out = new ArrayList<>();
