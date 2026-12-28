@@ -1,8 +1,8 @@
 # 28/12/2026 — TASK-140: thứ tự phương án theo nhịp đi, `pace` qua API
 
-**Trạng thái:** code xong ở nhánh `backend/feat/task-140-thu-tu-nhip-di`, chồng trên `backend/feat/task-139-prompt-v12`, chưa push. `clean build`: 1662 test, 1646 xanh, 16 đỏ: 15 test TASK-144 đã biết và 1 test ở mục "Test cũ đã sửa". Sau khi sửa test đó, chỉ chạy lại lớp chứa nó: xanh hết.
+**Trạng thái:** PR travel-backend 151, chồng trên PR 149 và 150. `clean build` trên bản đã ghép cả hai PR đó: 1668 test, xanh hết. Agent `reviewer` soát ngày 28/12/2026: đạt, chỉ yêu cầu cập nhật nhật ký này.
 
-Căn cứ: CR-015 S3 (a), Sang duyệt 28/12/2026. App đã ACK CASC-E-038 ngày 28/12/2026 (Sang ghi ở travel-spec `5721c38`, `CASCADE-ALERTS.md`); phiếu trên nhánh PR travel-spec 181 còn câu cũ "chờ App ACK".
+Căn cứ: CR-015 S3 (a), Sang duyệt 28/12/2026. App đã ACK CASC-E-038 ngày 28/12/2026 (Sang ghi ở travel-spec `5721c38`, `CASCADE-ALERTS.md`).
 
 ## Đã làm
 - `PlanPipeline`: `rank` theo `packed`, `balanced`, `relaxed`, liên tục từ 1, không theo chi phí. Bỏ `PlanRanker`; `MAX_OPTIONS` chuyển sang `PaceSelector`.
@@ -23,7 +23,8 @@ Bình chốt 28/12/2026 15:51, chọn "Làm cả hai" trên thẻ, trong đó c�
 |---|---|---|---|
 | `PlanOptionSnapshotFactoryTest.snapshot_hasPlanOptionFieldsInContractShape` | Bản chụp có đúng 7 khoá | Thêm khoá `pace`, thành 8 | TC-03 yêu cầu lưu `pace` trong bản chụp; test này không có tên trong §10 |
 
-15 test đỏ khác là của TASK-144, chờ Sang trả lời Q3.
+15 test đỏ khác lúc đó là của TASK-144, nay đã sửa ở PR 150.
 
 ## Còn lại
+- EVAL-01 chỉ kiểm trần của ngày thường, không kiểm trần của ngày ngắn; code vẫn áp trần đó.
 - Merge sau TASK-138, 139, 144. Sau deploy: EVAL-01, đổi version `GET …/options` ở `registry.md`.
