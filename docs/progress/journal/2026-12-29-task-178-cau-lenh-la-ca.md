@@ -1,4 +1,4 @@
-# 29/12/2026 — TASK-178: câu lệnh trợ lý La Cà theo luật giờ đi mới (chờ đo v2)
+# 29/12/2026 — TASK-178: câu lệnh trợ lý La Cà theo luật giờ đi mới (v2 chưa đạt ngưỡng)
 
 Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 của phiếu.
 
@@ -31,6 +31,6 @@ Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 c�
 - Bộ đo sửa sau khi đo v1. 5 câu LC-10 của v1 vẫn trượt theo cách chấm mới, vì không câu nào hỏi lại giờ tới.
 
 ## Còn lại
-- Đo câu lệnh v2 bằng Gemini thật (55 lần gọi, còn 61 trong trần).
+- Đã đo v2, **chưa đạt**: LC-05 3/5, LC-09 1/5, LC-10 3/5, nhóm Q 1/5. Đã gọi 114 trên trần 120. Dừng theo §10, chờ Bình quyết cách sửa và trần gọi mới.
 - Chạy toàn bộ test. Ghim lại specs khi Q5 vào `main`.
 - Chưa bật cờ `PLANNER_DAY_SPREAD`.
