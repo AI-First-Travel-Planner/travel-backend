@@ -13,6 +13,8 @@ import com.aitravelplanner.community.domain.Usernames;
 import com.aitravelplanner.community.persistence.CommunityFollowRepository;
 import com.aitravelplanner.community.persistence.PostLikeRepository;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
+import com.aitravelplanner.media.application.MediaService;
+import com.aitravelplanner.media.domain.MediaRef;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -36,14 +38,17 @@ public class CommunityProfileService {
     private final CommunityFollowRepository follows;
     private final PostLikeRepository likes;
     private final AccountService accounts;
+    private final MediaService media;
     private final TransactionTemplate tx;
 
     public CommunityProfileService(CommunityProfileRepository repository, CommunityFollowRepository follows,
-                                   PostLikeRepository likes, AccountService accounts, TransactionTemplate tx) {
+                                   PostLikeRepository likes, AccountService accounts, MediaService media,
+                                   TransactionTemplate tx) {
         this.repository = repository;
         this.follows = follows;
         this.likes = likes;
         this.accounts = accounts;
+        this.media = media;
         this.tx = tx;
     }
 
@@ -90,9 +95,10 @@ public class CommunityProfileService {
                 repository.ownerOf(handle).filter(owner -> !owner.equals(account.id())).ifPresent(owner -> {
                     throw new ApiException(ErrorCode.COMMUNITY_USERNAME_TAKEN);
                 });
-                ProfileVisibility keep = repository.find(account.id())
-                        .map(CommunityProfile::visibility).orElse(ProfileVisibility.PRIVATE);
-                CommunityProfile next = new CommunityProfile(account.id(), name, handle, about, requested.orElse(keep));
+                CommunityProfile old = repository.find(account.id())
+                        .orElseGet(() -> CommunityProfile.empty(account.id()));
+                CommunityProfile next = new CommunityProfile(account.id(), name, handle, about,
+                        requested.orElse(old.visibility()), old.avatarMediaId());
                 repository.upsert(next, now);
                 // Tên ghi vào tài khoản, cùng giao dịch với hồ sơ (TASK-067 FR-T067-7)
                 accounts.renameAccount(account.id(), name);
@@ -142,22 +148,23 @@ public class CommunityProfileService {
         if (caller.id().equals(target)) {
             MyProfile mine = withCounts(profile);
             return new ProfileView(profile, mine.followerCount(), mine.followingCount(), mine.likeCount(), true,
-                    false, false, false, false, true);
+                    false, false, false, false, true, mine.avatar());
         }
         CommunityProfileRepository.Relation r = repository.relation(caller.id(), target);
         if (r.isBlockedBy()) {
             throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
         }
         if (r.isBlocking()) {
-            return new ProfileView(profile, null, null, null, false, false, false, true, false, false);
+            return new ProfileView(profile, null, null, null, false, false, false, true, false, false,
+                    null);
         }
         if (profile.visibility() != ProfileVisibility.PUBLIC) {
             return new ProfileView(profile, null, null, null, false, r.isFollowing(), r.isFollowedBy(), false,
-                    r.isAuthorHidden(), false);
+                    r.isAuthorHidden(), false, avatar(profile));
         }
         MyProfile counted = withCounts(profile);
         return new ProfileView(profile, counted.followerCount(), counted.followingCount(), counted.likeCount(), false,
-                r.isFollowing(), r.isFollowedBy(), false, r.isAuthorHidden(), true);
+                r.isFollowing(), r.isFollowedBy(), false, r.isAuthorHidden(), true, counted.avatar());
     }
 
     /** Ghép tên của tài khoản (TASK-067): bảng hồ sơ không còn giữ tên. */
@@ -168,7 +175,13 @@ public class CommunityProfileService {
     // Số đếm tính khi đọc: theo dõi (TASK-047), tổng lượt thích trên chuyến public (TASK-059).
     private MyProfile withCounts(CommunityProfile profile) {
         return new MyProfile(profile, follows.followerCount(profile.accountId()),
-                follows.followingCount(profile.accountId()), likes.publicTotal(profile.accountId()));
+                follows.followingCount(profile.accountId()), likes.publicTotal(profile.accountId()), avatar(profile));
+    }
+
+    /** Ảnh đại diện hiện tại; URL ký sinh mỗi lần trả (TASK-176). */
+    private MediaRef avatar(CommunityProfile profile) {
+        UUID id = profile.avatarMediaId();
+        return id == null ? null : media.refs(List.of(id)).get(id);
     }
 
     /** Độ dài theo ký tự (code point), như {@code varchar(n)} của Postgres; emoji tính một. */
@@ -182,16 +195,18 @@ public class CommunityProfileService {
     }
 
     /** Hồ sơ của chính người gọi kèm số đếm. */
-    public record MyProfile(CommunityProfile profile, int followerCount, int followingCount, int likeCount) {
+    public record MyProfile(CommunityProfile profile, int followerCount, int followingCount, int likeCount,
+                            MediaRef avatar) {
     }
 
     /**
      * Hồ sơ như người gọi được thấy (§3.1). {@code showBio = false} ⇒ {@code bio} trả {@code null} (hồ sơ
-     * {@code private} của người khác, hoặc người gọi đã chặn); số đếm {@code null} cùng điều kiện.
+     * {@code private} của người khác, hoặc người gọi đã chặn); số đếm {@code null} cùng điều kiện. {@code avatar} vẫn trả
+     * ở hồ sơ {@code private}, chỉ {@code null} khi chưa có ảnh hoặc người gọi đã chặn.
      */
     public record ProfileView(CommunityProfile profile, Integer followerCount, Integer followingCount,
                               Integer likeCount, boolean isMe, boolean isFollowing, boolean isFollowedBy,
-                              boolean isBlocked, boolean isAuthorHidden, boolean showBio) {
+                              boolean isBlocked, boolean isAuthorHidden, boolean showBio, MediaRef avatar) {
     }
 
     public record Availability(String username, boolean isAvailable) {

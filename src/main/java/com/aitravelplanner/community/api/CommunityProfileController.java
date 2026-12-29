@@ -7,21 +7,26 @@ import com.aitravelplanner.common.api.ApiResponse;
 import com.aitravelplanner.community.api.dto.ProfileRequest;
 import com.aitravelplanner.community.api.dto.ProfileResponse;
 import com.aitravelplanner.community.api.dto.UsernameAvailabilityResponse;
+import com.aitravelplanner.community.application.CommunityAvatarService;
 import com.aitravelplanner.community.application.CommunityProfileService;
+import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-/** {@code community-api.md} v0.1.1 §2.1: hồ sơ của mình, kiểm tên. PUT tự idempotent. */
+/** {@code community-api.md} v0.2 §2.1: hồ sơ, ảnh đại diện của mình, kiểm tên. PUT, DELETE tự idempotent. */
 @RestController
 public class CommunityProfileController {
 
     private final CommunityProfileService service;
+    private final CommunityAvatarService avatars;
 
-    public CommunityProfileController(CommunityProfileService service) {
+    public CommunityProfileController(CommunityProfileService service, CommunityAvatarService avatars) {
         this.service = service;
+        this.avatars = avatars;
     }
 
     @GetMapping(ApiPaths.COMMUNITY_ME_PROFILE)
@@ -33,6 +38,19 @@ public class CommunityProfileController {
     public ApiResponse<ProfileResponse> put(@CurrentAccount AccountRef account, @RequestBody ProfileRequest body) {
         return ApiResponse.ok(ProfileResponse.mine(service.replace(account, body.displayName(), body.username(),
                 body.bio(), body.profileVisibility())));
+    }
+
+    @PutMapping(ApiPaths.COMMUNITY_ME_AVATAR)
+    public ApiResponse<ProfileResponse> setAvatar(@CurrentAccount AccountRef account,
+                                                  @RequestBody(required = false) JsonNode body) {
+        JsonNode mediaId = body == null ? null : body.get("mediaId");
+        return ApiResponse.ok(ProfileResponse.mine(avatars.set(account,
+                mediaId == null || !mediaId.isTextual() ? null : mediaId.textValue())));
+    }
+
+    @DeleteMapping(ApiPaths.COMMUNITY_ME_AVATAR)
+    public ApiResponse<ProfileResponse> removeAvatar(@CurrentAccount AccountRef account) {
+        return ApiResponse.ok(ProfileResponse.mine(avatars.remove(account)));
     }
 
     @GetMapping(ApiPaths.COMMUNITY_USERNAME_AVAILABILITY)

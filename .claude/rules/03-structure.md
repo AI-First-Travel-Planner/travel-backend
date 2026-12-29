@@ -15,7 +15,7 @@
 | `routing` | Tuyến, thời gian, khoảng cách, thứ tự điểm đến | FL-09, 17, 18 |
 | `itinerary` | Lưu, mở lại, chỉnh sửa thủ công | FL-15, 16 |
 | `web` | Trang xoá tài khoản + chính sách quyền riêng tư | FL-03, 34 |
-| `media` | Ảnh dùng chung: chữ ký tải thẳng lên kho, kiểm lại, kiểm nội dung, trạng thái, xoá ở kho (CR-008, ADR-E11, TASK-070). Module khác chỉ giữ `mediaId`, báo đang giữ qua `MediaHolders` | FR-NN-87 (RD) |
+| `media` | Ảnh dùng chung: chữ ký tải thẳng lên kho, kiểm lại, kiểm nội dung, trạng thái, xoá ở kho (CR-008, ADR-E11, TASK-070). Module khác chỉ giữ `mediaId`, báo đang giữ qua `MediaHolders`, bắt đầu và thôi giữ qua `MediaService.attach`, `release` (TASK-176) | FR-NN-87 (RD) |
 | `assistant` | Trợ lý La Cà: hỏi đáp, đề xuất sửa lịch (không tự sửa), cuộc trò chuyện giữ tạm trong phiên, lượt mỗi ngày (CR-011, TASK-073) | FR-ATP-31 |
 | `integrations` | Adapter duy nhất tới dịch vụ ngoài (AI, dữ liệu, bản đồ, email, kho ảnh) | — |
 
