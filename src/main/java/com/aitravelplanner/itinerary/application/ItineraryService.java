@@ -28,6 +28,7 @@ import com.aitravelplanner.planner.application.PlanOptionService;
 import com.aitravelplanner.itinerary.domain.ChoiceLists;
 import com.aitravelplanner.planner.domain.DiningChoices;
 import com.aitravelplanner.planner.domain.DiningRows;
+import com.aitravelplanner.planner.domain.TripFrame;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -43,6 +44,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -230,6 +234,15 @@ public class ItineraryService {
         tripList.forEach(t -> t.destinations().forEach(st -> destinationIds.add(st.destinationId())));
         Map<UUID, Place> placeById = places.placesById(destinationIds);
         Map<UUID, TravelProfile> profileByAccount = new HashMap<>();
+        List<SavedDays> saved = new ArrayList<>();
+        for (int i = 0; i < itineraryRows.size(); i++) {
+            ItineraryEntity itinerary = itineraryRows.get(i);
+            List<ItineraryDayEntity> dayRows = daysByItinerary.getOrDefault(itinerary.getId(), List.of());
+            saved.add(new SavedDays(tripList.get(i), dayRows.stream().filter(d -> d.getDayIndex() == 1)
+                    .map(ItineraryDayEntity::getDayDate).findFirst().orElse(null), dayRows.size(),
+                    ZoneId.of(itinerary.getTimezone()), itinerary.getSelectedAt()));
+        }
+        Map<UUID, LocalTime> firstDayStarts = firstDayStarts(saved, daySpread);
 
         Map<UUID, ItineraryView> out = new LinkedHashMap<>();
         for (int i = 0; i < itineraryRows.size(); i++) {
@@ -240,7 +253,7 @@ public class ItineraryService {
             try {
                 out.put(trip.id(), composeOne(trip, itinerary,
                         daysByItinerary.getOrDefault(itinerary.getId(), List.of()), actsByDay, actById, legsByDay,
-                        placeById, profile));
+                        placeById, profile, firstDayStarts.get(trip.id())));
             } catch (IllegalStateException e) {
                 if (unreadable == null) {
                     throw e;
@@ -256,7 +269,8 @@ public class ItineraryService {
                                      Map<UUID, List<ItineraryActivityEntity>> actsByDay,
                                      Map<UUID, ItineraryActivityEntity> actById,
                                      Map<UUID, List<ItineraryLegEntity.Values>> legsByDay,
-                                     Map<UUID, Place> placeById, TravelProfile profile) {
+                                     Map<UUID, Place> placeById, TravelProfile profile,
+                                     LocalTime firstDayStart) {
         List<ItineraryView.Day> outDays = new ArrayList<>();
         List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
         List<CostCalculator.DayDining> diningPrices = new ArrayList<>();
@@ -286,7 +300,8 @@ public class ItineraryService {
             JsonNode dining = withCovers(DiningRows.normalize(read(d.getDiningOptions())), placeById);
             outDays.add(new ItineraryView.Day(d.getDayDate(), d.getDayIndex(), d.getDestinationId(),
                     d.isIntercityTravelDay(), outActs, List.copyOf(dayLegs), dining));
-            diningPrices.add(PlanCostInputs.dining(mealSlots(trip, d.getDayIndex(), dayRows.size()),
+            diningPrices.add(PlanCostInputs.dining(mealSlots(trip, d.getDayIndex(), dayRows.size(), daySpread,
+                            firstDayStart),
                     selectedPlace(dining, DiningChoices.Meal.LUNCH, placeById, trip),
                     selectedPlace(dining, DiningChoices.Meal.DINNER, placeById, trip)));
             costDays.add(new PlanCostInputs.DayCost(d.getDestinationId(), acts.stream()
@@ -339,12 +354,13 @@ public class ItineraryService {
         Map<UUID, Place> placeById = places.placesById(destinationIds);
         List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
         List<CostCalculator.DayDining> dining = new ArrayList<>();
+        Map<Integer, MealSlots> slots = mealSlots(trip, view, daySpread);
         for (ItineraryView.Day d : view.days()) {
             costDays.add(new PlanCostInputs.DayCost(d.destinationId(), variant.activityPlaces().get(d.date()).stream()
                     .map(id -> PlanCostInputs.ticketPrice(placeById.get(id))).toList()));
             Map<DiningChoices.Meal, ChoiceLists.MealPick> changed = variant.dining().getOrDefault(d.date(), Map.of());
             JsonNode rows = DiningRows.normalize(d.diningOptions());
-            dining.add(PlanCostInputs.dining(mealSlots(trip, d.dayIndex(), view.days().size()),
+            dining.add(PlanCostInputs.dining(slots.get(d.dayIndex()),
                     previewPlace(rows, changed, DiningChoices.Meal.LUNCH, placeById, trip),
                     previewPlace(rows, changed, DiningChoices.Meal.DINNER, placeById, trip)));
         }
@@ -402,10 +418,66 @@ public class ItineraryService {
         return pick.selected().isEmpty() ? null : placeById.get(pick.selected().get(0));
     }
 
-    /** Bữa có trong ngày theo giờ đi, giờ về của chuyến (TASK-080 §6). */
-    private MealSlots mealSlots(Trip trip, int dayIndex, int calendarDays) {
-        // Lịch đã lưu chưa có giờ tạo: ngày 1 là hôm nay vẫn tính theo giờ đi, giờ về (TASK-162 Q4 c, TASK-163).
-        return MealSlots.of(dayIndex, calendarDays, trip.departureTime(), trip.returnTime(), daySpread, null);
+    /**
+     * Bữa có trong từng ngày của lịch đã lưu, theo {@code dayIndex}; cùng luật với chi phí của lịch (TASK-163 FR-T163-3).
+     *
+     * @param wideDay khung ngày 07:00–22:00 (TASK-162); {@code false} ⇒ luật cũ, không đọc giờ tạo
+     */
+    public Map<Integer, MealSlots> mealSlots(Trip trip, ItineraryView view, boolean wideDay) {
+        SavedDays saved = new SavedDays(trip, view.days().stream().filter(d -> d.dayIndex() == 1)
+                .map(ItineraryView.Day::date).findFirst().orElse(null), view.days().size(), ZoneId.of(view.timezone()),
+                view.selectedAt());
+        LocalTime firstDayStart = firstDayStarts(List.of(saved), wideDay).get(trip.id());
+        Map<Integer, MealSlots> out = new HashMap<>();
+        view.days().forEach(d -> out.put(d.dayIndex(), mealSlots(trip, d.dayIndex(), view.days().size(), wideDay,
+                firstDayStart)));
+        return out;
+    }
+
+    /** Bữa có trong ngày theo giờ đi, giờ về của chuyến (TASK-080 §6) và giờ bắt đầu ngày 1 nếu biết (TASK-163). */
+    private static MealSlots mealSlots(Trip trip, int dayIndex, int calendarDays, boolean wideDay,
+                                       LocalTime firstDayStart) {
+        return MealSlots.of(dayIndex, calendarDays, trip.departureTime(), trip.returnTime(), wideDay, firstDayStart);
+    }
+
+    /** @param firstDate ngày 1 đã lưu của lịch, không phải ngày đi hiện tại của chuyến; {@code null} khi lịch không có ngày */
+    private record SavedDays(Trip trip, LocalDate firstDate, int calendarDays, ZoneId zone, Instant selectedAt) {
+
+        /** Chọn trước ngày 1 thì chắc chắn đã tạo trước ngày 1. */
+        boolean isSelectedFromFirstDay() {
+            return firstDate != null && !selectedAt.atZone(zone).toLocalDate().isBefore(firstDate);
+        }
+
+        LocalTime firstDayStart(Instant generatedAt) {
+            return new TripFrame(firstDate, calendarDays, trip.destinations().stream().map(Trip.Stop::destinationId)
+                    .toList(), trip.departureTime(), trip.returnTime(), LocalDateTime.ofInstant(generatedAt, zone), true)
+                    .firstDayStartToday();
+        }
+    }
+
+    /**
+     * Giờ bắt đầu ngày 1 theo giờ tạo lịch, theo id chuyến (TASK-163 §6.1). Không có khoá khi lịch không tạo vào ngày 1
+     * hoặc không tìm được lần tạo. Tối đa một truy vấn cho cả lô; tắt cờ thì không đọc.
+     */
+    private Map<UUID, LocalTime> firstDayStarts(List<SavedDays> saved, boolean wideDay) {
+        Map<UUID, Instant> selected = new HashMap<>();
+        if (wideDay) {
+            saved.stream().filter(SavedDays::isSelectedFromFirstDay)
+                    .forEach(s -> selected.put(s.trip().id(), s.selectedAt()));
+        }
+        if (selected.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, Instant> generated = planOptions.generationStartedAt(selected);
+        Map<UUID, LocalTime> out = new HashMap<>();
+        for (SavedDays s : saved) {
+            Instant at = generated.get(s.trip().id());
+            LocalTime start = at == null ? null : s.firstDayStart(at);
+            if (start != null) {
+                out.put(s.trip().id(), start);
+            }
+        }
+        return out;
     }
 
     /** Có chặng {@code intercity} chưa có tiền ⇒ tổng chưa gồm chi phí liên tỉnh (TASK-038 FR-T038-3). */

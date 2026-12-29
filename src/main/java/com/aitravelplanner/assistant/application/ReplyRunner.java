@@ -109,8 +109,8 @@ public class ReplyRunner {
     }
 
     /**
-     * Bữa ăn của lịch đã lưu theo khung ngày 07:00–22:00 (TASK-162 §6.4), dùng chung cờ với bước tạo phương án. Mặc định tắt;
-     * bật bằng {@code app.planner.day-spread=true}.
+     * Bữa ăn của lịch đã lưu theo khung ngày 07:00–22:00 (TASK-162 §6.4) và giờ đi chỉ chặn chuyến trong ngày (TASK-163
+     * §6.3), dùng chung cờ với bước tạo phương án. Mặc định tắt; bật bằng {@code app.planner.day-spread=true}.
      */
     @Autowired
     public void setDaySpread(@Value("${app.planner.day-spread:false}") boolean daySpread) {
@@ -165,7 +165,8 @@ public class ReplyRunner {
             return ReplyContent.unsupported(UnsupportedReason.DAY_UNCLEAR, true, null);
         }
         Set<DiningChoices.Meal> asked = RelevantDays.meals(question.content());
-        if (view != null && mealUnclear(question.content(), asked, view, trip, sentDays)) {
+        Map<Integer, MealSlots> slots = view == null ? Map.of() : itineraries.mealSlots(trip, view, daySpread);
+        if (view != null && mealUnclear(question.content(), asked, view, slots, sentDays)) {
             return ReplyContent.unsupported(UnsupportedReason.MEAL_UNCLEAR, true, null);
         }
         Set<UUID> stayScope = view == null ? Set.of() : stayScope(question.content(), earlier, view, names, sentDays);
@@ -186,7 +187,7 @@ public class ReplyRunner {
                 chosen.stream().map(p -> placeInput(p, names)).toList());
         ReplyJudge.Itinerary current = trip == null ? null : view == null ? ReplyJudge.Itinerary.NONE
                 : new ReplyJudge.Itinerary(view.version(), view.days().stream()
-                        .map(d -> draftDay(d, mealSlots(trip, d.dayIndex(), view.days().size()))).toList(),
+                        .map(d -> draftDay(d, slots.get(d.dayIndex()))).toList(),
                         stays(view), bounds(trip), ZoneId.of(trip.timezone()), sentDays, stayScope,
                         PlaceRetrieval.asksCheaper(question.content()), asked, ready -> cost(trip, view, ready));
         Map<UUID, Place> allowed = chosen.stream().collect(Collectors.toMap(Place::id, Function.identity()));
@@ -289,23 +290,16 @@ public class ReplyRunner {
      * Nhờ đổi quán ăn mà không nêu bữa, không gọi tên quán nào, và một ngày được nêu có cả trưa lẫn tối ⇒ hỏi lại bữa,
      * không gọi AI (FR-T081-3).
      */
-    private boolean mealUnclear(String question, Set<DiningChoices.Meal> asked, ItineraryView view, Trip trip,
-                                Set<Integer> sentDays) {
+    private static boolean mealUnclear(String question, Set<DiningChoices.Meal> asked, ItineraryView view,
+                                       Map<Integer, MealSlots> slots, Set<Integer> sentDays) {
         if (!asked.isEmpty() || !RelevantDays.asksToChangeDining(question)) {
             return false;
         }
         List<ItineraryView.Day> days = view.days().stream().filter(d -> sentDays.contains(d.dayIndex())).toList();
         List<String> names = new ArrayList<>();
         days.forEach(d -> d.diningOptions().forEach(c -> names.add(c.at("/place/name").asText(""))));
-        return !RelevantDays.namesAny(question, names) && days.stream().anyMatch(d -> {
-            MealSlots slots = mealSlots(trip, d.dayIndex(), view.days().size());
-            return slots.lunch() && slots.dinner();
-        });
-    }
-
-    private MealSlots mealSlots(Trip trip, int dayIndex, int calendarDays) {
-        // Lịch đã lưu chưa có giờ tạo: ngày 1 là hôm nay vẫn tính theo giờ đi, giờ về (TASK-162 Q4 c, TASK-163).
-        return MealSlots.of(dayIndex, calendarDays, trip.departureTime(), trip.returnTime(), daySpread, null);
+        return !RelevantDays.namesAny(question, names) && days.stream().map(d -> slots.get(d.dayIndex()))
+                .anyMatch(s -> s.lunch() && s.dinner());
     }
 
     private static AssistantModel.Choice firstChoice(JsonNode choices) {
@@ -403,9 +397,11 @@ public class ReplyRunner {
                 p.price() == null || p.price().unit() == null ? null : p.price().unit().value(), p.rating());
     }
 
-    private static ChangeDraft.Bounds bounds(Trip trip) {
+    /** Bật cờ thì giờ đi chỉ chặn chuyến trong ngày (TASK-163 §6.3); giờ đã qua do {@link ChangeDraft} chặn riêng. */
+    private ChangeDraft.Bounds bounds(Trip trip) {
+        boolean ignoresDeparture = daySpread && !trip.startDate().equals(trip.endDate());
         return new ChangeDraft.Bounds(
-                trip.departureTime() == null ? null : trip.startDate().atTime(trip.departureTime()),
+                ignoresDeparture || trip.departureTime() == null ? null : trip.startDate().atTime(trip.departureTime()),
                 trip.returnTime() == null ? null : trip.endDate().atTime(trip.returnTime()));
     }
 

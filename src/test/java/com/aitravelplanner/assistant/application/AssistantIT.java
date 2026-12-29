@@ -5,8 +5,10 @@ import com.aitravelplanner.assistant.persistence.AssistantRepository;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
+import com.aitravelplanner.integrations.ai.AssistantModel;
 import com.aitravelplanner.itinerary.api.ItineraryTestSupport;
 import com.aitravelplanner.itinerary.api.ItineraryTestSupport.Act;
+import com.aitravelplanner.itinerary.application.ItineraryService;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.support.TestData;
 import com.aitravelplanner.support.WebLayerTest;
@@ -27,13 +29,18 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -85,6 +92,15 @@ class AssistantIT {
     @Autowired
     @Qualifier(AssistantExecutorConfig.ASSISTANT_EXECUTOR)
     ThreadPoolTaskExecutor executor;
+
+    @Autowired
+    AssistantService assistant;
+    @Autowired
+    ItineraryService itineraries;
+    @Autowired
+    AssistantModel model;
+    @Autowired
+    Clock clock;
 
     @BeforeEach
     void reset() {
@@ -838,5 +854,127 @@ class AssistantIT {
         assertThat(off.read("$.data.unsupportedReason", String.class)).isNotEqualTo("meal_unclear");
         assertThat(on.read("$.data.status", String.class)).isEqualTo("unsupported");
         assertThat(on.read("$.data.unsupportedReason", String.class)).isEqualTo("meal_unclear");
+    }
+
+    static OffsetDateTime firstDayAt(String time) {
+        return ItineraryTestSupport.start().atTime(LocalTime.parse(time)).atOffset(ZoneOffset.ofHours(7));
+    }
+
+    void daySpread(boolean on) {
+        runner.setDaySpread(on);
+        itineraries.setDaySpread(on);
+    }
+
+    /** TASK-163 TC-09: lịch tạo 15:00 ngày đi chỉ có bữa tối ở ngày 1 ⇒ nhờ đổi quán không nêu bữa thì không hỏi lại. */
+    @Test
+    void task163_tc09_generatedOnFirstDay_mealNotAskedAgain() throws Exception {
+        String trip = tripWithChoices();
+        jdbc.update("UPDATE plan_job SET started_at = ?, finished_at = ? WHERE trip_id = ?", firstDayAt("15:00"),
+                firstDayAt("15:01"), UUID.fromString(trip));
+        jdbc.update("UPDATE itinerary SET selected_at = ? WHERE trip_id = ?", firstDayAt("15:05"),
+                UUID.fromString(trip));
+
+        DocumentContext reply;
+        daySpread(true);
+        try {
+            reply = awaitReply(ask(null, trip, "Đổi quán ăn ngày 1"));
+        } finally {
+            daySpread(false);
+        }
+
+        assertThat(reply.read("$.data.status", String.class)).isEqualTo("completed");
+        assertThat(reply.read("$.data.proposal.changes[0].kind", String.class)).isEqualTo("change_dining");
+        assertThat(reply.read("$.data.proposal.changes[0].meal", String.class)).isEqualTo("dinner");
+    }
+
+    /** Lịch 1 hoặc 3 ngày; hoạt động của {@code Act} ngày 2 nằm ở ngày cuối. */
+    String tripOfDays(int days, String departure, String comeback, Act... acts) throws Exception {
+        String trip = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        call(ItineraryTestSupport.patchTrip(trip, TOKEN_USER_A, "{\"version\":1,\"endDate\":\""
+                + ItineraryTestSupport.start().plusDays(days - 1L) + "\",\"departureTime\":" + quoted(departure)
+                + ",\"returnTime\":" + quoted(comeback) + "}"), 200);
+        UUID job = ItineraryTestSupport.insertJob(jdbc, trip, "succeeded");
+        UUID option = ItineraryTestSupport.insertOption(jdbc, job, 1, "valid", List.of(acts));
+        ObjectNode snapshot = (ObjectNode) json.readTree(jdbc.queryForObject(
+                "SELECT snapshot::text FROM plan_option WHERE id = ?", String.class, option));
+        ArrayNode stored = (ArrayNode) snapshot.path("days");
+        if (days == 1) {
+            stored.remove(1);
+        } else {
+            ObjectNode last = stored.get(1).deepCopy();
+            ((ObjectNode) stored.get(1)).putArray("activities");
+            stored.add(last.put("dayIndex", 3).put("date", ItineraryTestSupport.start().plusDays(2).toString()));
+        }
+        snapshot.put("calendarDays", days);
+        jdbc.update("UPDATE plan_option SET snapshot = ?::jsonb WHERE id = ?", snapshot.toString(), option);
+        call(ItineraryTestSupport.select(trip, TOKEN_USER_A, UUID.randomUUID().toString(), job, option), 201);
+        return trip;
+    }
+
+    /** Nhờ La Cà dời hoạt động đầu của ngày {@code day} tới {@code start}, giữ thời lượng; {@code now} null là giờ thật. */
+    DocumentContext askToMove(String trip, int day, String start, boolean flag, OffsetDateTime now) throws Exception {
+        AssistantModel mover = r -> new AssistantModel.Reply(AssistantModel.Outcome.CHANGE, "", List.of(),
+                List.of(new AssistantModel.Change(AssistantModel.Operation.SET_TIME, r.trip().days().get(day - 1)
+                        .activities().get(0).id(), null, null, LocalTime.parse(start), null)));
+        Clock used = now == null ? clock : Clock.fixed(now.toInstant(), ZoneOffset.UTC);
+        daySpread(flag);
+        ReflectionTestUtils.setField(runner, "model", mover);
+        ReflectionTestUtils.setField(runner, "clock", used);
+        ReflectionTestUtils.setField(assistant, "clock", used);
+        try {
+            return awaitReply(ask(null, trip, "Dời nơi đầu tiên của ngày " + day + " tới " + start));
+        } finally {
+            daySpread(false);
+            ReflectionTestUtils.setField(runner, "model", model);
+            ReflectionTestUtils.setField(runner, "clock", clock);
+            ReflectionTestUtils.setField(assistant, "clock", clock);
+        }
+    }
+
+    static void assertRefused(DocumentContext reply, String reason) {
+        assertThat(reply.read("$.data.status", String.class)).isEqualTo("unsupported");
+        assertThat(reply.read("$.data.unsupportedReason", String.class)).isEqualTo(reason);
+        assertThat(reply.read("$.data.proposal", Object.class)).isNull();
+    }
+
+    /** TASK-163 TC-12, TC-13: chuyến 3 ngày, giờ đi 13:00, dời một nơi ngày 1 tới 9:00 ⇒ chỉ nhận khi bật cờ. */
+    @Test
+    void task163_tc12_tc13_moveBeforeDeparture_multiDayTrip() throws Exception {
+        String trip = tripOfDays(3, "13:00", null, Act.of(1, P01, "14:00", "15:00"));
+
+        DocumentContext on = askToMove(trip, 1, "09:00", true, null);
+        assertThat(on.read("$.data.status", String.class)).isEqualTo("completed");
+        assertThat(on.read("$.data.proposal.changes[0].after.startTime", String.class)).isEqualTo("09:00");
+
+        assertRefused(askToMove(trip, 1, "09:00", false, null), "no_valid_schedule");
+        DocumentContext still = call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200);
+        assertThat(still.read("$.data.version", Integer.class)).isEqualTo(1);
+        assertThat(still.read("$.data.days[0].activities[0].startTime", String.class)).isEqualTo("14:00");
+    }
+
+    /** TASK-163 TC-14: chuyến trong ngày ⇒ vẫn từ chối trước giờ đi, dù bật hay tắt cờ. */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void task163_tc14_moveBeforeDeparture_dayTrip_refused(boolean flag) throws Exception {
+        String trip = tripOfDays(1, "13:00", null, Act.of(1, P01, "14:00", "15:00"));
+
+        assertRefused(askToMove(trip, 1, "09:00", flag, null), "no_valid_schedule");
+    }
+
+    /** TASK-163 TC-15: ngày 1 là hôm nay, bây giờ 10:07, dời tới 9:00 ⇒ đã qua. */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void task163_tc15_moveToPassedTime_pastDay(boolean flag) throws Exception {
+        String trip = tripOfDays(3, "18:00", null, Act.of(1, P02, "19:00", "20:00"));
+
+        assertRefused(askToMove(trip, 1, "09:00", flag, firstDayAt("10:07")), "past_day");
+    }
+
+    /** TASK-163 TC-16: giờ về 15:00, nơi ngày cuối dời để xong 16:00 ⇒ vẫn từ chối khi bật cờ. */
+    @Test
+    void task163_tc16_lastDayAfterReturn_refused() throws Exception {
+        String trip = tripOfDays(3, null, "15:00", Act.of(2, P01, "09:00", "10:00"));
+
+        assertRefused(askToMove(trip, 3, "15:00", true, null), "no_valid_schedule");
     }
 }
