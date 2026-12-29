@@ -13,12 +13,12 @@ import java.util.UUID;
 @JsonInclude(JsonInclude.Include.ALWAYS)
 public record DestinationOrderResponse(String status, TransportMode intercityTransport, List<UUID> inputOrder,
                                        List<UUID> suggestedOrder, Integer inputTotalTravelMinutes,
-                                       Integer suggestedTotalTravelMinutes, List<Leg> inputLegs,
-                                       List<Leg> suggestedLegs, Source source) {
+                                       Integer suggestedTotalTravelMinutes, List<DestinationLeg> inputLegs,
+                                       List<DestinationLeg> suggestedLegs, Source source) {
 
     /** {@code DestinationLeg}; {@code travelMinutes} là {@code null} khi chưa có dữ liệu, không thay bằng 0. */
     @JsonInclude(JsonInclude.Include.ALWAYS)
-    public record Leg(UUID fromDestinationId, UUID toDestinationId, Integer travelMinutes) {
+    public record DestinationLeg(UUID fromDestinationId, UUID toDestinationId, Integer travelMinutes) {
     }
 
     @JsonInclude(JsonInclude.Include.ALWAYS)
@@ -32,8 +32,8 @@ public record DestinationOrderResponse(String status, TransportMode intercityTra
                 new Source(DestinationOrderService.SOURCE_NAME, true, s.sourceUpdatedAt()));
     }
 
-    private static List<Leg> legs(List<DestinationOrderPlanner.Leg> legs) {
+    private static List<DestinationLeg> legs(List<DestinationOrderPlanner.Leg> legs) {
         return legs == null ? null
-                : legs.stream().map(l -> new Leg(l.from(), l.to(), l.minutes())).toList();
+                : legs.stream().map(l -> new DestinationLeg(l.from(), l.to(), l.minutes())).toList();
     }
 }
