@@ -1,4 +1,4 @@
-# 29/12/2026 — TASK-178: câu lệnh trợ lý La Cà theo luật giờ đi mới (v2 chưa đạt ngưỡng)
+# 29/12/2026 — TASK-178: câu lệnh trợ lý La Cà theo luật giờ đi mới (v2 đạt ngưỡng)
 
 Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 của phiếu.
 
@@ -14,7 +14,7 @@ Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 c�
 - Bộ đo với AI giả: trả lời đúng thì cả 11 tình huống đạt; trả lời theo luật cũ hoặc tự đoán giờ đến thì cả 11 trượt.
 - Thiếu `GEMINI_API_KEY` thì lệnh đo dừng, chưa gọi AI lần nào.
 - `AssistantIT` 42 test, 0 lỗi, gồm TC-01, 02, 03.
-- Chưa chạy toàn bộ test.
+- Toàn bộ test trên code `ad7d486`: 1872 test, 0 lỗi.
 
 ## Cách hiểu ở chỗ phiếu chưa nói rõ
 - Đầu ra AI không đọc được tính là trượt; chỉ lỗi mạng mới chạy lại một lần.
@@ -30,7 +30,14 @@ Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 c�
 - Bộ đo chấm lại đúng các câu về giờ đến: nhận câu hỏi lại không có dấu hỏi; bắt "120 phút", "vài tiếng", "13 giờ 30". In cả câu đạt của LC-08, LC-10 và ghi chú khi thời lượng bị đổi. Có ca kiểm cho từng câu.
 - Bộ đo sửa sau khi đo v1. 5 câu LC-10 của v1 vẫn trượt theo cách chấm mới, vì không câu nào hỏi lại giờ tới.
 
+## Đo v2 và lùi giờ cho kịp giờ đóng cửa (Q6, Bình chốt 29/12/2026)
+- Lượt 1 chưa đạt: LC-05 3/5, LC-09 1/5, LC-10 3/5. AI vẫn không so với giờ đóng cửa dù đã dặn.
+- `ChangeDraft.endByClosing`: nơi `ADD` bắt đầu trong giờ mở cửa mà xong sau giờ đóng thì kéo sớm lên, giữ thời lượng, rồi kiểm như cũ (§6.4). Test đỏ trước, không đổi test cũ.
+- Quy tắc 13 bắt buộc hỏi "Bạn dự kiến mấy giờ tới?".
+- Review lần 2: APPROVE. Góp ý nhỏ để lại: LC-10 vẫn chấm bằng mẫu chữ nên phải đọc cả câu đạt; chưa có ca cho nơi có hai khoảng mở cửa trong ngày; người dùng đã nói giờ đến rồi hỏi lại thì La Cà vẫn nói chưa tính được.
+- Lượt 2 đạt mọi ngưỡng, bảng số ở `evals/README.md`. Cả đợt đã gọi 169 trên trần 180.
+
 ## Còn lại
-- Đã đo v2, **chưa đạt**: LC-05 3/5, LC-09 1/5, LC-10 3/5, nhóm Q 1/5. Đã gọi 114 trên trần 120. Dừng theo §10, chờ Bình quyết cách sửa và trần gọi mới.
-- Chạy toàn bộ test. Ghim lại specs khi Q5 vào `main`.
+- Báo Sang về Q5, Q6.
+- Ghim lại specs khi Q5, Q6 vào `main`.
 - Chưa bật cờ `PLANNER_DAY_SPREAD`.
