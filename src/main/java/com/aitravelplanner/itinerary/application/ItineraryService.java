@@ -51,6 +51,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -126,14 +127,16 @@ public class ItineraryService {
             PlanOptionService.PickedOption picked = planOptions.takeForSelection(trip.id(), jobId, optionId);
             SelectedOption option = parse(picked.snapshotJson());
             Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
+            JsonNode suggestions = option.unscheduledSuggestions();
             ItineraryEntity itinerary = current;
             if (itinerary == null) {
                 itinerary = ItineraryEntity.create(UuidV7.next(), trip.id());
             } else {
+                suggestions = mergeSuggestions(trip, itinerary, option);
                 days.deleteByItineraryId(itinerary.getId());
             }
             itinerary.select(picked.kind(), picked.optionId(), option.timezone(),
-                    write(option.unscheduledSuggestions()), write(option.lodgingOptions()), now);
+                    write(suggestions), write(option.lodgingOptions()), now);
             itineraries.saveAndFlush(itinerary);
             saveDays(itinerary.getId(), option, now);
             trips.clearItineraryMismatch(trip.id());
@@ -142,6 +145,21 @@ public class ItineraryService {
             ItineraryEntity saved = itineraries.findByTripId(trip.id()).orElseThrow();
             return new Selection(view(trips.get(account, tripId), saved, account), true);
         });
+    }
+
+    /** Giữ dòng "Chưa xếp giờ" do người dùng thêm ở lịch đang bị thay (TASK-169 §6.4). */
+    private JsonNode mergeSuggestions(Trip trip, ItineraryEntity current, SelectedOption option) {
+        Set<UUID> destinationIds = new HashSet<>();
+        trip.destinations().forEach(st -> destinationIds.add(st.destinationId()));
+        Map<UUID, UUID> destinationOf = new HashMap<>();
+        places.placesById(destinationIds).values().forEach(p -> destinationOf.put(p.id(), p.destinationId()));
+        Set<UUID> scheduled = new HashSet<>();
+        option.days().forEach(d -> nullSafe(d.activities()).forEach(a -> scheduled.add(a.place().id())));
+        return UnscheduledSuggestions.merge(
+                UnscheduledSuggestions.read(json, current.getUnscheduledSuggestions()),
+                UnscheduledSuggestions.read(json, write(option.unscheduledSuggestions())), scheduled, destinationOf,
+                destinationIds, option.days().stream()
+                        .map(d -> new UnscheduledSuggestions.PlanDay(d.date(), d.destinationId())).toList());
     }
 
     /** Chuyến đi không có / của người khác ⇒ {@code TRIP_NOT_FOUND}; chưa chọn ⇒ {@code ITINERARY_NOT_FOUND}. */
@@ -319,7 +337,7 @@ public class ItineraryService {
 
         return new ItineraryView(trip.id(), itinerary.getVersion(), itinerary.getSourceOptionKind(),
                 itinerary.getTimezone(), trip.itineraryMismatch(), trip.itineraryMismatchReasons(), outDays,
-                withCovers(read(itinerary.getUnscheduledSuggestions()), placeById),
+                withCovers(UnscheduledSuggestions.fillIds(read(itinerary.getUnscheduledSuggestions())), placeById),
                 withCovers(lodgingOptions, placeById), cost,
                 itinerary.getSelectedAt(), itinerary.getUpdatedAt());
     }

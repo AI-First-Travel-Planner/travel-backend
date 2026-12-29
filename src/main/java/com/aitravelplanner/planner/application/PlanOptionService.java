@@ -174,7 +174,8 @@ public class PlanOptionService {
         out.put("pace", null); // bản chụp lưu trước v0.14 không có khoá này; không suy nhịp từ số nơi (TASK-140 FR-T140-3)
         out.put("kind", e.getKind());
         try {
-            out.putAll(withIntercityCostFlag(withMealRows(withoutLegPolylines(json.readValue(e.getSnapshot(), MAP)))));
+            out.putAll(withIntercityCostFlag(withSuggestionIds(withMealRows(
+                    withoutLegPolylines(json.readValue(e.getSnapshot(), MAP))))));
         } catch (JsonProcessingException ex) {
             throw new IllegalStateException("corrupt plan option snapshot " + e.getId(), ex);
         }
@@ -224,6 +225,22 @@ public class PlanOptionService {
         }
         out.putIfAbsent(EXCLUDES_INTERCITY, excludes);
         snapshot.put("costEstimate", out);
+        return snapshot;
+    }
+
+    /**
+     * {@code id} của từng dòng "Chưa xếp giờ" là {@code place.id}, điền lúc đọc như lịch đã lưu: bản chụp cũ không có trường
+     * này (TASK-169 §6.2).
+     */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> withSuggestionIds(Map<String, Object> snapshot) {
+        if (snapshot.get("unscheduledSuggestions") instanceof List<?> rows) {
+            for (Object row : rows) {
+                if (row instanceof Map<?, ?> r && r.get("place") instanceof Map<?, ?> place && place.get("id") != null) {
+                    ((Map<String, Object>) r).put("id", place.get("id"));
+                }
+            }
+        }
         return snapshot;
     }
 

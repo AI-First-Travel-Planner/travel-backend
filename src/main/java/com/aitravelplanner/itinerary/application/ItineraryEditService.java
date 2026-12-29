@@ -19,10 +19,8 @@ import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -37,7 +35,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -149,7 +146,7 @@ public class ItineraryEditService {
                             a.getStartTime(), a.getEndTime(), a.isPinned(), a.isManuallyEdited()));
                 }
             }
-            JsonNode suggestions = read(itinerary.getUnscheduledSuggestions());
+            JsonNode suggestions = UnscheduledSuggestions.read(json, itinerary.getUnscheduledSuggestions());
             // Hoạt động mới hoặc đổi địa điểm chỉ nhận địa điểm chưa ẩn (TASK-029 FR-T029-5).
             Map<UUID, Place> active = places.activePlacesById(trip.destinations().stream()
                     .map(Trip.Stop::destinationId).toList());
@@ -159,7 +156,7 @@ public class ItineraryEditService {
             Set<UUID> readable = new HashSet<>(allowed);
             readable.addAll(places.activePlacesById(dayRows.stream().map(ItineraryDayEntity::getDestinationId)
                     .toList()).keySet());
-            suggestionPlaceIds(suggestions).stream().filter(readable::contains).forEach(allowed::add);
+            UnscheduledSuggestions.placeIds(suggestions).stream().filter(readable::contains).forEach(allowed::add);
 
             ActivityEdits.Result result = ActivityEdits.evaluate(current,
                     dayRows.stream().map(ItineraryDayEntity::getDayDate).toList(), allowed, request.days());
@@ -210,7 +207,8 @@ public class ItineraryEditService {
                 days.saveAllAndFlush(dayRows);
             }
             if (!plan.introducedPlaceIds().isEmpty()) {
-                itinerary.replaceUnscheduledSuggestions(withoutPlaces(suggestions, plan.introducedPlaceIds()));
+                itinerary.replaceUnscheduledSuggestions(UnscheduledSuggestions.write(json,
+                        UnscheduledSuggestions.without(suggestions, plan.introducedPlaceIds())));
             }
             itinerary.markEdited(now);
             itineraries.saveAndFlush(itinerary);
@@ -218,53 +216,5 @@ public class ItineraryEditService {
                     itinerary.getVersion(), plan.updates().size(), plan.creates().size(), plan.deletes().size());
             return new Saved(itineraryViews.view(trip, itinerary, account), touchedDays);
         });
-    }
-
-    /** {@code place.id} của từng "gợi ý chưa xếp giờ" ({@code itinerary-api.md} §3.5). */
-    private static Set<UUID> suggestionPlaceIds(JsonNode suggestions) {
-        Set<UUID> ids = new HashSet<>();
-        for (JsonNode s : suggestions) {
-            placeId(s).ifPresent(ids::add);
-        }
-        return ids;
-    }
-
-    /** Bỏ mọi gợi ý có địa điểm vừa đưa vào lịch; phần còn lại giữ nguyên thứ tự và nội dung (FR-T026-2). */
-    private String withoutPlaces(JsonNode suggestions, Set<UUID> placeIds) {
-        ArrayNode kept = json.createArrayNode();
-        for (JsonNode s : suggestions) {
-            if (placeId(s).filter(placeIds::contains).isEmpty()) {
-                kept.add(s);
-            }
-        }
-        try {
-            return json.writeValueAsString(kept);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException("cannot serialize unscheduled suggestions", e);
-        }
-    }
-
-    private static Optional<UUID> placeId(JsonNode suggestion) {
-        JsonNode id = suggestion.path("place").path("id");
-        if (!id.isTextual()) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.of(UUID.fromString(id.asText()));
-        } catch (IllegalArgumentException e) {
-            return Optional.empty();
-        }
-    }
-
-    private JsonNode read(String value) {
-        try {
-            JsonNode node = json.readTree(value);
-            if (node == null || !node.isArray()) {
-                throw new IllegalStateException("corrupt itinerary json: unscheduled_suggestions is not an array");
-            }
-            return node;
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException("corrupt itinerary json", e);
-        }
     }
 }

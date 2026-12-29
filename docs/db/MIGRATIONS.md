@@ -33,5 +33,6 @@
 | V36 | `V36__media.sql` | TASK-070 | media | Bình | PR TASK-070 |
 | V37 | `V37__assistant.sql` | TASK-073 | assistant | Bình | PR TASK-073 |
 | V41 | `V41__destination_photo.sql` | TASK-174 | trip | Bình | giữ chỗ |
+| V43 | `V43__destination_coordinates.sql` | TASK-169 | trip | Bình | PR TASK-169, merge sau V42 của TASK-176 |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.
