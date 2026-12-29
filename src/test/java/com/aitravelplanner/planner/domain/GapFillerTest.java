@@ -367,4 +367,20 @@ class GapFillerTest {
         assertThat(replaced(THREE, 1, d -> d.activities().stream().noneMatch(a -> a.place().id().equals(placeId(8))),
                 open(8, 60), open(9, 60))).first().isEqualTo("9 08:00-09:00");
     }
+
+    /** TASK-162 TC-18: ngày hết sớm, nơi dự phòng chỉ vừa sau 21:00 hoặc trước 08:00 thì không chèn, không thay vào. */
+    @Test
+    void task162_tc18_wideDay_onlyFitsOutsideVisitHours_notUsed() {
+        TripFrame wide = TripFrameTest.wide(1, null, null, CREATED_EARLIER);
+        ScheduledPlan early = plan(at(1, "09:00", "10:00"));
+        SchedulablePlace night = placeOpen(3, 60, t("21:00"), t("23:00"), EVERY_DAY);
+        SchedulablePlace dawn = placeOpen(4, 60, t("06:00"), t("08:30"), EVERY_DAY);
+
+        assertThat(fill(wide, plan(at(1, "08:00", "09:00"), at(2, "20:00", "21:00")), LEG_15, LEG_15, List.of(),
+                night, dawn).inserted()).isEmpty();
+        assertThat(GapFiller.fillDayEnds(wide, early, List.of(List.of(night)), NO_CAP, Set.of(), BUFFER, LEG_15,
+                LEG_15, setOf(1), List.of(), sequentialIds()).inserted()).isEmpty();
+        assertThat(GapFiller.replace(wide, early.days().get(0), early.days().get(0).activities().get(0),
+                List.of(night, dawn), d -> true, BUFFER, LEG_15, LEG_15)).isEmpty();
+    }
 }

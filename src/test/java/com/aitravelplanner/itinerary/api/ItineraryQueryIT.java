@@ -2,6 +2,7 @@ package com.aitravelplanner.itinerary.api;
 
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.itinerary.api.ItineraryTestSupport.Act;
+import com.aitravelplanner.itinerary.application.ItineraryService;
 import com.aitravelplanner.support.TestData;
 import com.aitravelplanner.support.WebLayerTest;
 import com.jayway.jsonpath.JsonPath;
@@ -45,6 +46,9 @@ class ItineraryQueryIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    ItineraryService itineraries;
 
     @BeforeEach
     @AfterEach
@@ -290,5 +294,47 @@ class ItineraryQueryIT {
             Object now = JsonPath.read(json, "$.data.costEstimate." + field);
             assertThat(now).as(field).isEqualTo(was);
         }
+    }
+
+    /**
+     * TASK-162 TC-17: chuyến 2 ngày, giờ đi 15:00, ngày 1 chỉ có quán tối. Bật cờ thì ngày 1 thêm bữa sáng, bữa trưa thiếu
+     * giá; giờ các hoạt động không đổi. Tắt cờ thì chi phí trở lại như cũ.
+     */
+    @Test
+    void task162_tc17_flagOn_savedItineraryCountsAllMealsOfFirstDay() throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        assertThat(send(patchTrip(tripId, TOKEN_USER_A, "{\"version\":1,\"departureTime\":\"15:00\"}")).getStatus())
+                .isEqualTo(200);
+        UUID job = insertJob(jdbc, tripId, "succeeded");
+        String place = "\"place\":{\"id\":\"" + P09_DINING + "\",\"type\":\"dining\"},\"isSelected\":true,"
+                + "\"isUsedForCost\":true}";
+        String lunch = "{\"rank\":1,\"meal\":\"lunch\"," + place;
+        String dinner = "{\"rank\":2,\"meal\":\"dinner\"," + place;
+        UUID opt = insertOptionWithDining(jdbc, job, 1, "valid", List.of(Act.of(1, P01, "16:00", "17:00")), List.of(),
+                P07_LODGING, lunch + "," + dinner);
+        assertThat(send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), job, opt)).getStatus())
+                .isEqualTo(201);
+        assertThat(jdbc.update("UPDATE itinerary_day SET dining_options = ?::jsonb WHERE day_index = 1",
+                "[" + dinner + "]")).isEqualTo(1);
+
+        String off = send(getItinerary(tripId, TOKEN_USER_A)).getContentAsString();
+        String on;
+        itineraries.setDaySpread(true);
+        try {
+            on = send(getItinerary(tripId, TOKEN_USER_A)).getContentAsString();
+        } finally {
+            itineraries.setDaySpread(false);
+        }
+
+        // 2 người × 80.000: tối ngày 1, ba bữa ngày 2.
+        assertThat(category(off, "dining").get("amountVnd")).isEqualTo(640000);
+        assertThat(category(off, "dining").get("status")).isEqualTo("known");
+        assertThat(category(on, "dining").get("amountVnd")).isEqualTo(800000);
+        assertThat(category(on, "dining").get("status")).isEqualTo("partial");
+        assertThat((Boolean) JsonPath.read(on, "$.data.costEstimate.isIncomplete")).isTrue();
+        assertThat((Object) JsonPath.read(on, "$.data.days")).isEqualTo(JsonPath.read(off, "$.data.days"));
+        String again = send(getItinerary(tripId, TOKEN_USER_A)).getContentAsString();
+        assertThat((Object) JsonPath.read(again, "$.data.costEstimate.categories"))
+                .isEqualTo(JsonPath.read(off, "$.data.costEstimate.categories"));
     }
 }

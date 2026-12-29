@@ -1,6 +1,7 @@
 package com.aitravelplanner.planner.application;
 
 import com.aitravelplanner.integrations.ai.MockPlannerModel;
+import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.integrations.ai.PlannerModel;
 import com.aitravelplanner.integrations.ai.PlannerModel.DayChoice;
 import com.aitravelplanner.integrations.ai.PlannerModel.OptionChoice;
@@ -16,6 +17,7 @@ import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.OptionPace;
 import com.aitravelplanner.planner.domain.PlanStage;
+import com.aitravelplanner.planner.domain.PlanValidator;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.planner.domain.ScheduledPlan;
@@ -24,6 +26,7 @@ import com.aitravelplanner.trip.application.DestinationService;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -493,5 +496,174 @@ class PlanPipelineTest {
         pipeline(capturing(seen)).run(input(9_000_000L, 2, DA_NANG), s -> { }, ids());
 
         assertThat(seen.get(0).retained()).isEmpty();
+    }
+
+    /** Chuyến Đà Nẵng có giờ đi, giờ về ({@code null} nếu không có) và thời điểm tạo. */
+    private static PlanningInput trip(int days, String departure, String ret, LocalDateTime createdAt) {
+        return new PlanningInput(PipelineFixtures.TRIP, input(9_000_000L, days, DA_NANG).destinations(), TUESDAY,
+                TUESDAY.plusDays(days - 1L), "Asia/Ho_Chi_Minh", 9_000_000L,
+                departure == null ? null : LocalTime.parse(departure), ret == null ? null : LocalTime.parse(ret),
+                PipelineFixtures.NOW, createdAt, 2, false, List.of(), true, null);
+    }
+
+    private static final LocalDateTime CREATED_EARLIER = LocalDateTime.of(2026, 12, 1, 9, 0);
+
+    private static PipelineResult runSpread(boolean daySpread, PlanningInput in, PlaceService places,
+                                            List<PlannerRequest> seen, OptionChoice... options) {
+        PlanPipeline p = new PlanPipeline(places, req -> {
+            seen.add(req);
+            return new PlannerResponse(List.of(options));
+        }, BUFFER);
+        p.setDaySpread(daySpread);
+        return p.run(in, s -> { }, ids());
+    }
+
+    private static List<String> windows(boolean daySpread, PlanningInput in) {
+        List<PlannerRequest> seen = new ArrayList<>();
+        runSpread(daySpread, in, PlanPipelinePaceTest.fiftySpots(), seen,
+                PlanPipelinePaceTest.fourPerDay(in.calendarDays(), 1));
+        return seen.get(0).days().stream().map(d -> d.windowStart() + "-" + d.windowEnd()).toList();
+    }
+
+    /** TASK-162 TC-13, AC-T162-11: AI nhận phần 08:00–21:00 của khung ngày. */
+    @Test
+    void task162_tc13_windowSentToAi_isVisitPartOfDay() {
+        assertThat(windows(true, trip(3, "13:00", "15:00", CREATED_EARLIER)))
+                .containsExactly("08:00-21:00", "08:00-21:00", "08:00-15:00");
+        assertThat(windows(true, trip(1, "13:00", null, CREATED_EARLIER))).containsExactly("13:00-21:00");
+        assertThat(windows(true, trip(2, null, null, LocalDateTime.of(TUESDAY, LocalTime.of(20, 45)))))
+                .containsExactly("null-null", "08:00-21:00");
+        assertThat(windows(false, trip(3, "13:00", "15:00", CREATED_EARLIER)))
+                .containsExactly("13:00-21:00", "08:00-21:00", "08:00-15:00");
+    }
+
+    /** TASK-162 TC-16, AC-T162-12. */
+    @Test
+    void task162_tc16_flagOff_departureStillCutsFirstDay() {
+        PlanningInput in = trip(2, "13:00", null, CREATED_EARLIER);
+        OptionChoice option = PlanPipelinePaceTest.fourPerDay(2, 1);
+
+        PipelineResult off = runSpread(false, in, PlanPipelinePaceTest.fiftySpots(), new ArrayList<>(), option);
+
+        assertThat(off).isEqualTo(new PlanPipeline(PlanPipelinePaceTest.fiftySpots(),
+                req -> new PlannerResponse(List.of(option)), BUFFER).run(in, s -> { }, ids()));
+        assertThat(off.options()).isNotEmpty().allSatisfy(o -> {
+            assertThat(o.plan().days().get(0).activities().get(0).startTime()).isEqualTo(LocalTime.of(13, 0));
+            assertThat(o.plan().days().get(1).activities().get(0).startTime()).isEqualTo(LocalTime.of(8, 0));
+        });
+    }
+
+    /** AC-T162-1: chuyến từ 2 ngày, có giờ đi hay không cho cùng lịch, cùng bữa ăn, cùng chi phí. */
+    @Test
+    void task162_ac1_flagOn_departureOfLongerTripChangesNothing() {
+        OptionChoice option = PlanPipelinePaceTest.fourPerDay(2, 1);
+
+        PipelineResult with = runSpread(true, trip(2, "13:00", null, CREATED_EARLIER),
+                PlanPipelinePaceTest.fiftySpots(), new ArrayList<>(), option);
+        PipelineResult without = runSpread(true, trip(2, null, null, CREATED_EARLIER),
+                PlanPipelinePaceTest.fiftySpots(), new ArrayList<>(), option);
+
+        assertThat(with.options()).isNotEmpty().isEqualTo(without.options());
+        assertThat(with.options().get(0).plan().days().get(0).activities().get(0).startTime())
+                .isBefore(LocalTime.of(11, 0));
+    }
+
+    /** 50 điểm tham quan cộng 8 quán 100.000 đồng/người. */
+    private static PlaceService placesWithPricedDining() {
+        List<Place> all = new ArrayList<>(PlanPipelinePaceTest.fiftySpots().placesOf(DA_NANG).stream()
+                .filter(p -> p.type() == Place.PlaceType.ATTRACTION).toList());
+        for (int i = 1; i <= 8; i++) {
+            all.add(PlanPipelineDiningTest.dining("029" + i, "Quán " + i, PlanPipelineDiningTest.coord(16.045, 108.2),
+                    100_000L, null));
+        }
+        return new PlaceService(d -> all, mock(DestinationService.class));
+    }
+
+    /** TASK-162 TC-20, AC-T162-14. */
+    @Test
+    void task162_tc20_startsToday_onlyMealsLeftChosenAndPaid() {
+        PlaceService places = placesWithPricedDining();
+        OptionChoice option = PlanPipelinePaceTest.fourPerDay(3, 1);
+
+        GeneratedOption today = runSpread(true, trip(3, "18:00", null, LocalDateTime.of(TUESDAY, LocalTime.of(15, 0))),
+                places, new ArrayList<>(), option).options().get(0);
+        GeneratedOption tomorrow = runSpread(true, trip(3, "18:00", null, CREATED_EARLIER), places, new ArrayList<>(),
+                option).options().get(0);
+
+        assertThat(today.plan().days().get(0).activities()).isNotEmpty()
+                .allSatisfy(a -> assertThat(a.startTime()).isAfterOrEqualTo(LocalTime.of(15, 0)));
+        assertThat(today.stayChoices().diningByDay().get(0)).extracting(c -> c.meal().value())
+                .contains("dinner").doesNotContain("lunch");
+        assertThat(tomorrow.stayChoices().diningByDay().get(0)).extracting(c -> c.meal().value())
+                .contains("lunch", "dinner");
+        // 2 người × 100.000 mỗi bữa: ngày 1 chỉ có bữa tối, hai ngày sau đủ ba bữa.
+        assertThat(PlanPipelineDiningTest.diningCost(today).amountVnd()).isEqualTo(1_400_000L);
+        assertThat(PlanPipelineDiningTest.diningCost(tomorrow).amountVnd()).isEqualTo(1_800_000L);
+    }
+
+    /** Tạo sau 21:00: ngày 1 không có nơi, không có bữa nào. */
+    @Test
+    void task162_startsToday_createdAfter2100_firstDayHasNothing() {
+        GeneratedOption o = runSpread(true, trip(3, null, null, LocalDateTime.of(TUESDAY, LocalTime.of(21, 15))),
+                placesWithPricedDining(), new ArrayList<>(), PlanPipelinePaceTest.fourPerDay(3, 1)).options().get(0);
+
+        assertThat(o.plan().days().get(0).activities()).isEmpty();
+        assertThat(o.stayChoices().diningByDay().get(0)).isEmpty();
+        assertThat(PlanPipelineDiningTest.diningCost(o).amountVnd()).isEqualTo(1_200_000L);
+    }
+
+    /** Nơi 90 phút mở 19:00–23:00 sau hoạt động giữ lại 17:00–19:00 và bữa tối: chỉ còn 20:30–22:00. */
+    private static PipelineResult withShow(Interest tag, OptionChoice option) {
+        List<Place> places = new ArrayList<>(PlanPipelinePaceTest.fiftySpots().placesOf(DA_NANG));
+        Place p = PlanPipelinePaceTest.attraction(place("0290"), 16.045, 108.2, 90, List.of(tag));
+        places.add(new Place(p.id(), p.destinationId(), p.type(), p.name(), p.coordinates(), p.interestTags(),
+                p.dishes(), new Place.OpeningHours(Place.DataStatus.KNOWN, java.util.stream.IntStream.rangeClosed(1, 7)
+                .mapToObj(d -> new Place.DayHours(d, false, List.of(new Place.Period(LocalTime.of(19, 0),
+                        LocalTime.of(23, 0))))).toList(), List.of(), "thử", PipelineFixtures.NOW), p.visitDuration(),
+                p.price(), p.rating(), p.ratingCount(), p.providerUrl(), p.source(), p.updatedAt()));
+        PlanningInput in = input(9_000_000L, 1, DA_NANG)
+                .withRetained(List.of(retained(1, "0250", "17:00", "19:00", true, false)));
+        return runSpread(true, in, new PlaceService(d -> places, mock(DestinationService.class)), new ArrayList<>(),
+                option);
+    }
+
+    private static LocalTime endOfShow(PipelineResult r) {
+        return r.options().get(0).plan().days().get(0).activities().stream()
+                .filter(a -> a.place().id().equals(place("0290"))).findFirst().orElseThrow().endTime();
+    }
+
+    /** Nhịp và loại nơi tới được cả bước rải giờ lẫn bộ kiểm. */
+    @Test
+    void task162_eveningPlace_after2100_onlyWhenPaceAndKindAllow() {
+        OptionChoice packed = new OptionChoice(List.of(new DayChoice(1, List.of(PlanPipelinePaceTest.spot(1)),
+                List.of(PlanPipelinePaceTest.spot(2)), List.of(place("0290")))));
+        OptionChoice relaxed = new OptionChoice(List.of(new DayChoice(1, List.of(), List.of(),
+                List.of(place("0290")))));
+
+        PipelineResult show = withShow(Interest.ENTERTAINMENT, packed);
+        assertThat(show.options().get(0).pace()).isEqualTo(OptionPace.PACKED);
+        assertThat(endOfShow(show)).isEqualTo(LocalTime.of(22, 0));
+        assertThat(endOfShow(withShow(Interest.CULTURE_HISTORY, packed))).isBeforeOrEqualTo(LocalTime.of(21, 0));
+
+        PipelineResult slow = withShow(Interest.ENTERTAINMENT, relaxed);
+        assertThat(slow.options().get(0).pace()).isEqualTo(OptionPace.RELAXED);
+        assertThat(endOfShow(slow)).isBeforeOrEqualTo(LocalTime.of(21, 0));
+    }
+
+    /** EVAL-02, lượt có bật cờ (rule 07): mọi phương án trả ra đều qua bộ kiểm theo khung mới. */
+    @Test
+    void task162_eval02_flagOn_everyOptionPassesValidator() {
+        for (PlanningInput in : List.of(trip(3, null, null, CREATED_EARLIER), trip(3, "13:00", "15:00", CREATED_EARLIER),
+                trip(2, null, "09:30", CREATED_EARLIER), trip(1, "13:00", null, CREATED_EARLIER),
+                trip(3, "18:00", null, LocalDateTime.of(TUESDAY, LocalTime.of(10, 7))),
+                trip(2, null, null, LocalDateTime.of(TUESDAY, LocalTime.of(20, 30))))) {
+            int days = in.calendarDays();
+            PipelineResult r = runSpread(true, in, PlanPipelinePaceTest.fiftySpots(), new ArrayList<>(),
+                    PlanPipelinePaceTest.fourPerDay(days, 1), PlanPipelinePaceTest.fourPerDay(days, 13),
+                    PlanPipelinePaceTest.fourPerDay(days, 25));
+
+            assertThat(r.options()).isNotEmpty().allSatisfy(o -> assertThat(new PlanValidator().validate(
+                    in.toFrame(true), o.plan(), List.of(), o.pace(), id -> false).violations()).isEmpty());
+        }
     }
 }
