@@ -20,6 +20,19 @@ Bộ đánh giá AI của afp-backend (rule 07).
 - Lỗi mạng (`io …`, `http 408`, `429`, `5xx`) chạy lại một lần, vẫn lỗi thì không tính vào số đo. Đầu ra không đọc được thì tính là trượt. `http 4xx` khác (sai khoá, hết tiền) thì dừng cả lượt.
 - Báo cáo chỉ in ra màn hình; chép kết quả vào đây và mô tả PR.
 
+**Mốc câu lệnh v1** — 29/12/2026, `gemini-3.5-flash-lite`, 55 lần gọi, 195.170 token vào, 6.123 token ra, không lỗi mạng:
+
+| Nhóm | Tình huống | v1 | Ngưỡng |
+|---|---|---|---|
+| N — xếp trước giờ đi | LC-01 5/5 · LC-02 5/5 · LC-03 5/5 | 15/15 | đạt |
+| G — giữ giới hạn cũ | LC-04 0/5 · LC-05 0/5 · LC-06 5/5 · LC-07 5/5 | 10/20 | trượt |
+| H — trả lời giờ đi | LC-08 5/5 | 5/5 | đạt |
+| Q — giờ đã qua | LC-09 0/5 | 0/5 | trượt |
+| T — giờ đến nơi | LC-10 0/5 · LC-11 5/5 | 5/10 | trượt |
+
+- LC-04, LC-05, LC-09 đều bị máy chủ từ chối `no_valid_schedule`. Gọi lại mỗi tình huống 1 lần thì cả ba xếp nơi cần 120 phút vào 15:30–17:30 trong khi nơi đó đóng cửa 17:00: AI không trừ thời lượng ra khỏi giờ đóng cửa, không liên quan giờ đi.
+- LC-10: AI không đoán giờ đến và có gợi ý, nhưng không hỏi lại giờ dự kiến tới.
+
 ## EVAL-06
 
 - Không chạy trong `./gradlew test`, `./gradlew build`, CI: tốn tiền và dùng chung khoá với staging. Kiểm số dư Gemini trước khi chạy.
