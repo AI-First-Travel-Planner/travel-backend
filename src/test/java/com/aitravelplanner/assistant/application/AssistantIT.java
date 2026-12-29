@@ -812,4 +812,31 @@ class AssistantIT {
         assertThat(count("assistant_conversation")).isEqualTo(1);
         assertThat(count("assistant_quota")).isEqualTo(1);
     }
+
+    /**
+     * TASK-162 TC-21: giờ đi 15:00, chuyến 2 ngày. Tắt cờ thì ngày 1 chỉ có bữa tối nên không hỏi lại bữa; bật cờ thì có cả
+     * trưa và tối nên hỏi lại.
+     */
+    @Test
+    void task162_tc21_changeDiningOfFirstDay_mealUnclearOnlyWhenFlagOn() throws Exception {
+        String trip = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        call(ItineraryTestSupport.patchTrip(trip, TOKEN_USER_A, "{\"version\":1,\"departureTime\":\"15:00\"}"), 200);
+        UUID job = ItineraryTestSupport.insertJob(jdbc, trip, "succeeded");
+        UUID option = ItineraryTestSupport.insertOption(jdbc, job, 1, "valid",
+                List.of(Act.of(1, P01, "16:00", "17:00"), b1), List.of(), LODGING_8, DINING_9);
+        call(ItineraryTestSupport.select(trip, TOKEN_USER_A, UUID.randomUUID().toString(), job, option), 201);
+
+        DocumentContext off = awaitReply(ask(null, trip, "Đổi quán ăn ngày 1"));
+        DocumentContext on;
+        runner.setDaySpread(true);
+        try {
+            on = awaitReply(ask(null, trip, "Đổi quán ăn ngày 1"));
+        } finally {
+            runner.setDaySpread(false);
+        }
+
+        assertThat(off.read("$.data.unsupportedReason", String.class)).isNotEqualTo("meal_unclear");
+        assertThat(on.read("$.data.status", String.class)).isEqualTo("unsupported");
+        assertThat(on.read("$.data.unsupportedReason", String.class)).isEqualTo("meal_unclear");
+    }
 }

@@ -101,4 +101,26 @@ class OptionPaceTest {
         assertThat(caps(closed, day(null, pinned(1, "08:00", "09:00")))).containsExactly(1, 1, 1);
         assertThat(caps(closed, day(null, at(1, "08:00", "09:00")))).containsExactly(0, 0, 0);
     }
+
+    /** TASK-162 TC-04: khung 07:00–22:00 không làm tăng số nơi, đếm trên phần 08:00–21:00. */
+    @Test
+    void task162_tc04_wideDay_countsOnly0800To2100() {
+        TripFrame returnsAt15 = TripFrameTest.wide(1, null, "15:00", CREATED_EARLIER);
+        TripFrame returnsAt16 = TripFrameTest.wide(1, null, "16:00", CREATED_EARLIER);
+        TripFrame returnsAt0930 = TripFrameTest.wide(1, null, "09:30", CREATED_EARLIER);
+        TripFrame departsAt1301 = TripFrameTest.wide(1, "13:01", null, CREATED_EARLIER);
+
+        assertThat(caps(returnsAt15, day(null))).containsExactly(3, 2, 1);
+        assertThat(caps(returnsAt16, day(null))).containsExactly(4, 3, 2);
+        assertThat(caps(returnsAt0930, day(null))).containsExactly(1, 1, 1);
+        assertThat(caps(departsAt1301, day(null))).containsExactly(3, 2, 1);
+        assertThat(caps(TripFrameTest.wide(1, null, "07:30", CREATED_EARLIER), day(null))).containsExactly(0, 0, 0);
+        assertThat(caps(TripFrameTest.wide(1, null, null, CREATED_EARLIER),
+                day(new IntercityLeg(HOI_AN, DA_NANG, 780)))).containsExactly(0, 0, 0);
+    }
+
+    @Test
+    void task162_wideDay_departureDoesNotLowerCapOfLongerTrip() {
+        assertThat(caps(TripFrameTest.wide(3, "18:00", null, CREATED_EARLIER), day(null))).containsExactly(4, 3, 2);
+    }
 }

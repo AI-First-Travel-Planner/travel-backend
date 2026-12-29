@@ -396,4 +396,38 @@ class PlanSchedulerTest {
         assertThat(plan.days().get(0).activities()).containsExactly(early);
         assertThat(plan.days().get(1).activities()).containsExactly(late);
     }
+
+    @Test
+    void task162_tc08_wideDay_firstPlaceStillStartsAt0800_nothingAfter2100() {
+        ScheduledPlan plan = schedule(TripFrameTest.wide(1, null, null, CREATED_EARLIER),
+                day(DA_NANG, place(1, 240), place(2, 240), place(3, 240), place(4, 60)));
+
+        assertThat(plan.days().get(0).activities()).extracting(Activity::startTime)
+                .containsExactly(LocalTime.of(8, 0), LocalTime.of(12, 15), LocalTime.of(16, 30));
+        assertThat(plan.dropped()).extracting(d -> d.place().id()).containsExactly(placeId(4));
+    }
+
+    @Test
+    void task162_ac1_wideDay_departureOfLongerTripIgnored_oneDayTripCut() {
+        assertThat(schedule(TripFrameTest.wide(2, "13:00", null, CREATED_EARLIER), day(DA_NANG, place(1, 60)),
+                day(DA_NANG, place(2, 60))))
+                .isEqualTo(schedule(TripFrameTest.wide(2, null, null, CREATED_EARLIER), day(DA_NANG, place(1, 60)),
+                        day(DA_NANG, place(2, 60))));
+        assertThat(schedule(TripFrameTest.wide(1, "13:00", null, CREATED_EARLIER), day(DA_NANG, place(1, 60)))
+                .days().get(0).activities().get(0).startTime()).isEqualTo(LocalTime.of(13, 0));
+    }
+
+    @Test
+    void task162_tc19_wideDay_createdAt2115_placesOfFirstDayHaveNoTimeSlot() {
+        ScheduledPlan plan = schedule(TripFrameTest.wide(2, "06:00", null, TripFrameTest.today("21:15")),
+                day(DA_NANG, place(1, 60), place(2, 60)), day(DA_NANG, place(3, 60)));
+
+        assertThat(plan.days().get(0).activities()).isEmpty();
+        assertThat(plan.dropped()).isEmpty();
+        assertThat(plan.unscheduledSuggestions()).hasSize(2).allSatisfy(u -> {
+            assertThat(u.reason()).isEqualTo(UnscheduledReason.NO_TIME_SLOT);
+            assertThat(u.date()).isEqualTo(MONDAY);
+        });
+        assertThat(plan.days().get(1).activities()).hasSize(1);
+    }
 }

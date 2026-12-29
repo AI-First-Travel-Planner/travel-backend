@@ -154,8 +154,9 @@ public class PlanPipeline {
     }
 
     /**
-     * Rải các nơi ra cả ngày, chừa giờ ăn, nhận và trả phòng (TASK-161, CR-016). Mặc định tắt tới khi App hiện được các
-     * quãng đó; bật bằng {@code app.planner.day-spread=true}.
+     * Rải các nơi ra cả ngày, chừa giờ ăn, nhận và trả phòng (TASK-161, CR-016); khung ngày 07:00–22:00, giờ đi chỉ cắt
+     * chuyến trong ngày (TASK-162). Mặc định tắt tới khi App hiện được các quãng đó và TASK-163 đã xong;
+     * bật bằng {@code app.planner.day-spread=true}.
      */
     @Autowired
     public void setDaySpread(@Value("${app.planner.day-spread:false}") boolean daySpread) {
@@ -206,7 +207,7 @@ public class PlanPipeline {
         Objects.requireNonNull(input, "input");
         long startedNanos = System.nanoTime();
         stages.accept(PlanStage.ANALYZING_REQUEST);
-        TripFrame frame = input.toFrame();
+        TripFrame frame = input.toFrame(daySpread);
 
         stages.accept(PlanStage.LOADING_PLACE_DATA);
         long loadingStarted = System.nanoTime();
@@ -311,10 +312,10 @@ public class PlanPipeline {
         }
         List<PaceSelector.Assigned> passed = new ArrayList<>();
         for (PaceSelector.Assigned a : assigned) {
-            PlanValidator.ValidationResult result = validator.validate(frame, a.plan(), input.retained());
+            PlanValidator.ValidationResult result = validate(frame, a.plan(), input, a.pace(), candidates);
             if (result.isValid()) {
                 passed.add(a);
-                valid.add(evaluated(input, a.pace(), a.plan(), candidates, rankedLodging, result.warnings(),
+                valid.add(evaluated(input, frame, a.pace(), a.plan(), candidates, rankedLodging, result.warnings(),
                         DiningChoices.PriceOrder.REAL_PRICE_FIRST));
             } else {
                 violations.add(violations(drafts.get(a.index()), result));
@@ -487,13 +488,14 @@ public class PlanPipeline {
             for (int i = 0; i < plan.days().size(); i++) {
                 DayAnchors anchors = dayAnchors(frame, plan, i + 1, candidates, legTimes);
                 DaySpreader.Result result = DaySpreader.spread(plan.days().get(i), anchors, slots,
-                        id -> isEveningPlace(candidates.get(id)), unknownLegBufferMinutes, estimate, legTimes);
+                        id -> isEveningPlace(candidates.get(id)), a.pace(), unknownLegBufferMinutes, estimate,
+                        legTimes);
                 if (result.outcome() != DaySpreader.Outcome.NOTHING_TO_SPREAD) {
                     List<ScheduledPlan.Day> days = new ArrayList<>(plan.days());
                     days.set(i, result.day());
                     ScheduledPlan changed = new ScheduledPlan(days, plan.unscheduledSuggestions(), plan.dropped());
                     if (result.outcome() == DaySpreader.Outcome.KEPT
-                            || !validator.validate(frame, changed, input.retained()).isValid()) {
+                            || !validate(frame, changed, input, a.pace(), candidates).isValid()) {
                         kept++;
                     } else {
                         plan = changed;
@@ -547,7 +549,13 @@ public class PlanPipeline {
         return place != null && place.type() == PlaceType.DINING && !DiningChoices.isCafePlace(place);
     }
 
-    /** Nơi hợp để đi sau 19:00 (TASK-161 §6.2). */
+    /** Kiểm phương án đã gắn nhịp: nhịp và loại nơi quyết nơi nào được xong sau 21:00 (TASK-162 §6.2). */
+    private PlanValidator.ValidationResult validate(TripFrame frame, ScheduledPlan plan, PlanningInput input,
+                                                    OptionPace pace, Map<UUID, Place> candidates) {
+        return validator.validate(frame, plan, input.retained(), pace, id -> isEveningPlace(candidates.get(id)));
+    }
+
+    /** Nơi hợp để đi sau 19:00 (TASK-161 §6.2), và sau 21:00 khi biết còn mở (TASK-162 §6.2). */
     private static boolean isEveningPlace(Place place) {
         return place != null && place.interestTags() != null
                 && place.interestTags().stream().anyMatch(EVENING_INTERESTS::contains);
@@ -591,7 +599,7 @@ public class PlanPipeline {
                         DiningChoices.PriceOrder.CHEAPEST_FIRST)) {
                     Evaluated now = valid.get(i);
                     if (isOverLimit(input, now)) {
-                        Evaluated cheaper = evaluated(input, pace, now.plan(), candidates, rankedLodging,
+                        Evaluated cheaper = evaluated(input, frame, pace, now.plan(), candidates, rankedLodging,
                                 now.warnings(), order);
                         valid.set(i, isCheaper(cheaper, now) ? cheaper : now);
                     }
@@ -607,11 +615,11 @@ public class PlanPipeline {
                     if (plan == null) {
                         break;
                     }
-                    PlanValidator.ValidationResult result = validator.validate(frame, plan, input.retained());
+                    PlanValidator.ValidationResult result = validate(frame, plan, input, pace, candidates);
                     if (!result.isValid()) {
                         continue;
                     }
-                    Evaluated cheaper = evaluated(input, pace, plan, candidates, rankedLodging, result.warnings(),
+                    Evaluated cheaper = evaluated(input, frame, pace, plan, candidates, rankedLodging, result.warnings(),
                             now.mealOrder());
                     if (isCheaper(cheaper, now)) {
                         valid.set(i, cheaper);
@@ -1195,7 +1203,7 @@ public class PlanPipeline {
                 .toList();
         List<PlannerModel.Day> days = new ArrayList<>();
         for (int i = 1; i <= input.calendarDays(); i++) {
-            TripFrame.DayWindow w = frame.windowOf(i).orElse(null);
+            TripFrame.DayWindow w = frame.visitWindowOf(i).orElse(null);
             days.add(new PlannerModel.Day(i, frame.dateOf(i), targets.get(i - 1).destinationId(),
                     w == null ? null : w.start(), w == null ? null : w.end(), PlannerModel.TargetPlaces.of(targets.get(i - 1).places())));
         }
@@ -1481,7 +1489,7 @@ public class PlanPipeline {
     }
 
     /** Quán ăn uống theo ngày của chính phương án: ngày, giờ và toạ độ các hoạt động, bữa có trong ngày (TASK-080). */
-    private static List<List<DiningChoices.Choice>> dining(PlanningInput input, ScheduledPlan plan,
+    private static List<List<DiningChoices.Choice>> dining(PlanningInput input, TripFrame frame, ScheduledPlan plan,
                                                           Map<UUID, Place> candidates,
                                                           DiningChoices.PriceOrder order) {
         List<DiningChoices.Day> days = new ArrayList<>();
@@ -1490,23 +1498,25 @@ public class PlanPipeline {
                     .filter(a -> candidates.get(a.place().id()) != null)
                     .map(a -> new DiningChoices.Stop(candidates.get(a.place().id()).coordinates(), a.startTime(),
                             a.endTime()))
-                    .toList(), mealSlots(input, day.dayIndex())));
+                    .toList(), mealSlots(input, frame, day.dayIndex())));
         }
         return DiningChoices.of(days, candidates.values(), input.interests(),
                 MealBudget.capPerMeal(input.budgetVnd(), input.travelerCountUsed(), input.calendarDays()),
                 order);
     }
 
-    private static MealSlots mealSlots(PlanningInput input, int dayIndex) {
-        return MealSlots.of(dayIndex, input.calendarDays(), input.departureTime(), input.returnTime());
+    private static MealSlots mealSlots(PlanningInput input, TripFrame frame, int dayIndex) {
+        return MealSlots.of(dayIndex, input.calendarDays(), input.departureTime(), input.returnTime(),
+                frame.wideDay(), frame.firstDayStartToday());
     }
 
     /** Chọn quán, nơi ở vừa ngân sách rồi tính chi phí cho một phương án đã xếp giờ (TASK-043, TASK-157). */
-    private static Evaluated evaluated(PlanningInput input, OptionPace pace, ScheduledPlan plan,
+    private static Evaluated evaluated(PlanningInput input, TripFrame frame, OptionPace pace, ScheduledPlan plan,
                                        Map<UUID, Place> candidates, List<StayChoices.LodgingOptions> rankedLodging,
                                        List<PlanValidator.Warning> warnings, DiningChoices.PriceOrder mealOrder) {
-        List<List<DiningChoices.Choice>> dining = dining(input, plan, candidates, mealOrder);
-        Function<Map<UUID, Place>, CostEstimate> costWith = costWithLodging(input, plan, candidates, dining);
+        List<List<DiningChoices.Choice>> dining = dining(input, frame, plan, candidates, mealOrder);
+        Function<Map<UUID, Place>, CostEstimate> costWith = costWithLodging(input, frame, plan, candidates,
+                dining);
         List<StayChoices.LodgingOptions> lodging = LodgingBudget.choose(rankedLodging,
                 plan.days().stream().map(ScheduledPlan.Day::destinationId).toList(),
                 chosen -> !costWith.apply(chosen).isOverBudget());
@@ -1522,7 +1532,7 @@ public class PlanPipeline {
      * dùng nơi ở đã cho (hạng 1 của phương án, TASK-028 FR-T028-4); ăn uống theo quán trưa, tối đang chọn (TASK-080).
      */
     private static Function<Map<UUID, Place>, CostEstimate> costWithLodging(
-            PlanningInput input, ScheduledPlan plan, Map<UUID, Place> candidates,
+            PlanningInput input, TripFrame frame, ScheduledPlan plan, Map<UUID, Place> candidates,
             List<List<DiningChoices.Choice>> diningByDay) {
         List<PlanCostInputs.DayCost> days = new ArrayList<>();
         for (ScheduledPlan.Day day : plan.days()) {
@@ -1535,7 +1545,7 @@ public class PlanPipeline {
         List<CostCalculator.DayDining> dining = new ArrayList<>();
         for (int i = 0; i < plan.days().size(); i++) {
             List<DiningChoices.Choice> day = i < diningByDay.size() ? diningByDay.get(i) : List.of();
-            dining.add(PlanCostInputs.dining(mealSlots(input, plan.days().get(i).dayIndex()),
+            dining.add(PlanCostInputs.dining(mealSlots(input, frame, plan.days().get(i).dayIndex()),
                     DiningChoices.selected(day, DiningChoices.Meal.LUNCH),
                     DiningChoices.selected(day, DiningChoices.Meal.DINNER)));
         }

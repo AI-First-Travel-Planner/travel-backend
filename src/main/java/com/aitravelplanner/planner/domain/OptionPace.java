@@ -39,13 +39,13 @@ public enum OptionPace {
     }
 
     /**
-     * Số nơi tối đa của ngày (TASK-138 §6.1). Giờ còn xếp được = khung giờ của ngày trừ chặng liên tỉnh; không trừ hoạt
-     * động giữ lại. Số nơi giữ lại lớn hơn ⇒ bằng số nơi giữ lại.
+     * Số nơi tối đa của ngày (TASK-138 §6.1). Giờ còn xếp được = phần 08:00–21:00 của khung ngày trừ chặng liên tỉnh;
+     * không trừ hoạt động giữ lại. Số nơi giữ lại lớn hơn ⇒ bằng số nơi giữ lại.
      *
      * @param unknownLegBufferMins khoảng đệm trừ đi khi chưa biết thời gian chặng liên tỉnh, như bộ xếp giờ
      */
     public int capOf(TripFrame frame, Day day, int unknownLegBufferMins) {
-        int cap = frame.windowOf(day.dayIndex()).map(window -> {
+        int cap = frame.visitWindowOf(day.dayIndex()).map(window -> {
             long usable = window.length().toSeconds();
             if (day.intercityLeg() != null) {
                 Integer travel = day.intercityLeg().durationMinutes();

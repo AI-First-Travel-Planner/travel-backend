@@ -31,6 +31,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -83,6 +84,7 @@ public class ReplyRunner {
     private final Clock clock;
     private final long retryDelayMs;
     private final int dailyCallLimit;
+    private boolean daySpread;
 
     public ReplyRunner(AssistantRepository repository, AssistantModel model, TripService trips,
                        ItineraryService itineraries, PlaceService places, DestinationService destinations,
@@ -104,6 +106,15 @@ public class ReplyRunner {
         this.clock = clock;
         this.retryDelayMs = retryDelayMs;
         this.dailyCallLimit = dailyCallLimit;
+    }
+
+    /**
+     * Bữa ăn của lịch đã lưu theo khung ngày 07:00–22:00 (TASK-162 §6.4), dùng chung cờ với bước tạo phương án. Mặc định tắt;
+     * bật bằng {@code app.planner.day-spread=true}.
+     */
+    @Autowired
+    public void setDaySpread(@Value("${app.planner.day-spread:false}") boolean daySpread) {
+        this.daySpread = daySpread;
     }
 
     /** Gọi sau khi giao dịch gửi câu đã commit. */
@@ -278,8 +289,8 @@ public class ReplyRunner {
      * Nhờ đổi quán ăn mà không nêu bữa, không gọi tên quán nào, và một ngày được nêu có cả trưa lẫn tối ⇒ hỏi lại bữa,
      * không gọi AI (FR-T081-3).
      */
-    private static boolean mealUnclear(String question, Set<DiningChoices.Meal> asked, ItineraryView view, Trip trip,
-                                       Set<Integer> sentDays) {
+    private boolean mealUnclear(String question, Set<DiningChoices.Meal> asked, ItineraryView view, Trip trip,
+                                Set<Integer> sentDays) {
         if (!asked.isEmpty() || !RelevantDays.asksToChangeDining(question)) {
             return false;
         }
@@ -292,8 +303,9 @@ public class ReplyRunner {
         });
     }
 
-    private static MealSlots mealSlots(Trip trip, int dayIndex, int calendarDays) {
-        return MealSlots.of(dayIndex, calendarDays, trip.departureTime(), trip.returnTime());
+    private MealSlots mealSlots(Trip trip, int dayIndex, int calendarDays) {
+        // Lịch đã lưu chưa có giờ tạo: ngày 1 là hôm nay vẫn tính theo giờ đi, giờ về (TASK-162 Q4 c, TASK-163).
+        return MealSlots.of(dayIndex, calendarDays, trip.departureTime(), trip.returnTime(), daySpread, null);
     }
 
     private static AssistantModel.Choice firstChoice(JsonNode choices) {

@@ -435,4 +435,99 @@ class PlanValidatorTest {
         assertThat(validator.validate(frame(1), plan(day(1, DA_NANG, a)), retained).violations())
                 .extracting(Violation::type).contains(ViolationType.RETAINED_ACTIVITY_MISMATCH);
     }
+
+    private static final List<OpeningPeriod> OPEN_0600_2300 = Arrays.stream(DayOfWeek.values())
+            .map(d -> new OpeningPeriod(d, LocalTime.of(6, 0), LocalTime.of(23, 0))).toList();
+
+    /** Một hoạt động trong chuyến 1 ngày, khung 07:00–22:00; {@code evening}: nơi giải trí, mua sắm, ẩm thực, biển. */
+    private List<ViolationType> wideDay(String start, String end, List<OpeningPeriod> hours, OptionPace pace,
+                                        boolean evening) {
+        int minutes = (int) java.time.Duration.between(LocalTime.parse(start), LocalTime.parse(end)).toMinutes();
+        return types(validator.validate(TripFrameTest.wide(1, null, null, CREATED_EARLIER),
+                plan(day(1, DA_NANG, act(1, MONDAY, start, end, place(1, minutes, hours)))), List.of(), pace,
+                p -> evening));
+    }
+
+    @Test
+    void task162_tc07_after2100_onlyEveningPlaceKnownOpen() {
+        assertThat(wideDay("21:00", "22:00", OPEN_0600_2300, OptionPace.PACKED, true)).isEmpty();
+        assertThat(wideDay("21:00", "22:00", OPEN_0600_2300, OptionPace.BALANCED, true)).isEmpty();
+        assertThat(wideDay("21:00", "22:00", null, OptionPace.PACKED, true))
+                .containsExactly(ViolationType.OUTSIDE_DAY_WINDOW);
+        assertThat(wideDay("21:15", "22:15", OPEN_0600_2300, OptionPace.PACKED, true))
+                .containsExactly(ViolationType.OUTSIDE_DAY_WINDOW);
+    }
+
+    @Test
+    void task162_tc14_after2100_relaxedOrOtherPlace_outsideDayWindow() {
+        assertThat(wideDay("20:30", "21:30", OPEN_0600_2300, OptionPace.RELAXED, true))
+                .containsExactly(ViolationType.OUTSIDE_DAY_WINDOW);
+        assertThat(wideDay("20:30", "21:30", OPEN_0600_2300, OptionPace.PACKED, false))
+                .containsExactly(ViolationType.OUTSIDE_DAY_WINDOW);
+        assertThat(wideDay("20:00", "21:00", OPEN_0600_2300, OptionPace.RELAXED, false)).isEmpty();
+    }
+
+    @Test
+    void task162_tc10_before0800_outsideDayWindow() {
+        assertThat(wideDay("07:00", "08:30", null, OptionPace.PACKED, true))
+                .containsExactly(ViolationType.OUTSIDE_DAY_WINDOW);
+        assertThat(wideDay("07:45", "08:45", OPEN_0600_2300, OptionPace.PACKED, true))
+                .containsExactly(ViolationType.OUTSIDE_DAY_WINDOW);
+        assertThat(wideDay("08:00", "09:00", null, OptionPace.PACKED, false)).isEmpty();
+    }
+
+    /** Trước khi gắn nhịp: không nơi nào được xong sau 21:00. */
+    @Test
+    void task162_withoutPace_after2100_outsideDayWindow() {
+        Activity late = act(1, MONDAY, "20:30", "21:30", place(1, 60, OPEN_0600_2300));
+
+        assertThat(types(validator.validate(TripFrameTest.wide(1, null, null, CREATED_EARLIER),
+                plan(day(1, DA_NANG, late))))).containsExactly(ViolationType.OUTSIDE_DAY_WINDOW);
+    }
+
+    @Test
+    void task162_flagOff_paceDoesNotOpenEvening() {
+        Activity late = act(1, MONDAY, "20:30", "21:30", place(1, 60, OPEN_0600_2300));
+
+        assertThat(types(validator.validate(frame(1), plan(day(1, DA_NANG, late)), List.of(), OptionPace.PACKED,
+                p -> true))).containsExactly(ViolationType.OUTSIDE_DAY_WINDOW);
+    }
+
+    @Test
+    void task162_retainedOutsideVisitHours_valid() {
+        RetainedActivity kept = new RetainedActivity(MONDAY, id(1001), LocalTime.of(6, 30), LocalTime.of(7, 30), true,
+                false);
+        Activity a = new Activity(id(1), MONDAY, LocalTime.of(6, 30), LocalTime.of(7, 30), place(1, 60, null), true,
+                false);
+
+        assertThat(types(validator.validate(TripFrameTest.wide(1, null, null, CREATED_EARLIER),
+                plan(day(1, DA_NANG, a)), List.of(kept), OptionPace.RELAXED, p -> false))).isEmpty();
+    }
+
+    /** Ngày 1 trống, ngày 2 có một nơi. */
+    private List<ViolationType> emptyFirstDay(String departure, LocalDateTime createdAt) {
+        return types(validator.validate(TripFrameTest.wide(2, departure, null, createdAt), plan(day(1, DA_NANG),
+                day(2, DA_NANG, act(1, MONDAY.plusDays(1), "08:00", "09:00")))));
+    }
+
+    @Test
+    void task162_tc09_emptyFirstDay_exemptWhenUnderTwoVisitHoursLeft() {
+        assertThat(emptyFirstDay(null, TripFrameTest.today("20:30"))).isEmpty();
+        assertThat(emptyFirstDay(null, TripFrameTest.today("21:15"))).isEmpty();
+        assertThat(emptyFirstDay(null, TripFrameTest.today("19:01"))).isEmpty();
+        assertThat(emptyFirstDay(null, TripFrameTest.today("19:00"))).containsExactly(ViolationType.EMPTY_DAY);
+        assertThat(emptyFirstDay(null, TripFrameTest.today("18:30"))).containsExactly(ViolationType.EMPTY_DAY);
+        // Giờ đi của chuyến từ 2 ngày không cắt ngày 1 nên không miễn.
+        assertThat(emptyFirstDay("20:00", CREATED_EARLIER)).containsExactly(ViolationType.EMPTY_DAY);
+    }
+
+    @Test
+    void task162_emptyLastDay_returnAt0930_exempt() {
+        TripFrame f = TripFrameTest.wide(2, null, "09:30", CREATED_EARLIER);
+
+        assertThat(types(validator.validate(f, plan(day(1, DA_NANG, act(1, MONDAY, "08:00", "09:00")),
+                day(2, DA_NANG))))).isEmpty();
+        assertThat(types(validator.validate(TripFrameTest.wide(1, "19:30", null, CREATED_EARLIER),
+                plan(day(1, DA_NANG))))).isEmpty();
+    }
 }

@@ -84,12 +84,13 @@ public final class DaySpreader {
     /**
      * @param slots          buổi của từng hoạt động không phải giữ lại, theo id hoạt động; mốc buổi là cận dưới (AC-BE-23.8)
      * @param isEveningPlace nơi hợp để đi sau 19:00: giải trí, mua sắm, ẩm thực, biển
+     * @param pace           nhịp của phương án: Thong thả không xong sau 21:00; {@code null} ⇒ như Thong thả
      * @param bufferMins     khoảng đệm khi chưa biết thời gian chặng, và quanh mỗi quãng chừa
      * @param estimate       thời gian chặng ước lượng, dùng khi thử thứ tự khác để không hỏi tuyến
      * @param legs           thời gian chặng thật; chỉ hỏi các cặp liền nhau của thứ tự đang có và thứ tự được chọn
      */
     public static Result spread(Day day, DayAnchors anchors, Map<UUID, DaySlot> slots, Predicate<UUID> isEveningPlace,
-                                int bufferMins, LegTimes estimate, LegTimes legs) {
+                                OptionPace pace, int bufferMins, LegTimes estimate, LegTimes legs) {
         Objects.requireNonNull(day, "day");
         List<Activity> current = DayAnchors.sorted(day.activities());
         List<Activity> places = current.stream().filter(a -> !a.isRetained()).toList();
@@ -97,7 +98,7 @@ public final class DaySpreader {
             return new Result(day, Outcome.NOTHING_TO_SPREAD, List.of());
         }
         List<Activity> kept = current.stream().filter(Activity::isRetained).toList();
-        Search search = new Search(day, anchors, kept, slots, isEveningPlace, bufferMins);
+        Search search = new Search(day, anchors, kept, slots, isEveningPlace, pace, bufferMins);
 
         Solution same = search.solve(places, current, 0, legs);
         if (same != null) {
@@ -112,6 +113,12 @@ public final class DaySpreader {
             }
         }
         return new Result(day, Outcome.KEPT, List.of());
+    }
+
+    /** Như trên, không nơi nào xong sau 21:00. */
+    public static Result spread(Day day, DayAnchors anchors, Map<UUID, DaySlot> slots, Predicate<UUID> isEveningPlace,
+                                int bufferMins, LegTimes estimate, LegTimes legs) {
+        return spread(day, anchors, slots, isEveningPlace, null, bufferMins, estimate, legs);
     }
 
     /** Một cách xếp trọn ngày. {@code level}: chỉ số trong {@link #DROPPED}. */
@@ -187,17 +194,19 @@ public final class DaySpreader {
         private final List<Activity> kept;
         private final Map<UUID, DaySlot> slots;
         private final Predicate<UUID> isEveningPlace;
+        private final OptionPace pace;
         private final int bufferMins;
         /** Giờ xong muộn nhất của {@code k} nơi giữ lại đầu tiên; -1 khi trong đó không có nơi tham quan nào. */
         private final int[] keptPlacesEnd;
 
         Search(Day day, DayAnchors anchors, List<Activity> kept, Map<UUID, DaySlot> slots,
-               Predicate<UUID> isEveningPlace, int bufferMins) {
+               Predicate<UUID> isEveningPlace, OptionPace pace, int bufferMins) {
             this.day = day;
             this.anchors = anchors;
             this.kept = kept;
             this.slots = slots;
             this.isEveningPlace = isEveningPlace;
+            this.pace = pace;
             this.bufferMins = bufferMins;
             this.keptPlacesEnd = new int[kept.size() + 1];
             keptPlacesEnd[0] = -1;
@@ -434,6 +443,10 @@ public final class DaySpreader {
         }
 
         private boolean isAllowed(Activity a, int start, int end) {
+            if (start < minutes(TripFrame.DAY_START) || end > minutes(TripFrame.latestVisitEnd(pace, a.place(),
+                    isEveningPlace.test(a.place().id())))) {
+                return false;
+            }
             DaySlot slot = slots.getOrDefault(a.id(), DaySlot.MORNING);
             if (slot.earliestStart() != null && start < minutes(slot.earliestStart())) {
                 return false;

@@ -312,4 +312,61 @@ class DaySpreaderTest {
         assertThat(r.outcome()).isEqualTo(Outcome.NOTHING_TO_SPREAD);
         assertThat(r.day().activities()).hasSize(1);
     }
+
+    /** Ngày có hoạt động giữ lại 17:00–19:00 nên bữa tối ở 19:15–20:15, còn nơi 1 dài 90 phút mở 19:00–23:00. */
+    private static Result fullEvening(OptionPace pace, boolean evening, SchedulablePlace place) {
+        TripFrame frame = TripFrameTest.wide(1, null, null, CREATED_EARLIER);
+        Activity a = new Activity(new UUID(1L, 1), frame.dateOf(1), t("19:15"), t("20:45"), place);
+        Day day = new Day(frame.dateOf(1), 1, DA_NANG, List.of(pinned(9, "17:00", "19:00"), a), null);
+        DayAnchors anchors = DayAnchors.of(frame, new ScheduledPlan(List.of(day), List.of(), List.of()), 1, id -> false,
+                BUFFER, LEG_15);
+        return DaySpreader.spread(day, anchors, Map.of(a.id(), EVENING), id -> evening, pace, BUFFER, LEG_15, LEG_15);
+    }
+
+    @Test
+    void task162_tc11_eveningPlace_packedUntil2200_relaxedUntil2100() {
+        SchedulablePlace show = open(1, 90, "19:00", "23:00");
+
+        for (OptionPace pace : List.of(OptionPace.PACKED, OptionPace.BALANCED)) {
+            Result r = fullEvening(pace, true, show);
+            assertThat(r.outcome()).isEqualTo(Outcome.SPREAD);
+            assertThat(of(r, 1).startTime()).isEqualTo(t("20:30"));
+            assertThat(of(r, 1).endTime()).isEqualTo(t("22:00"));
+            assertThat(kinds(r)).contains(Kind.DINNER);
+        }
+        assertThat(of(fullEvening(OptionPace.RELAXED, true, show), 1).endTime()).isBeforeOrEqualTo(t("21:00"));
+    }
+
+    @Test
+    void task162_ac4_ac13_otherPlaceOrUnknownHours_notAfter2100() {
+        assertThat(of(fullEvening(OptionPace.PACKED, false, open(1, 90, "19:00", "23:00")), 1).endTime())
+                .isBeforeOrEqualTo(t("21:00"));
+        assertThat(of(fullEvening(OptionPace.PACKED, true, place(1, 90)), 1).endTime())
+                .isBeforeOrEqualTo(t("21:00"));
+    }
+
+    @Test
+    void task162_ac8_wideDay_breakfastFrom0700_placeNotBefore0800() {
+        Result r = spread(TripFrameTest.wide(1, null, null, CREATED_EARLIER), 1,
+                new Spot(open(1, 60, "06:00", "09:00"), "08:00", MORNING), new Spot(allDay(2, 60), "12:00", AFTERNOON));
+
+        assertThat(r.outcome()).isEqualTo(Outcome.SPREAD);
+        assertThat(of(r, 1).startTime()).isEqualTo(t("08:00"));
+        assertThat(r.anchors()).filteredOn(a -> a.kind() == Kind.BREAKFAST).singleElement()
+                .satisfies(a -> assertThat(a.start()).isEqualTo(t("07:00")));
+        assertMealsFree(r);
+    }
+
+    /** Chặng liên tỉnh vẫn tính từ 08:00 như bộ xếp giờ, nên không nơi nào sớm hơn giờ tới. */
+    @Test
+    void task162_wideDay_intercityLegStillCountedFrom0800() {
+        TripFrame frame = TripFrameTest.wide(2, null, null, CREATED_EARLIER);
+        Activity a = new Activity(new UUID(1L, 1), frame.dateOf(2), t("11:00"), t("12:00"), allDay(1, 60));
+        Day travel = new Day(frame.dateOf(2), 2, DA_NANG, List.of(a),
+                new DaySelection.IntercityLeg(PlanSchedulerTest.HOI_AN, DA_NANG, 180));
+        ScheduledPlan plan = new ScheduledPlan(List.of(new Day(frame.dateOf(1), 1, DA_NANG, List.of(), null), travel),
+                List.of(), List.of());
+
+        assertThat(DayAnchors.of(frame, plan, 2, id -> false, BUFFER, LEG_15).start()).isEqualTo(11 * 60);
+    }
 }

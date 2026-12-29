@@ -71,8 +71,9 @@ public record DayAnchors(int start, int end, List<Anchor> anchors, boolean lunch
         int start = minutes(window.get().start());
         int end = minutes(window.get().end());
         if (day.intercityLeg() != null) {
+            // Chặng tính từ 08:00 như bộ xếp giờ và trần số nơi, dù khung ngày mở từ 07:00 (TASK-162).
             Integer travel = day.intercityLeg().durationMinutes();
-            start += travel != null ? travel : bufferMins;
+            start = Math.max(start, minutes(TripFrame.DAY_START)) + (travel != null ? travel : bufferMins);
         }
         List<Activity> kept = sorted(day.activities().stream().filter(Activity::isRetained).toList());
         Room room = new Room(start, end, kept, bufferMins, legs, GRID_MINUTES);
