@@ -12,6 +12,7 @@ import com.aitravelplanner.trip.api.dto.TripDeletedResponse;
 import com.aitravelplanner.trip.api.dto.TripPatchRequest;
 import com.aitravelplanner.trip.api.dto.TripResponse;
 import com.aitravelplanner.trip.api.dto.TripSummaryResponse;
+import com.aitravelplanner.trip.application.DestinationPhotoService;
 import com.aitravelplanner.trip.application.DestinationService;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
@@ -31,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** {@code trip-api.md} v0.1 §2.1 → §2.6. Mọi endpoint cần tài khoản ATP (guard chung của {@code /api/app}). */
@@ -41,11 +43,14 @@ public class TripController {
     static final String MERGE_PATCH_JSON = "application/merge-patch+json";
 
     private final DestinationService destinations;
+    private final DestinationPhotoService destinationPhotos;
     private final TripService trips;
     private final IdempotentExecution idempotent;
 
-    public TripController(DestinationService destinations, TripService trips, IdempotentExecution idempotent) {
+    public TripController(DestinationService destinations, DestinationPhotoService destinationPhotos,
+                          TripService trips, IdempotentExecution idempotent) {
         this.destinations = destinations;
+        this.destinationPhotos = destinationPhotos;
         this.trips = trips;
         this.idempotent = idempotent;
     }
@@ -56,7 +61,9 @@ public class TripController {
             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int limit,
             @RequestParam(defaultValue = "0") @Min(0) int offset) {
         DestinationService.Page page = destinations.page(limit, offset);
-        return ApiResponse.page(page.items().stream().map(DestinationResponse::from).toList(),
+        Map<UUID, List<DestinationPhotoService.SignedPhoto>> photos = destinationPhotos.byDestination();
+        return ApiResponse.page(page.items().stream()
+                        .map(d -> DestinationResponse.from(d, photos.getOrDefault(d.id(), List.of()))).toList(),
                 new ApiResponse.Pagination(page.limit(), page.offset(), page.total()));
     }
 

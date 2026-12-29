@@ -71,6 +71,7 @@ tasks.named('test') {
 	useJUnitPlatform { excludeTags 'live-ai' }
 	// PlaceDataFilesTest đọc data/places: đổi dữ liệu thì test chạy lại, không báo UP-TO-DATE.
 	inputs.dir('data/places').withPropertyName('placeData')
+	inputs.dir('data/destinations').withPropertyName('destinationData')
 }
 
 // EVAL-06 (TASK-116): ./gradlew evalAi [-Pcases=EV06-01,EV06-21] [-Prepeats=2] [-Pparallel=4] [-PmaxCalls=100]. Cần Docker, GEMINI_API_KEY

@@ -105,6 +105,14 @@ Thay `validate` bằng `load` để ghi. Chỉ chạy `load` lúc máy chủ kh�
 
 Thay `validate-photos` bằng `load-photos` để tải ảnh lên kho rồi ghi CSDL. Chạy sau khi nạp địa điểm, cần `INTEGRATION_MEDIA=cloudinary`, `CLOUDINARY_URL` và `MEDIA_FOLDER` đúng môi trường. Lỗi giữa chừng thì chạy lại, ảnh đã tải được dùng tiếp.
 
+### Ảnh điểm đến (`data/destinations/photos.json`)
+
+```powershell
+.\gradlew.bat bootRun --args="--app.destination-photos.command=validate --app.destination-photos.file=data/destinations/photos.json --server.port=0"
+```
+
+Một tệp cho cả 6 điểm đến, tối đa 4 ảnh mỗi nơi, ảnh đầu là ảnh đại diện. Thay `validate` bằng `load` để tải ảnh lên kho rồi ghi CSDL; cần các biến kho ảnh như ảnh địa điểm. Ảnh phải ngang và rộng từ 1.200 px. Nơi không có trong tệp sẽ mất ảnh cũ. Không chạy hai lệnh `load` cùng lúc trên một môi trường.
+
 ### Bảng chặng liên tỉnh (`data/intercity/intercity-legs.json`)
 
 Thời gian máy bay, tàu, xe khách giữa 6 điểm đến, dùng cho gợi ý thứ tự điểm đến và chặng liên tỉnh trong lịch trình.

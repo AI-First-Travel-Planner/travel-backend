@@ -32,6 +32,7 @@
 | V35 | `V35__notification_push.sql` | TASK-069 | notification | Bình | PR TASK-069 |
 | V36 | `V36__media.sql` | TASK-070 | media | Bình | PR TASK-070 |
 | V37 | `V37__assistant.sql` | TASK-073 | assistant | Bình | PR TASK-073 |
-| V42 | `V42__community_avatar.sql` | TASK-176 | community, media | Bình | giữ chỗ (V41 dành cho TASK-174; có V41 thì phải merge trước V42) |
+| V41 | `V41__destination_photo.sql` | TASK-174 | trip | Bình | giữ chỗ |
+| V42 | `V42__community_avatar.sql` | TASK-176 | community, media | Bình | PR TASK-176 |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.

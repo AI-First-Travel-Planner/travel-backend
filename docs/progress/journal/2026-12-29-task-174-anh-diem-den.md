@@ -1,0 +1,25 @@
+# 29/12/2026 — TASK-174: ảnh điểm đến trong danh mục
+
+Căn cứ: TASK-174 (travel-backend issue 119), `trip-api.md` v0.5 (CASC-E-046), ADR-E11 mục 11.
+
+## Đã làm
+- `GET /trip/destinations` trả thêm `photos` (tối đa 4 ảnh ngang) và `coverPhoto` (bản 320×320 của ảnh đầu), kèm tác giả, giấy phép, trang gốc.
+- V41: bảng `destination_photo`. URL ký không lưu, sinh lại mỗi lần trả.
+- Lệnh nạp ảnh điểm đến. Phần kiểm dữ liệu, tải và xoá ở kho dùng chung với ảnh địa điểm (TASK-115).
+- `data/destinations/photos.json`: 21 ảnh Wikimedia Commons cho 6 điểm đến, chờ Bình duyệt từng ảnh.
+
+## Test
+- Mới: `DestinationPhotoFileTest`, `DestinationPhotoLoadIT`, `DestinationPhotoCommandIT`, viết trước code. Không sửa test cũ nào.
+- Toàn bộ test trên máy ở commit 750d3ed: 1.851 test, 0 lỗi (29/12/2026). Sau lần sửa cuối chạy lại các test ảnh điểm đến và ảnh địa điểm: 42 test, 0 lỗi.
+
+## Sửa sau rà soát
+- Ảnh sai cỡ vừa tải chỉ được xoá ở kho sau khi đã duyệt hết tệp. Nếu một ảnh phía sau tải lỗi thì ảnh sai cỡ nằm lại ở kho. Nay xoá ngay khi phát hiện; thêm một ca vào `DestinationPhotoLoadIT`, đỏ trước khi sửa.
+- Kho lỗi lúc xoá ảnh sai cỡ thì trước đây chỉ ghi log. Nay lệnh in mã ảnh cần xoá tay; có ca đỏ trước khi sửa.
+- Thêm hai ca khoá hành vi có sẵn: ảnh dùng ở hai điểm đến bỏ ở một nơi thì vẫn còn ở kho; ghi CSDL lỗi thì ảnh cũ còn nguyên.
+
+## Còn lại
+- Bình duyệt 21 ảnh. Sang đã đồng ý ADR-E11 mục 11, Q1, Q2 (Bình báo lại 29/12/2026).
+- V41 phải merge trước V42 (TASK-176): Flyway không chạy file số nhỏ hơn khi số lớn hơn đã áp.
+- Specs ghim `1d85845` (PR travel-spec 227 đã merge 29/12/2026). Sau khi lên staging: chạy lệnh nạp ảnh, báo ở issue 119.
+- Review: APPROVE tại commit 0720a43. Các góp ý đã sửa sau đó như mục trên.
+- Chưa thử lệnh nạp với Cloudinary thật, chưa chạy Postman.
