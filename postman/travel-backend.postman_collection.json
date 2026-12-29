@@ -2145,10 +2145,10 @@
                 "exec": [
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
                   "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
-                  "const data = pm.response.json().data;",
-                  "pm.test(\"nơi vào Chưa xếp giờ\", () => { pm.expect(data.changedActivityIds).to.eql([]); pm.expect(data.itinerary.unscheduledSuggestions.map(s => s.id)).to.include(data.unscheduledSuggestionId); });",
-                  "pm.collectionVariables.set(\"itineraryVersion\", data.itinerary.version);",
-                  "pm.collectionVariables.set(\"suggestionId\", data.unscheduledSuggestionId);"
+                  "const saved = pm.response.json().data;",
+                  "pm.test(\"nơi vào Chưa xếp giờ\", () => { pm.expect(saved.changedActivityIds).to.eql([]); pm.expect(saved.itinerary.unscheduledSuggestions.map(s => s.id)).to.include(saved.unscheduledSuggestionId); });",
+                  "pm.collectionVariables.set(\"itineraryVersion\", saved.itinerary.version);",
+                  "pm.collectionVariables.set(\"suggestionId\", saved.unscheduledSuggestionId);"
                 ]
               }
             }
@@ -2215,9 +2215,9 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
-                  "const data = pm.response.json().data;",
-                  "pm.test(\"dòng đã bỏ\", () => pm.expect(data.unscheduledSuggestions.map(s => s.id)).to.not.include(pm.variables.get(\"suggestionId\")));",
-                  "pm.collectionVariables.set(\"itineraryVersion\", data.version);",
+                  "const saved = pm.response.json().data;",
+                  "pm.test(\"dòng đã bỏ\", () => pm.expect(saved.unscheduledSuggestions.map(s => s.id)).to.not.include(pm.variables.get(\"suggestionId\")));",
+                  "pm.collectionVariables.set(\"itineraryVersion\", saved.version);",
                   "pm.collectionVariables.set(\"suggestionId\", \"\");"
                 ]
               }
