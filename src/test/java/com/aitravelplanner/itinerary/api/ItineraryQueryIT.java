@@ -514,10 +514,61 @@ class ItineraryQueryIT {
                 sharedItineraries.readAll(all).views().values())));
 
         assertThat(reads).isEqualTo(1);
-        assertThat(views.stream().collect(Collectors.toMap(v -> v.tripId().toString(), v -> v.costEstimate()
-                .categories().stream().filter(c -> "dining".equals(c.category().value())).findFirst().orElseThrow()
-                .amountVnd()))).isEqualTo(Map.of(afternoon.tripId(), 640000L, morning.tripId(), 960000L,
+        assertThat(views.stream().collect(Collectors.toMap(v -> v.tripId().toString(), ItineraryQueryIT::diningOf)))
+                .isEqualTo(Map.of(afternoon.tripId(), 640000L, morning.tripId(), 960000L,
                 late.tripId(), 480000L));
+    }
+
+    /** TASK-163 AC-5: lần tạo lại xong sau lúc chọn ⇒ vẫn theo lần tạo cũ; chọn phương án mới ⇒ theo lần tạo mới. */
+    @Test
+    void task163_regenerated_followsNewRunOnlyAfterSelection() throws Exception {
+        Generated g = generated();
+        jobRan(g.jobId(), firstDayAt("15:00"), firstDayAt("15:00"), firstDayAt("15:01"));
+        jobRan(insertJob(jdbc, g.tripId(), "succeeded"), firstDayAt("21:10"), firstDayAt("21:10"), firstDayAt("21:11"));
+
+        selectedAt(g.tripId(), firstDayAt("15:05"));
+        assertThat(diningWithDaySpread(g.tripId())).isEqualTo(640000);
+
+        selectedAt(g.tripId(), firstDayAt("21:15"));
+        assertThat(diningWithDaySpread(g.tripId())).isEqualTo(480000);
+    }
+
+    /** TASK-163 AC-5, AC-7: đọc theo lô, mỗi lịch so với lúc chọn của mình, không theo lúc chọn muộn nhất của lô. */
+    @Test
+    void task163_batchRead_eachItineraryUsesItsOwnSelectionTime() throws Exception {
+        Generated early = generated();
+        jobRan(early.jobId(), firstDayAt("15:00"), firstDayAt("15:00"), firstDayAt("15:01"));
+        jobRan(insertJob(jdbc, early.tripId(), "succeeded"), firstDayAt("21:10"), firstDayAt("21:10"),
+                firstDayAt("21:11"));
+        selectedAt(early.tripId(), firstDayAt("15:05"));
+        Generated late = generated();
+        jobRan(late.jobId(), firstDayAt("21:20"), firstDayAt("21:20"), firstDayAt("21:21"));
+        selectedAt(late.tripId(), firstDayAt("21:30"));
+        List<Trip> both = List.of(trips.get(USER_A, early.tripId()), trips.get(USER_A, late.tripId()));
+
+        Map<UUID, ItineraryView> views = withDaySpread(() -> sharedItineraries.readAll(both).views());
+
+        assertThat(diningOf(views.get(UUID.fromString(early.tripId())))).isEqualTo(640000L);
+        assertThat(diningOf(views.get(UUID.fromString(late.tripId())))).isEqualTo(480000L);
+    }
+
+    static Long diningOf(ItineraryView view) {
+        return view.costEstimate().categories().stream().filter(c -> "dining".equals(c.category().value()))
+                .findFirst().orElseThrow().amountVnd();
+    }
+
+    /** TASK-163 §6.2: bữa trưa không còn trong ngày 1 ⇒ không tính tiền, dòng quán vẫn trả về như đã lưu. */
+    @Test
+    void task163_mealOutsideFirstDay_rowStillReturned() throws Exception {
+        Generated g = generated();
+        jobRan(g.jobId(), firstDayAt("15:00"), firstDayAt("15:00"), firstDayAt("15:01"));
+        selectedAt(g.tripId(), firstDayAt("15:05"));
+
+        String on = withDaySpread(() -> send(getItinerary(g.tripId(), TOKEN_USER_A))).getContentAsString();
+
+        assertThat(category(on, "dining").get("amountVnd")).isEqualTo(640000);
+        assertThat((List<String>) JsonPath.read(on, "$.data.days[0].diningOptions[*].meal"))
+                .containsExactly("lunch", "dinner");
     }
 
     /** TASK-163 AC-4, FR-4: tắt cờ, hoặc chọn trước ngày đi ⇒ không đọc {@code plan_job}. */
