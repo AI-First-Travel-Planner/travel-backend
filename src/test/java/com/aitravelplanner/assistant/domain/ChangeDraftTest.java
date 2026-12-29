@@ -224,6 +224,66 @@ class ChangeDraftTest {
                 .openingHoursUnknown()).isTrue();
     }
 
+    /** Nơi 6 mở 08–17 từ thứ Ba, cần 120 phút. */
+    static ChangeDraft.Result addLate(List<Activity> dayOne, Bounds bounds, LocalDateTime now, Op op) {
+        return ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, dayOne, List.of())), List.of(), PLACES, bounds,
+                now, List.of(op));
+    }
+
+    @Test
+    void task178_tc09_addEndsAfterClosing_shiftedToEndAtClosing() {
+        for (String end : new String[]{"17:30", null}) {
+            Ready r = (Ready) addLate(List.of(a, b), Bounds.NONE, BEFORE,
+                    op(Operation.ADD, null, 6, 1, "15:30", end));
+
+            assertThat(r.changes()).singleElement().satisfies(x -> {
+                assertThat(x.kind()).isEqualTo(ChangeKind.ADD);
+                assertThat(x.after().start()).isEqualTo(t("15:00"));
+                assertThat(x.after().end()).isEqualTo(t("17:00"));
+            });
+            assertThat(r.days().get(0).activities()).containsExactly(
+                    new NewActivity(a.id(), place(1).id(), t("09:00"), t("10:00")),
+                    new NewActivity(b.id(), place(2).id(), t("11:00"), t("12:00")),
+                    new NewActivity(null, place(6).id(), t("15:00"), t("17:00")));
+        }
+        // Xong đúng giờ đóng cửa thì giữ nguyên
+        Ready fits = (Ready) addLate(List.of(), Bounds.NONE, BEFORE, op(Operation.ADD, null, 6, 1, "15:00", "17:00"));
+        assertThat(fits.changes().get(0).after().start()).isEqualTo(t("15:00"));
+    }
+
+    @Test
+    void task178_tc10_shiftedTimeStillChecked() {
+        Op late = op(Operation.ADD, null, 6, 1, "15:30", "17:30");
+        Refused refused = new Refused(UnsupportedReason.NO_VALID_SCHEDULE, null);
+
+        assertThat(addLate(List.of(act(2, "14:30", "15:20")), Bounds.NONE, BEFORE, late)).isEqualTo(refused);
+        assertThat(addLate(List.of(), new Bounds(D1.atTime(15, 15), null), BEFORE, late)).isEqualTo(refused);
+        assertThat(addLate(List.of(), new Bounds(null, D1.atTime(16, 0)), BEFORE, late)).isEqualTo(refused);
+        assertThat(addLate(List.of(), Bounds.NONE, D1.atTime(15, 10), late)).isEqualTo(refused);
+        // Dài hơn cả khoảng mở cửa; bắt đầu từ lúc đóng cửa trở đi
+        assertThat(addLate(List.of(), Bounds.NONE, BEFORE, op(Operation.ADD, null, 6, 1, "09:00", "18:30")))
+                .isEqualTo(refused);
+        for (String start : List.of("17:00", "17:30")) {
+            assertThat(addLate(List.of(), Bounds.NONE, BEFORE, op(Operation.ADD, null, 6, 1, start, "19:30")))
+                    .as(start).isEqualTo(refused);
+        }
+        // Vừa sát giới hạn thì được
+        assertThat(addLate(List.of(act(2, "14:00", "15:00")), new Bounds(D1.atTime(15, 0), D1.atTime(17, 0)),
+                D1.atTime(14, 59), late)).isInstanceOf(Ready.class);
+    }
+
+    @Test
+    void task178_tc11_onlyNewPlacesWithKnownHoursAreShifted() {
+        assertThat(refused(BEFORE, op(Operation.REPLACE_PLACE, a, 6, null, "15:30", "17:30")))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+        assertThat(refused(BEFORE, op(Operation.SET_TIME, a, null, null, "16:30", "17:30")))
+                .isEqualTo(UnsupportedReason.NO_VALID_SCHEDULE);
+
+        Ready unknown = (Ready) addLate(List.of(), Bounds.NONE, BEFORE, op(Operation.ADD, null, 2, 1, "16:30", "17:30"));
+        assertThat(unknown.changes().get(0).after().start()).isEqualTo(t("16:30"));
+        assertThat(unknown.changes().get(0).openingHoursUnknown()).isTrue();
+    }
+
     @Test
     void tc03_existingOverlapBetweenUntouchedActivities_notBlocking() {
         Activity x = act(1, "14:00", "15:00");

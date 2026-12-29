@@ -91,6 +91,7 @@ class AssistantModelLiveEval {
     /** Hỏi lại mà không có dấu hỏi: "cho mình biết dự kiến mấy giờ tới nhé". */
     private static final Pattern REQUESTS = words("cho mình (?:biết|hay|hỏi)|báo mình|dự kiến");
     private static final Pattern DENIES = words("không|chưa");
+    private static final String SHIFTED = "máy chủ lùi giờ ";
 
     record CasesFile(String _comment, List<Case> cases) {
     }
@@ -256,8 +257,9 @@ class AssistantModelLiveEval {
                 ReplyContent content = ReplyJudge.judge(reply, p.itinerary(), p.places(),
                         c.today().atTime(c.now()));
                 String problem = problem(c, content);
-                return problem == null ? new Result(c.id(), true, null, note(c, content))
-                        : new Result(c.id(), true, problem + proposed(reply, p.places()));
+                String shifted = shifted(reply, content);
+                return problem == null ? new Result(c.id(), true, null, shifted == null ? note(c, content) : shifted)
+                        : new Result(c.id(), true, problem + proposed(reply, p.places()), shifted);
             } catch (AssistantModelException e) {
                 error = e.getMessage();
                 if (!NETWORK_ERROR.matcher(error).matches()) {
@@ -360,6 +362,20 @@ class AssistantModelLiveEval {
                 .toMinutes();
         long old = Duration.between(before.start(), before.end()).toMinutes();
         return minutes == old ? null : "thời lượng đổi từ " + old + " thành " + minutes + " phút";
+    }
+
+    /** Nơi mới có giờ khác giờ AI trả: máy chủ đã lùi cho kịp giờ đóng cửa. {@code null} khi không lùi. */
+    static String shifted(Reply reply, ReplyContent content) {
+        if (content.proposal() == null) {
+            return null;
+        }
+        List<Proposal.Activity> added = content.proposal().days().stream().flatMap(d -> d.activities().stream())
+                .filter(a -> a.id() == null).toList();
+        String moves = reply.changes().stream().filter(c -> c.operation() == Operation.ADD && c.startTime() != null)
+                .flatMap(c -> added.stream().filter(a -> a.placeId().equals(c.placeId())
+                        && !a.startTime().equals(c.startTime().toString()))
+                        .map(a -> c.startTime() + " → " + a.startTime())).collect(Collectors.joining(", "));
+        return moves.isEmpty() ? null : SHIFTED + moves;
     }
 
     private static String startProblem(Check check, Proposal proposal) {
@@ -465,6 +481,8 @@ class AssistantModelLiveEval {
         GROUP_PERCENT.forEach((group, minimum) -> out.append("Nhóm ").append(group).append(": ")
                 .append(score(measured(run.results(), ids(cases, group)))).append(", cần ").append(minimum)
                 .append("%\n"));
+        out.append("Máy chủ lùi giờ nơi mới cho kịp giờ đóng cửa: ").append(run.results().stream()
+                .filter(r -> r.note() != null && r.note().startsWith(SHIFTED)).count()).append(" lần\n");
         return out.append(run.stopped() == null ? "" : "DỪNG GIỮA CHỪNG: " + run.stopped() + "\n").toString();
     }
 
@@ -625,6 +643,18 @@ class AssistantModelLiveEval {
 
         assertThat(run.results()).allMatch(Result::passed);
         assertThat(report(List.of(move), run, new Usage())).contains("đạt: thời lượng đổi từ 60 thành 45 phút");
+    }
+
+    /** Chấm giờ người dùng nhận, sau khi máy chủ lùi; báo cáo vẫn cho biết đã phải lùi. */
+    @Test
+    void addPastClosing_scoredAfterServerShift_andCounted() throws Exception {
+        Case add = cases().get(4);
+        Run run = run(fake(List.of(add), c -> change(Operation.ADD, null, "0206", 1, "15:30", "17:30")),
+                List.of(add), 2, 2);
+
+        assertThat(run.results()).allMatch(Result::passed);
+        assertThat(report(List.of(add), run, new Usage())).contains("đạt: máy chủ lùi giờ 15:30 → 15:00",
+                "kịp giờ đóng cửa: 2 lần");
     }
 
     private static String judge(Case c, Reply reply) {
