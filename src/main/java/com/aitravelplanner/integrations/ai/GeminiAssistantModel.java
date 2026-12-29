@@ -22,7 +22,7 @@ import java.util.stream.Stream;
  */
 class GeminiAssistantModel implements AssistantModel {
 
-    static final String PROMPT = "assistant.v1.md";
+    static final String PROMPT = "assistant.v2.md";
     private static final int MAX_OUTPUT_TOKENS = 8_192;
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     /** Nhận cả {@code 9:00}. */
@@ -182,12 +182,13 @@ class GeminiAssistantModel implements AssistantModel {
     }
 
     private record TripWire(List<String> destinations, String startDate, String endDate, String departureTime,
-                            String returnTime, List<DayWire> days, String daysNote,
+                            String earliestStart, String returnTime, List<DayWire> days, String daysNote,
                             List<StayWire> lodging) {
 
         static TripWire from(Trip t, Aliases ids) {
             return new TripWire(t.destinations(), t.startDate().toString(), t.endDate().toString(),
                     t.departureTime() == null ? null : t.departureTime().format(HH_MM),
+                    t.earliestStart() == null ? null : t.earliestStart().format(HH_MM),
                     t.returnTime() == null ? null : t.returnTime().format(HH_MM),
                     t.days().stream().filter(d -> d.activities() != null).map(d -> new DayWire(d.dayIndex(),
                             d.date().toString(), d.destination(), ChoiceWire.from(d.lunch(), ids),
