@@ -10,13 +10,16 @@ Căn cứ: TASK-174 (travel-backend issue 119), `trip-api.md` v0.5 (CASC-E-046),
 
 ## Test
 - Mới: `DestinationPhotoFileTest`, `DestinationPhotoLoadIT`, `DestinationPhotoCommandIT`, viết trước code. Không sửa test cũ nào.
-- Toàn bộ test trên máy: 1.851 test, 0 lỗi (29/12/2026).
+- Toàn bộ test trên máy ở commit 750d3ed: 1.851 test, 0 lỗi (29/12/2026). Sau lần sửa cuối chạy lại các test ảnh điểm đến và ảnh địa điểm: 42 test, 0 lỗi.
 
 ## Sửa sau rà soát
 - Ảnh sai cỡ vừa tải chỉ được xoá ở kho sau khi đã duyệt hết tệp. Nếu một ảnh phía sau tải lỗi thì ảnh sai cỡ nằm lại ở kho. Nay xoá ngay khi phát hiện; thêm một ca vào `DestinationPhotoLoadIT`, đỏ trước khi sửa.
+- Kho lỗi lúc xoá ảnh sai cỡ thì trước đây chỉ ghi log. Nay lệnh in mã ảnh cần xoá tay; có ca đỏ trước khi sửa.
+- Thêm hai ca khoá hành vi có sẵn: ảnh dùng ở hai điểm đến bỏ ở một nơi thì vẫn còn ở kho; ghi CSDL lỗi thì ảnh cũ còn nguyên.
 
 ## Còn lại
 - Bình duyệt 21 ảnh. Sang trả lời Q1, Q2 của phiếu và ADR-E11 mục 11.
 - V41 phải merge trước V42 (TASK-176): Flyway không chạy file số nhỏ hơn khi số lớn hơn đã áp.
 - Sau khi PR spec merge: ghim `specs/`. Sau khi lên staging: chạy lệnh nạp ảnh, báo ở issue 119.
-- Rà soát: APPROVE.
+- Review: APPROVE tại commit 0720a43. Các góp ý đã sửa sau đó như mục trên.
+- Chưa thử lệnh nạp với Cloudinary thật, chưa chạy Postman.
