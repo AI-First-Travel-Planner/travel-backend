@@ -269,7 +269,7 @@ public class ReplyRunner {
             }
         }
         return new AssistantModel.Trip(trip.destinations().stream().map(Trip.Stop::name).toList(), trip.startDate(),
-                trip.endDate(), trip.departureTime(), trip.returnTime(), days, stays);
+                trip.endDate(), trip.departureTime(), null, trip.returnTime(), days, stays);
     }
 
     /** Quán đang chọn của một bữa (TASK-081). */

@@ -239,9 +239,10 @@ class AssistantModelLiveEval {
                 return new Result(c.id(), false, error == null ? "chưa chạy" : error);
             }
             try {
-                ReplyContent content = ReplyJudge.judge(model.reply(p.request()), p.itinerary(), p.places(),
-                        c.today().atTime(c.now()));
-                return new Result(c.id(), true, problem(c, content));
+                Reply reply = model.reply(p.request());
+                String problem = problem(c, ReplyJudge.judge(reply, p.itinerary(), p.places(),
+                        c.today().atTime(c.now())));
+                return new Result(c.id(), true, problem == null ? null : problem + proposed(reply, p.places()));
             } catch (AssistantModelException e) {
                 error = e.getMessage();
                 if (!NETWORK_ERROR.matcher(error).matches()) {
@@ -254,6 +255,13 @@ class AssistantModelLiveEval {
             }
         }
         return new Result(c.id(), false, error);
+    }
+
+    /** Thao tác AI trả, để biết vì sao đề xuất bị từ chối; dữ liệu đo là dữ liệu mẫu nên in được. */
+    private static String proposed(Reply reply, Map<UUID, Place> places) {
+        return reply.changes().isEmpty() ? "" : " " + reply.changes().stream().map(k -> k.operation() + " "
+                + (places.containsKey(k.placeId()) ? places.get(k.placeId()).name() : k.placeId()) + " ngày "
+                + k.dayIndex() + " " + k.startTime() + "-" + k.endTime()).toList();
     }
 
     /** Dựng dữ liệu như {@link ReplyRunner}: cùng cách chọn ngày gửi, chọn địa điểm. */
@@ -273,7 +281,7 @@ class AssistantModelLiveEval {
                         .flatMap(d -> d.activities().stream()).noneMatch(a -> a.place().id().equals(p.id()))).toList();
         Place stay = place("0208");
         AssistantModel.Trip trip = new AssistantModel.Trip(List.of(CITY), c.startDate(), c.endDate(),
-                c.departureTime(), c.returnTime(), days.stream().map(d -> new AssistantModel.Day(d.dayIndex(),
+                c.departureTime(), c.earliestStart(), c.returnTime(), days.stream().map(d -> new AssistantModel.Day(d.dayIndex(),
                         d.date(), CITY, !sent.contains(d.dayIndex()) ? null : d.activities().stream()
                                 .map(a -> new AssistantModel.Activity(a.id(), a.place().name(), a.start(), a.end(),
                                         a.pinned())).toList(), null, null, List.of())).toList(),
