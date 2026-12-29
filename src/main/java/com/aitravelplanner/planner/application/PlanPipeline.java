@@ -1,5 +1,6 @@
 package com.aitravelplanner.planner.application;
 
+import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.costing.domain.CostCalculator;
 import com.aitravelplanner.costing.application.PlanCostInputs;
 import com.aitravelplanner.costing.domain.CostCalculator.Price;
@@ -20,9 +21,11 @@ import com.aitravelplanner.planner.application.PlanGenerationException.Failure;
 import com.aitravelplanner.planner.domain.AiCandidates;
 import com.aitravelplanner.planner.domain.BudgetLimit;
 import com.aitravelplanner.planner.domain.CatalogPlaces;
+import com.aitravelplanner.planner.domain.DayAnchors;
 import com.aitravelplanner.planner.domain.DayOrderOptimizer;
 import com.aitravelplanner.planner.domain.DaySelection;
 import com.aitravelplanner.planner.domain.DaySlot;
+import com.aitravelplanner.planner.domain.DaySpreader;
 import com.aitravelplanner.planner.domain.DiningChoices;
 import com.aitravelplanner.planner.domain.DuplicateSwapper;
 import com.aitravelplanner.planner.domain.GapFiller;
@@ -72,6 +75,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -98,6 +102,8 @@ public class PlanPipeline {
     static final int MAX_EXTRAS_PER_DAY = 3;
     /** 60 km/h theo đường chim bay: nhanh hơn mọi tuyến nội thành thật, nên là cận dưới (TASK-042 §6). */
     private static final double OPTIMISTIC_METERS_PER_MINUTE = 1_000;
+    private static final Set<Interest> EVENING_INTERESTS = Set.of(Interest.ENTERTAINMENT, Interest.SHOPPING,
+            Interest.FOOD, Interest.BEACH);
 
     private final PlaceService places;
     private final PlannerModel model;
@@ -105,6 +111,7 @@ public class PlanPipeline {
     private final RouteService routes;
     private IntercityLegLookup intercityLegs;
     private boolean catalogFill;
+    private boolean daySpread;
     private final int unknownLegBufferMinutes;
     private final long retryDelayMillis;
     private final Sleeper sleeper;
@@ -144,6 +151,15 @@ public class PlanPipeline {
     @Autowired
     public void setCatalogFill(@Value("${app.planner.catalog-fill:false}") boolean catalogFill) {
         this.catalogFill = catalogFill;
+    }
+
+    /**
+     * Rải các nơi ra cả ngày, chừa giờ ăn, nhận và trả phòng (TASK-161, CR-016). Mặc định tắt tới khi App hiện được các
+     * quãng đó; bật bằng {@code app.planner.day-spread=true}.
+     */
+    @Autowired
+    public void setDaySpread(@Value("${app.planner.day-spread:false}") boolean daySpread) {
+        this.daySpread = daySpread;
     }
 
     PlanPipeline(PlaceService places, PlannerModel model, int unknownLegBufferMinutes, long retryDelayMillis,
@@ -285,6 +301,13 @@ public class PlanPipeline {
         List<PaceSelector.Assigned> paced = assigned;
         assigned = swapDuplicates(paced, frame, input, drafts, enoughPlaces, candidates, legTimes, jobRoutes);
         int swapped = changedPlaces(paced, assigned);
+        BiPredicate<ScheduledPlan.Day, ScheduledPlan.Day> keepsSpread = (before, after) -> true;
+        if (daySpread) {
+            Map<UUID, DaySlot> slots = slotsByActivity(paced, drafts);
+            LegTimes estimate = lowerBound(candidates, jobRoutes != null);
+            assigned = spreadDays(assigned, frame, input, candidates, slots, estimate, legTimes);
+            keepsSpread = keepsSpread(assigned, frame, candidates, slots, estimate, legTimes);
+        }
         List<PaceSelector.Assigned> passed = new ArrayList<>();
         for (PaceSelector.Assigned a : assigned) {
             PlanValidator.ValidationResult result = validator.validate(frame, a.plan(), input.retained());
@@ -297,7 +320,7 @@ public class PlanPipeline {
             }
         }
         int budgetSwapped = keepWithinBudget(valid, frame, input, passed.stream().map(a -> drafts.get(a.index()))
-                .toList(), candidates, rankedLodging, legTimes, jobRoutes);
+                .toList(), candidates, rankedLodging, legTimes, jobRoutes, keepsSpread);
         GenerationRunLog runLog = finalLog(attempts, chosen.attempt(), rejected, violations, Map.of(
                 "loadingPlaceData", loadingMillis,
                 "validatingAndCosting", millisSince(validatingStarted),
@@ -409,7 +432,7 @@ public class PlanPipeline {
         List<ScheduledPlan> swapped = DuplicateSwapper.swap(
                 assigned.stream().map(PaceSelector.Assigned::plan).toList(), enoughPlaces,
                 (i, day) -> replacementsFor(day, drafts.get(assigned.get(i).index()), input, candidates),
-                replaceInPlace(frame, candidates, legTimes, jobRoutes),
+                replaceInPlace(frame, candidates, legTimes, jobRoutes, (before, after) -> true),
                 interestMatcher(input, candidates), id -> point(candidates.get(id)));
         List<PaceSelector.Assigned> out = new ArrayList<>();
         for (int i = 0; i < assigned.size(); i++) {
@@ -428,14 +451,113 @@ public class PlanPipeline {
         return List.copyOf(pool);
     }
 
+    /**
+     * Buổi của từng hoạt động theo id: buổi AI đặt, nơi được chèn thì theo giờ đang có. Lấy trước khi thay địa điểm trùng;
+     * nơi thay giữ id hoạt động nên nhận buổi của nơi bị thay (TASK-161 §6.2).
+     */
+    private static Map<UUID, DaySlot> slotsByActivity(List<PaceSelector.Assigned> assigned, List<Draft> drafts) {
+        Map<UUID, DaySlot> slots = new HashMap<>();
+        for (PaceSelector.Assigned a : assigned) {
+            for (ScheduledPlan.Day day : a.plan().days()) {
+                DaySelection chosen = drafts.get(a.index()).selections().get(day.dayIndex() - 1);
+                day.activities().stream().filter(x -> !x.isRetained())
+                        .forEach(x -> slots.put(x.id(), slotOf(chosen, x)));
+            }
+        }
+        return slots;
+    }
+
+    /**
+     * Rải giờ từng ngày của mọi phương án (TASK-161 §6.4). Ngày đã rải làm phương án không qua bộ kiểm ⇒ giữ giờ cũ của
+     * ngày đó.
+     */
+    private List<PaceSelector.Assigned> spreadDays(List<PaceSelector.Assigned> assigned, TripFrame frame,
+                                                   PlanningInput input, Map<UUID, Place> candidates,
+                                                   Map<UUID, DaySlot> slots, LegTimes estimate, LegTimes legTimes) {
+        int spread = 0;
+        int reordered = 0;
+        int kept = 0;
+        int noLunch = 0;
+        int noDinner = 0;
+        List<PaceSelector.Assigned> out = new ArrayList<>();
+        for (PaceSelector.Assigned a : assigned) {
+            ScheduledPlan plan = a.plan();
+            for (int i = 0; i < plan.days().size(); i++) {
+                DayAnchors anchors = dayAnchors(frame, plan, i + 1, candidates, estimate);
+                DaySpreader.Result result = DaySpreader.spread(plan.days().get(i), anchors, slots,
+                        id -> isEveningPlace(candidates.get(id)), unknownLegBufferMinutes, estimate, legTimes);
+                if (result.outcome() == DaySpreader.Outcome.NOTHING_TO_SPREAD) {
+                    continue;
+                }
+                List<ScheduledPlan.Day> days = new ArrayList<>(plan.days());
+                days.set(i, result.day());
+                ScheduledPlan changed = new ScheduledPlan(days, plan.unscheduledSuggestions(), plan.dropped());
+                if (result.outcome() == DaySpreader.Outcome.KEPT
+                        || !validator.validate(frame, changed, input.retained()).isValid()) {
+                    kept++;
+                } else {
+                    plan = changed;
+                    spread++;
+                    reordered += result.outcome() == DaySpreader.Outcome.REORDERED ? 1 : 0;
+                }
+                ScheduledPlan.Day day = plan.days().get(i);
+                noLunch += anchors.misses(DayAnchors.Kind.LUNCH, day, unknownLegBufferMinutes, legTimes) ? 1 : 0;
+                noDinner += anchors.misses(DayAnchors.Kind.DINNER, day, unknownLegBufferMinutes, legTimes) ? 1 : 0;
+            }
+            out.add(new PaceSelector.Assigned(a.index(), a.pace(), plan));
+        }
+        log.info("plan pipeline day spread tripId={} spreadDays={} reorderedDays={} keptDays={} daysWithoutLunch={}"
+                + " daysWithoutDinner={}", input.tripId(), spread, reordered, kept, noLunch, noDinner);
+        return out;
+    }
+
+    private DayAnchors dayAnchors(TripFrame frame, ScheduledPlan plan, int dayIndex, Map<UUID, Place> candidates,
+                                  LegTimes estimate) {
+        return DayAnchors.of(frame, plan, dayIndex, id -> isRestaurant(candidates.get(id)), unknownLegBufferMinutes,
+                estimate);
+    }
+
+    /** Lần thay của bước giảm chi phí không lấn bữa ăn đã chừa, không đặt nơi thay trước mốc buổi (TASK-161 §6.4). */
+    private BiPredicate<ScheduledPlan.Day, ScheduledPlan.Day> keepsSpread(
+            List<PaceSelector.Assigned> assigned, TripFrame frame, Map<UUID, Place> candidates,
+            Map<UUID, DaySlot> slots, LegTimes estimate, LegTimes legTimes) {
+        // Quãng chừa chỉ theo khung ngày và hoạt động giữ lại, nên mọi phương án có cùng quãng cho một ngày.
+        Map<Integer, DayAnchors> anchors = new HashMap<>();
+        if (!assigned.isEmpty()) {
+            ScheduledPlan plan = assigned.get(0).plan();
+            plan.days().forEach(d -> anchors.put(d.dayIndex(), dayAnchors(frame, plan, d.dayIndex(), candidates,
+                    estimate)));
+        }
+        return (before, after) -> after.activities().stream()
+                .filter(a -> !a.isRetained() && !before.activities().contains(a))
+                .noneMatch(a -> isBeforeSlot(a, slots.get(a.id())))
+                && anchors.get(before.dayIndex()).keepsMeals(before, after, unknownLegBufferMinutes, legTimes);
+    }
+
+    private static boolean isBeforeSlot(ScheduledPlan.Activity a, DaySlot slot) {
+        return slot != null && slot.earliestStart() != null && a.startTime().isBefore(slot.earliestStart());
+    }
+
+    private static boolean isRestaurant(Place place) {
+        return place != null && place.type() == PlaceType.DINING && !DiningChoices.isCafePlace(place);
+    }
+
+    /** Nơi hợp để đi sau 19:00 (TASK-161 §6.2). */
+    private static boolean isEveningPlace(Place place) {
+        return place != null && place.interestTags() != null
+                && place.interestTags().stream().anyMatch(EVENING_INTERESTS::contains);
+    }
+
     /** Thay tại chỗ; nguồn tuyến đã lỗi hoặc lỗi trong lúc thử ⇒ không thay. */
     private DuplicateSwapper.Replace replaceInPlace(TripFrame frame, Map<UUID, Place> candidates, LegTimes legTimes,
-                                                    JobRoutes jobRoutes) {
+                                                    JobRoutes jobRoutes,
+                                                    BiPredicate<ScheduledPlan.Day, ScheduledPlan.Day> keeps) {
         LegTimes estimate = lowerBound(candidates, jobRoutes != null);
         BooleanSupplier routesDown = () -> jobRoutes != null && jobRoutes.isSourceDown();
         return (day, old, pool, accept) -> routesDown.getAsBoolean() ? Optional.empty()
                 : GapFiller.replace(frame, day, old, pool,
-                        accept.and(changed -> !gainsFailedLeg(day, changed, candidates, jobRoutes)),
+                        accept.and(changed -> !gainsFailedLeg(day, changed, candidates, jobRoutes)
+                                && keeps.test(day, changed)),
                         unknownLegBufferMinutes, estimate, legTimes)
                 .filter(changed -> !routesDown.getAsBoolean());
     }
@@ -446,12 +568,14 @@ public class PlanPipeline {
      *
      * @param valid  phương án hợp lệ, được thay bằng bản đã giảm
      * @param drafts bản nháp cùng thứ tự với {@code valid}
+     * @param keepsSpread điều kiện thêm khi thay nơi: ngày trước và sau khi thay
      * @return số điểm đã thay
      */
     private int keepWithinBudget(List<Evaluated> valid, TripFrame frame, PlanningInput input, List<Draft> drafts,
                                  Map<UUID, Place> candidates, List<StayChoices.LodgingOptions> rankedLodging,
-                                 LegTimes legTimes, JobRoutes jobRoutes) {
-        DuplicateSwapper.Replace replace = replaceInPlace(frame, candidates, legTimes, jobRoutes);
+                                 LegTimes legTimes, JobRoutes jobRoutes,
+                                 BiPredicate<ScheduledPlan.Day, ScheduledPlan.Day> keepsSpread) {
+        DuplicateSwapper.Replace replace = replaceInPlace(frame, candidates, legTimes, jobRoutes, keepsSpread);
         int swapped = 0;
         for (OptionPace pace : OptionPace.values()) {
             for (int i = 0; i < valid.size(); i++) {
@@ -568,7 +692,6 @@ public class PlanPipeline {
                                                          LegTimes legTimes) {
         return day -> {
             DaySelection chosen = draft.selections().get(day.dayIndex() - 1);
-            List<UUID> chosenIds = chosen.places().stream().map(SchedulablePlace::id).toList();
             List<SchedulablePlace> kept = new ArrayList<>();
             List<DaySlot> slots = new ArrayList<>();
             List<UUID> activityIds = new ArrayList<>();
@@ -578,9 +701,8 @@ public class PlanPipeline {
                     retained.add(a);
                     continue;
                 }
-                int at = chosenIds.indexOf(a.place().id());
                 kept.add(a.place());
-                slots.add(at >= 0 ? chosen.slots().get(at) : slotAt(a.startTime()));
+                slots.add(slotOf(chosen, a));
                 activityIds.add(a.id());
             }
             // Các ngày xếp độc lập ⇒ để trống ngày khác. Có nơi không xếp được thì bản này bị bỏ, nên id luôn đúng nơi.
@@ -594,6 +716,16 @@ public class PlanPipeline {
             return scheduler.schedule(frame, days, unknownLegBufferMinutes, activityIds.iterator()::next,
                     Map.of(day.date(), retained), legTimes).days().get(day.dayIndex() - 1);
         };
+    }
+
+    /** Buổi AI đặt cho địa điểm; địa điểm được chèn không có ⇒ theo giờ đang có. */
+    private static DaySlot slotOf(DaySelection chosen, ScheduledPlan.Activity a) {
+        for (int i = 0; i < chosen.places().size(); i++) {
+            if (chosen.places().get(i).id().equals(a.place().id())) {
+                return chosen.slots().get(i);
+            }
+        }
+        return slotAt(a.startTime());
     }
 
     private static DaySlot slotAt(LocalTime start) {
