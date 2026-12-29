@@ -234,6 +234,17 @@ public enum ErrorCode {
     ITINERARY_PLACE_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_ENTITY,
             "Địa điểm không thuộc điểm đến của chuyến đi.",
             "Place is not in this trip's destinations."),
+    // TASK-169 (itinerary-api.md v0.20 §2.11)
+    ITINERARY_DURATION_OUT_OF_RANGE(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Thời lượng từ 5 phút đến 24 giờ.",
+            "Duration must be 5 minutes to 24 hours."),
+    ITINERARY_ACTIVITY_CROSSES_MIDNIGHT(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Hoạt động phải kết thúc trong cùng ngày. Hãy chọn giờ sớm hơn hoặc rút ngắn thời lượng.",
+            "The activity must end on the same day. Choose an earlier time or a shorter duration."),
+    // TASK-169 (itinerary-api.md v0.20 §2.12)
+    ITINERARY_SUGGESTION_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Gợi ý này không còn.",
+            "This suggestion is no longer available."),
     // TASK-019 (itinerary-api.md v0.4 §2.5, §4.1)
     PLANNER_REPORT_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
             "Nội dung báo chưa hợp lệ.",

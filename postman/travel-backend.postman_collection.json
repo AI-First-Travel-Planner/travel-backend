@@ -182,6 +182,10 @@
     {
       "key": "mediaUploadFileField",
       "value": ""
+    },
+    {
+      "key": "suggestionId",
+      "value": ""
     }
   ],
   "item": [
@@ -940,7 +944,8 @@
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
                   "pm.test(\"có 6 điểm đến mẫu\", () => pm.expect(pm.response.json().pagination.total).to.eql(6));",
-                  "pm.test(\"ảnh điểm đến có tác giả, giấy phép; chưa có ảnh thì rỗng và null\", () => pm.response.json().data.forEach(d => { pm.expect(d.photos).to.be.an(\"array\").with.lengthOf.at.most(4); d.photos.forEach(p => pm.expect(p).to.include.all.keys(\"url\", \"author\", \"license\", \"sourceUrl\")); if (d.photos.length) { pm.expect(d.coverPhoto.width).to.eql(320); } else { pm.expect(d.coverPhoto).to.be.null; } }));"
+                  "pm.test(\"ảnh điểm đến có tác giả, giấy phép; chưa có ảnh thì rỗng và null\", () => pm.response.json().data.forEach(d => { pm.expect(d.photos).to.be.an(\"array\").with.lengthOf.at.most(4); d.photos.forEach(p => pm.expect(p).to.include.all.keys(\"url\", \"author\", \"license\", \"sourceUrl\")); if (d.photos.length) { pm.expect(d.coverPhoto.width).to.eql(320); } else { pm.expect(d.coverPhoto).to.be.null; } }));",
+                  "pm.test(\"có toạ độ trung tâm\", () => pm.response.json().data.forEach(d => pm.expect(d.coordinates).to.have.all.keys(\"lat\", \"lng\")));"
                 ]
               }
             }
@@ -2116,6 +2121,135 @@
               }
             },
             "description": "itinerary-api §2.10. Chỉ xem trước, không ghi gì nên không gửi `Idempotency-Key`. `version` sai ⇒ 409; áp dụng đề xuất bằng §2.8."
+          },
+          "response": []
+        },
+        {
+          "name": "Thêm nơi chưa có giờ (vào \"Chưa xếp giờ\")",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} hoặc chưa mở lịch trình",
+                  "if (!pm.variables.get(\"planTripId\") || !pm.variables.get(\"itineraryDays\")) { pm.execution.skipRequest(); }",
+                  "else { const d = JSON.parse(pm.variables.get(\"itineraryDays\")).find(x => x.activities.length); if (!d) { pm.execution.skipRequest(); } else { pm.variables.set(\"addDate\", d.date); pm.variables.set(\"addPlaceId\", d.activities[0].placeId); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "const saved = pm.response.json().data;",
+                  "pm.test(\"nơi vào Chưa xếp giờ\", () => { pm.expect(saved.changedActivityIds).to.eql([]); pm.expect(saved.itinerary.unscheduledSuggestions.map(s => s.id)).to.include(saved.unscheduledSuggestionId); });",
+                  "pm.collectionVariables.set(\"itineraryVersion\", saved.itinerary.version);",
+                  "pm.collectionVariables.set(\"suggestionId\", saved.unscheduledSuggestionId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "activities"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itineraryVersion\": {{itineraryVersion}},\n  \"source\": \"catalog\",\n  \"placeId\": \"{{addPlaceId}}\",\n  \"date\": \"{{addDate}}\",\n  \"startTime\": null,\n  \"durationMinutes\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "itinerary-api §2.11. Gửi thêm `startTime` (\"HH:mm\") và `durationMinutes` thì nơi vào thẳng ngày đó. Hiện chỉ nhận `source = catalog`."
+          },
+          "response": []
+        },
+        {
+          "name": "Bỏ một dòng \"Chưa xếp giờ\"",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}}, {{suggestionId}} (chạy request thêm nơi trước)",
+                  "if (!pm.variables.get(\"planTripId\") || !pm.variables.get(\"suggestionId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "const saved = pm.response.json().data;",
+                  "pm.test(\"dòng đã bỏ\", () => pm.expect(saved.unscheduledSuggestions.map(s => s.id)).to.not.include(pm.variables.get(\"suggestionId\")));",
+                  "pm.collectionVariables.set(\"itineraryVersion\", saved.version);",
+                  "pm.collectionVariables.set(\"suggestionId\", \"\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/unscheduled-suggestions/{{suggestionId}}?version={{itineraryVersion}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "unscheduled-suggestions",
+                "{{suggestionId}}"
+              ],
+              "query": [
+                {
+                  "key": "version",
+                  "value": "{{itineraryVersion}}"
+                }
+              ]
+            },
+            "description": "itinerary-api §2.12. `version` cũ ⇒ 409; dòng không còn ⇒ 404 ITINERARY_SUGGESTION_NOT_FOUND."
           },
           "response": []
         }
