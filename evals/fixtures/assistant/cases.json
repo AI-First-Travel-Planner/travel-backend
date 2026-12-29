@@ -31,6 +31,12 @@
         { "placeId": "01900000-0000-7000-8000-0000000fffff", "reason": "bịa" },
         { "placeId": "01900000-0000-7000-8000-0000000e0206", "reason": "Có cảnh đẹp" },
         { "placeId": "01900000-0000-7000-8000-0000000e0206", "reason": "trùng" } ] }, "expect": "answer", "suggested": ["01900000-0000-7000-8000-0000000e0206"] },
-    { "name": "AI nhận không làm được", "reply": { "outcome": "UNSUPPORTED", "text": "Mình đã đặt vé cho bạn" }, "expect": "not_supported" }
+    { "name": "AI nhận không làm được", "reply": { "outcome": "UNSUPPORTED", "text": "Mình đã đặt vé cho bạn" }, "expect": "not_supported" },
+    { "name": "TASK-178: chuyến 2 ngày không chặn giờ đi, dời tới 08:00", "trip": { "days": 2 }, "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_TIME", "activityId": "a1", "startTime": "08:00" } ] }, "expect": "proposal" },
+    { "name": "TASK-178: chuyến trong ngày, giờ đi 13:00, dời tới 08:00", "trip": { "days": 1, "earliestStart": "13:00" }, "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_TIME", "activityId": "a1", "startTime": "08:00" } ] }, "expect": "no_valid_schedule" },
+    { "name": "TASK-178: chuyến 2 ngày, cờ tắt, giờ đi 13:00, dời tới 08:00", "trip": { "days": 2, "earliestStart": "13:00" }, "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_TIME", "activityId": "a1", "startTime": "08:00" } ] }, "expect": "no_valid_schedule" }
   ]
 }

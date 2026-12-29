@@ -388,7 +388,7 @@ public class ReplyRunner {
                 .flatMap(d -> d.activities().stream()).anyMatch(a -> a.place().id().equals(placeId));
     }
 
-    private static AssistantModel.PlaceInfo placeInput(Place p, Map<UUID, String> names) {
+    static AssistantModel.PlaceInfo placeInput(Place p, Map<UUID, String> names) {
         Place.VisitDuration d = p.visitDuration();
         return new AssistantModel.PlaceInfo(p.id(), p.name(), names.get(p.destinationId()), p.type().value(),
                 p.interestTags() == null ? List.of() : p.interestTags().stream().map(Interest::value).toList(),
