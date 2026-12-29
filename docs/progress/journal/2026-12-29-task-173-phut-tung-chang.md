@@ -9,7 +9,7 @@ Căn cứ: TASK-173 (travel-backend issue 115), `route-api.md` v0.3 (CASC-E-045)
 
 ## Test
 - Mới: 5 ca (3 ở `DestinationOrderPlannerTest`, 2 ở `DestinationOrderIT`), viết trước code. Không sửa test cũ nào.
-- Toàn bộ test trên máy: 1.841 test, 0 lỗi, 0 bỏ qua (29/12/2026).
+- Toàn bộ test trên máy, sau khi ghép main có TASK-174: 1.859 test, 0 lỗi, 0 bỏ qua (29/12/2026).
 
 ## Còn lại
 - Sau khi lên staging: báo sha ở issue 115 để App đối chiếu; App mở phiếu hiện lại thời gian từng chặng.
