@@ -26,6 +26,8 @@ import static com.aitravelplanner.community.AvatarFixtures.readyAvatar;
 import static com.aitravelplanner.community.CommunityBlockIT.authed;
 import static com.aitravelplanner.community.CommunityBlockIT.blockPath;
 import static com.aitravelplanner.community.CommunityBlockIT.followPath;
+import static com.aitravelplanner.community.SavedPlaceIT.HA_NOI;
+import static com.aitravelplanner.community.SavedPlaceIT.loadPlace;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_B;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,6 +69,12 @@ class CommunityAvatarSummaryIT {
     MockMediaStorage store;
 
     @BeforeEach
+    void setUp() {
+        reset();
+        loadPlace(jdbc, CommunityMockSeeder.REVIEW_PLACE, HA_NOI, "manual:it-avatar-1");
+        seeder.seed();
+    }
+
     @AfterEach
     void reset() {
         store = (MockMediaStorage) storage;
@@ -74,6 +82,7 @@ class CommunityAvatarSummaryIT {
         jdbc.update("DELETE FROM community_post_like");
         jdbc.update("DELETE FROM community_comment");
         jdbc.update("DELETE FROM community_review");
+        jdbc.update("DELETE FROM place WHERE source_ref LIKE 'manual:it-%'");
         jdbc.update("DELETE FROM community_link_access");
         jdbc.update("DELETE FROM community_shared_trip");
         jdbc.update("DELETE FROM community_block");
@@ -107,10 +116,10 @@ class CommunityAvatarSummaryIT {
                     .andExpect(jsonPath("$.data[1].author.avatar.mediaId").value(avatar));
             getAs(ApiPaths.COMMUNITY_SHARED_TRIP.replace("{sharedTripId}", POST.toString()), TOKEN_USER_B)
                     .andExpect(jsonPath("$.data.author.avatar.mediaId").value(avatar));
-            String author = "[?(@.author.accountId=='" + USER_A + "')].author.avatar.mediaId";
             getAs(ApiPaths.COMMUNITY_PLACE_REVIEWS.replace("{placeId}",
                     CommunityMockSeeder.REVIEW_PLACE.toString()), TOKEN_USER_B)
-                    .andExpect(jsonPath("$.data" + author).value(avatar));
+                    .andExpect(jsonPath("$.data[2].author.accountId").value(USER_A.toString()))
+                    .andExpect(jsonPath("$.data[2].author.avatar.mediaId").value(avatar));
             getAs(ApiPaths.COMMUNITY_PROFILE_FOLLOWING.replace("{accountId}", USER_B.toString()), TOKEN_USER_B)
                     .andExpect(jsonPath("$.data[0].accountId").value(USER_A.toString()))
                     .andExpect(jsonPath("$.data[0].avatar.mediaId").value(avatar));
