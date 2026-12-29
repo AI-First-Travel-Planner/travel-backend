@@ -303,4 +303,25 @@ class ListPlanOptionsIT {
         Integer n = jdbc.queryForObject(sql, Integer.class, args);
         return n == null ? 0 : n;
     }
+
+    // TASK-169 TC-12 · AC-T169-8 — bản chụp lưu trước phiếu này không có id
+    @Test
+    void task169_tc12_unscheduledSuggestion_hasIdEvenWhenStoredWithout() throws Exception {
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L, 1));
+        String p01 = "01900000-0000-7000-8000-0000000e0201";
+        String p03 = "01900000-0000-7000-8000-0000000e0203";
+        jdbc.update("UPDATE plan_option SET snapshot = jsonb_set(snapshot, '{unscheduledSuggestions}', ?::jsonb) "
+                + "WHERE job_id = ?", "[{\"place\":{\"id\":\"" + p01 + "\"},\"reason\":\"no_time_slot\",\"date\":null},"
+                + "{\"place\":{\"id\":\"" + p03 + "\"},\"reason\":\"visit_duration_unknown\",\"date\":null}]",
+                UUID.fromString(jobId));
+
+        String json = options(jobId, TOKEN_USER_A, "").getContentAsString();
+
+        List<List<Map<String, Object>>> rows = JsonPath.read(json, "$.data[*].unscheduledSuggestions");
+        assertThat(rows).isNotEmpty().allSatisfy(r -> {
+            assertThat(r).hasSize(2);
+            assertThat(r).allSatisfy(s -> assertThat((String) s.get("id")).isNotBlank());
+            assertThat(r.get(0).get("id")).isNotEqualTo(r.get(1).get("id"));
+        });
+    }
 }

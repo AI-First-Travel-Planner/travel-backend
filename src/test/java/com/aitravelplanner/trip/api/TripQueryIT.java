@@ -165,4 +165,15 @@ class TripQueryIT {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error.code").value("AUTH_TOKEN_MISSING"));
     }
+
+    // TASK-169 TC-13 · AC-T169-9, AC-BE-14.5 — bảng §5b của phiếu
+    @Test
+    void task169_tc13_destinations_haveCenterCoordinates() throws Exception {
+        mvc.perform(authed(get(ApiPaths.TRIP_DESTINATIONS), TOKEN_USER_A))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[*].coordinates.lat",
+                        contains(21.028333, 16.068501, 15.879586, 11.940242, 10.775556, 10.348189)))
+                .andExpect(jsonPath("$.data[*].coordinates.lng",
+                        contains(105.854041, 108.224024, 108.331941, 108.437576, 106.701944, 107.075335)));
+    }
 }

@@ -569,4 +569,59 @@ class ItinerarySelectionIT {
         assertThat(saved).isEqualTo(p.optionDining());
         assertThat(diningWithoutGenerationTime(p.tripId())).isEqualTo(saved);
     }
+
+    // TASK-169 TC-11 · AC-T169-7, AC-BE-36.8 — P04 đang "Chưa xếp giờ" do người dùng thêm, phương án mới đã xếp P04
+    @Test
+    void task169_tc11_userAddedPlaceScheduledByNewOption_shownOnce_sameOptionAgain200() throws Exception {
+        String p03 = "01900000-0000-7000-8000-0000000e0203";
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        UUID first = insertJob(jdbc, tripId, "succeeded");
+        UUID old = insertOption(jdbc, first, 1, "valid", List.of(Act.of(1, P01, "09:00", "10:00")), List.of(
+                ItineraryTestSupport.suggestion(P04, "user_added", 1),
+                ItineraryTestSupport.suggestion(p03, "user_added", 2),
+                ItineraryTestSupport.suggestion(P02, "no_time_slot", 1)));
+        assertThat(send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), first, old)).getStatus())
+                .isEqualTo(201);
+        UUID second = insertJob(jdbc, tripId, "succeeded");
+        UUID option = insertOption(jdbc, second, 1, "valid",
+                List.of(Act.of(1, P01, "09:00", "10:00"), Act.of(2, P04, "09:00", "10:30")));
+
+        MockHttpServletResponse r = send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), second, option));
+
+        assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(201);
+        String json = r.getContentAsString();
+        assertThat((List<String>) JsonPath.read(json, "$.data.days[1].activities[*].place.id")).containsExactly(P04);
+        assertThat((List<String>) JsonPath.read(json, "$.data.unscheduledSuggestions[*].place.id"))
+                .containsExactly(p03);
+        assertThat((List<String>) JsonPath.read(json, "$.data.unscheduledSuggestions[*].reason"))
+                .containsExactly("user_added");
+        assertThat((List<String>) JsonPath.read(json, "$.data.unscheduledSuggestions[*].date"))
+                .containsExactly(ItineraryTestSupport.start().plusDays(1).toString());
+
+        MockHttpServletResponse again = send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), second,
+                option));
+        assertThat(again.getStatus()).isEqualTo(200);
+        for (String path : List.of("$.data.version", "$.data.days", "$.data.unscheduledSuggestions")) {
+            assertThat((Object) JsonPath.read(again.getContentAsString(), path)).isEqualTo(JsonPath.read(json, path));
+        }
+    }
+
+    // TASK-169 TC-11 · §6.4 — điểm đến đã bỏ khỏi chuyến ⇒ bỏ dòng
+    @Test
+    void task169_tc11_userAddedPlaceOfRemovedDestination_dropped() throws Exception {
+        String hoiAn = "01900000-0000-7000-8000-0000000e0301";
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        UUID first = insertJob(jdbc, tripId, "succeeded");
+        UUID old = insertOption(jdbc, first, 1, "valid", List.of(Act.of(1, P01, "09:00", "10:00")),
+                List.of(ItineraryTestSupport.suggestion(hoiAn, "user_added", 1)));
+        assertThat(send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), first, old)).getStatus())
+                .isEqualTo(201);
+        UUID second = insertJob(jdbc, tripId, "succeeded");
+        UUID option = insertOption(jdbc, second, 1, "valid", List.of(Act.of(1, P01, "09:00", "10:00")));
+
+        MockHttpServletResponse r = send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), second, option));
+
+        assertThat(r.getStatus()).isEqualTo(201);
+        assertThat((List<?>) JsonPath.read(r.getContentAsString(), "$.data.unscheduledSuggestions")).isEmpty();
+    }
 }
