@@ -122,6 +122,9 @@ app:
     # Hết địa điểm dự phòng AI đề xuất thì lấy địa điểm chưa dùng trong danh mục (TASK-105). Mặc định tắt tới khi
     # đo xong số lượt gọi tuyến và thời gian tạo lịch trên staging
     catalog-fill: ${PLANNER_CATALOG_FILL:false}
+    # Rải các nơi ra cả ngày, chừa giờ ăn, nhận và trả phòng (CR-016, TASK-161, TASK-162). Mặc định tắt; chỉ bật khi App
+    # hiện được các quãng đó
+    day-spread: ${PLANNER_DAY_SPREAD:false}
     # Bản ghi chạy AI generation_run giữ tối đa 30 ngày, dọn mỗi giờ (TASK-037, AC-AI-04.2)
     generation-run-retention-days: 30
     generation-run-cleanup-cron: "0 37 * * * *"
