@@ -9,6 +9,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -168,6 +169,31 @@ class DestinationPhotoLoadIT {
     }
 
     @Test
+    void tc05_photoSharedByTwoDestinations_droppedFromOne_staysInStore() throws Exception {
+        service.load(file(photo("ha_noi", "A.jpg"), photo("da_lat", "A.jpg")));
+
+        assertThat(service.load(file(photo("da_lat", "A.jpg"))).deleted()).isZero();
+
+        assertThat(publicIds()).singleElement().satisfies(id -> assertThat(storage.contains(id)).isTrue());
+    }
+
+    @Test
+    void tc05_dbWriteFails_oldRowsAndOldPhotoKept() throws Exception {
+        service.load(file(photo("ha_noi", "A.jpg")));
+        List<Map<String, Object>> before = jdbc.queryForList(ROWS);
+        jdbc.execute("ALTER TABLE destination_photo ADD CONSTRAINT tc05_reject_b CHECK (author NOT LIKE '%B.jpg')");
+        try {
+            assertThatThrownBy(() -> service.load(file(photo("ha_noi", "B.jpg"))))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+        } finally {
+            jdbc.execute("ALTER TABLE destination_photo DROP CONSTRAINT tc05_reject_b");
+        }
+
+        assertThat(jdbc.queryForList(ROWS)).isEqualTo(before);
+        assertThat(storage.contains(publicIds().get(0))).isTrue();
+    }
+
+    @Test
     void tc06_portraitSquareOrNarrow_rejected_nothingLeftBehind() throws Exception {
         service.load(file(photo("ha_noi", "A.jpg")));
         List<Map<String, Object>> before = jdbc.queryForList(ROWS);
@@ -200,6 +226,17 @@ class DestinationPhotoLoadIT {
         // ảnh sai cỡ không còn ở kho ⇒ lần sau phải tải lại
         image("small.jpg", 1200, 800);
         assertThat(service.load(file(photo("ha_noi", "small.jpg"))).uploaded()).isEqualTo(1);
+    }
+
+    @Test
+    void tc06_badPhotoNotDeletedFromStore_reported() throws Exception {
+        image("small.jpg", 1199, 800);
+        storage.failNextDeletes(1);
+
+        assertThatThrownBy(() -> service.load(file(photo("ha_noi", "small.jpg"))))
+                .isInstanceOfSatisfying(DestinationPhotoLoadService.LoadRejectedException.class,
+                        e -> assertThat(e.issues()).hasSize(2)
+                                .anySatisfy(i -> assertThat(i).contains("chưa xoá được ở kho").contains("/destinations/")));
     }
 
     @Test
