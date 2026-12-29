@@ -47,6 +47,12 @@ public interface PlanJobRepository extends JpaRepository<PlanJobEntity, UUID> {
             + "order by j.createdAt desc")
     java.util.List<PlanJobEntity> findOpenByTripIds(@Param("tripIds") java.util.Collection<UUID> tripIds);
 
+    /** Lượt tạo thành công của các chuyến đi, xong trước {@code before}, mới xong nhất trước (TASK-163 §6.1). */
+    @Query("select j from PlanJobEntity j where j.tripId in :tripIds and j.status = 'succeeded' "
+            + "and j.finishedAt < :before order by j.finishedAt desc")
+    java.util.List<PlanJobEntity> findSucceededBefore(@Param("tripIds") java.util.Collection<UUID> tripIds,
+                                                      @Param("before") Instant before);
+
     /** Sửa chuyến đi (TASK-012, AC-BE-18.5): job đang chạy ⇒ {@code cancelled} {@code trip_changed}. */
     @Modifying
     @Query("update PlanJobEntity j set j.status = 'cancelled', j.stage = null, j.cancelReason = 'trip_changed', "

@@ -15,9 +15,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Instant;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -94,6 +99,32 @@ public class PlanOptionService {
             return java.util.Set.of();
         }
         return tx.execute(s -> options.jobsWithOptions(jobIds));
+    }
+
+    /**
+     * Giờ bắt đầu chạy của lần tạo đã sinh ra phương án được chọn (TASK-163 §6.1): job thành công xong gần nhất trước lúc
+     * chọn. Cộng 1 ms vì {@code finished_at} lưu tới micro giây còn {@code selectedAt} cắt tới mili giây. Đọc một lần cho
+     * cả lô, không kiểm chủ.
+     *
+     * @param selectedAtByTrip lúc chọn phương án theo id chuyến
+     * @return không có khoá khi chuyến không có job phù hợp hoặc job đó không có giờ chạy
+     */
+    public Map<UUID, Instant> generationStartedAt(Map<UUID, Instant> selectedAtByTrip) {
+        if (selectedAtByTrip.isEmpty()) {
+            return Map.of();
+        }
+        Instant latest = Collections.max(selectedAtByTrip.values()).plusMillis(1);
+        List<PlanJob> succeeded = tx.execute(s -> jobRows.findSucceededBefore(selectedAtByTrip.keySet(), latest).stream()
+                .map(com.aitravelplanner.planner.persistence.PlanJobEntity::toDomain).toList());
+        Map<UUID, Instant> out = new HashMap<>();
+        Set<UUID> found = new HashSet<>();
+        for (PlanJob job : succeeded) {
+            boolean beforeSelection = job.finishedAt().isBefore(selectedAtByTrip.get(job.tripId()).plusMillis(1));
+            if (beforeSelection && found.add(job.tripId()) && job.startedAt() != null) {
+                out.put(job.tripId(), job.startedAt());
+            }
+        }
+        return out;
     }
 
     /** Phương án được chọn: {@code kind} ({@code valid}/{@code alternative}) + bản chụp {@code PlanOption} dạng JSON. */
