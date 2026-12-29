@@ -15,3 +15,7 @@ Căn cứ: TASK-173 (travel-backend issue 115), `route-api.md` v0.3 (CASC-E-045)
 - Sau khi lên staging: báo sha ở issue 115 để App đối chiếu; App mở phiếu hiện lại thời gian từng chặng.
 - Sau khi PR backend merge: `registry.md` đổi "chưa code" ở dòng `destination-order` thành số PR.
 - Rà soát độc lập: APPROVE.
+
+## Sửa sau khi lên staging
+- Staging ở `4fcff94`. JSON không ảnh hưởng, nhưng `/v3/api-docs` ghi sai kiểu của `inputLegs`, `suggestedLegs`: lớp `Leg` trùng tên với chặng của lịch trình nên bị gộp một schema. Đổi tên lớp thành `DestinationLeg`, đúng tên trong contract, thêm test ở `OpenApiDocsTest`.
+- Lỗi gộp cùng loại đã có từ trước ở `Day`, `Activity`, `Source` và vài lớp khác; chưa sửa ở đây.

@@ -60,6 +60,7 @@ public final class ApiPaths {
     // community-api.md v0.1.1 (CR-007, chain CH-046-community)
     public static final String COMMUNITY = APP_V1 + "/community";
     public static final String COMMUNITY_ME_PROFILE = COMMUNITY + "/me/profile";
+    public static final String COMMUNITY_ME_AVATAR = COMMUNITY_ME_PROFILE + "/avatar";
     public static final String COMMUNITY_USERNAME_AVAILABILITY = COMMUNITY + "/usernames/{username}/availability";
     public static final String COMMUNITY_PROFILE = COMMUNITY + "/profiles/{accountId}";
     public static final String COMMUNITY_PROFILE_BY_USERNAME = COMMUNITY + "/profiles/by-username/{username}";

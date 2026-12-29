@@ -11,9 +11,12 @@ import org.springframework.stereotype.Repository;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * Bảng {@code community_profile} (V19, TASK-046). Câu lệnh tham gia giao dịch đang mở. Từ V33 (TASK-067) không đọc, ghi
@@ -28,7 +31,8 @@ public class CommunityProfileRepository {
             null,
             rs.getString("username"),
             rs.getString("bio"),
-            ProfileVisibility.parse(rs.getString("profile_visibility")).orElseThrow());
+            ProfileVisibility.parse(rs.getString("profile_visibility")).orElseThrow(),
+            rs.getObject("avatar_media_id", UUID.class));
 
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate named;
@@ -79,6 +83,7 @@ public class CommunityProfileRepository {
     /**
      * Ghi cả hồ sơ. Trùng {@code username} ⇒ {@code DuplicateKeyException} từ ràng buộc
      * {@code uq_community_profile_username}; hai lần chèn đầu song song cùng tài khoản gặp nhau ở {@code ON CONFLICT}.
+     * Không ghi ảnh đại diện: ảnh chỉ đổi qua {@link #setAvatar}.
      */
     public void upsert(CommunityProfile p, Instant now) {
         jdbc.update("INSERT INTO community_profile (account_id, username, bio, profile_visibility, "
@@ -88,6 +93,35 @@ public class CommunityProfileRepository {
                         + "profile_visibility = EXCLUDED.profile_visibility, updated_at = EXCLUDED.updated_at",
                 p.accountId(), p.username(), p.bio(), p.visibility().value(),
                 Timestamp.from(now), Timestamp.from(now));
+    }
+
+    /** Có dòng hồ sơ để gắn ảnh khi người dùng chưa lưu hồ sơ (TASK-176): dòng trống, {@code private}. */
+    public void ensureRow(UUID accountId, Instant now) {
+        jdbc.update("INSERT INTO community_profile (account_id, profile_visibility, created_at, updated_at) "
+                        + "VALUES (?, ?, ?, ?) ON CONFLICT (account_id) DO NOTHING",
+                accountId, ProfileVisibility.PRIVATE.value(), Timestamp.from(now), Timestamp.from(now));
+    }
+
+    /** Ảnh đại diện hiện tại, khoá dòng hồ sơ tới hết giao dịch. Chưa có hồ sơ hoặc chưa có ảnh ⇒ rỗng. */
+    public Optional<UUID> lockAvatar(UUID accountId) {
+        return jdbc.query("SELECT avatar_media_id FROM community_profile WHERE account_id = ? FOR UPDATE",
+                        (rs, i) -> Optional.ofNullable(rs.getObject(1, UUID.class)), accountId)
+                .stream().findFirst().flatMap(Function.identity());
+    }
+
+    /** @param mediaId {@code null} ⇒ bỏ ảnh */
+    public void setAvatar(UUID accountId, UUID mediaId, Instant now) {
+        jdbc.update("UPDATE community_profile SET avatar_media_id = ?, updated_at = ? WHERE account_id = ?",
+                mediaId, Timestamp.from(now), accountId);
+    }
+
+    /** Các mã trong {@code mediaIds} đang là ảnh đại diện của ai đó. */
+    public Set<UUID> avatarsAmong(Collection<UUID> mediaIds) {
+        if (mediaIds.isEmpty()) {
+            return Set.of();
+        }
+        return new HashSet<>(named.queryForList("SELECT avatar_media_id FROM community_profile "
+                + "WHERE avatar_media_id IN (:ids)", new MapSqlParameterSource("ids", mediaIds), UUID.class));
     }
 
     /** Dữ liệu mẫu §5: chạy lại không đổi. */

@@ -2,6 +2,7 @@ package com.aitravelplanner.media.application;
 
 import com.aitravelplanner.media.domain.MediaRules;
 import com.aitravelplanner.media.persistence.MediaRepository;
+import com.aitravelplanner.media.persistence.MediaRepository.CleanupCandidate;
 import com.aitravelplanner.media.persistence.MediaStoreDeletionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,12 +14,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
 /**
- * Mỗi giờ: ảnh không được giữ và tạo quá 24 giờ (mọi trạng thái) ⇒ xoá bản ghi, xếp xoá ở kho ({@code media-api.md}
- * §1.3, §3.4; TASK-070 FR-T070-7).
+ * Mỗi giờ: ảnh không được giữ, tạo quá 24 giờ và nếu từng được giữ thì thôi giữ quá 24 giờ (mọi trạng thái) ⇒ xoá bản
+ * ghi, xếp xoá ở kho ({@code media-api.md} §1.3, §3.4; TASK-070 FR-T070-7, TASK-176 FR-T176-5).
  */
 @Component
 @EnableScheduling
@@ -56,25 +58,43 @@ public class MediaCleanupJob {
 
     /** @return số ảnh đã xoá */
     public int run(Instant now) {
-        List<UUID> old = media.createdBefore(now.minus(MediaRules.UNATTACHED_TTL), BATCH);
-        if (old.isEmpty()) {
-            return 0;
-        }
-        Set<UUID> held = service.held(old);
-        Integer removed = tx.execute(s -> {
-            int n = 0;
-            for (UUID id : old) {
-                if (held.contains(id)) {
-                    continue;
-                }
-                var ref = media.deleteReturningStoreRef(id);
-                if (ref.isPresent()) {
-                    deletions.enqueue(ref.get().storePublicId(), now, MediaRules.finalSweepAt(ref.get().createdAt()));
-                    n++;
-                }
+        Instant cutoff = now.minus(MediaRules.UNATTACHED_TTL);
+        int removed = 0;
+        CleanupCandidate last = null;
+        while (true) {
+            CleanupCandidate after = last;
+            // Mỗi lô một giao dịch; duyệt tiếp từ dòng cuối để ảnh đang được giữ không chặn ảnh phía sau
+            Page page = Objects.requireNonNull(tx.execute(s -> removeBatch(cutoff, after, now)));
+            removed += page.removed();
+            if (page.last() == null) {
+                return removed;
             }
-            return n;
-        });
-        return removed == null ? 0 : removed;
+            last = page.last();
+        }
+    }
+
+    /** {@code last = null} ⇒ đã hết. */
+    private record Page(int removed, CleanupCandidate last) {
+    }
+
+    private Page removeBatch(Instant cutoff, CleanupCandidate after, Instant now) {
+        List<CleanupCandidate> old = media.lockExpired(cutoff, after, BATCH);
+        if (old.isEmpty()) {
+            return new Page(0, null);
+        }
+        // Hỏi sau khi đã khoá dòng ảnh: ảnh vừa được gắn thì đã thấy ở đây
+        Set<UUID> held = service.held(old.stream().map(CleanupCandidate::id).toList());
+        int n = 0;
+        for (CleanupCandidate c : old) {
+            if (held.contains(c.id())) {
+                continue;
+            }
+            var ref = media.deleteReturningStoreRef(c.id());
+            if (ref.isPresent()) {
+                deletions.enqueue(ref.get().storePublicId(), now, MediaRules.finalSweepAt(ref.get().createdAt()));
+                n++;
+            }
+        }
+        return new Page(n, old.size() < BATCH ? null : old.get(old.size() - 1));
     }
 }
