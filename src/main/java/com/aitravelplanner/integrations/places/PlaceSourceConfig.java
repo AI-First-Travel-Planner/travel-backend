@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -26,7 +27,9 @@ public class PlaceSourceConfig {
     private static final Logger log = LoggerFactory.getLogger(PlaceSourceConfig.class);
 
     @Bean
-    public PlaceSource placeSource(@Value("${app.integration.places.mode:mock}") String mode, Environment environment,
+    public PlaceSource placeSource(@Value("${app.integration.places.mode:mock}") String mode,
+                                   @Value("${app.integration.places.external-photos:false}") boolean externalPhotos,
+                                   Environment environment,
                                    ObjectProvider<PlaceStore> store, ObjectProvider<PlacePhotoStore> photos,
                                    ObjectProvider<MediaStorage> media) {
         switch (mode.trim().toLowerCase(Locale.ROOT)) {
@@ -41,7 +44,12 @@ public class PlaceSourceConfig {
             case "real" -> {
                 log.info("Place source: REAL (database tables place*, ADR-E04)");
                 MediaStorage storage = media.getObject();
-                return new DbPlaceSource(store.getObject(), photos.getObject()::photosOf,
+                PlacePhotoStore photoStore = photos.getObject();
+                if (externalPhotos) {
+                    log.warn("Place photos: EXTERNAL links enabled for dining and lodging. Internal demo only (CR-020).");
+                }
+                return new DbPlaceSource(store.getObject(), photoStore::photosOf,
+                        externalPhotos ? photoStore::externalPhotosOf : id -> List.of(),
                         publicId -> storage.deliveryUrl(publicId, false), publicId -> storage.deliveryUrl(publicId, true));
             }
             default -> throw new IllegalStateException("INTEGRATION_PLACES must be 'mock' or 'real'");
