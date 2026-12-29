@@ -18,8 +18,8 @@ Căn cứ: TASK-174 (travel-backend issue 119), `trip-api.md` v0.5 (CASC-E-046),
 - Thêm hai ca khoá hành vi có sẵn: ảnh dùng ở hai điểm đến bỏ ở một nơi thì vẫn còn ở kho; ghi CSDL lỗi thì ảnh cũ còn nguyên.
 
 ## Còn lại
-- Bình duyệt 21 ảnh. Sang trả lời Q1, Q2 của phiếu và ADR-E11 mục 11.
+- Bình duyệt 21 ảnh. Sang đã đồng ý ADR-E11 mục 11, Q1, Q2 (Bình báo lại 29/12/2026).
 - V41 phải merge trước V42 (TASK-176): Flyway không chạy file số nhỏ hơn khi số lớn hơn đã áp.
-- Sau khi PR spec merge: ghim `specs/`. Sau khi lên staging: chạy lệnh nạp ảnh, báo ở issue 119.
+- Specs ghim `1d85845` (PR travel-spec 227 đã merge 29/12/2026). Sau khi lên staging: chạy lệnh nạp ảnh, báo ở issue 119.
 - Review: APPROVE tại commit 0720a43. Các góp ý đã sửa sau đó như mục trên.
 - Chưa thử lệnh nạp với Cloudinary thật, chưa chạy Postman.
