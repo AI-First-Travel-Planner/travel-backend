@@ -6,6 +6,7 @@ import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.routing.domain.DestinationOrderPlanner;
+import com.aitravelplanner.routing.domain.DestinationOrderPlanner.Leg;
 import com.aitravelplanner.routing.domain.DestinationOrderPlanner.Pair;
 import com.aitravelplanner.routing.persistence.IntercityLegStore;
 import com.aitravelplanner.trip.application.DestinationService;
@@ -24,7 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * {@code GET /routing/destination-order} ({@code route-api.md} v0.2 §2.2, TASK-035 FR-T035-5). Chỉ đọc bảng
+ * {@code GET /routing/destination-order} ({@code route-api.md} v0.3 §2.2, TASK-035 FR-T035-5, TASK-173). Chỉ đọc bảng
  * {@code intercity_leg}: không gọi AI, không gọi dịch vụ tuyến, không đổi chuyến đi (BRULE-ATP-01).
  */
 @Service
@@ -33,10 +34,11 @@ public class DestinationOrderService {
     public static final String SOURCE_NAME = "Bảng chặng liên tỉnh";
     static final int MAX_DESTINATIONS = 5;
 
-    /** Kết quả cho DTO; các trường {@code null} khi {@code insufficient_data}. */
+    /** Kết quả cho DTO; khi {@code insufficient_data} chỉ còn thứ tự nhập và các chặng của nó. */
     public record Suggestion(boolean sufficient, TransportMode intercityTransport, List<UUID> inputOrder,
                              List<UUID> suggestedOrder, Integer inputTotalTravelMinutes,
-                             Integer suggestedTotalTravelMinutes, Instant sourceUpdatedAt) {
+                             Integer suggestedTotalTravelMinutes, List<Leg> inputLegs, List<Leg> suggestedLegs,
+                             Instant sourceUpdatedAt) {
     }
 
     private final DestinationService destinations;
@@ -69,7 +71,7 @@ public class DestinationOrderService {
         }
         DestinationOrderPlanner.Result result = DestinationOrderPlanner.plan(ids, minutes);
         if (!result.sufficient()) {
-            return new Suggestion(false, mode, ids, null, null, null, null);
+            return new Suggestion(false, mode, ids, null, null, null, result.inputLegs(), null, null);
         }
         Instant updatedAt = null;
         for (Pair p : result.usedPairs()) {
@@ -79,7 +81,7 @@ public class DestinationOrderService {
             }
         }
         return new Suggestion(true, mode, ids, result.suggestedOrder(), result.inputTotalMinutes(),
-                result.suggestedTotalMinutes(), updatedAt);
+                result.suggestedTotalMinutes(), result.inputLegs(), result.suggestedLegs(), updatedAt);
     }
 
     private static TransportMode parseMode(String value, List<FieldErrorItem> errors) {

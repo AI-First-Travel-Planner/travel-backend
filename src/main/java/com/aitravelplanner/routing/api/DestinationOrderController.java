@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** {@code route-api.md} v0.2 §2.2 — đề xuất thứ tự điểm đến theo phương tiện liên tỉnh (TASK-035). */
+/** {@code route-api.md} v0.3 §2.2 — đề xuất thứ tự điểm đến theo phương tiện liên tỉnh (TASK-035, 173). */
 @RestController
 public class DestinationOrderController {
 
