@@ -1,6 +1,6 @@
 package com.aitravelplanner.integrations.places;
 
-/** Tải tệp ảnh gốc để nạp vào kho (ADR-E11 mục 10). Chỉ lệnh {@code load-photos} dùng; API không gọi ra trang nguồn. */
+/** Tải tệp ảnh gốc để nạp vào kho (ADR-E11 mục 10, 11). Chỉ các lệnh nạp ảnh dùng; API không gọi ra trang nguồn. */
 public interface PhotoDownloader {
 
     /** Ảnh lớn hơn bị từ chối, bằng giới hạn một tệp của kho. */

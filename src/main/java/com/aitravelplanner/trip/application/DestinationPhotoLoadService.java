@@ -104,7 +104,8 @@ public class DestinationPhotoLoadService {
 
     /**
      * Đưa đủ ảnh vào kho và kiểm cỡ. Có ảnh không đạt ⇒ từ chối cả tệp. Ảnh không đạt mà vừa tải thì xoá ở kho ngay, để
-     * ảnh sau tải lỗi cũng không bỏ sót nó.
+     * ảnh sau tải lỗi cũng không bỏ sót nó; không xoá được thì
+     * báo mã ảnh, vì lần chạy sau thấy ảnh có sẵn sẽ không xoá nữa.
      */
     private Map<String, CuratedPhotoStore.Stored> storeAll(DestinationPhotoFile file) {
         Map<String, CuratedPhotoStore.Stored> stored = new HashMap<>();
@@ -120,7 +121,8 @@ public class DestinationPhotoLoadService {
                 issues.add(e.destination() + " · imageUrl · phải là ảnh ngang, rộng từ " + DestinationPhoto.MIN_WIDTH_PX
                         + " px, nhận " + image.width() + "×" + image.height() + ": " + e.imageUrl());
                 if (image.uploaded()) {
-                    store.delete(List.of(publicId));
+                    store.delete(List.of(publicId)).forEach(id -> issues.add(
+                            e.destination() + " · imageUrl · chưa xoá được ở kho, cần xoá tay: " + id));
                 }
             }
         }
