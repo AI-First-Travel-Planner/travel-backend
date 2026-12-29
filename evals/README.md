@@ -15,7 +15,7 @@ Bộ đánh giá AI của afp-backend (rule 07).
 ## EVAL-05 phần Gemini thật
 
 - Phần tất định không đọc câu lệnh, nên xanh không có nghĩa là câu lệnh tốt. Đổi câu lệnh La Cà thì chạy thêm phần này.
-- Tốn tiền, dùng chung khoá với staging: kiểm số dư Gemini và hỏi Bình trước mỗi đợt. Một lượt đủ là 11 tình huống × 5 lần = 55 lần gọi. Trần cả đợt là 120, tính cả lần chạy lại; `-PmaxCalls` là trần của một lượt nên phải tự cộng các lượt.
+- Tốn tiền, dùng chung khoá với staging: kiểm số dư Gemini và hỏi Bình trước mỗi đợt. Một lượt đủ là 11 tình huống × 5 lần = 55 lần gọi. Trần cả đợt là 180, tính cả lần chạy lại; `-PmaxCalls` là trần của một lượt nên phải tự cộng các lượt.
 - Ngưỡng ở TASK-178 §10, chỉ chặn khi chạy đủ 11 tình huống × 5 lần. Riêng "nhóm G không kém bản trước quá 1 lần" thì so hai báo cáo bằng mắt.
 - Lỗi mạng (`io …`, `http 408`, `429`, `5xx`) chạy lại một lần, vẫn lỗi thì không tính vào số đo. Đầu ra không đọc được thì tính là trượt. `http 4xx` khác (sai khoá, hết tiền) thì dừng cả lượt.
 - LC-08, LC-10 chấm bằng mẫu chữ, nên báo cáo in cả câu đạt để đọc lại bằng mắt. Ca dời giờ mà thời lượng bị đổi thì vẫn tính theo giờ bắt đầu như §10, và có ghi chú.
