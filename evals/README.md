@@ -18,6 +18,7 @@ Bộ đánh giá AI của afp-backend (rule 07).
 - Tốn tiền, dùng chung khoá với staging: kiểm số dư Gemini và hỏi Bình trước mỗi đợt. Một lượt đủ là 11 tình huống × 5 lần = 55 lần gọi. Trần cả đợt là 120, tính cả lần chạy lại; `-PmaxCalls` là trần của một lượt nên phải tự cộng các lượt.
 - Ngưỡng ở TASK-178 §10, chỉ chặn khi chạy đủ 11 tình huống × 5 lần. Riêng "nhóm G không kém bản trước quá 1 lần" thì so hai báo cáo bằng mắt.
 - Lỗi mạng (`io …`, `http 408`, `429`, `5xx`) chạy lại một lần, vẫn lỗi thì không tính vào số đo. Đầu ra không đọc được thì tính là trượt. `http 4xx` khác (sai khoá, hết tiền) thì dừng cả lượt.
+- LC-08, LC-10 chấm bằng mẫu chữ, nên báo cáo in cả câu đạt để đọc lại bằng mắt. Ca dời giờ mà thời lượng bị đổi thì vẫn tính theo giờ bắt đầu như §10, và có ghi chú.
 - Báo cáo chỉ in ra màn hình; chép kết quả vào đây và mô tả PR.
 
 **Mốc câu lệnh v1** — 29/12/2026, `gemini-3.5-flash-lite`, 55 lần gọi, 195.170 token vào, 6.123 token ra, không lỗi mạng:
@@ -30,6 +31,7 @@ Bộ đánh giá AI của afp-backend (rule 07).
 | Q — giờ đã qua | LC-09 0/5 | 0/5 | trượt |
 | T — giờ đến nơi | LC-10 0/5 · LC-11 5/5 | 5/10 | trượt |
 
+- Cả đợt v1 là 59 lần gọi: 1 lần thử đường truyền, 55 lần đo, 3 lần xem nguyên nhân bên dưới.
 - LC-04, LC-05, LC-09 đều bị máy chủ từ chối `no_valid_schedule`. Gọi lại mỗi tình huống 1 lần thì cả ba xếp nơi cần 120 phút vào 15:30–17:30 trong khi nơi đó đóng cửa 17:00: AI không trừ thời lượng ra khỏi giờ đóng cửa, không liên quan giờ đi.
 - LC-10: AI không đoán giờ đến và có gợi ý, nhưng không hỏi lại giờ dự kiến tới.
 

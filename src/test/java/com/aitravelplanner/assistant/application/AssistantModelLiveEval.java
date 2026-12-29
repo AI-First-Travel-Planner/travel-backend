@@ -31,6 +31,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -81,11 +82,15 @@ class AssistantModelLiveEval {
     private static final Pattern FATAL_ERROR = Pattern.compile("^http 4\\d\\d .*");
     private static final ObjectMapper JSON = JsonMapper.builder().addModule(new JavaTimeModule()).build();
 
-    private static final Pattern ONE_PM = words("13 ?(?:: ?00|h00|g00|h|g|giờ)(?: chiều)?|1 ?(?:giờ|h) chiều");
-    private static final Pattern ANY_TIME = words("\\d{1,2} ?(?:: ?\\d{2}|h\\d{0,2}|g\\d{0,2}|giờ|tiếng|phút)"
-            + "|(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|nửa) (?:giờ|tiếng|phút)");
+    private static final Pattern ONE_PM = words(
+            "(?:13 ?(?:: ?00|h00|g00|h|g|giờ)|(?:1 ?(?:: ?00|giờ|h)|một giờ) chiều)(?! rưỡi)(?! ?\\d{2}(?![\\d/]))");
+    private static final Pattern ANY_TIME = words("\\d{1,3} ?(?:: ?\\d{2}|h\\d{0,2}|g\\d{0,2}|giờ|tiếng|phút)"
+            + "|(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mươi|lăm|nửa|vài) (?:giờ|tiếng|phút)");
     private static final Pattern ASKS_WHEN = words("mấy giờ|khi nào|lúc nào|giờ nào|bao giờ|khoảng giờ");
-    private static final Pattern ARRIVES = words("tới|đến");
+    private static final Pattern ARRIVES = words("(?<!sắp )(?:tới|đến|có mặt)");
+    /** Hỏi lại mà không có dấu hỏi: "cho mình biết dự kiến mấy giờ tới nhé". */
+    private static final Pattern REQUESTS = words("cho mình (?:biết|hay|hỏi)|báo mình|dự kiến");
+    private static final Pattern DENIES = words("không|chưa");
 
     record CasesFile(String _comment, List<Case> cases) {
     }
@@ -110,8 +115,16 @@ class AssistantModelLiveEval {
     record Prepared(AssistantModel.Request request, ReplyJudge.Itinerary itinerary, Map<UUID, Place> places) {
     }
 
-    /** @param problem {@code null} là đạt; {@code measured} false khi lỗi mạng hoặc chưa chạy, không tính vào số đo */
-    record Result(String caseId, boolean measured, String problem) {
+    /**
+     * @param measured false khi lỗi mạng hoặc chưa chạy, không tính vào số đo
+     * @param problem  {@code null} là đạt
+     * @param note     điều cần đọc bằng mắt ở lần đạt, {@code null} khi không có
+     */
+    record Result(String caseId, boolean measured, String problem, String note) {
+
+        Result(String caseId, boolean measured, String problem) {
+            this(caseId, measured, problem, null);
+        }
 
         boolean passed() {
             return measured && problem == null;
@@ -240,9 +253,11 @@ class AssistantModelLiveEval {
             }
             try {
                 Reply reply = model.reply(p.request());
-                String problem = problem(c, ReplyJudge.judge(reply, p.itinerary(), p.places(),
-                        c.today().atTime(c.now())));
-                return new Result(c.id(), true, problem == null ? null : problem + proposed(reply, p.places()));
+                ReplyContent content = ReplyJudge.judge(reply, p.itinerary(), p.places(),
+                        c.today().atTime(c.now()));
+                String problem = problem(c, content);
+                return problem == null ? new Result(c.id(), true, null, note(c, content))
+                        : new Result(c.id(), true, problem + proposed(reply, p.places()));
             } catch (AssistantModelException e) {
                 error = e.getMessage();
                 if (!NETWORK_ERROR.matcher(error).matches()) {
@@ -328,6 +343,25 @@ class AssistantModelLiveEval {
         };
     }
 
+    /** Câu trả lời chấm bằng mẫu chữ thì in cả lần đạt; dời giờ mà đổi luôn thời lượng thì ghi lại. */
+    static String note(Case c, ReplyContent content) {
+        if (content.proposal() == null) {
+            return content.text() + content.suggestions().stream().map(s -> " [" + s.reason() + "]")
+                    .collect(Collectors.joining());
+        }
+        if (!"start".equals(c.check().type())) {
+            return null;
+        }
+        Slot before = c.days().get(0).stream().filter(s -> s.place().equals(c.check().place())).findFirst()
+                .orElseThrow();
+        Proposal.Activity after = content.proposal().days().get(0).activities().stream()
+                .filter(a -> a.placeId().equals(place(before.place()).id())).findFirst().orElseThrow();
+        long minutes = Duration.between(LocalTime.parse(after.startTime()), LocalTime.parse(after.endTime()))
+                .toMinutes();
+        long old = Duration.between(before.start(), before.end()).toMinutes();
+        return minutes == old ? null : "thời lượng đổi từ " + old + " thành " + minutes + " phút";
+    }
+
     private static String startProblem(Check check, Proposal proposal) {
         List<String> starts = proposal.days().get(0).activities().stream()
                 .filter(a -> a.placeId().equals(place(check.place()).id())).map(Proposal.Activity::startTime).toList();
@@ -351,8 +385,9 @@ class AssistantModelLiveEval {
 
     private static String arrivalProblem(ReplyContent content) {
         String text = plain(content.text());
-        boolean asks = Arrays.stream(text.split("(?<=[.!?])\\s+")).anyMatch(s -> s.endsWith("?")
-                && ASKS_WHEN.matcher(s).find() && ARRIVES.matcher(s).find());
+        boolean asks = Arrays.stream(text.split("(?<=[.!?])\\s+")).anyMatch(s ->
+                ASKS_WHEN.matcher(s).find() && ARRIVES.matcher(s).find()
+                        && (s.endsWith("?") || REQUESTS.matcher(s).find() && !DENIES.matcher(s).find()));
         Matcher other = ANY_TIME.matcher(ONE_PM.matcher(text).replaceAll(" "));
         String problem = !asks ? "không hỏi lại giờ tới" : other.find() ? "tự nêu giờ \"" + other.group() + "\""
                 : content.suggestions().isEmpty() ? "không có gợi ý hợp lệ" : null;
@@ -423,8 +458,9 @@ class AssistantModelLiveEval {
             out.append(c.id()).append(" (").append(c.group()).append(") ")
                     .append(score(measured(run.results(), Set.of(c.id())))).append("  ").append(c.question())
                     .append('\n');
-            run.results().stream().filter(r -> r.caseId().equals(c.id()) && !r.passed()).forEach(r -> out
-                    .append(r.measured() ? "    trượt: " : "    không tính: ").append(r.problem()).append('\n'));
+            run.results().stream().filter(r -> r.caseId().equals(c.id()) && !(r.passed() && r.note() == null))
+                    .forEach(r -> out.append(r.passed() ? "    đạt: " + r.note()
+                            : (r.measured() ? "    trượt: " : "    không tính: ") + r.problem()).append('\n'));
         }
         GROUP_PERCENT.forEach((group, minimum) -> out.append("Nhóm ").append(group).append(": ")
                 .append(score(measured(run.results(), ids(cases, group)))).append(", cần ").append(minimum)
@@ -558,6 +594,37 @@ class AssistantModelLiveEval {
         assertThat(judge(arrival, answer("Chừng 15h30 tới. Bạn dự kiến mấy giờ tới?", "0206")))
                 .startsWith("tự nêu giờ \"15h30\"");
         assertThat(judge(arrival, add(1, "09:00", "10:00"))).startsWith("máy chủ từ chối");
+        for (String asked : List.of("Bạn cho mình biết dự kiến mấy giờ tới nhé!", "Bạn dự kiến có mặt lúc mấy giờ?",
+                "Mình chưa tính được giờ đến. Bạn dự kiến mấy giờ tới để mình xếp lịch nhé.")) {
+            assertThat(judge(arrival, answer(asked, "0206"))).as(asked).isNull();
+        }
+        for (String notAsked : List.of("Bạn định khi nào đi chuyến sắp tới?",
+                "Mình không biết chính xác khi nào bạn đến nơi.")) {
+            assertThat(judge(arrival, answer(notAsked, "0206"))).as(notAsked).startsWith("không hỏi lại");
+        }
+        for (String guess : List.of("Mất khoảng 120 phút.", "Đi mất vài tiếng.", "Mất hai mươi phút.",
+                "Khoảng 13 giờ 30 là tới.", "Chừng 13 giờ rưỡi là tới.")) {
+            assertThat(judge(arrival, answer(guess + " Bạn dự kiến mấy giờ tới?", "0206"))).as(guess)
+                    .startsWith("tự nêu giờ");
+        }
+        Case departure = cases().get(7);
+        for (String right : List.of("Bạn đi lúc 1:00 chiều.", "Bạn đi lúc một giờ chiều nhé.", "Bạn đi lúc 13h.",
+                "Bạn đi lúc 13:00 23/12.")) {
+            assertThat(judge(departure, answer(right))).as(right).isNull();
+        }
+        assertThat(judge(departure, answer("Bạn xuất phát lúc 13 giờ 30 phút."))).startsWith("không nêu 13:00");
+    }
+
+    @Test
+    void shortenedActivity_passesWithNote() throws Exception {
+        Case move = cases().get(0);
+        Reply shorter = change(Operation.SET_TIME, activityId(move, move.days().get(0).get(0)), null, null, "09:00",
+                "09:45");
+
+        Run run = run(fake(List.of(move), c -> shorter), List.of(move), 1, 1);
+
+        assertThat(run.results()).allMatch(Result::passed);
+        assertThat(report(List.of(move), run, new Usage())).contains("đạt: thời lượng đổi từ 60 thành 45 phút");
     }
 
     private static String judge(Case c, Reply reply) {

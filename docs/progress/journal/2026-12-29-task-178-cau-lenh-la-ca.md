@@ -10,7 +10,7 @@ Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 c�
 - `ReplyRunner.placeInput` mở cho cùng package, để bộ đo gửi địa điểm đúng như lúc chạy thật. Không đổi hành vi.
 
 ## Test
-- Test không cần Docker của trợ lý và adapter AI: 114 test, 0 lỗi. TC-04 đỏ trước khi có code.
+- Test không cần Docker của trợ lý và adapter AI: 115 test, 0 lỗi. TC-04 đỏ trước khi có code.
 - Bộ đo với AI giả: trả lời đúng thì cả 11 tình huống đạt; trả lời theo luật cũ hoặc tự đoán giờ đến thì cả 11 trượt.
 - Thiếu `GEMINI_API_KEY` thì lệnh đo dừng, chưa gọi AI lần nào.
 - `AssistantIT` 42 test, 0 lỗi, gồm TC-01, 02, 03.
@@ -23,6 +23,12 @@ Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 c�
 
 ## Lỗi giờ đóng cửa (Q5, Bình chốt 29/12/2026)
 - Đo v1 thấy AI xếp nơi cần 120 phút vào 15:30–17:30 trong khi nơi đó đóng cửa 17:00. v2 thêm một câu dặn ở quy tắc 6, để ở commit riêng nên bỏ ra được mà không ảnh hưởng phần còn lại.
+
+## Sửa sau rà soát
+- Review lần 1: REQUEST CHANGES, không vi phạm hard rule.
+- Câu dặn giờ đóng cửa chỉ còn áp cho `ADD`. Bản đầu áp cho mọi thao tác nên AI có thể rút ngắn hoạt động đang có khi chỉ được nhờ dời giờ.
+- Bộ đo chấm lại đúng các câu về giờ đến: nhận câu hỏi lại không có dấu hỏi; bắt "120 phút", "vài tiếng", "13 giờ 30". In cả câu đạt của LC-08, LC-10 và ghi chú khi thời lượng bị đổi. Có ca kiểm cho từng câu.
+- Bộ đo sửa sau khi đo v1. 5 câu LC-10 của v1 vẫn trượt theo cách chấm mới, vì không câu nào hỏi lại giờ tới.
 
 ## Còn lại
 - Đo câu lệnh v2 bằng Gemini thật (55 lần gọi, còn 61 trong trần).
