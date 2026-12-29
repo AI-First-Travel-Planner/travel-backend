@@ -102,11 +102,13 @@ public class DestinationPhotoLoadService {
                 unused.size() - notDeleted.size(), notDeleted);
     }
 
-    /** Đưa đủ ảnh vào kho rồi kiểm cỡ. Có ảnh không đạt ⇒ xoá các ảnh đó nếu vừa tải, từ chối cả tệp. */
+    /**
+     * Đưa đủ ảnh vào kho và kiểm cỡ. Có ảnh không đạt ⇒ từ chối cả tệp. Ảnh không đạt mà vừa tải thì xoá ở kho ngay, để
+     * ảnh sau tải lỗi cũng không bỏ sót nó.
+     */
     private Map<String, CuratedPhotoStore.Stored> storeAll(DestinationPhotoFile file) {
         Map<String, CuratedPhotoStore.Stored> stored = new HashMap<>();
         List<String> issues = new ArrayList<>();
-        List<String> rejected = new ArrayList<>();
         for (DestinationPhotoFile.Entry e : file.photos()) {
             String publicId = store.publicId(FOLDER, e.imageUrl());
             if (stored.containsKey(publicId)) {
@@ -118,12 +120,11 @@ public class DestinationPhotoLoadService {
                 issues.add(e.destination() + " · imageUrl · phải là ảnh ngang, rộng từ " + DestinationPhoto.MIN_WIDTH_PX
                         + " px, nhận " + image.width() + "×" + image.height() + ": " + e.imageUrl());
                 if (image.uploaded()) {
-                    rejected.add(publicId);
+                    store.delete(List.of(publicId));
                 }
             }
         }
         if (!issues.isEmpty()) {
-            store.delete(rejected);
             throw new LoadRejectedException(issues);
         }
         return stored;
