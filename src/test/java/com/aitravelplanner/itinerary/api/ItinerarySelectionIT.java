@@ -3,6 +3,9 @@ package com.aitravelplanner.itinerary.api;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
 import com.aitravelplanner.itinerary.api.ItineraryTestSupport.Act;
+import com.aitravelplanner.itinerary.application.ItineraryService;
+import com.aitravelplanner.planner.application.PlanJobRunner;
+import com.aitravelplanner.planner.application.PlanPipeline;
 import com.aitravelplanner.support.TestData;
 import com.aitravelplanner.support.WebLayerTest;
 import com.jayway.jsonpath.JsonPath;
@@ -12,8 +15,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.time.Clock;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +59,18 @@ class ItinerarySelectionIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    ItineraryService itineraryService;
+
+    @Autowired
+    PlanJobRunner jobRunner;
+
+    @Autowired
+    PlanPipeline pipeline;
+
+    @Autowired
+    Clock clock;
 
     @BeforeEach
     @AfterEach
@@ -424,5 +445,128 @@ class ItinerarySelectionIT {
         MockHttpServletResponse retry = send(select(f.tripId(), TOKEN_USER_A, key, f.jobId(), f.options().get(1)));
         assertThat(retry.getStatus()).isEqualTo(201);
         assertThat(itineraries(f.tripId())).isEqualTo(1);
+    }
+
+    /** Lịch vừa chọn từ job chạy thật (AI giả): phương án 1 và lịch trả về khi chọn. */
+    record Planned(String tripId, String options, String selected) {
+
+        Object optionDining() {
+            return dining(options, "$.data[0]");
+        }
+
+        Object selectedDining() {
+            return dining(selected, "$.data");
+        }
+    }
+
+    static Object dining(String json, String root) {
+        List<Object> c = JsonPath.read(json, root + ".costEstimate.categories[?(@.category == 'dining')]");
+        assertThat(c).hasSize(1);
+        return c.get(0);
+    }
+
+    static OffsetDateTime at(int dayOffset, String time) {
+        return ItineraryTestSupport.start().plusDays(dayOffset).atTime(LocalTime.parse(time))
+                .atOffset(ZoneOffset.ofHours(7));
+    }
+
+    void daySpread(boolean on) {
+        pipeline.setDaySpread(on);
+        itineraryService.setDaySpread(on);
+    }
+
+    void clocks(Clock jobClock, Clock selectClock) {
+        ReflectionTestUtils.setField(jobRunner, "clock", jobClock);
+        ReflectionTestUtils.setField(itineraryService, "clock", selectClock);
+    }
+
+    /** Chuyến 3 ngày Đà Nẵng, tạo phương án lúc {@code generated}, chọn phương án 1 lúc {@code selected}. */
+    Planned plan(OffsetDateTime generated, OffsetDateTime selected) throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        assertThat(send(patchTrip(tripId, TOKEN_USER_A, "{\"version\":1,\"endDate\":\""
+                + ItineraryTestSupport.start().plusDays(2) + "\"}")).getStatus()).isEqualTo(200);
+        clocks(Clock.fixed(generated.toInstant(), ZoneOffset.UTC), Clock.fixed(selected.toInstant(), ZoneOffset.UTC));
+        try {
+            String job = send(authed(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                    .post(ApiPaths.PLANNER_TRIP_PLAN_JOBS, tripId), TOKEN_USER_A)
+                    .header(IdempotencyInterceptor.HEADER, UUID.randomUUID().toString())
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content("{}"))
+                    .getContentAsString();
+            String jobId = JsonPath.read(job, "$.data.id");
+            long deadline = System.currentTimeMillis() + 20_000;
+            String status;
+            do {
+                Thread.sleep(100);
+                status = JsonPath.read(send(authed(get(ApiPaths.PLANNER_PLAN_JOB_BY_ID, jobId), TOKEN_USER_A))
+                        .getContentAsString(), "$.data.status");
+            } while ((status.equals("queued") || status.equals("running")) && System.currentTimeMillis() < deadline);
+            assertThat(status).isEqualTo("succeeded");
+            String options = send(authed(get(ApiPaths.PLANNER_PLAN_JOB_OPTIONS, jobId), TOKEN_USER_A))
+                    .getContentAsString();
+            MockHttpServletResponse r = send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), jobId,
+                    JsonPath.read(options, "$.data[0].id")));
+            assertThat(r.getStatus()).isEqualTo(201);
+            return new Planned(tripId, options, r.getContentAsString());
+        } finally {
+            clocks(clock, clock);
+        }
+    }
+
+    Object savedDining(String tripId) throws Exception {
+        return dining(send(ItineraryTestSupport.getItinerary(tripId, TOKEN_USER_A)).getContentAsString(), "$.data");
+    }
+
+    /** Tiền ăn khi không còn biết giờ tạo: ngày 1 đủ ba bữa. */
+    Object diningWithoutGenerationTime(String tripId) throws Exception {
+        jdbc.update("UPDATE plan_job SET started_at = NULL WHERE trip_id = ?", UUID.fromString(tripId));
+        return savedDining(tripId);
+    }
+
+    /** TASK-163 TC-01, TC-05: tạo 15:00 ngày đi ⇒ ngày 1 chỉ có bữa tối, tiền ăn bằng phương án, kể cả sau lần tạo mới. */
+    @Test
+    void task163_tc01_tc05_generatedOnFirstDay_diningEqualsOption() throws Exception {
+        daySpread(true);
+        try {
+            Planned p = plan(at(0, "15:00"), at(0, "15:05"));
+
+            assertThat(p.selectedDining()).isEqualTo(p.optionDining());
+            assertThat(savedDining(p.tripId())).isEqualTo(p.optionDining());
+
+            UUID again = insertJob(jdbc, p.tripId(), "succeeded");
+            jdbc.update("UPDATE plan_job SET started_at = ?, finished_at = ? WHERE id = ?", at(0, "18:30"),
+                    at(0, "18:31"), again);
+            assertThat(savedDining(p.tripId())).isEqualTo(p.optionDining());
+
+            assertThat(diningWithoutGenerationTime(p.tripId())).isNotEqualTo(p.optionDining());
+        } finally {
+            daySpread(false);
+        }
+    }
+
+    /** TASK-163 TC-02: tạo hôm trước, tới ngày đi mới chọn ⇒ ngày 1 đủ ba bữa. */
+    @Test
+    void task163_tc02_generatedDayBefore_selectedOnFirstDay_allMeals() throws Exception {
+        daySpread(true);
+        try {
+            Planned p = plan(at(-1, "15:00"), at(0, "10:00"));
+
+            assertThat(p.selectedDining()).isEqualTo(p.optionDining());
+            assertThat(savedDining(p.tripId())).isEqualTo(p.optionDining());
+            assertThat(diningWithoutGenerationTime(p.tripId())).isEqualTo(p.optionDining());
+        } finally {
+            daySpread(false);
+        }
+    }
+
+    /** TASK-163 TC-04: như TC-01, tắt cờ ⇒ bằng kết quả cũ, giờ tạo không ảnh hưởng. */
+    @Test
+    void task163_tc04_flagOff_sameAsBefore() throws Exception {
+        Planned p = plan(at(0, "15:00"), at(0, "15:05"));
+
+        Object saved = savedDining(p.tripId());
+
+        assertThat(p.selectedDining()).isEqualTo(saved);
+        assertThat(saved).isEqualTo(p.optionDining());
+        assertThat(diningWithoutGenerationTime(p.tripId())).isEqualTo(saved);
     }
 }
