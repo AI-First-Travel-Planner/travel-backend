@@ -118,7 +118,7 @@ public record DayAnchors(int start, int end, List<Anchor> anchors, boolean lunch
 
     private boolean hasRoom(Anchor a, Day day, int bufferMins, LegTimes legs) {
         return new Room(start, end, sorted(day.activities()), bufferMins, legs, 1)
-                .fits(a.minutes(), minutes(a.from()), minutes(a.to()));
+                .holds(a.minutes(), minutes(a.from()), minutes(a.to()));
     }
 
     private static boolean isMeal(Anchor a) {
@@ -184,6 +184,24 @@ public record DayAnchors(int start, int end, List<Anchor> anchors, boolean lunch
                 int earliest = earliest(before, from);
                 int latest = Math.min(to, minutes(next.startTime()) - travelAfter(before, next));
                 if (earliest + minutes <= latest) {
+                    return true;
+                }
+                before = before == null || next.endTime().isAfter(before.endTime()) ? next : before;
+            }
+            return earliest(before, from) + minutes <= to;
+        }
+
+        /**
+         * Như {@link #fits} nhưng thời gian rảnh ở hai bên quãng cũng dùng để đi được: giữa hai hoạt động có thể còn quãng
+         * trả phòng, cà phê mà ngày đã có giờ không ghi lại. Mọi bữa {@link DaySpreader} đã chừa đều đạt.
+         */
+        boolean holds(int minutes, int from, int to) {
+            Activity before = null;
+            for (Activity next : blocks) {
+                int latest = Math.min(to, minutes(next.startTime()) - bufferMins);
+                if (earliest(before, from) + minutes <= latest && (before == null
+                        || minutes(next.startTime()) - minutes(before.endTime()) - minutes
+                        >= legOrBuffer(legs, before.place(), next.place(), bufferMins))) {
                     return true;
                 }
                 before = before == null || next.endTime().isAfter(before.endTime()) ? next : before;

@@ -175,8 +175,10 @@ public final class DaySpreader {
         }
     }
 
-    /** Hai cách xếp cùng khoá thì phần còn lại của ngày như nhau ⇒ chỉ giữ cách tốt hơn. */
-    private record Key(int places, int kept, int anchors, int end, UUID from, int travelled, boolean afterAnchor) {
+    /** Hai cách xếp cùng khoá thì phần còn lại của ngày như nhau ⇒ chỉ giữ cách tốt hơn. {@code asCurrent}: tới lúc này
+     * vẫn đúng thứ tự phải tránh. */
+    private record Key(int places, int kept, int anchors, int end, UUID from, int travelled, boolean afterAnchor,
+                       boolean asCurrent) {
     }
 
     private static final class Search {
@@ -226,7 +228,7 @@ public final class DaySpreader {
         /** Mức bỏ quãng đầu tiên, từ {@code level}, xếp được {@code places} theo đúng {@code order}. */
         Solution solve(List<Activity> places, List<Activity> order, int level, LegTimes legs) {
             for (int i = level; i < DROPPED.size(); i++) {
-                Solution s = isRepeatedLevel(i, level) ? null : at(i, places, order, legs);
+                Solution s = isRepeatedLevel(i, level) ? null : at(i, places, order, null, legs);
                 if (s != null) {
                     return s;
                 }
@@ -247,8 +249,8 @@ public final class DaySpreader {
                     if (kept.isEmpty() && order.equals(places)) {
                         continue;
                     }
-                    Solution s = at(level, order, null, estimate);
-                    if (s != null && !s.order().equals(current) && s.isBetterThan(best)) {
+                    Solution s = at(level, order, null, current, estimate);
+                    if (s != null && s.isBetterThan(best)) {
                         best = s;
                     }
                 }
@@ -283,23 +285,25 @@ public final class DaySpreader {
         }
 
         /** Thử nhanh bằng giờ sớm nhất trước, xếp được mới tìm cách tốt nhất. */
-        private Solution at(int level, List<Activity> places, List<Activity> order, LegTimes legs) {
+        private Solution at(int level, List<Activity> places, List<Activity> order, List<Activity> avoided,
+                            LegTimes legs) {
             List<Anchor> reserved = remaining(level);
-            if (run(reserved, places, order, legs, true) == null) {
+            if (run(reserved, places, order, avoided, legs, true) == null) {
                 return null;
             }
-            return new Solution(level, run(reserved, places, order, legs, false), places);
+            return new Solution(level, run(reserved, places, order, avoided, legs, false), places);
         }
 
         /**
          * @param order         thứ tự bắt buộc của mọi hoạt động; {@code null} ⇒ nơi giữ lại xen vào đâu cũng được
+         * @param avoided       thứ tự không được trả về; {@code null} ⇒ không tránh
          * @param earliestOnly  mỗi mục chỉ thử giờ sớm nhất: đủ để biết có xếp được không, vì xong sớm hơn không bao giờ
          *                      làm mất chỗ của mục sau
          */
-        private Step run(List<Anchor> reserved, List<Activity> places, List<Activity> order, LegTimes legs,
-                         boolean earliestOnly) {
+        private Step run(List<Anchor> reserved, List<Activity> places, List<Activity> order, List<Activity> avoided,
+                         LegTimes legs, boolean earliestOnly) {
             Map<Key, Step> layer = new LinkedHashMap<>();
-            layer.put(new Key(0, 0, 0, anchors.start(), null, 0, false),
+            layer.put(new Key(0, 0, 0, anchors.start(), null, 0, false, avoided != null),
                     new Step(null, null, null, anchors.start(), anchors.start(), null, 0, 0));
             int all = (1 << reserved.size()) - 1;
             for (int n = places.size() + kept.size() + reserved.size(); n > 0; n--) {
@@ -313,10 +317,10 @@ public final class DaySpreader {
                     }
                     if (k.places() < places.size()
                             && isNext(order, k, places.get(k.places()))) {
-                        placeActivity(next, k, step, first, places, legs, earliestOnly);
+                        placeActivity(next, k, step, first, places, avoided, legs, earliestOnly);
                     }
                     if (k.kept() < kept.size() && isNext(order, k, kept.get(k.kept()))) {
-                        placeRetained(next, k, step, first, places.size(), legs);
+                        placeRetained(next, k, step, first, places.size(), avoided, legs);
                     }
                 });
                 layer = next;
@@ -328,10 +332,14 @@ public final class DaySpreader {
             return order == null || order.get(k.places() + k.kept()).id().equals(a.id());
         }
 
+        private static boolean isStillCurrent(List<Activity> avoided, Key k, Activity a) {
+            return k.asCurrent() && avoided.get(k.places() + k.kept()).id().equals(a.id());
+        }
+
         private static Step best(Map<Key, Step> layer, int places, int allAnchors) {
             Step best = null;
             for (Map.Entry<Key, Step> e : layer.entrySet()) {
-                if (e.getKey().places() == places && e.getKey().anchors() == allAnchors
+                if (!e.getKey().asCurrent() && e.getKey().places() == places && e.getKey().anchors() == allAnchors
                         && (best == null || e.getValue().compareTo(best) < 0)) {
                     best = e.getValue();
                 }
@@ -348,7 +356,8 @@ public final class DaySpreader {
             for (int s = ceil(Math.max(ready, minutes(a.from())), DayAnchors.GRID_MINUTES); s <= latest;
                  s += DayAnchors.GRID_MINUTES) {
                 int end = s + a.minutes();
-                keep(next, new Key(k.places(), k.kept(), k.anchors() | 1 << index, end, k.from(), travelled, true),
+                keep(next, new Key(k.places(), k.kept(), k.anchors() | 1 << index, end, k.from(), travelled, true,
+                                k.asCurrent()),
                         new Step(step, null, a, s, end, step.from(), travelled,
                                 step.penalty() + moving(first, s - ready, travel)));
                 if (earliestOnly) {
@@ -358,7 +367,7 @@ public final class DaySpreader {
         }
 
         private void placeActivity(Map<Key, Step> next, Key k, Step step, boolean first, List<Activity> places,
-                                   LegTimes legs, boolean earliestOnly) {
+                                   List<Activity> avoided, LegTimes legs, boolean earliestOnly) {
             Activity a = places.get(k.places());
             int travel = travelTo(k, step, first, a, legs);
             int ready = Math.max(anchors.start(), step.end() + travel);
@@ -374,7 +383,8 @@ public final class DaySpreader {
                         + edges(k.places() == 0 && keptPlacesEnd[k.kept()] < 0,
                         k.places() + 1 == places.size() && !hasPlace(k.kept()), s,
                         Math.max(end, keptPlacesEnd[k.kept()]));
-                keep(next, new Key(k.places() + 1, k.kept(), k.anchors(), end, a.id(), 0, false),
+                keep(next, new Key(k.places() + 1, k.kept(), k.anchors(), end, a.id(), 0, false,
+                                isStillCurrent(avoided, k, a)),
                         new Step(step, a, null, s, end, a, 0, penalty));
                 if (earliestOnly) {
                     return;
@@ -382,7 +392,8 @@ public final class DaySpreader {
             }
         }
 
-        private void placeRetained(Map<Key, Step> next, Key k, Step step, boolean first, int places, LegTimes legs) {
+        private void placeRetained(Map<Key, Step> next, Key k, Step step, boolean first, int places,
+                                   List<Activity> avoided, LegTimes legs) {
             Activity a = kept.get(k.kept());
             int start = minutes(a.startTime());
             // Giờ giữa hai hoạt động giữ lại liền nhau do người dùng quyết, không xét chỗ cho thời gian đi.
@@ -397,7 +408,8 @@ public final class DaySpreader {
                     keptPlacesEnd[k.kept() + 1]);
             int end = first ? minutes(a.endTime()) : Math.max(step.end(), minutes(a.endTime()));
             Activity from = step.from() != null && bothKept && step.end() > minutes(a.endTime()) ? step.from() : a;
-            keep(next, new Key(k.places(), k.kept() + 1, k.anchors(), end, from.id(), 0, false),
+            keep(next, new Key(k.places(), k.kept() + 1, k.anchors(), end, from.id(), 0, false,
+                            isStillCurrent(avoided, k, a)),
                     new Step(step, a, null, start, end, from, 0, penalty));
         }
 
