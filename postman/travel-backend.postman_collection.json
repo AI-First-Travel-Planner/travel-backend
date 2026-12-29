@@ -939,7 +939,8 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
-                  "pm.test(\"có 6 điểm đến mẫu\", () => pm.expect(pm.response.json().pagination.total).to.eql(6));"
+                  "pm.test(\"có 6 điểm đến mẫu\", () => pm.expect(pm.response.json().pagination.total).to.eql(6));",
+                  "pm.test(\"ảnh điểm đến có tác giả, giấy phép; chưa có ảnh thì rỗng và null\", () => pm.response.json().data.forEach(d => { pm.expect(d.photos).to.be.an(\"array\").with.lengthOf.at.most(4); d.photos.forEach(p => pm.expect(p).to.include.all.keys(\"url\", \"author\", \"license\", \"sourceUrl\")); if (d.photos.length) { pm.expect(d.coverPhoto.width).to.eql(320); } else { pm.expect(d.coverPhoto).to.be.null; } }));"
                 ]
               }
             }

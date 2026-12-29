@@ -1,32 +1,20 @@
 package com.aitravelplanner.place.application;
 
-import com.aitravelplanner.integrations.media.MediaStorage;
-import com.aitravelplanner.integrations.media.MediaStoreUnavailableException;
-import com.aitravelplanner.integrations.media.MockMediaStorage;
-import com.aitravelplanner.integrations.media.StoredImage;
-import com.aitravelplanner.integrations.places.PhotoDownloader;
+import com.aitravelplanner.integrations.media.CuratedPhotoStore;
 import com.aitravelplanner.place.application.PlaceFileValidator.Issue;
 import com.aitravelplanner.place.application.PlaceLoadService.LoadRejectedException;
 import com.aitravelplanner.place.persistence.PlacePhotoStore;
 import com.aitravelplanner.place.persistence.PlaceStore;
 import com.aitravelplanner.trip.application.DestinationService;
 import com.aitravelplanner.trip.domain.Destination;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -39,7 +27,7 @@ import java.util.stream.Collectors;
 @Service
 public class PlacePhotoLoadService {
 
-    private static final Logger log = LoggerFactory.getLogger(PlacePhotoLoadService.class);
+    private static final String FOLDER = "places";
 
     /**
      * @param uploaded   số ảnh tải mới vào kho lần này
@@ -56,26 +44,21 @@ public class PlacePhotoLoadService {
     private final DestinationService destinations;
     private final PlaceStore places;
     private final PlacePhotoStore photos;
-    private final MediaStorage storage;
-    private final PhotoDownloader downloader;
+    private final CuratedPhotoStore store;
     private final TransactionTemplate tx;
-    private final String folder;
 
     public PlacePhotoLoadService(DestinationService destinations, PlaceStore places, PlacePhotoStore photos,
-                                 MediaStorage storage, PhotoDownloader downloader, TransactionTemplate tx,
-                                 @Value("${app.media.folder:afp-dev}") String folder) {
+                                 CuratedPhotoStore store, TransactionTemplate tx) {
         this.destinations = destinations;
         this.places = places;
         this.photos = photos;
-        this.storage = storage;
-        this.downloader = downloader;
+        this.store = store;
         this.tx = tx;
-        this.folder = folder.replaceAll("^/+|/+$", "");
     }
 
     /** Kho giả mất ảnh khi tiến trình kết thúc ⇒ lệnh không nạp vào đó. */
     public boolean storageIsTemporary() {
-        return storage instanceof MockMediaStorage;
+        return store.isTemporary();
     }
 
     public List<Issue> validate(PlacePhotoFile file) {
@@ -99,12 +82,11 @@ public class PlacePhotoLoadService {
             if (known.containsKey(publicId)) {
                 continue;
             }
-            Optional<StoredImage> stored = storage.find(publicId);
-            if (stored.isEmpty()) {
-                stored = Optional.of(storage.upload(publicId, downloader.download(e.imageUrl())));
+            CuratedPhotoStore.Stored stored = store.ensure(publicId, e.imageUrl());
+            if (stored.uploaded()) {
                 uploaded++;
             }
-            known.put(publicId, size(publicId, stored.get()));
+            known.put(publicId, new Size(stored.width(), stored.height()));
         }
 
         Set<String> unused = new LinkedHashSet<>();
@@ -117,15 +99,7 @@ public class PlacePhotoLoadService {
             return next;
         });
 
-        List<String> notDeleted = new ArrayList<>();
-        for (String publicId : unused) {
-            try {
-                storage.delete(publicId);
-            } catch (MediaStoreUnavailableException e) {
-                log.warn("place photo not deleted from store publicId={}: {}", publicId, e.getMessage());
-                notDeleted.add(publicId);
-            }
-        }
+        List<String> notDeleted = store.delete(unused);
         return new LoadResult(file.destination(),
                 (int) rows.stream().map(PlacePhotoStore.Row::placeId).distinct().count(), rows.size(), uploaded,
                 unused.size() - notDeleted.size(), notDeleted);
@@ -157,19 +131,7 @@ public class PlacePhotoLoadService {
         return out;
     }
 
-    private static Size size(String publicId, StoredImage image) {
-        if (image.width() == null || image.height() == null) {
-            throw new MediaStoreUnavailableException("kho không đọc được cỡ ảnh " + publicId);
-        }
-        return new Size(image.width(), image.height());
-    }
-
     private String publicId(String imageUrl) {
-        try {
-            byte[] hash = MessageDigest.getInstance("SHA-256").digest(imageUrl.getBytes(StandardCharsets.UTF_8));
-            return folder + "/places/" + HexFormat.of().formatHex(hash, 0, 16);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
+        return store.publicId(FOLDER, imageUrl);
     }
 }
