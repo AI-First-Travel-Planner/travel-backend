@@ -15,6 +15,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -34,9 +35,22 @@ public final class PlanValidator {
      * (người dùng đã chọn giữ — A-T023-1).
      */
     public ValidationResult validate(TripFrame frame, ScheduledPlan plan, List<RetainedActivity> retained) {
+        return validate(frame, plan, retained, null, id -> false);
+    }
+
+    /**
+     * Như trên, cho phương án đã gắn nhịp (TASK-162 §6.2): khi khung ngày là 07:00–22:00, nơi hợp buổi tối biết còn mở
+     * được xong tới 22:00, trừ Thong thả. Chưa gắn nhịp ⇒ mọi nơi trong 08:00–21:00.
+     *
+     * @param pace           nhịp của phương án, {@code null} khi chưa gắn
+     * @param isEveningPlace nơi giải trí, mua sắm, ẩm thực, biển, theo id địa điểm
+     */
+    public ValidationResult validate(TripFrame frame, ScheduledPlan plan, List<RetainedActivity> retained,
+                                     OptionPace pace, Predicate<UUID> isEveningPlace) {
         Objects.requireNonNull(frame, "frame");
         Objects.requireNonNull(plan, "plan");
         Objects.requireNonNull(retained, "retained");
+        Objects.requireNonNull(isEveningPlace, "isEveningPlace");
         List<Violation> violations = new ArrayList<>();
         List<Warning> warnings = new ArrayList<>();
         checkRetained(plan, retained, violations);
@@ -52,7 +66,7 @@ public final class PlanValidator {
             if (!day.date().equals(frame.dateOf(dayIndex)) || day.dayIndex() != dayIndex) {
                 violations.add(new Violation(ViolationType.DAY_DATE_MISMATCH, day.date(), null, null));
             }
-            checkActivities(frame, day, dayIndex, violations, warnings);
+            checkActivities(frame, day, dayIndex, pace, isEveningPlace, violations, warnings);
             if (day.activities().isEmpty() && !isExemptFromEmptyDay(frame, day, dayIndex)) {
                 violations.add(new Violation(ViolationType.EMPTY_DAY, day.date(), null, null));
             }
@@ -79,7 +93,8 @@ public final class PlanValidator {
         }
     }
 
-    private static void checkActivities(TripFrame frame, Day day, int dayIndex, List<Violation> violations,
+    private static void checkActivities(TripFrame frame, Day day, int dayIndex, OptionPace pace,
+                                        Predicate<UUID> isEveningPlace, List<Violation> violations,
                                         List<Warning> warnings) {
         Optional<DayWindow> window = frame.windowOf(dayIndex);
         List<Activity> sorted = day.activities().stream()
@@ -108,7 +123,10 @@ public final class PlanValidator {
             if (place.visitMinutes() == null) {
                 violations.add(Violation.of(ViolationType.VISIT_DURATION_UNKNOWN, date, activity));
             }
-            if (window.isEmpty() || !window.get().contains(activity.startTime(), activity.endTime())) {
+            if (window.isEmpty() || !window.get().contains(activity.startTime(), activity.endTime())
+                    || activity.startTime().isBefore(TripFrame.DAY_START)
+                    || activity.endTime().isAfter(TripFrame.latestVisitEnd(pace, place,
+                    isEveningPlace.test(place.id())))) {
                 violations.add(Violation.of(ViolationType.OUTSIDE_DAY_WINDOW, date, activity));
             }
             if (place.isClosedOn(date)) {
@@ -160,11 +178,11 @@ public final class PlanValidator {
         }
     }
 
-    /** Miễn ≥1 hoạt động có giờ: ngày liên tỉnh, ngày 1 tạo sau 20:00, khung giờ dưới 2 giờ do giờ đi/về (AC-BE-24.4). */
+    /** Miễn ≥1 hoạt động có giờ: ngày liên tỉnh, ngày 1 tạo quá muộn, giờ tham quan còn dưới 2 giờ (AC-BE-24.4). */
     private static boolean isExemptFromEmptyDay(TripFrame frame, Day day, int dayIndex) {
         return day.isIntercityTravelDay()
                 || frame.isLateCreationDay(dayIndex)
-                || frame.isShortWindowDueToDepartureOrReturn(dayIndex);
+                || frame.isShortDay(dayIndex);
     }
 
     /** Loại vi phạm. Contract chỉ lộ {@code time_overlap}, {@code outside_opening_hours} (§3.2); còn lại nội bộ. */

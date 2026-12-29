@@ -22,8 +22,8 @@ import java.util.function.Supplier;
 /**
  * Bộ xếp giờ tất định (FR-BE-23, TASK-009): hàm thuần, không I/O, không gọi AI, không đọc đồng hồ.
  * Xếp tuần tự theo thứ tự AI chọn; mỗi địa điểm vào khoảng sớm nhất vừa thời lượng, trong giờ mở cửa đã biết
- * và khung giờ ngày, không trước mốc buổi của nó ({@link DaySelection#slots()}, TASK-039). Không xếp được thì không ép
- * vào lịch.
+ * và giờ tham quan của ngày ({@link TripFrame#visitWindowOf}), không trước mốc buổi của nó
+ * ({@link DaySelection#slots()}, TASK-039). Không xếp được thì không ép vào lịch.
  */
 public final class PlanScheduler {
 
@@ -73,7 +73,7 @@ public final class PlanScheduler {
             DaySelection selection = days.get(i);
             LocalDate date = frame.dateOf(dayIndex);
             boolean lateCreation = frame.isLateCreationDay(dayIndex);
-            Optional<DayWindow> window = frame.windowOf(dayIndex);
+            Optional<DayWindow> window = frame.visitWindowOf(dayIndex);
             List<Activity> kept = retained.getOrDefault(date, List.of()).stream()
                     .sorted(Comparator.comparing(Activity::startTime)).toList();
             List<Activity> activities = new ArrayList<>();

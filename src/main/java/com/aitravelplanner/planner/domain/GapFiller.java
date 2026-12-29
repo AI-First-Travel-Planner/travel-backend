@@ -147,7 +147,7 @@ public final class GapFiller {
                                         Predicate<Day> accept, int unknownLegBufferMins,
                                         LegTimes estimate, LegTimes legs) {
         GapFiller filler = new GapFiller(frame, unknownLegBufferMins, estimate, legs, Set.of(), List.of(), old::id);
-        DayWindow window = frame.windowOf(day.dayIndex()).orElse(null);
+        DayWindow window = frame.visitWindowOf(day.dayIndex()).orElse(null);
         if (window == null) {
             return Optional.empty();
         }
@@ -198,7 +198,7 @@ public final class GapFiller {
     }
 
     private Day fillDayEnd(Day day, List<SchedulablePlace> extras, int cap, int alreadyInserted) {
-        Optional<DayWindow> window = frame.windowOf(day.dayIndex());
+        Optional<DayWindow> window = frame.visitWindowOf(day.dayIndex());
         if (window.isEmpty() || day.activities().isEmpty()) {
             return day;
         }
@@ -225,7 +225,7 @@ public final class GapFiller {
     }
 
     private Day fillDay(Day day, List<SchedulablePlace> extras, int cap, int alreadyInserted) {
-        Optional<DayWindow> window = frame.windowOf(day.dayIndex());
+        Optional<DayWindow> window = frame.visitWindowOf(day.dayIndex());
         if (window.isEmpty() || extras.isEmpty()) {
             return day;
         }
@@ -257,7 +257,7 @@ public final class GapFiller {
                 : new Day(day.date(), day.dayIndex(), day.destinationId(), acts, day.intercityLeg());
     }
 
-    /** Đầu khung giờ ngày, sau chặng liên tỉnh nếu có. */
+    /** Đầu giờ tham quan của ngày, sau chặng liên tỉnh nếu có. */
     private int dayStart(Day day, DayWindow window) {
         int from = seconds(window.start());
         if (day.intercityLeg() != null) {

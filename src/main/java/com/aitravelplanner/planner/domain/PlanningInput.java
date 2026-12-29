@@ -80,7 +80,13 @@ public record PlanningInput(UUID tripId, List<Destination> destinations, LocalDa
     }
 
     public TripFrame toFrame() {
-        return new TripFrame(startDate, calendarDays(), destinationIds(), departureTime, returnTime, createdAtLocal);
+        return toFrame(false);
+    }
+
+    /** @param wideDay khung ngày 07:00–22:00 (TASK-162) */
+    public TripFrame toFrame(boolean wideDay) {
+        return new TripFrame(startDate, calendarDays(), destinationIds(), departureTime, returnTime, createdAtLocal,
+                wideDay);
     }
 
     public record Destination(UUID id, String name, int order) {

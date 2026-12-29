@@ -35,6 +35,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -73,6 +75,7 @@ public class ItineraryService {
     private final TransactionTemplate tx;
     private final ObjectMapper json;
     private final Clock clock;
+    private boolean daySpread;
 
     public ItineraryService(TripService trips, PlanOptionService planOptions, PlaceService places,
                             TravelProfileService profiles, ItineraryRepository itineraries, ItineraryDayRepository days,
@@ -89,6 +92,15 @@ public class ItineraryService {
         this.tx = tx;
         this.json = json;
         this.clock = clock;
+    }
+
+    /**
+     * Bữa ăn của lịch đã lưu theo khung ngày 07:00–22:00 (TASK-162 §6.4), dùng chung cờ với bước tạo phương án. Mặc định tắt;
+     * bật bằng {@code app.planner.day-spread=true}.
+     */
+    @Autowired
+    public void setDaySpread(@Value("${app.planner.day-spread:false}") boolean daySpread) {
+        this.daySpread = daySpread;
     }
 
     /** @param created {@code true} ⇒ vừa lưu (201); {@code false} ⇒ đã chọn đúng phương án này trước đó (200) */
@@ -391,8 +403,9 @@ public class ItineraryService {
     }
 
     /** Bữa có trong ngày theo giờ đi, giờ về của chuyến (TASK-080 §6). */
-    private static MealSlots mealSlots(Trip trip, int dayIndex, int calendarDays) {
-        return MealSlots.of(dayIndex, calendarDays, trip.departureTime(), trip.returnTime());
+    private MealSlots mealSlots(Trip trip, int dayIndex, int calendarDays) {
+        // Lịch đã lưu chưa có giờ tạo: ngày 1 là hôm nay vẫn tính theo giờ đi, giờ về (TASK-162 Q4 c, TASK-163).
+        return MealSlots.of(dayIndex, calendarDays, trip.departureTime(), trip.returnTime(), daySpread, null);
     }
 
     /** Có chặng {@code intercity} chưa có tiền ⇒ tổng chưa gồm chi phí liên tỉnh (TASK-038 FR-T038-3). */
