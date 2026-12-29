@@ -68,7 +68,7 @@ class AssistantModelLiveEval {
     /** Còn ít lần có kết quả hơn chừng này thì tình huống chưa kết luận được. */
     static final int MIN_RESULTS = 4;
     static final int MIN_CASE_PERCENT = 80;
-    /** Trần của cả đợt đo; một lượt không được đặt cao hơn. */
+    /** Trần cứng của một lượt; trần cả đợt (TASK-178 §6.3) phải tự cộng. */
     static final int MAX_CALLS_EVER = 120;
     private static final int PARALLEL = 4;
     private static final Map<String, Integer> GROUP_PERCENT = groupPercent();
