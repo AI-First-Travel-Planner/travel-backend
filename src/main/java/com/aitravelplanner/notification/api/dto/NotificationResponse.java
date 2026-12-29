@@ -1,6 +1,7 @@
 package com.aitravelplanner.notification.api.dto;
 
 import com.aitravelplanner.community.domain.ProfileSummary;
+import com.aitravelplanner.media.domain.MediaRef;
 import com.aitravelplanner.notification.application.NotificationService;
 
 import java.time.Instant;
@@ -14,7 +15,8 @@ public record NotificationResponse(UUID id, String type, String title, String bo
         ProfileSummary a = v.actor();
         NotificationService.Target t = v.target();
         return new NotificationResponse(v.id(), v.type().value(), v.title(), v.body(),
-                a == null ? null : new Actor(a.accountId(), a.displayName(), a.username(), a.isFollowing()),
+                a == null ? null : new Actor(a.accountId(), a.displayName(), a.username(), a.avatar(),
+                        a.isFollowing()),
                 v.groupedCount(),
                 new Target(t.kind().value(), t.available(), t.tripId(), t.jobId(), t.postId(), t.commentId(),
                         t.accountId()),
@@ -22,7 +24,7 @@ public record NotificationResponse(UUID id, String type, String title, String bo
     }
 
     /** {@code ProfileSummary} ({@code community-api.md} §3.2). */
-    public record Actor(UUID accountId, String displayName, String username, boolean isFollowing) {
+    public record Actor(UUID accountId, String displayName, String username, MediaRef avatar, boolean isFollowing) {
     }
 
     /** {@code NotificationTarget} (§3.2). */

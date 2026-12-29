@@ -49,7 +49,7 @@ public class PostCommentController {
     }
 
     @PostMapping(ApiPaths.COMMUNITY_POST_COMMENTS)
-    @Idempotent
+    @Idempotent(codec = CommentBodyCodec.class)
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<CommentResponse> create(@CurrentAccount AccountRef account, @PathVariable String postId,
                                                @RequestBody CommentRequest body) {

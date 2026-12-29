@@ -167,6 +167,11 @@ public class CommunityProfileService {
                 r.isFollowing(), r.isFollowedBy(), false, r.isAuthorHidden(), true, counted.avatar());
     }
 
+    /** Ảnh đại diện hiện tại của một tài khoản; chưa có ⇒ {@code null}. */
+    public MediaRef avatarOf(UUID accountId) {
+        return tx.execute(s -> repository.find(accountId).map(this::avatar).orElse(null));
+    }
+
     /** Ghép tên của tài khoản (TASK-067): bảng hồ sơ không còn giữ tên. */
     private CommunityProfile named(CommunityProfile profile) {
         return profile.withDisplayName(accounts.displayName(profile.accountId()));
