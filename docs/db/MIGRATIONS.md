@@ -32,5 +32,6 @@
 | V35 | `V35__notification_push.sql` | TASK-069 | notification | Bình | PR TASK-069 |
 | V36 | `V36__media.sql` | TASK-070 | media | Bình | PR TASK-070 |
 | V37 | `V37__assistant.sql` | TASK-073 | assistant | Bình | PR TASK-073 |
+| V41 | `V41__destination_photo.sql` | TASK-174 | trip | Bình | giữ chỗ |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.
