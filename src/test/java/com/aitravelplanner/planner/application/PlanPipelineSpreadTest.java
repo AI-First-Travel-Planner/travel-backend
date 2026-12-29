@@ -21,6 +21,9 @@ import com.aitravelplanner.routing.application.RouteService;
 import com.aitravelplanner.routing.application.RoutingFakes;
 import com.aitravelplanner.trip.application.DestinationService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -46,6 +49,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 /** TASK-161 §10 TC-09 → TC-12, TC-19, TC-20 — rải giờ trong pipeline, bật bằng {@code app.planner.day-spread}. */
+@ExtendWith(OutputCaptureExtension.class)
 class PlanPipelineSpreadTest {
 
     private static final PlanningInput THREE_DAYS = input(9_000_000L, 3, DA_NANG);
@@ -75,13 +79,18 @@ class PlanPipelineSpreadTest {
     }
 
     private static ScheduledPlan.Day run(PlanningInput in, RouteService routes, OptionChoice option, Place... places) {
+        return runDays(in, routes, option, places).get(0);
+    }
+
+    private static List<ScheduledPlan.Day> runDays(PlanningInput in, RouteService routes, OptionChoice option,
+                                                   Place... places) {
         PlaceService service = new PlaceService(d -> DA_NANG.equals(d) ? List.of(places) : List.of(),
                 mock(DestinationService.class));
         PlanPipeline pipeline = new PlanPipeline(service, req -> new PlannerResponse(List.of(option)), routes, 15);
         pipeline.setDaySpread(true);
         PipelineResult r = pipeline.run(in, s -> { }, ids());
         assertAllValid(in, r);
-        return r.options().get(0).plan().days().get(0);
+        return r.options().get(0).plan().days();
     }
 
     private static List<String> times(ScheduledPlan.Day day) {
@@ -145,12 +154,17 @@ class PlanPipelineSpreadTest {
     private static ScheduledPlan.Day mustReorder(int secondsFromSecondToFirst) {
         Place first = at(1, 180, "08:00", "21:00", 0);
         Place second = at(2, 150, "08:00", "14:00", 0);
-        RouteService routes = RoutingFakes.service(new RouteProvider() {
+        return run(input(9_000_000L, 1, DA_NANG), routes(secondsFromSecondToFirst, 300),
+                oneDay(List.of(spot(1), spot(2)), List.of(), List.of()), first, second);
+    }
+
+    /** Các điểm xếp theo vĩ độ tăng dần: {@code back} giây khi đi về điểm số nhỏ hơn. */
+    private static RouteService routes(int back, int forth) {
+        return RoutingFakes.service(new RouteProvider() {
             @Override
             public RouteResult route(BigDecimal fromLat, BigDecimal fromLng, BigDecimal toLat, BigDecimal toLng,
                                      RouteProfile profile) {
-                boolean back = fromLat.compareTo(toLat) > 0;
-                return RouteResult.available(back ? secondsFromSecondToFirst : 300, 1_000, "x");
+                return RouteResult.available(fromLat.compareTo(toLat) > 0 ? back : forth, 1_000, "x");
             }
 
             @Override
@@ -163,8 +177,45 @@ class PlanPipelineSpreadTest {
                 return Instant.EPOCH;
             }
         });
-        return run(input(9_000_000L, 1, DA_NANG), routes, oneDay(List.of(spot(1), spot(2)), List.of(), List.of()),
-                first, second);
+    }
+
+    /** Giữa hai hoạt động giữ lại, tuyến thật mất 55 phút nên không đủ giờ ăn trưa: bữa trưa phải dời ra sau 14:00. */
+    @Test
+    void lunchRoomBetweenRetained_usesRealRoute() {
+        PlanningInput in = input(9_000_000L, 1, DA_NANG).withRetained(List.of(
+                retained(1, "0218", "09:00", "11:00", true, false), retained(1, "0219", "12:45", "14:00", true, false)));
+
+        ScheduledPlan.Day day = run(in, routes(3_300, 3_300), oneDay(List.of(), List.of(spot(1)), List.of()),
+                at(8, 60, "08:00", "21:00", 0), at(9, 60, "08:00", "21:00", 0), at(1, 60, "08:00", "21:00", 0));
+
+        assertThat(placesOf(day)).containsExactly(spot(8), spot(9), spot(1));
+        assertThat(day.activities().get(2).startTime()).isAfterOrEqualTo(LocalTime.of(15, 30));
+    }
+
+    /** Điểm 1 lặp ở buổi tối ngày 2. Điểm 5 chỉ vừa khi bắt đầu lúc 16:30 nên không được thay vào. */
+    @Test
+    void ac9_repeatedEveningPlace_notReplacedByPlaceBeforeEvening() {
+        DayChoice first = new DayChoice(1, List.of(), List.of(), List.of(spot(1)), List.of());
+        DayChoice second = new DayChoice(2, List.of(), List.of(), List.of(spot(1)), List.of());
+
+        List<ScheduledPlan.Day> days = runDays(input(9_000_000L, 2, DA_NANG), null,
+                new OptionChoice(List.of(first, second)), at(1, 45, "08:00", "21:00", 0),
+                at(5, 60, "16:30", "17:45", 0));
+
+        assertThat(days).allSatisfy(d -> assertThat(d.activities()).singleElement()
+                .satisfies(a -> assertThat(a.startTime()).isAfterOrEqualTo(LocalTime.of(17, 0))));
+    }
+
+    @Test
+    void ac8_dayWithOnlyRetainedActivity_missingLunchCounted(CapturedOutput output) {
+        PlanningInput in = input(9_000_000L, 2, DA_NANG)
+                .withRetained(List.of(retained(1, "0219", "10:00", "16:00", true, false)));
+
+        runDays(in, null, new OptionChoice(List.of(new DayChoice(1, List.of(), List.of(), List.of(), List.of()),
+                new DayChoice(2, List.of(spot(1)), List.of(), List.of(), List.of()))),
+                at(9, 60, "08:00", "21:00", 0), at(1, 60, "08:00", "21:00", 0));
+
+        assertThat(output).contains("spreadDays=1 reorderedDays=0 keptDays=0 daysWithoutLunch=1 daysWithoutDinner=0");
     }
 
     @Test

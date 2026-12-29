@@ -126,6 +126,36 @@ class DayAnchorsTest {
         assertThat(of(frame(1, null, null, CREATED_EARLIER), 1, (x, y) -> 100, a, b).lunchBlocked()).isTrue();
     }
 
+    /** Trả phòng 10:15–10:45, ăn trưa 11:00–12:00 rồi mới tới nơi thứ hai: đi 51 phút nằm trong các quãng nghỉ. */
+    @Test
+    void lunchAfterCheckOutBetweenDistantPlaces_isProtected() {
+        TripFrame frame = frame(3, null, null, CREATED_EARLIER);
+        LegTimes legs = (a, b) -> 51;
+        DayAnchors anchors = of(frame, 3, legs);
+        Day before = dayOf(visit(1, "09:00", "10:00"), visit(2, "12:30", "15:00"), visit(3, "16:45", "17:45"));
+        Day after = dayOf(visit(1, "09:00", "10:00"), visit(4, "12:00", "14:30"), visit(3, "16:45", "17:45"));
+
+        assertThat(anchors.misses(Kind.LUNCH, before, BUFFER, legs)).isFalse();
+        assertThat(anchors.misses(Kind.LUNCH, after, BUFFER, legs)).isTrue();
+        assertThat(anchors.keepsMeals(before, after, BUFFER, legs)).isFalse();
+    }
+
+    @Test
+    void lunchBetweenPlacesTooFarApart_isMissed() {
+        LegTimes legs = (a, b) -> 100;
+
+        assertThat(of(frame(1, null, null, CREATED_EARLIER), 1, legs).misses(Kind.LUNCH,
+                dayOf(visit(1, "08:00", "11:00"), visit(2, "13:30", "18:00")), BUFFER, legs)).isTrue();
+    }
+
+    private static Activity visit(int n, String start, String end) {
+        return new Activity(new UUID(1L, n), MONDAY, LocalTime.parse(start), LocalTime.parse(end), place(n, 60));
+    }
+
+    private static Day dayOf(Activity... activities) {
+        return new Day(MONDAY, 1, DA_NANG, List.of(activities), null);
+    }
+
     @Test
     void tc23_checkInFirstDay_checkOutLastDay_noneOnOneDayTrip() {
         TripFrame two = frame(2, null, null, CREATED_EARLIER);

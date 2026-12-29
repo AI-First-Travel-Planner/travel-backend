@@ -282,6 +282,19 @@ class DaySpreaderTest {
         assertThat(order(r)).containsExactly(placeId(1), placeId(2), placeId(3));
     }
 
+    /** Hoạt động giữ lại 12:00–17:15; theo ước lượng thì đi nơi 1 trước vẫn vừa, theo tuyến thật thì chỉ vừa khi đi sau. */
+    @Test
+    void retainedInDay_currentOrderOnlyFitsByEstimate_otherOrderStillTried() {
+        Activity kept = pinned(9, "12:00", "17:15");
+
+        Result r = spread(ONE_DAY, 1, (a, b) -> 20, (a, b) -> 45, List.of(kept),
+                new Spot(open(1, 90, "09:00", "21:00"), "09:00", MORNING));
+
+        assertThat(r.outcome()).isEqualTo(Outcome.REORDERED);
+        assertThat(order(r)).containsExactly(placeId(9), placeId(1));
+        assertThat(kinds(r)).contains(Kind.LUNCH, Kind.DINNER);
+    }
+
     @Test
     void ac10_newOrderDoesNotFitRealRoutes_dayUnchanged() {
         Result r = spread(ONE_DAY, 1, LEG_15, (a, b) -> 600, List.of(), new Spot(allDay(1, 60), "08:00", MORNING),
