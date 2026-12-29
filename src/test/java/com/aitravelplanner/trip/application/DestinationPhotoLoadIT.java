@@ -190,6 +190,19 @@ class DestinationPhotoLoadIT {
     }
 
     @Test
+    void tc06_badSizeThenDownloadFails_badPhotoNotLeftInStore() throws Exception {
+        image("small.jpg", 1199, 800);
+        when(downloader.download(endsWith("/C.jpg"))).thenThrow(new PhotoDownloader.DownloadException("http 500"));
+
+        assertThatThrownBy(() -> service.load(file(photo("ha_noi", "small.jpg"), photo("ha_noi", "C.jpg"))))
+                .isInstanceOf(PhotoDownloader.DownloadException.class);
+
+        // ảnh sai cỡ không còn ở kho ⇒ lần sau phải tải lại
+        image("small.jpg", 1200, 800);
+        assertThat(service.load(file(photo("ha_noi", "small.jpg"))).uploaded()).isEqualTo(1);
+    }
+
+    @Test
     void tc07_invalidFile_rejectedBeforeDownload() throws Exception {
         clearInvocations(downloader);
         DestinationPhotoFile bad = file(photo("ha_noi", "A.jpg"), photo("ha_long", "B.jpg"));
