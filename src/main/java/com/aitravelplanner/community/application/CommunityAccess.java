@@ -8,10 +8,14 @@ import com.aitravelplanner.community.persistence.CommunityFollowRepository;
 import com.aitravelplanner.community.persistence.CommunityHideRepository;
 import com.aitravelplanner.community.persistence.CommunityProfileRepository;
 import com.aitravelplanner.community.persistence.HiddenPostRepository;
+import com.aitravelplanner.media.application.MediaService;
+import com.aitravelplanner.media.domain.MediaRef;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -31,16 +35,18 @@ public class CommunityAccess {
     private final CommunityHideRepository hides;
     private final HiddenPostRepository hiddenPosts;
     private final AccountService accounts;
+    private final MediaService media;
 
     public CommunityAccess(CommunityProfileRepository profiles, CommunityFollowRepository follows,
                            CommunityBlockRepository blocks, CommunityHideRepository hides,
-                           HiddenPostRepository hiddenPosts, AccountService accounts) {
+                           HiddenPostRepository hiddenPosts, AccountService accounts, MediaService media) {
         this.profiles = profiles;
         this.follows = follows;
         this.blocks = blocks;
         this.hides = hides;
         this.hiddenPosts = hiddenPosts;
         this.accounts = accounts;
+        this.media = media;
     }
 
     /** Người đăng {@code viewer} đã ẩn khỏi bảng tin (TASK-049; bảng tin dùng ở TASK-056). */
@@ -74,18 +80,37 @@ public class CommunityAccess {
 
     /**
      * {@code ProfileSummary} cho từng id, giữ thứ tự vào; tên lấy từ tài khoản (TASK-067), có cả khi chưa có hồ sơ;
-     * chưa có hồ sơ ⇒ {@code username} {@code null}. Không lọc chặn.
+     * chưa có hồ sơ ⇒ {@code username} {@code null}. Không lọc chặn, nhưng một bên đã chặn thì {@code avatar}
+     * {@code null}. Ảnh là ảnh hiện tại, đọc theo lô.
      */
     public Map<UUID, ProfileSummary> summaries(Collection<UUID> accountIds, UUID viewer) {
         Map<UUID, CommunityProfile> rows = profiles.findAll(accountIds).stream()
                 .collect(Collectors.toMap(CommunityProfile::accountId, Function.identity()));
         Set<UUID> following = follows.followedBy(viewer, accountIds);
         Map<UUID, String> names = accounts.displayNames(accountIds);
+        Map<UUID, MediaRef> avatars = avatars(rows.values(), viewer);
         Map<UUID, ProfileSummary> out = new LinkedHashMap<>();
         for (UUID id : accountIds) {
             CommunityProfile p = rows.get(id);
             out.put(id, new ProfileSummary(id, names.get(id), p == null ? null : p.username(),
-                    following.contains(id)));
+                    avatars.get(id), following.contains(id)));
+        }
+        return out;
+    }
+
+    /** Theo tài khoản; không ai có ảnh ⇒ không truy vấn thêm (TASK-177 FR-T177-3). */
+    private Map<UUID, MediaRef> avatars(Collection<CommunityProfile> people, UUID viewer) {
+        List<CommunityProfile> withAvatar = people.stream().filter(p -> p.avatarMediaId() != null).toList();
+        if (withAvatar.isEmpty()) {
+            return Map.of();
+        }
+        Set<UUID> blocked = blockedEitherWay(viewer);
+        Map<UUID, MediaRef> refs = media.refs(withAvatar.stream().map(CommunityProfile::avatarMediaId).toList());
+        Map<UUID, MediaRef> out = new HashMap<>();
+        for (CommunityProfile p : withAvatar) {
+            if (!blocked.contains(p.accountId())) {
+                out.put(p.accountId(), refs.get(p.avatarMediaId()));
+            }
         }
         return out;
     }

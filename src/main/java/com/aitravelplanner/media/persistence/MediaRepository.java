@@ -15,6 +15,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -51,6 +52,27 @@ public class MediaRepository {
     public Optional<Media> findOwned(UUID id, UUID account) {
         return named.query("SELECT " + COLUMNS + " FROM media WHERE id = :id AND account_id = :account",
                 new MapSqlParameterSource("id", id).addValue("account", account), MAPPER).stream().findFirst();
+    }
+
+    /** Như {@link #findOwned}, khoá dòng tới hết giao dịch. */
+    public Optional<Media> lockOwned(UUID id, UUID account) {
+        return named.query("SELECT " + COLUMNS + " FROM media WHERE id = :id AND account_id = :account FOR UPDATE",
+                new MapSqlParameterSource("id", id).addValue("account", account), MAPPER).stream().findFirst();
+    }
+
+    /** Ảnh {@code ready} trong {@code ids}, một truy vấn. */
+    public List<Media> findReady(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return named.query("SELECT " + COLUMNS + " FROM media WHERE id IN (:ids) AND status = 'ready'",
+                new MapSqlParameterSource("ids", ids), MAPPER);
+    }
+
+    /** Mốc thôi được giữ; {@code null} ⇒ đang được giữ lại. */
+    public void setReleasedAt(UUID id, Instant at) {
+        named.update("UPDATE media SET released_at = :at WHERE id = :id",
+                new MapSqlParameterSource("id", id).addValue("at", ts(at), java.sql.Types.TIMESTAMP));
     }
 
     public int countCreatedSince(UUID account, Instant since) {
@@ -125,9 +147,25 @@ public class MediaRepository {
                 new MapSqlParameterSource("id", id), STORE_REF).stream().findFirst();
     }
 
-    public List<UUID> createdBefore(Instant cutoff, int limit) {
-        return named.queryForList("SELECT id FROM media WHERE created_at < :cutoff ORDER BY created_at LIMIT :limit",
-                new MapSqlParameterSource("cutoff", ts(cutoff)).addValue("limit", limit), UUID.class);
+    /** Vị trí trong lượt duyệt của bộ dọn. */
+    public record CleanupCandidate(UUID id, Instant createdAt) {
+    }
+
+    /**
+     * Trong giao dịch: ảnh tạo, và nếu từng được giữ thì thôi giữ, trước {@code cutoff}; đứng sau {@code after}
+     * ({@code null} ⇒ từ đầu). Khoá các dòng trả về; dòng đang bị giao dịch khác khoá thì bỏ qua, để lượt sau.
+     */
+    public List<CleanupCandidate> lockExpired(Instant cutoff, CleanupCandidate after, int limit) {
+        MapSqlParameterSource params = new MapSqlParameterSource("cutoff", ts(cutoff)).addValue("limit", limit);
+        String position = "";
+        if (after != null) {
+            position = "AND (created_at, id) > (:afterCreated, :afterId) ";
+            params.addValue("afterCreated", ts(after.createdAt())).addValue("afterId", after.id());
+        }
+        return named.query("SELECT id, created_at FROM media WHERE created_at < :cutoff "
+                        + "AND (released_at IS NULL OR released_at < :cutoff) " + position
+                        + "ORDER BY created_at, id LIMIT :limit FOR UPDATE SKIP LOCKED", params,
+                (rs, i) -> new CleanupCandidate(rs.getObject("id", UUID.class), instant(rs, "created_at")));
     }
 
     public List<StoreRef> storeRefsOf(UUID account) {
