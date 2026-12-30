@@ -16,12 +16,12 @@ CREATE TABLE chat_conversation (
 CREATE INDEX ix_chat_conversation_high ON chat_conversation (high_account_id);
 
 CREATE TABLE chat_member (
-    conversation_id uuid    NOT NULL REFERENCES chat_conversation (id) ON DELETE CASCADE,
-    account_id      uuid    NOT NULL REFERENCES account (id) ON DELETE CASCADE,
-    -- Đã tự mở cuộc: thấy cuộc cả khi chưa có tin
-    has_opened      boolean NOT NULL DEFAULT false,
-    last_read_seq   bigint  NOT NULL DEFAULT 0,
-    is_muted        boolean NOT NULL DEFAULT false,
+    conversation_id uuid        NOT NULL REFERENCES chat_conversation (id) ON DELETE CASCADE,
+    account_id      uuid        NOT NULL REFERENCES account (id) ON DELETE CASCADE,
+    -- Lúc tự mở cuộc: có thì thấy cuộc cả khi chưa có tin
+    opened_at       timestamptz,
+    last_read_seq   bigint      NOT NULL DEFAULT 0,
+    is_muted        boolean     NOT NULL DEFAULT false,
     CONSTRAINT pk_chat_member PRIMARY KEY (conversation_id, account_id)
 );
 

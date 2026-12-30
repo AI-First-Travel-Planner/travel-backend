@@ -157,6 +157,19 @@ class ChatIT {
                 .andExpect(jsonPath("$.data[0].lastMessage.preview").value("a".repeat(79) + "…"));
     }
 
+    /** Người kia mở trước từ lâu mà chưa nhắn: xếp theo lúc mình mở. */
+    @Test
+    void conversations_emptyOne_sortedByMyOpening() throws Exception {
+        UUID c = CommunityHideIT.register(mvc, TOKEN_GOOGLE_NEW);
+        UUID ab = fx.open(TOKEN_USER_B, USER_A);
+        jdbc.update("UPDATE chat_conversation SET created_at = now() - interval '7 days' WHERE id = ?", ab);
+        UUID ac = fx.open(TOKEN_USER_A, c);
+        fx.sent(TOKEN_USER_A, ac, text("a"));
+        Thread.sleep(5);
+        fx.open(TOKEN_USER_A, USER_B);
+        fx.conversations(TOKEN_USER_A, "").andExpect(jsonPath("$.data[*].id", contains(ab.toString(), ac.toString())));
+    }
+
     // TC-03
     @Test
     void send_text_image_place_post_reply() throws Exception {

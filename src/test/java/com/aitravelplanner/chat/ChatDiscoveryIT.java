@@ -15,9 +15,11 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
 
 import static com.aitravelplanner.chat.ChatFixtures.USER_A;
 import static com.aitravelplanner.chat.ChatFixtures.USER_B;
@@ -52,6 +54,9 @@ class ChatDiscoveryIT {
 
     @Autowired
     MediaStorage storage;
+
+    @Autowired
+    TransactionTemplate tx;
 
     ChatFixtures fx;
     UUID c;
@@ -157,6 +162,41 @@ class ChatDiscoveryIT {
         reject("{" + place + ",\"accountIds\":[" + eleven + "]}", 422, "CHAT_MESSAGE_INVALID");
         reject("{" + place + "," + b + ",\"text\":\"" + "a".repeat(501) + "\"}", 422, "CHAT_MESSAGE_INVALID");
         assertThat(fx.posts.count("SELECT count(*) FROM chat_conversation")).isZero();
+    }
+
+    /** Chia sẻ từ màn khác không phải là đọc cuộc. */
+    @Test
+    void shares_keepMyUnread() throws Exception {
+        UUID ab = fx.open(TOKEN_USER_B, USER_A);
+        fx.sent(TOKEN_USER_B, ab, text("đọc chưa?"));
+        UUID post = fx.posts.posted(TOKEN_USER_A, USER_A, ATTRACTION, "public");
+        shares(UUID.randomUUID().toString(), "{\"postId\":\"" + post + "\",\"accountIds\":[\"" + USER_B + "\"]}")
+                .andExpect(jsonPath("$.data.results[0].isSent").value(true));
+        fx.conversations(TOKEN_USER_A, "?unread=true").andExpect(jsonPath("$.data[0].unreadCount").value(1));
+    }
+
+    /** Một người xoá tài khoản đúng lúc gửi: người khác vẫn nhận. */
+    @Test
+    void shares_personDeletedMeanwhile_othersStillGetIt() throws Exception {
+        UUID post = fx.posts.posted(TOKEN_USER_A, USER_A, ATTRACTION, "public");
+        String body = "{\"postId\":\"" + post + "\",\"accountIds\":[\"" + USER_B + "\",\"" + c + "\"]}";
+        CountDownLatch deleted = new CountDownLatch(1);
+        List<Object> done = together(List.of(() -> tx.execute(s -> {
+            jdbc.update("DELETE FROM account WHERE id = ?", c);
+            deleted.countDown();
+            try {
+                Thread.sleep(700);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return 1;
+        }), () -> {
+            deleted.await();
+            return shares(UUID.randomUUID().toString(), body);
+        }));
+        ((ResultActions) done.get(1)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.results[0].isSent").value(true))
+                .andExpect(jsonPath("$.data.results[1].errorCode").value("COMMUNITY_PROFILE_NOT_FOUND"));
     }
 
     // TC-04

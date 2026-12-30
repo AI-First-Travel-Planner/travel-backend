@@ -16,7 +16,6 @@ import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.community.application.CommunityChatQueries;
 import com.aitravelplanner.media.application.MediaService;
 import com.fasterxml.jackson.databind.JsonNode;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -73,20 +72,16 @@ public class ChatService {
         if (other.equals(me.id())) {
             throw new ApiException(ErrorCode.CHAT_SELF_TARGET);
         }
-        try {
-            return tx.execute(s -> {
-                if (!community.canReach(me.id(), other)) {
-                    throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
-                }
-                Opened opened = conversations.openPair(me.id(), other, now(), UuidV7.next());
-                conversations.markOpened(opened.id(), me.id());
-                return new OpenResult(views.conversation(access.require(opened.id(), me.id()), me.id()),
-                        opened.created());
-            });
-        } catch (DataIntegrityViolationException e) {
-            // Người kia xoá tài khoản giữa lúc kiểm và lúc ghi.
-            throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
-        }
+        return tx.execute(s -> {
+            if (!community.reachable(me.id(), List.of(other)).contains(other)) {
+                throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+            }
+            Instant now = now();
+            Opened opened = conversations.openPair(me.id(), other, now, UuidV7.next());
+            conversations.markOpened(opened.id(), me.id(), now);
+            return new OpenResult(views.conversation(access.require(opened.id(), me.id()), me.id()),
+                    opened.created());
+        });
     }
 
     public ConversationPage list(AccountRef me, boolean unreadOnly, int limit, int offset) {
@@ -168,7 +163,10 @@ public class ChatService {
             if (c.otherId() == null) {
                 throw new ApiException(ErrorCode.CHAT_RECIPIENT_UNAVAILABLE);
             }
-            return views.message(sender.write(c, me.id(), clientId, draft, destination, now()), me.id());
+            Row written = sender.write(c, me.id(), clientId, draft, destination, now());
+            // Gửi trong cuộc là đang đọc cuộc đó.
+            conversations.markRead(id, me.id(), written.seq());
+            return views.message(written, me.id());
         });
     }
 

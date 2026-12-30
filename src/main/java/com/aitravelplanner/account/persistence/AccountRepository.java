@@ -36,4 +36,8 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
     @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
     @org.springframework.data.jpa.repository.Query(value = "DELETE FROM account WHERE id = :id", nativeQuery = true)
     int deleteNow(@org.springframework.data.repository.query.Param("id") UUID id);
+
+    /** Giữ các tài khoản này không bị xoá tới hết giao dịch; khoá theo thứ tự id. @return id còn tài khoản */
+    @org.springframework.data.jpa.repository.Query(value = "SELECT id FROM account WHERE id IN (:ids) ORDER BY id FOR KEY SHARE", nativeQuery = true)
+    java.util.List<java.util.UUID> holdExisting(@org.springframework.data.repository.query.Param("ids") java.util.Collection<java.util.UUID> ids);
 }

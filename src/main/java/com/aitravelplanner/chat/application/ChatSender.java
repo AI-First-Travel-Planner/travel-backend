@@ -113,7 +113,7 @@ class ChatSender {
         }
     }
 
-    /** Ghi tin vào cuộc đã khoá; người gửi coi như đã đọc tới tin này. */
+    /** Ghi tin vào cuộc đã khoá. */
     Row write(Locked c, UUID sender, UUID clientMessageId, Draft d, UUID destinationId, Instant now) {
         Row row = new Row(UuidV7.next(), c.id(), sender, clientMessageId, c.lastSeq() + 1, c.lastSyncSeq() + 1,
                 d.kind(), d.text(), d.mediaId(), d.placeId(), destinationId, d.postId(), d.replyToId(), false, now);
@@ -128,7 +128,6 @@ class ChatSender {
             throw e;
         }
         conversations.saveNewMessage(c.id(), row.seq(), row.syncSeq(), now);
-        conversations.markRead(c.id(), sender, row.seq());
         return row;
     }
 }

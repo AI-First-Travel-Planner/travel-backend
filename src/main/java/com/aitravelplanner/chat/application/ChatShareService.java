@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -85,10 +86,11 @@ public class ChatShareService {
         return tx.execute(s -> {
             messages.lockSender(me.id());
             Map<UUID, Result> results = new HashMap<>();
+            Set<UUID> found = community.reachable(me.id(), people.stream().filter(p -> !p.equals(me.id())).toList());
             for (UUID person : people) {
                 if (person.equals(me.id())) {
                     results.put(person, Result.failed(person, ErrorCode.CHAT_SELF_TARGET));
-                } else if (!community.canReach(me.id(), person)) {
+                } else if (!found.contains(person)) {
                     results.put(person, Result.failed(person, ErrorCode.COMMUNITY_PROFILE_NOT_FOUND));
                 }
             }

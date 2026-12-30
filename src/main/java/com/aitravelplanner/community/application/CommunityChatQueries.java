@@ -59,9 +59,16 @@ public class CommunityChatQueries {
         this.tx = tx;
     }
 
-    /** Có tài khoản và hai bên không chặn nhau (R-12.1). */
-    public boolean canReach(UUID from, UUID to) {
-        return Boolean.TRUE.equals(tx.execute(s -> accounts.exists(to) && !access.isBlockedEitherWay(from, to)));
+    /**
+     * Người trong {@code to} còn tài khoản và không chặn nhau với {@code from} (R-12.1). Gọi trong giao dịch sẽ ghi:
+     * tài khoản của họ được giữ tới hết giao dịch, nên không ai biến mất giữa lúc kiểm và lúc ghi.
+     */
+    public Set<UUID> reachable(UUID from, Collection<UUID> to) {
+        return tx.execute(s -> {
+            Set<UUID> found = accounts.holdExisting(to);
+            Set<UUID> blocked = access.blockedEitherWay(from);
+            return found.stream().filter(id -> !blocked.contains(id)).collect(Collectors.toSet());
+        });
     }
 
     /** Mọi người {@code viewer} chặn hoặc đã chặn {@code viewer}. */

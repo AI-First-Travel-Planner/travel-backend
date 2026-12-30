@@ -22,7 +22,7 @@ public class ChatConversationRepository {
     /** Cuộc như một người trong cuộc thấy: {@code me} là người đọc, {@code other_id} là người kia. */
     private static final String VIEW = "SELECT c.id, CASE WHEN c.low_account_id = m.account_id "
             + "THEN c.high_account_id ELSE c.low_account_id END AS other_id, c.last_seq, c.last_sync_seq, c.created_at, "
-            + "COALESCE(c.last_message_at, c.created_at) AS sort_at, m.has_opened, m.last_read_seq, m.is_muted "
+            + "COALESCE(c.last_message_at, m.opened_at, c.created_at) AS sort_at, m.opened_at, m.last_read_seq, m.is_muted "
             + "FROM chat_member m JOIN chat_conversation c ON c.id = m.conversation_id WHERE m.account_id = :me";
     private static final String UNREAD = " FROM chat_message u WHERE u.conversation_id = v.id "
             + "AND u.seq > v.last_read_seq AND u.sender_id IS DISTINCT FROM :me AND u.recalled_at IS NULL";
@@ -56,9 +56,10 @@ public class ChatConversationRepository {
                 + "AND high_account_id = GREATEST(CAST(:a AS uuid), CAST(:b AS uuid))", p, UUID.class), false);
     }
 
-    public void markOpened(UUID id, UUID me) {
-        named.update("UPDATE chat_member SET has_opened = true WHERE conversation_id = :id AND account_id = :me",
-                of(id, me));
+    /** Giữ lúc mở đầu tiên. */
+    public void markOpened(UUID id, UUID me, Instant now) {
+        named.update("UPDATE chat_member SET opened_at = COALESCE(opened_at, :now) WHERE conversation_id = :id "
+                + "AND account_id = :me", of(id, me).addValue("now", Timestamp.from(now)));
     }
 
     public Optional<Row> find(UUID id, UUID me) {
@@ -95,7 +96,7 @@ public class ChatConversationRepository {
     public Page page(UUID me, Collection<UUID> blocked, boolean unreadOnly, int limit, int offset) {
         MapSqlParameterSource p = of(null, me).addValue("blocked", array(blocked)).addValue("limit", limit)
                 .addValue("offset", offset);
-        String from = " FROM (" + VIEW + ") v WHERE (v.last_seq > 0 OR v.has_opened) AND " + NOT_BLOCKED
+        String from = " FROM (" + VIEW + ") v WHERE (v.last_seq > 0 OR v.opened_at IS NOT NULL) AND " + NOT_BLOCKED
                 + (unreadOnly ? " AND EXISTS (SELECT 1" + UNREAD + ")" : "");
         long[] total = {-1};
         List<Row> rows = named.query(SELECT + ", count(*) OVER () AS total" + from
@@ -121,13 +122,13 @@ public class ChatConversationRepository {
         if (others.isEmpty()) {
             return List.of();
         }
-        return named.query(SELECT + " FROM (" + VIEW + ") v WHERE (v.last_seq > 0 OR v.has_opened) "
+        return named.query(SELECT + " FROM (" + VIEW + ") v WHERE (v.last_seq > 0 OR v.opened_at IS NOT NULL) "
                 + "AND v.other_id = ANY (CAST(:others AS uuid[]))", of(null, me).addValue("others", array(others)), ROW);
     }
 
     /** Người ở mọi cuộc {@code me} thấy trong danh sách. */
     public List<UUID> peopleListed(UUID me) {
-        return named.queryForList("SELECT v.other_id FROM (" + VIEW + ") v WHERE (v.last_seq > 0 OR v.has_opened) "
+        return named.queryForList("SELECT v.other_id FROM (" + VIEW + ") v WHERE (v.last_seq > 0 OR v.opened_at IS NOT NULL) "
                 + "AND v.other_id IS NOT NULL", of(null, me), UUID.class);
     }
 
