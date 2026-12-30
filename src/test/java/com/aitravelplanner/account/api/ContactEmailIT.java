@@ -3,21 +3,27 @@ package com.aitravelplanner.account.api;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
 import com.aitravelplanner.integrations.identity.AccountEmailSender;
+import com.aitravelplanner.integrations.identity.ContactVerificationSender;
 import com.aitravelplanner.integrations.identity.EmailRateLimitedException;
 import com.aitravelplanner.integrations.identity.EmailSendFailedException;
 import com.aitravelplanner.integrations.identity.IdentityProvider;
 import com.aitravelplanner.integrations.identity.MockAccountEmailSender;
+import com.aitravelplanner.integrations.identity.MockContactVerificationSender;
 import com.aitravelplanner.integrations.identity.MockIdentityProvider;
 import com.aitravelplanner.support.TestData;
 import com.aitravelplanner.support.WebLayerTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.util.UUID;
@@ -30,8 +36,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** TASK-045 §10 TC-01 → TC-18 — email liên hệ của tài khoản số điện thoại ({@code account-api.md} v1.0 §2.14, §2.15). */
+/**
+ * TASK-045 §10 TC-01 → TC-18 ({@code tcNN_}) và TASK-185 §10 TC-01 → TC-10 ({@code t185_tcNN_}) — email liên hệ của tài
+ * khoản số điện thoại ({@code account-api.md} v1.3 §2.14, §2.15).
+ */
 @WebLayerTest
+@ExtendWith(OutputCaptureExtension.class)
 class ContactEmailIT {
 
     static final String USER = MockIdentityProvider.TOKEN_PHONE_USER_SESSION;
@@ -49,6 +59,9 @@ class ContactEmailIT {
     @Autowired
     AccountEmailSender sender;
 
+    @Autowired
+    ContactVerificationSender contactSender;
+
     MockIdentityProvider idp() {
         return (MockIdentityProvider) identityProvider;
     }
@@ -60,6 +73,8 @@ class ContactEmailIT {
     @BeforeEach
     @AfterEach
     void reset() {
+        jdbc.execute("DROP TRIGGER IF EXISTS tg_fail_contact_email ON account");
+        ((MockContactVerificationSender) contactSender).reset();
         TestData.reset(jdbc);
         idp().resetPhone();
         mails().reset();
@@ -113,13 +128,13 @@ class ContactEmailIT {
     void tc01_put_phoneAccount_savesUnverified_changesIdpEmail_sendsVerification() throws Exception {
         mvc.perform(putEmail(USER, "an@example.com"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.contactEmail").value("an@example.com"))
-                .andExpect(jsonPath("$.data.contactEmailVerification").value("unverified"))
-                .andExpect(jsonPath("$.data.emailVerification").value("not_required"))
-                .andExpect(jsonPath("$.data.phoneNumber").value("+84900000002"));
+                .andExpect(jsonPath("$.data.account.contactEmail").value("an@example.com"))
+                .andExpect(jsonPath("$.data.account.contactEmailVerification").value("unverified"))
+                .andExpect(jsonPath("$.data.account.emailVerification").value("not_required"))
+                .andExpect(jsonPath("$.data.account.phoneNumber").value("+84900000002"));
         assertThat(idp().emailOf(MockIdentityProvider.PHONE_USER_SUB)).isEqualTo("an@example.com");
         assertThat(mails().sent()).containsExactly(
-                new MockAccountEmailSender.Sent(MockAccountEmailSender.Kind.VERIFY_EMAIL, USER));
+                new MockAccountEmailSender.Sent(MockAccountEmailSender.Kind.VERIFY_EMAIL, MockIdentityProvider.CUSTOM_TOKEN));
     }
 
     @Test
@@ -128,7 +143,7 @@ class ContactEmailIT {
         int updates = idp().emailUpdateCount();
         mvc.perform(putEmail(USER, "AN@example.com"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.contactEmail").value("an@example.com"));
+                .andExpect(jsonPath("$.data.account.contactEmail").value("an@example.com"));
         assertThat(idp().emailUpdateCount()).isEqualTo(updates);
         assertThat(verifyMails()).isEqualTo(1);
     }
@@ -140,8 +155,8 @@ class ContactEmailIT {
         mvc.perform(getMe(USER)).andExpect(jsonPath("$.data.contactEmailVerification").value("verified"));
         mvc.perform(putEmail(USER, "b@example.com"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.contactEmail").value("b@example.com"))
-                .andExpect(jsonPath("$.data.contactEmailVerification").value("unverified"));
+                .andExpect(jsonPath("$.data.account.contactEmail").value("b@example.com"))
+                .andExpect(jsonPath("$.data.account.contactEmailVerification").value("unverified"));
         assertThat(idp().emailOf(MockIdentityProvider.PHONE_USER_SUB)).isEqualTo("b@example.com");
         assertThat(idp().isEmailVerified(MockIdentityProvider.PHONE_USER_SUB)).isFalse();
         assertThat(verifyMails()).isEqualTo(2);
@@ -191,14 +206,14 @@ class ContactEmailIT {
     void tc08_put_mailFailsOrRateLimited_emailKept() throws Exception {
         mails().failNextWith(new EmailSendFailedException("mock"));
         mvc.perform(putEmail(USER, "an@example.com"))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.error.code").value("ACCOUNT_EMAIL_SEND_FAILED"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.verificationEmailSent").value(false));
         mvc.perform(getMe(USER)).andExpect(jsonPath("$.data.contactEmail").value("an@example.com"));
 
         mails().failNextWith(new EmailRateLimitedException("mock"));
         mvc.perform(putEmail(USER, "b@example.com"))
-                .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.error.code").value("COMMON_RATE_LIMITED"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.verificationEmailSent").value(false));
         mvc.perform(getMe(USER)).andExpect(jsonPath("$.data.contactEmail").value("b@example.com"));
     }
 
@@ -207,9 +222,9 @@ class ContactEmailIT {
         addContact();
         mvc.perform(deleteContact(USER))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.contactEmail").doesNotExist())
-                .andExpect(jsonPath("$.data.contactEmailVerification").doesNotExist())
-                .andExpect(jsonPath("$.data.phoneNumber").value("+84900000002"));
+                .andExpect(jsonPath("$.data.account.contactEmail").doesNotExist())
+                .andExpect(jsonPath("$.data.account.contactEmailVerification").doesNotExist())
+                .andExpect(jsonPath("$.data.account.phoneNumber").value("+84900000002"));
         assertThat(contactColumn()).isNull();
         assertThat(idp().emailOf(MockIdentityProvider.PHONE_USER_SUB)).isEqualTo(INTERNAL);
     }
@@ -303,5 +318,165 @@ class ContactEmailIT {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM account WHERE firebase_uid = ?", Integer.class,
                 MockIdentityProvider.PHONE_NEW_SUB)).isZero();
         mvc.perform(putEmail(USER, "an@example.com")).andExpect(status().isOk());
+    }
+
+    // --- TASK-185: phiên mới sau khi đổi email ---
+
+    static final String SUB = MockIdentityProvider.PHONE_USER_SUB;
+
+    ResultActions expectChanged(MockHttpServletRequestBuilder request) throws Exception {
+        return mvc.perform(request).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.customToken").value(MockIdentityProvider.CUSTOM_TOKEN));
+    }
+
+    void expectNoMailNeeded(MockHttpServletRequestBuilder request) throws Exception {
+        String json = expectChanged(request).andReturn().getResponse().getContentAsString();
+        assertThat(json).contains("\"verificationEmailSent\":null");
+    }
+
+    void expectUnavailable(MockHttpServletRequestBuilder request) throws Exception {
+        mvc.perform(request).andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error.code").value("COMMON_SERVICE_UNAVAILABLE"));
+    }
+
+    /** CSDL từ chối lưu email liên hệ, sau khi IdP đã đổi. */
+    void failSaving(String sqlState) {
+        jdbc.execute("CREATE OR REPLACE FUNCTION fail_contact_email() RETURNS trigger AS $$ BEGIN "
+                + "RAISE EXCEPTION 'simulated write failure' USING ERRCODE = '" + sqlState + "'; END; $$ LANGUAGE plpgsql");
+        jdbc.execute("CREATE TRIGGER tg_fail_contact_email BEFORE UPDATE OF contact_email ON account "
+                + "FOR EACH ROW WHEN (NEW.contact_email IS DISTINCT FROM OLD.contact_email) "
+                + "EXECUTE FUNCTION fail_contact_email()");
+    }
+
+    void allowSaving() {
+        jdbc.execute("DROP TRIGGER tg_fail_contact_email ON account");
+    }
+
+    void addVerifiedContact() throws Exception {
+        addContact();
+        idp().markVerifiedAtIdp(SUB);
+        mvc.perform(getMe(USER)).andExpect(jsonPath("$.data.contactEmailVerification").value("verified"));
+    }
+
+    @Test
+    void t185_tc01_put_returnsCustomToken_mailUsesNewSession() throws Exception {
+        expectChanged(putEmail(USER, "an@example.com"))
+                .andExpect(jsonPath("$.data.verificationEmailSent").value(true))
+                .andExpect(jsonPath("$.data.account.contactEmail").value("an@example.com"));
+        assertThat(mails().sent()).extracting(MockAccountEmailSender.Sent::target)
+                .containsExactly(MockIdentityProvider.CUSTOM_TOKEN);
+    }
+
+    @Test
+    void t185_tc02_putSameEmail_customToken_noMail() throws Exception {
+        addContact();
+        int updates = idp().emailUpdateCount();
+        expectNoMailNeeded(putEmail(USER, "AN@example.com"));
+        assertThat(verifyMails()).isEqualTo(1);
+        assertThat(idp().emailUpdateCount()).isEqualTo(updates);
+    }
+
+    @Test
+    void t185_tc03_delete_withAndWithoutEmail_customToken() throws Exception {
+        addContact();
+        for (int i = 0; i < 2; i++) {
+            expectNoMailNeeded(deleteContact(USER));
+            assertThat(contactColumn()).isNull();
+        }
+        assertThat(verifyMails()).isEqualTo(1);
+    }
+
+    @Test
+    void t185_tc04_mailCannotBeSent_200_emailKept() throws Exception {
+        ((MockContactVerificationSender) contactSender).failNextExchange();
+        expectChanged(putEmail(USER, "a1@example.com")).andExpect(jsonPath("$.data.verificationEmailSent").value(false));
+        assertThat(contactColumn()).isEqualTo("a1@example.com");
+        mails().failNextWith(new EmailSendFailedException("mock"));
+        expectChanged(putEmail(USER, "a2@example.com")).andExpect(jsonPath("$.data.verificationEmailSent").value(false));
+        assertThat(contactColumn()).isEqualTo("a2@example.com");
+        mails().failNextWith(new EmailRateLimitedException("mock"));
+        expectChanged(putEmail(USER, "a3@example.com")).andExpect(jsonPath("$.data.verificationEmailSent").value(false));
+        assertThat(contactColumn()).isEqualTo("a3@example.com");
+        expectChanged(putEmail(USER, "mail-down@example.com"))
+                .andExpect(jsonPath("$.data.verificationEmailSent").value(false));
+        assertThat(contactColumn()).isEqualTo("mail-down@example.com");
+        assertThat(verifyMails()).isZero();
+    }
+
+    @Test
+    void t185_tc05_savingFailsAfterIdpChanged_503_idpRestored() throws Exception {
+        addVerifiedContact();
+        for (String sqlState : new String[]{"23505", "P0001"}) {
+            failSaving(sqlState);
+            expectUnavailable(putEmail(USER, "b@example.com"));
+            assertThat(idp().emailOf(SUB)).as(sqlState).isEqualTo("an@example.com");
+            assertThat(idp().isEmailVerified(SUB)).as(sqlState).isTrue();
+            expectUnavailable(deleteContact(USER));
+            assertThat(idp().emailOf(SUB)).as(sqlState).isEqualTo("an@example.com");
+            assertThat(contactColumn()).isEqualTo("an@example.com");
+            allowSaving();
+        }
+        assertThat(verifyMails()).isEqualTo(1);
+    }
+
+    @Test
+    void t185_tc06_idpTimesOutAfterChanging_503_restored_retryWorks() throws Exception {
+        idp().timeoutNextEmailUpdate();
+        expectUnavailable(putEmail(USER, "an@example.com"));
+        assertThat(contactColumn()).isNull();
+        assertThat(idp().emailOf(SUB)).isEqualTo(INTERNAL);
+        expectChanged(putEmail(USER, "an@example.com")).andExpect(jsonPath("$.data.verificationEmailSent").value(true));
+        assertThat(idp().emailOf(SUB)).isEqualTo("an@example.com");
+    }
+
+    @Test
+    void t185_tc07_restoreAlsoFails_nextCallRealigns() throws Exception {
+        failSaving("23505");
+        idp().failNextCurrentEmail(1);
+        expectUnavailable(putEmail(USER, "an@example.com"));
+        assertThat(idp().emailOf(SUB)).isEqualTo("an@example.com");
+        expectNoMailNeeded(deleteContact(USER));
+        assertThat(idp().emailOf(SUB)).isEqualTo(INTERNAL);
+        allowSaving();
+
+        addVerifiedContact();
+        failSaving("23505");
+        idp().failNextCurrentEmail(1);
+        expectUnavailable(putEmail(USER, "b@example.com"));
+        assertThat(idp().emailOf(SUB)).isEqualTo("b@example.com");
+        expectNoMailNeeded(putEmail(USER, "an@example.com"));
+        assertThat(idp().emailOf(SUB)).isEqualTo("an@example.com");
+        assertThat(idp().isEmailVerified(SUB)).isTrue();
+    }
+
+    @Test
+    void t185_tc08_resend_idpHasOtherVerifiedEmail_503_notMarkedVerified() throws Exception {
+        addContact();
+        idp().updateEmail(SUB, "b@example.com", true);
+        mvc.perform(resend(USER)).andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error.code").value("ACCOUNT_EMAIL_SEND_FAILED"));
+        assertThat(verifyMails()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT contact_email_verification FROM account WHERE firebase_uid = ?",
+                String.class, SUB)).isEqualTo("unverified");
+    }
+
+    @Test
+    void t185_tc09_customTokenFails_503_retryReturnsIt() throws Exception {
+        idp().failNextCustomToken(1);
+        expectUnavailable(putEmail(USER, "an@example.com"));
+        assertThat(contactColumn()).isEqualTo("an@example.com");
+        expectNoMailNeeded(putEmail(USER, "an@example.com"));
+        assertThat(verifyMails()).isZero();
+    }
+
+    @Test
+    void t185_tc10_logsHaveNoTokenOrEmail(CapturedOutput output) throws Exception {
+        expectChanged(putEmail(USER, "log-a@example.com"));
+        mails().failNextWith(new EmailSendFailedException("mock"));
+        expectChanged(putEmail(USER, "log-b@example.com"));
+        failSaving("23505");
+        expectUnavailable(putEmail(USER, "log-c@example.com"));
+        assertThat(output.getAll()).contains("Contact email set")
+                .doesNotContain(MockIdentityProvider.CUSTOM_TOKEN, USER, "log-a@", "log-b@", "log-c@");
     }
 }

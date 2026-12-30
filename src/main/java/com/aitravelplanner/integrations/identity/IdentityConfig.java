@@ -121,6 +121,32 @@ public class IdentityConfig {
         return new FirebasePasswordChecker(FirebaseAccountEmailSender.httpClient(baseUrl), key);
     }
 
+    /** Gửi thư xác minh email liên hệ sau khi đổi email (TASK-185): chọn bản mock, thật, emulator như trên. */
+    @Bean
+    public ContactVerificationSender contactVerificationSender(IdentityProperties properties, Environment environment,
+                                                               IdentityProvider identityProvider,
+                                                               AccountEmailSender accountEmailSender) {
+        if (identityProvider instanceof MockIdentityProvider mock) {
+            return new MockContactVerificationSender(mock, accountEmailSender);
+        }
+        String emulator = System.getenv(EMULATOR_ENV);
+        if (emulator == null || emulator.isBlank()) {
+            emulator = environment.getProperty(EMULATOR_ENV);
+        }
+        boolean useEmulator = emulator != null && !emulator.isBlank();
+        String key = properties.firebase().webApiKey();
+        if (key == null || key.isBlank()) {
+            if (!useEmulator) {
+                throw new IllegalStateException("INTEGRATION_IDENTITY=real needs FIREBASE_WEB_API_KEY "
+                        + "(Firebase web API key, used to send contact email verification)");
+            }
+            key = "emulator";
+        }
+        return new FirebaseContactVerificationSender(FirebaseAccountEmailSender.httpClient(
+                FirebaseAccountEmailSender.baseUrl(useEmulator ? emulator : null),
+                FirebaseContactVerificationSender.CONNECT_TIMEOUT, FirebaseContactVerificationSender.READ_TIMEOUT), key);
+    }
+
     /** App Firebase dùng chung cho đăng nhập và đẩy FCM (TASK-069); tạo một lần. */
     public static synchronized FirebaseApp firebaseApp(IdentityProperties.Firebase firebase,
                                                        ResourceLoader resourceLoader)

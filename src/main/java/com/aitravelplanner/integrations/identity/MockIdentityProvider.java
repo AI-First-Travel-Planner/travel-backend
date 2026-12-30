@@ -35,7 +35,8 @@ public class MockIdentityProvider implements IdentityProvider {
     public static final String TOKEN_PHONE_NEW = PREFIX + "phone-new";
     public static final String TOKEN_PHONE_USER = PREFIX + "phone-user";
     public static final String TOKEN_PHONE_FOREIGN = PREFIX + "phone-foreign";
-    /** Token {@code custom} (sau §2.12); hậu tố {@code @<epoch giây>} đặt {@code iat}, không có ⇒ {@code iat} = lúc kiểm. */
+    /** Token {@code custom} (sau §2.12); hậu tố {@code @<epoch giây>} đặt {@code iat}, không có ⇒ {@code iat} = lúc kiểm.
+     *  Thêm {@code ~<epoch giây>} đặt {@code ct_iat} (TASK-185). */
     public static final String TOKEN_PHONE_USER_SESSION = PREFIX + "phone-user-session";
     public static final String TOKEN_PHONE_NEW_SESSION = PREFIX + "phone-new-session";
     /** Token {@code password} của danh tính tài khoản số (đăng nhập thẳng IdP bằng email nội bộ) — FR-T044-3. */
@@ -67,6 +68,11 @@ public class MockIdentityProvider implements IdentityProvider {
     private final java.util.Set<String> revoked = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final java.util.concurrent.atomic.AtomicInteger emailUpdates = new java.util.concurrent.atomic.AtomicInteger();
     private final java.util.concurrent.atomic.AtomicInteger failNextEmailUpdate = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicInteger failNextCurrentEmail = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicInteger failNextCustomToken = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicBoolean timeoutNextEmailUpdate = new java.util.concurrent.atomic.AtomicBoolean();
+    private volatile String lastCustomTokenSubject;
+
     /** Email coi như đã có người dùng khác ({@code account-api.md} v1.0 §5). */
     public static final String TAKEN_EMAIL = "taken@example.com";
 
@@ -241,15 +247,22 @@ public class MockIdentityProvider implements IdentityProvider {
             return null;
         }
         java.time.Instant iat;
+        java.time.Instant customTokenIssuedAt = null;
         try {
-            iat = at < 0 ? java.time.Instant.now() : java.time.Instant.ofEpochSecond(Long.parseLong(idToken.substring(at + 1)));
+            String suffix = at < 0 ? "" : idToken.substring(at + 1);
+            int ct = suffix.indexOf('~');
+            if (ct >= 0) {
+                customTokenIssuedAt = java.time.Instant.ofEpochSecond(Long.parseLong(suffix.substring(ct + 1)));
+                suffix = suffix.substring(0, ct);
+            }
+            iat = at < 0 ? java.time.Instant.now() : java.time.Instant.ofEpochSecond(Long.parseLong(suffix));
         } catch (NumberFormatException e) {
             return null;
         }
         // Token custom mang email, email_verified hiện tại của danh tính (TASK-045 FR-T045-8)
         String email = emails.getOrDefault(s.subject(), s.email());
         return new VerifiedIdentity(s.subject(), email, verifiedAtIdp.contains(s.subject()), s.signInMethod(),
-                s.phoneNumber(), false, iat);
+                s.phoneNumber(), false, iat).withCustomTokenIssuedAt(customTokenIssuedAt);
     }
 
     // --- Số điện thoại (TASK-044) ---
@@ -281,11 +294,18 @@ public class MockIdentityProvider implements IdentityProvider {
 
     @Override
     public String currentEmail(String subject) {
+        if (failNextCurrentEmail.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
+            throw new IdentityUnavailableException("mock IdP getUser failure", null);
+        }
         return emails.get(subject);
     }
 
     @Override
     public String createCustomToken(String subject) {
+        if (failNextCustomToken.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
+            throw new IdentityUnavailableException("mock IdP custom token failure", null);
+        }
+        lastCustomTokenSubject = subject;
         return CUSTOM_TOKEN;
     }
 
@@ -306,6 +326,27 @@ public class MockIdentityProvider implements IdentityProvider {
         } else {
             verifiedAtIdp.remove(subject);
         }
+        if (timeoutNextEmailUpdate.getAndSet(false)) {
+            throw new IdentityUnavailableException("mock IdP updateEmail timeout", null);
+        }
+    }
+
+    public void failNextCurrentEmail(int times) {
+        failNextCurrentEmail.set(times);
+    }
+
+    public void failNextCustomToken(int times) {
+        failNextCustomToken.set(times);
+    }
+
+    /** Lần đổi email kế tiếp vẫn đổi, nhưng báo quá hạn (TASK-185). */
+    public void timeoutNextEmailUpdate() {
+        timeoutNextEmailUpdate.set(true);
+    }
+
+    /** Email hiện tại của danh tính được cấp custom token gần nhất. */
+    String emailOfLastCustomToken() {
+        return lastCustomTokenSubject == null ? null : emails.get(lastCustomTokenSubject);
     }
 
     public int emailUpdateCount() {
@@ -352,6 +393,10 @@ public class MockIdentityProvider implements IdentityProvider {
         failNextAttach.set(0);
         emailUpdates.set(0);
         failNextEmailUpdate.set(0);
+        failNextCurrentEmail.set(0);
+        failNextCustomToken.set(0);
+        timeoutNextEmailUpdate.set(false);
+        lastCustomTokenSubject = null;
         verifiedAtIdp.remove(PHONE_USER_SUB);
         verifiedAtIdp.remove(PHONE_NEW_SUB);
         emails.put(PHONE_USER_SUB, PHONE_USER_INTERNAL_EMAIL);

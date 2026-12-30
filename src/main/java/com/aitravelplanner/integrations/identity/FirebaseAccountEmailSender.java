@@ -50,9 +50,13 @@ public class FirebaseAccountEmailSender implements AccountEmailSender {
     }
 
     public static RestClient.Builder httpClient(String baseUrl) {
+        return httpClient(baseUrl, CONNECT_TIMEOUT, READ_TIMEOUT);
+    }
+
+    static RestClient.Builder httpClient(String baseUrl, Duration connectTimeout, Duration readTimeout) {
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
-                HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build());
-        factory.setReadTimeout(READ_TIMEOUT);
+                HttpClient.newBuilder().connectTimeout(connectTimeout).build());
+        factory.setReadTimeout(readTimeout);
         return RestClient.builder().baseUrl(baseUrl).requestFactory(factory);
     }
 
