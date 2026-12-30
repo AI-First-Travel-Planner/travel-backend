@@ -5,6 +5,7 @@ import com.aitravelplanner.assistant.domain.ChangeDraft;
 import com.aitravelplanner.assistant.domain.PersonalData;
 import com.aitravelplanner.assistant.domain.PlaceRetrieval;
 import com.aitravelplanner.assistant.domain.RelevantDays;
+import com.aitravelplanner.assistant.domain.TripDraft;
 import com.aitravelplanner.assistant.domain.UnsupportedReason;
 import com.aitravelplanner.assistant.persistence.AssistantRepository;
 import com.aitravelplanner.assistant.persistence.AssistantRepository.Conversation;
@@ -174,9 +175,13 @@ public class ReplyRunner {
         if (view != null && stayScope.isEmpty() && RelevantDays.asksToChangeLodging(question.content())) {
             return ReplyContent.unsupported(UnsupportedReason.DESTINATION_UNCLEAR, true, null);
         }
+        TripPlanning planning = trip != null ? null : new TripPlanning(repository.latestTripDraft(conversation.id(),
+                reply.seq()).map(this::readDraft).filter(TripDraft::isActive).orElse(null), names,
+                now.toLocalDate());
         PastTurns past = PastTurns.of(history, json, places);
         List<Place> chosen = PlaceRetrieval.select(question.content(),
-                history.stream().filter(Message::isFromUser).map(Message::content).toList(),
+                Stream.concat(planning == null ? Stream.empty() : planning.destinationNames(),
+                        history.stream().filter(Message::isFromUser).map(Message::content)).toList(),
                 names.entrySet().stream().map(e -> new PlaceRetrieval.DestinationPlaces(e.getValue(),
                         places.placesOf(e.getKey()))).toList(),
                 past.shownPlaces(),
@@ -186,7 +191,8 @@ public class ReplyRunner {
         AssistantModel.Request request = new AssistantModel.Request(now.toLocalDate(), now.toLocalTime(),
                 PersonalData.mask(question.content()), past.turns(),
                 trip == null ? null : tripInput(trip, bounds, view, names, sentDays, stayScope),
-                chosen.stream().map(p -> placeInput(p, names)).toList());
+                chosen.stream().map(p -> placeInput(p, names)).toList(),
+                planning == null ? null : planning.input());
         ReplyJudge.Itinerary current = trip == null ? null : view == null ? ReplyJudge.Itinerary.NONE
                 : new ReplyJudge.Itinerary(view.version(), view.days().stream()
                         .map(d -> draftDay(d, slots.get(d.dayIndex()))).toList(),
@@ -197,7 +203,7 @@ public class ReplyRunner {
         requireTime(reply, 0);
         requireCall(conversation);
         try {
-            return ReplyJudge.judge(model.reply(request), current, allowed, now);
+            return ReplyJudge.judge(model.reply(request), current, allowed, now, planning);
         } catch (AssistantModelException e) {
             if (!e.isRetryable()) {
                 throw e;
@@ -206,7 +212,15 @@ public class ReplyRunner {
         requireTime(reply, retryDelayMs);
         pause();
         requireCall(conversation);
-        return ReplyJudge.judge(model.reply(request), current, allowed, now);
+        return ReplyJudge.judge(model.reply(request), current, allowed, now, planning);
+    }
+
+    private TripDraft readDraft(String stored) {
+        try {
+            return json.readValue(stored, TripDraft.class);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("stored trip draft is not readable");
+        }
     }
 
     /** Không đủ giờ cho một lần gọi trọn vẹn (chờ lâu trong hàng đợi) ⇒ không gọi, tránh tốn token vô ích. */
@@ -436,23 +450,25 @@ public class ReplyRunner {
     void complete(UUID replyId, ReplyContent content) {
         boolean unsupported = content.reason() != null;
         finish(replyId, unsupported ? "unsupported" : "completed", unsupported ? content.reason().value() : null,
-                content.text(), write(content.suggestions()), write(content.proposal()), unsupported);
+                content.text(), write(content.suggestions()), write(content.proposal()),
+                write(content.tripDraft()), unsupported);
     }
 
     /** Chuyển {@code failed} và hoàn lượt nếu còn {@code pending}. CSDL lỗi ⇒ để lần quét quá hạn làm lại. */
     void fail(UUID replyId) {
         try {
-            finish(replyId, "failed", null, null, null, null, true);
+            finish(replyId, "failed", null, null, null, null, null, true);
         } catch (RuntimeException e) {
             log.error("assistant failure not recorded replyId={} error={}", replyId, e.getClass().getSimpleName());
         }
     }
 
     private void finish(UUID replyId, String status, String reason, String text, String suggestions, String proposal,
-                        boolean refund) {
+                        String tripDraft, boolean refund) {
         Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
         Boolean saved = tx.execute(s -> {
-            Optional<LocalDate> day = repository.finish(replyId, status, reason, text, suggestions, proposal, now);
+            Optional<LocalDate> day = repository.finish(replyId, status, reason, text, suggestions, proposal,
+                    tripDraft, now);
             if (refund && day.isPresent()) {
                 repository.findConversationOfReply(replyId)
                         .ifPresent(c -> repository.refund(c.accountId(), day.get()));

@@ -12,7 +12,7 @@ import java.util.UUID;
 /** {@code AssistantMessage} ({@code assistant-api.md} §3.1); mọi field có mặt kể cả khi {@code null}. */
 public record AssistantMessageResponse(UUID id, UUID conversationId, String role, String status,
                                        String unsupportedReason, String text, List<Suggestion> placeSuggestions,
-                                       JsonNode proposal, Instant createdAt, Instant completedAt) {
+                                       JsonNode proposal, TripDraftResponse tripDraft, Instant createdAt, Instant completedAt) {
 
     public record Suggestion(PlaceResponse place, String destinationName, String reason) {
     }
@@ -21,6 +21,6 @@ public record AssistantMessageResponse(UUID id, UUID conversationId, String role
         Message m = v.message();
         return new AssistantMessageResponse(m.id(), m.conversationId(), m.role(), m.status(), m.unsupportedReason(),
                 m.content(), v.suggestions().stream().map(s -> new Suggestion(PlaceResponse.from(s.place()),
-                        s.destinationName(), s.reason())).toList(), v.proposal(), m.createdAt(), m.completedAt());
+                        s.destinationName(), s.reason())).toList(), v.proposal(), TripDraftResponse.from(v.tripDraft()), m.createdAt(), m.completedAt());
     }
 }

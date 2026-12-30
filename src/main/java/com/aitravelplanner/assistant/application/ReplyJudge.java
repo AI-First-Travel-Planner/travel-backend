@@ -53,6 +53,15 @@ final class ReplyJudge {
      */
     static ReplyContent judge(AssistantModel.Reply reply, Itinerary itinerary, Map<UUID, Place> places,
                               LocalDateTime now) {
+        return judge(reply, itinerary, places, now, null);
+    }
+
+    /** @param planning chỉ khi hỏi chung: gom thông tin chuyến (TASK-205) */
+    static ReplyContent judge(AssistantModel.Reply reply, Itinerary itinerary, Map<UUID, Place> places,
+                              LocalDateTime now, TripPlanning planning) {
+        if (planning != null && planning.applies(reply.plan())) {
+            return planning.answer(reply.plan(), reply.text(), suggestions(reply, places));
+        }
         return switch (reply.outcome()) {
             case UNSUPPORTED -> ReplyContent.unsupported(UnsupportedReason.NOT_SUPPORTED, itinerary != null, null);
             case ANSWER -> answer(reply, places);
@@ -64,6 +73,11 @@ final class ReplyJudge {
         if (reply.text() == null || reply.text().isBlank()) {
             throw new AssistantModelException("empty answer", true);
         }
+        return new ReplyContent(null, AssistantRules.cut(reply.text().strip(), AssistantRules.MAX_ANSWER),
+                suggestions(reply, places), null);
+    }
+
+    private static List<ReplyContent.Suggestion> suggestions(AssistantModel.Reply reply, Map<UUID, Place> places) {
         List<ReplyContent.Suggestion> kept = new ArrayList<>();
         Set<UUID> seen = new HashSet<>();
         for (AssistantModel.Suggestion s : reply.suggestions()) {
@@ -73,8 +87,7 @@ final class ReplyJudge {
                         : AssistantRules.cut(s.reason().strip(), AssistantRules.MAX_REASON - 1)));
             }
         }
-        return new ReplyContent(null, AssistantRules.cut(reply.text().strip(), AssistantRules.MAX_ANSWER),
-                List.copyOf(kept), null);
+        return List.copyOf(kept);
     }
 
     private static ReplyContent change(AssistantModel.Reply reply, Itinerary itinerary, Map<UUID, Place> places,

@@ -21,14 +21,43 @@ public interface AssistantModel {
      * @param history tin cũ hơn câu đang hỏi, cũ trước
      * @param trip    {@code null} khi hỏi chung
      * @param places  địa điểm duy nhất được chọn
+     * @param draft   chỉ khi hỏi chung: thông tin chuyến đã gom và các điểm đến lên lịch được (TASK-205)
      */
     record Request(LocalDate today, LocalTime now, String question, List<Turn> history, Trip trip,
-                   List<PlaceInfo> places) {
+                   List<PlaceInfo> places, Draft draft) {
+
+        public Request(LocalDate today, LocalTime now, String question, List<Turn> history, Trip trip,
+                       List<PlaceInfo> places) {
+            this(today, now, question, history, trip, places, null);
+        }
 
         /** Có chữ người dùng gõ: không đưa vào log. */
         @Override
         public String toString() {
             return "AssistantModel.Request[]";
+        }
+    }
+
+    /** @param known điều đã biết; {@code null} khi chưa bắt đầu gom */
+    record Draft(List<String> supportedDestinations, Plan known) {
+    }
+
+    /** Người dùng có đang nhờ lên lịch không ({@code CANCEL}: đã đổi ý). */
+    enum Intent { NONE, PLAN, CANCEL }
+
+    /**
+     * Thông tin chuyến đọc được từ câu vừa gửi; không nói ⇒ {@code null} hoặc rỗng. Chưa kiểm.
+     *
+     * @param destinations        tên trong {@link Draft#supportedDestinations()}
+     * @param unknownDestination  người dùng nêu nơi không có trong danh sách đó
+     */
+    record Plan(Intent intent, List<String> destinations, boolean unknownDestination, LocalDate startDate,
+                LocalDate endDate, Integer dayCount, Long budgetVnd, LocalTime departureTime, LocalTime returnTime,
+                Integer travelerCount, List<String> interests, String preferredTransport, String intercityTransport) {
+
+        public Plan {
+            destinations = destinations == null ? List.of() : List.copyOf(destinations);
+            interests = interests == null ? List.of() : List.copyOf(interests);
         }
     }
 
@@ -89,7 +118,11 @@ public interface AssistantModel {
     enum Meal { LUNCH, DINNER, CAFE }
 
     /** Đầu ra chưa kiểm; ID lạ ⇒ {@code null}. */
-    record Reply(Outcome outcome, String text, List<Suggestion> suggestions, List<Change> changes) {
+    record Reply(Outcome outcome, String text, List<Suggestion> suggestions, List<Change> changes, Plan plan) {
+
+        public Reply(Outcome outcome, String text, List<Suggestion> suggestions, List<Change> changes) {
+            this(outcome, text, suggestions, changes, null);
+        }
 
         public Reply {
             suggestions = suggestions == null ? List.of() : List.copyOf(suggestions);
