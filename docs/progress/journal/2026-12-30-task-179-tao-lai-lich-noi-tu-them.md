@@ -15,8 +15,17 @@ Căn cứ: TASK-179 (CR-019), `itinerary-api.md` v0.20 §2.1, §3.11, `place-api
 - Không sửa giá trị mong đợi của test cũ nào.
 - Thử làm hỏng hai chỗ (quán bữa trưa, danh sách quán): hai test tương ứng đỏ.
 - 1.180 test không cần Docker đạt, 0 lỗi, 0 bỏ qua.
-- Chưa chạy: các test cần Docker, gồm `RegenerateCustomPlaceIT` mới viết. Máy phát triển không chạy Docker được.
-- Không gọi Gemini thật.
+- Toàn bộ test trên máy ảo Linux tại `1b5ebfd`, specs `699e101`: 1.978 test đạt, 0 lỗi, 0 bỏ qua, gồm `RegenerateCustomPlaceIT`. Không chạy trên máy phát triển vì Docker ở đó không ổn định.
+
+## Thử Gemini thật (Q1)
+Bình cho thử tối đa 2 lần gọi, 30/12/2026. Đã gọi 1 lần, đạt.
+
+- `gemini-3.5-flash-lite`, prompt v13, mất 3,0 giây, 7.969 token vào, 440 token ra.
+- Chuyến Đà Nẵng 2 ngày, nơi có sẵn lấy từ `data/places/da_nang.json`, nơi tự thêm giả đặt như `eval-own-place.json`, ngày 2 lúc 18:00–19:30. Không tính tuyến.
+- Kiểm chuỗi gửi đi ngay trước khi gọi: không có tên, địa chỉ, toạ độ, id của nơi tự thêm.
+- Phản hồi đúng schema, 0 id bị loại, không trả nhãn "Nơi tự thêm" như một nơi.
+- Ra đủ ba phương án, đều qua bộ kiểm và có nơi tự thêm đúng giờ. Ngày 2 có thêm 3, 2, 1 nơi, đúng số nơi cần chọn.
+- Một lượt chỉ cho biết Gemini hiểu mục `retained` không có `placeId`, không phải số đo tỉ lệ đạt.
 
 ## Khác phiếu
 - `GeminiPlannerModel`, `MockPlannerModel` không phải sửa: `placeId = null` đã chạy đúng. Lưới báo lỗi khi gặp id không có mã giữ nguyên.
@@ -26,6 +35,3 @@ Căn cứ: TASK-179 (CR-019), `itinerary-api.md` v0.20 §2.1, §3.11, `place-api
 ## Cách hiểu ở chỗ phiếu chưa nói rõ
 - "Trước ở ngày Đà Nẵng" lấy theo điểm đến của ngày trong lịch cũ, không theo điểm đến lưu ở bảng. Hai giá trị khác nhau khi cùng một nơi nằm ở hai ngày.
 - Lời gọi AI bổ sung nay chỉ còn một loại (không ra phương án nào, từ TASK-144), nên TC-06 kiểm loại đó.
-
-## Còn lại
-- Q1: thử một lượt bằng Gemini thật trước khi merge, có tốn phí, chờ Bình quyết.
