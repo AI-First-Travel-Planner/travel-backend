@@ -153,11 +153,19 @@ public class MockIdentityProvider implements IdentityProvider {
         verifiedAtIdp.add(subject);
     }
 
+    private final java.util.concurrent.atomic.AtomicReference<Runnable> onNextDelete = new java.util.concurrent.atomic.AtomicReference<>();
+
     /** Ghi lại {@code subject} đã xoá; {@link #failNextDeletes} cho test lỗi IdP (TASK-017). */
     @Override
     public void deleteUser(String subject) {
+        Runnable hook = onNextDelete.getAndSet(null);
+        if (hook != null) {
+            hook.run();
+        }
         if (failNextDeletes.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
-            throw new IdentityUnavailableException("mock IdP delete failure", null);
+            // Như Firebase: thông điệp của ngoại lệ gốc có thể chứa uid
+            throw new IdentityUnavailableException("mock IdP delete failure",
+                    new IllegalStateException("no response for user " + subject));
         }
         deletedSubjects.add(subject);
         emails.remove(subject);
@@ -169,12 +177,18 @@ public class MockIdentityProvider implements IdentityProvider {
         failNextDeletes.set(times);
     }
 
+    /** Chạy một lần ở đầu lời gọi {@link #deleteUser} kế tiếp, để test giữ lời gọi giữa chừng (TASK-184). */
+    public void onNextDelete(Runnable hook) {
+        onNextDelete.set(hook);
+    }
+
     public java.util.List<String> deletedSubjects() {
         return java.util.List.copyOf(deletedSubjects);
     }
 
     public void resetDeletions() {
         failNextDeletes.set(0);
+        onNextDelete.set(null);
         deletedSubjects.clear();
     }
 

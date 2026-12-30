@@ -1,5 +1,6 @@
 package com.aitravelplanner.account.api;
 
+import com.aitravelplanner.account.application.IdentityDeleter;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
 import com.aitravelplanner.integrations.identity.IdentityProvider;
@@ -21,6 +22,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -60,6 +63,9 @@ class DeleteAccountIT {
     @Autowired
     PlanJobRunner runner;
 
+    @Autowired
+    IdentityDeleter identityDeleter;
+
     MockIdentityProvider mockIdp() {
         return (MockIdentityProvider) identityProvider;
     }
@@ -68,6 +74,7 @@ class DeleteAccountIT {
     @AfterEach
     void reset() {
         jdbc.execute("DROP TRIGGER IF EXISTS tg_fail_deletion_log ON deletion_log");
+        jdbc.execute("DROP TRIGGER IF EXISTS tg_fail_identity_deletion ON identity_deletion");
         TestData.reset(jdbc);
         mockIdp().resetDeletions();
     }
@@ -319,6 +326,52 @@ class DeleteAccountIT {
         assertThat(count("SELECT count(*) FROM account WHERE firebase_uid = ?", SUB)).isZero();
         assertThat(count("SELECT count(*) FROM deletion_log")).isEqualTo(1);
         assertThat(mockIdp().deletedSubjects()).containsExactly(SUB, SUB);
+    }
+
+    /** TASK-184 TC-10 · AC-T184-5. */
+    @Test
+    void deleted_noFirebaseUidLeftAnywhere() throws Exception {
+        registeredWithData();
+
+        assertThat(deleteMe(TOKEN_GOOGLE_NEW).getStatus()).isEqualTo(200);
+
+        assertThat(count("SELECT count(*) FROM identity_deletion")).isZero();
+        assertThat(count("SELECT count(*) FROM account WHERE firebase_uid = ?", SUB)).isZero();
+        assertThat(count("SELECT count(*) FROM idempotency_key WHERE scope LIKE ?", "%" + SUB + "%")).isZero();
+    }
+
+    /** TASK-184 TC-11 · AC-T184-6. */
+    @Test
+    void enqueueFails_500_nothingDeleted_idpNotCalled() throws Exception {
+        UUID accountId = registeredWithData();
+        jdbc.execute("CREATE OR REPLACE FUNCTION fail_identity_deletion() RETURNS trigger AS $$ "
+                + "BEGIN RAISE EXCEPTION 'simulated write failure'; END; $$ LANGUAGE plpgsql");
+        jdbc.execute("CREATE TRIGGER tg_fail_identity_deletion BEFORE INSERT ON identity_deletion "
+                + "FOR EACH ROW EXECUTE FUNCTION fail_identity_deletion()");
+
+        assertThat(deleteMe(TOKEN_GOOGLE_NEW).getStatus()).isEqualTo(500);
+
+        assertThat(count("SELECT count(*) FROM account WHERE id = ?", accountId)).isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM trip WHERE account_id = ?", accountId)).isEqualTo(2);
+        assertThat(count("SELECT count(*) FROM deletion_log")).isZero();
+        assertThat(mockIdp().deletedSubjects()).isEmpty();
+    }
+
+    /** TASK-184 TC-12 · AC-T184-7: dòng kẹt từ trước V46 không có hàng chờ, app gọi lại thì được đưa vào. */
+    @Test
+    void stuckBeforeQueueExisted_callAgainFails_queuedThenFinishedByDeleter() throws Exception {
+        registeredWithData();
+        mockIdp().failNextDeletes(2);
+        assertThat(deleteMe(TOKEN_GOOGLE_NEW).getStatus()).isEqualTo(503);
+        jdbc.update("DELETE FROM identity_deletion");
+
+        assertThat(deleteMe(TOKEN_GOOGLE_NEW).getStatus()).isEqualTo(503);
+
+        assertThat(count("SELECT count(*) FROM identity_deletion WHERE firebase_uid = ?", SUB)).isEqualTo(1);
+        assertThat(identityDeleter.run(Instant.now().plus(Duration.ofMinutes(3)))).isEqualTo(1);
+        assertThat(mockIdp().deletedSubjects()).containsExactly(SUB);
+        assertThat(count("SELECT count(*) FROM identity_deletion")).isZero();
+        assertThat(count("SELECT count(*) FROM deletion_log WHERE idp_deleted_at IS NOT NULL")).isEqualTo(1);
     }
 
     @Test

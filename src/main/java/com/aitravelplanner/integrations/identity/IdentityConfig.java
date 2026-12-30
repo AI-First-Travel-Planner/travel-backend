@@ -128,7 +128,7 @@ public class IdentityConfig {
                 return existing;
             }
         }
-        FirebaseOptions.Builder options = FirebaseOptions.builder().setProjectId(firebase.projectId());
+        FirebaseOptions.Builder options = firebaseOptions(firebase.projectId());
         String emulatorHost = System.getenv(EMULATOR_ENV);
         if (emulatorHost != null && !emulatorHost.isBlank()) {
             log.info("Identity provider: Firebase Auth Emulator, project '{}'", firebase.projectId());
@@ -138,6 +138,10 @@ public class IdentityConfig {
             log.info("Identity provider: Firebase project '{}'", firebase.projectId());
         }
         return FirebaseApp.initializeApp(options.build(), FIREBASE_APP_NAME);
+    }
+
+    static FirebaseOptions.Builder firebaseOptions(String projectId) {
+        return FirebaseOptions.builder().setProjectId(projectId);
     }
 
     private static GoogleCredentials serviceAccount(String configPath, ResourceLoader resourceLoader)
