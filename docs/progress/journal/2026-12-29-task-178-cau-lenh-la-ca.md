@@ -15,7 +15,7 @@ Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 c�
 - Thiếu `GEMINI_API_KEY` thì lệnh đo dừng, chưa gọi AI lần nào.
 - `AssistantIT` 42 test, 0 lỗi, gồm TC-01, 02, 03.
 - Toàn bộ test trên code `ad7d486`: 1872 test, 0 lỗi.
-- Sau khi ghép `main` (`edeec44`): chưa chạy lại toàn bộ test. Lượt chạy 30/12 đã dừng giữa chừng vì máy có dấu hiệu lỗi phần cứng.
+- Sau khi ghép `main` (`cc1c870`), trên commit `1cd6cae`: 1.941 test, 0 lỗi, 0 bỏ qua, chạy ngày 30/12 ở một máy Linux khác (JDK 21, Docker). Không chạy bằng CI vì đã hết phút.
 
 ## Cách hiểu ở chỗ phiếu chưa nói rõ
 - Đầu ra AI không đọc được tính là trượt; chỉ lỗi mạng mới chạy lại một lần.
