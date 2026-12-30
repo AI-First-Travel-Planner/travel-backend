@@ -4,6 +4,7 @@ import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
 import com.aitravelplanner.common.time.ClockConfig;
 import com.aitravelplanner.community.domain.CheckIn;
 import com.aitravelplanner.community.domain.CheckInVisibility;
@@ -18,9 +19,11 @@ import com.aitravelplanner.place.domain.GeoDistance;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -28,6 +31,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -41,6 +45,8 @@ public class CheckInService {
     /** ⏳ CQ-CM-07. */
     static final int MAX_PER_DAY = 20;
     static final String DETAIL_CURRENT_VERSION = "currentVersion";
+    private static final Set<ErrorCode> TEMPORARY = Set.of(ErrorCode.MEDIA_NOT_READY, ErrorCode.COMMON_RATE_LIMITED);
+    private static final String FOREIGN_KEY_VIOLATION = "23503";
 
     private final CheckInRepository checkIns;
     private final CheckInQueryService queries;
@@ -102,11 +108,19 @@ public class CheckInService {
         return tx.execute(s -> {
             checkIns.lockAuthor(author.id());
             Instant now = now();
-            requireDailyRoom(author.id(), today, now);
-            attach(author.id(), photos);
+            try {
+                requireDailyRoom(author.id(), today, now);
+                attach(author.id(), photos);
+            } catch (ApiException e) {
+                if (TEMPORARY.contains(e.code())) {
+                    // community-api.md §2.12: lỗi tự hết, gọi lại cùng khoá phải chạy lại
+                    IdempotencyInterceptor.doNotStoreResult();
+                }
+                throw e;
+            }
             Row row = new Row(UuidV7.next(), author.id(), place.id(), place.destinationId(), story, ratings, cost,
                     visibility, verified, visitedOn, 1, now, now);
-            checkIns.insert(row);
+            insert(row);
             checkIns.replacePhotos(row.id(), photos);
             return queries.view(author, row.id());
         });
@@ -158,6 +172,19 @@ public class CheckInService {
             checkIns.delete(id);
             return now;
         });
+    }
+
+    private void insert(Row row) {
+        try {
+            checkIns.insert(row);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getMostSpecificCause() instanceof SQLException sql
+                    && FOREIGN_KEY_VIOLATION.equals(sql.getSQLState())) {
+                // Nơi bị xoá giữa lúc kiểm và lúc ghi.
+                throw new ApiException(ErrorCode.COMMUNITY_PLACE_NOT_FOUND);
+            }
+            throw e;
+        }
     }
 
     private void swapPhotos(UUID author, UUID id, List<UUID> photos, Instant now) {

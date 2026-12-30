@@ -349,6 +349,37 @@ class CheckInWriteIT {
         fx.create(TOKEN_USER_A, body(ATTRACTION, "public", "", fx.photo(USER_A))).andExpect(status().isCreated());
     }
 
+    /** Lỗi tạm thời không giữ làm kết quả của khoá: ảnh xử lý xong thì gọi lại cùng khoá đăng được. */
+    @Test
+    void create_sameKeyAfterPhotoReady_isCreated() throws Exception {
+        UUID photo = fx.photo(USER_B, "checkin", "processing", null);
+        String key = UUID.randomUUID().toString();
+        String body = body(ATTRACTION, "public", "", photo);
+        fx.create(TOKEN_USER_B, key, body).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error.code").value("MEDIA_NOT_READY"));
+        jdbc.update("UPDATE media SET status = 'ready', moderation = 'passed', ready_at = now() WHERE id = ?", photo);
+        fx.create(TOKEN_USER_B, key, body).andExpect(status().isCreated());
+    }
+
+    @Test
+    void create_sameKeyAfterDailyLimitPassed_isCreated() throws Exception {
+        UUID post = fx.posted(TOKEN_USER_B, USER_B, ATTRACTION, "private");
+        copies(post, 19, "now()");
+        String key = UUID.randomUUID().toString();
+        String body = body(ATTRACTION, "public", "", fx.photo(USER_B));
+        fx.create(TOKEN_USER_B, key, body).andExpect(status().isTooManyRequests());
+        jdbc.update("UPDATE community_check_in SET created_at = now() - interval '25 hours'");
+        fx.create(TOKEN_USER_B, key, body).andExpect(status().isCreated());
+    }
+
+    /** Nơi có ở nguồn dữ liệu nhưng không có dòng trong bảng nơi (vừa bị xoá). */
+    @Test
+    void create_placeRowMissing_404() throws Exception {
+        jdbc.update("DELETE FROM place WHERE id = ?", ATTRACTION);
+        fx.create(TOKEN_USER_B, body(ATTRACTION, "public", "", fx.photo(USER_B))).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("COMMUNITY_PLACE_NOT_FOUND"));
+    }
+
     // TC-10
     @Test
     void listOfAuthor_filtersByViewer() throws Exception {

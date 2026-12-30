@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.stream.Stream;
 
@@ -22,6 +23,9 @@ class StoryTextTest {
                 arguments("> Trích dẫn", "Trích dẫn"),
                 arguments("Xem [trang này](https://a.example/b?c=1)", "Xem trang này"),
                 arguments("![ảnh quán](https://a.example/x.jpg) đẹp", "ảnh quán đẹp"),
+                arguments("Xem [Huế](https://a.example/Hu(thanh_pho)) nhé", "Xem Huế nhé"),
+                arguments("[chợ [đêm]](https://a.example)", "chợ [đêm]"),
+                arguments("```Mì Quảng rất ngon``` nên thử", "Mì Quảng rất ngon nên thử"),
                 arguments("Giá `60k` ~~100k~~", "Giá 60k 100k"),
                 arguments("2 < 3 và 5 > 4", "2 < 3 và 5 > 4"),
                 arguments("#travel #hanoi", "#travel #hanoi"));
@@ -50,6 +54,26 @@ class StoryTextTest {
         assertThat(StoryText.clean("<<b>script>x</<b>script>")).doesNotContain("<script>").doesNotContain("</script>");
     }
 
+    /** Dấu mã, gạch ngang chen giữa thẻ, tiêu đề, liên kết không che được chúng. */
+    @ParameterizedTest
+    @ValueSource(strings = {"<`script>x<`/script>", "<~~img src=x onerror=y>x", "`# x", "~~# x", "<b># </b>x",
+            "[x`](https://a.example)", "<!<b>-- x -->"})
+    void marksCannotHideOtherMarks(String input) {
+        assertThat(StoryText.clean(input)).isEqualTo("x");
+    }
+
+    @Test
+    void longTag_isRemoved() {
+        assertThat(StoryText.clean("Ngon<img src=x title='" + "a".repeat(1500) + "' onerror=y>")).isEqualTo("Ngon");
+    }
+
+    /** Lồng sâu hơn số lượt lặp thì vẫn không còn thẻ. */
+    @Test
+    void deeplyNestedTags_leaveNoTag() {
+        String s = StoryText.clean("<b".repeat(300) + ">".repeat(300) + "x");
+        assertThat(s).doesNotContain("<");
+    }
+
     @Test
     void blankOrOnlyMarkup_isNull() {
         assertThat(StoryText.clean(null)).isNull();
@@ -61,7 +85,7 @@ class StoryTextTest {
     @Test
     void adversarialInput_isFast() {
         long start = System.nanoTime();
-        for (String unit : new String[]{"[", "<", "![", "`", "~~", "](", "<a", "# "}) {
+        for (String unit : new String[]{"[", "<", "![", "`", "~~", "](", "<a", "# ", "[a](", "[a](()", "[[]"}) {
             StoryText.clean(unit.repeat(2000 / unit.length()));
         }
         assertThat(System.nanoTime() - start).isLessThan(2_000_000_000L);
