@@ -35,6 +35,12 @@ public class SavedPlaceRepository {
                 new MapSqlParameterSource("account", account).addValue("place", placeId)) > 0;
     }
 
+    public boolean exists(UUID account, UUID placeId) {
+        return Boolean.TRUE.equals(named.queryForObject("SELECT EXISTS (SELECT 1 FROM community_saved_place "
+                        + "WHERE account_id = :account AND place_id = :place)",
+                new MapSqlParameterSource("account", account).addValue("place", placeId), Boolean.class));
+    }
+
     /** Mọi nơi {@code account} đã lưu, lưu gần nhất trước (TASK-063 lọc nơi ngừng dùng rồi mới phân trang). */
     public List<Saved> allOf(UUID account) {
         return named.query("SELECT place_id, note, saved_at FROM community_saved_place WHERE account_id = :account "

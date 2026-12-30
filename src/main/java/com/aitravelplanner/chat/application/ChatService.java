@@ -1,0 +1,255 @@
+package com.aitravelplanner.chat.application;
+
+import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.chat.application.ChatSender.Draft;
+import com.aitravelplanner.chat.domain.ChatMessage;
+import com.aitravelplanner.chat.domain.Conversation;
+import com.aitravelplanner.chat.persistence.ChatConversationRepository;
+import com.aitravelplanner.chat.persistence.ChatConversationRepository.Locked;
+import com.aitravelplanner.chat.persistence.ChatConversationRepository.Opened;
+import com.aitravelplanner.chat.persistence.ChatMessageRepository;
+import com.aitravelplanner.chat.persistence.ChatMessageRepository.Hearts;
+import com.aitravelplanner.chat.persistence.ChatMessageRepository.Row;
+import com.aitravelplanner.common.api.ApiException;
+import com.aitravelplanner.common.api.ErrorCode;
+import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.community.application.CommunityChatQueries;
+import com.aitravelplanner.media.application.MediaService;
+import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Nhắn riêng hai người ({@code chat-api.md} v0.1 §2.1, §2.2, §2.4 → §2.9, TASK-193). Mọi lần ghi tin khoá dòng cuộc
+ * rồi mới cấp {@code seq}, {@code syncSeq}: người đọc đọc số của cuộc trước, đọc tin sau nên không sót. Log chỉ id.
+ */
+@Service
+public class ChatService {
+
+    static final int MAX_CHANGES = 200;
+
+    private final ChatConversationRepository conversations;
+    private final ChatMessageRepository messages;
+    private final ChatAccess access;
+    private final ChatViews views;
+    private final ChatSender sender;
+    private final CommunityChatQueries community;
+    private final MediaService media;
+    private final TransactionTemplate tx;
+    private final Clock clock;
+
+    public ChatService(ChatConversationRepository conversations, ChatMessageRepository messages, ChatAccess access,
+                       ChatViews views, ChatSender sender, CommunityChatQueries community, MediaService media,
+                       TransactionTemplate tx, Clock clock) {
+        this.conversations = conversations;
+        this.messages = messages;
+        this.access = access;
+        this.views = views;
+        this.sender = sender;
+        this.community = community;
+        this.media = media;
+        this.tx = tx;
+        this.clock = clock;
+    }
+
+    public record OpenResult(Conversation conversation, boolean created) {
+    }
+
+    public OpenResult open(AccountRef me, JsonNode accountId) {
+        ChatInput in = new ChatInput(ErrorCode.COMMON_VALIDATION_FAILED);
+        UUID other = in.requiredId("accountId", accountId);
+        in.rejectIfAny();
+        if (other.equals(me.id())) {
+            throw new ApiException(ErrorCode.CHAT_SELF_TARGET);
+        }
+        try {
+            return tx.execute(s -> {
+                if (!community.canReach(me.id(), other)) {
+                    throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+                }
+                Opened opened = conversations.openPair(me.id(), other, now(), UuidV7.next());
+                conversations.markOpened(opened.id(), me.id());
+                return new OpenResult(views.conversation(access.require(opened.id(), me.id()), me.id()),
+                        opened.created());
+            });
+        } catch (DataIntegrityViolationException e) {
+            // Người kia xoá tài khoản giữa lúc kiểm và lúc ghi.
+            throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+        }
+    }
+
+    public ConversationPage list(AccountRef me, boolean unreadOnly, int limit, int offset) {
+        return tx.execute(s -> {
+            ChatConversationRepository.Page page = conversations.page(me.id(), community.blockedEitherWay(me.id()),
+                    unreadOnly, limit, offset);
+            return new ConversationPage(views.conversations(page.items(), me.id()), limit, offset, page.total());
+        });
+    }
+
+    /** §2.4: {@code before}, {@code since} {@code null} ⇒ tin mới nhất. */
+    public History history(AccountRef me, String conversationId, Long before, Long since, int limit) {
+        if (before != null && since != null) {
+            throw ChatInput.queryError("since");
+        }
+        return tx.execute(s -> {
+            ChatConversationRepository.Row c = access.require(conversationId, me.id());
+            List<Row> rows;
+            boolean hasMore = false;
+            if (since != null) {
+                rows = messages.changedSince(c.id(), since, MAX_CHANGES + 1);
+                if (since > c.lastSyncSeq() || rows.size() > MAX_CHANGES) {
+                    throw new ApiException(ErrorCode.CHAT_SYNC_TOO_OLD);
+                }
+            } else {
+                rows = messages.before(c.id(), before == null ? Long.MAX_VALUE : before, limit + 1);
+                hasMore = rows.size() > limit;
+                rows = rows.subList(0, Math.min(limit, rows.size()));
+            }
+            List<Row> ordered = rows.stream().sorted(Comparator.comparingLong(Row::seq)).toList();
+            return new History(views.messages(ordered, me.id()), c.lastSyncSeq(), hasMore);
+        });
+    }
+
+    /** Trường của body gửi tin, chưa kiểm. */
+    public record SendFields(JsonNode clientMessageId, JsonNode text, JsonNode mediaId, JsonNode placeId,
+                             JsonNode postId, JsonNode replyToMessageId) {
+
+        @Override
+        public String toString() {
+            return "SendFields[]";
+        }
+    }
+
+    /** Gọi trong giao dịch của {@code Idempotency-Key}. */
+    public ChatMessage send(AccountRef me, String conversationId, SendFields f) {
+        ChatInput in = new ChatInput(ErrorCode.CHAT_MESSAGE_INVALID);
+        UUID clientId = in.requiredId("clientMessageId", f.clientMessageId());
+        Map<String, JsonNode> attachments = new LinkedHashMap<>();
+        attachments.put("mediaId", f.mediaId());
+        attachments.put("placeId", f.placeId());
+        attachments.put("postId", f.postId());
+        in.atMostOne(attachments);
+        Draft draft = new Draft(in.text(f.text(), ChatInput.MAX_TEXT), in.optionalId("mediaId", f.mediaId()),
+                in.optionalId("placeId", f.placeId()), in.optionalId("postId", f.postId()),
+                in.optionalId("replyToMessageId", f.replyToMessageId()));
+        if (!in.hasErrors() && draft.text() == null && draft.mediaId() == null && draft.placeId() == null
+                && draft.postId() == null) {
+            in.invalid("text");
+        }
+        in.rejectIfAny();
+        return tx.execute(s -> {
+            UUID id = access.require(conversationId, me.id()).id();
+            messages.lockSender(me.id());
+            Optional<Row> sent = messages.findByClientId(id, me.id(), clientId);
+            if (sent.isPresent()) {
+                return views.message(sent.get(), me.id());
+            }
+            // Đọc lại sau khi có khoá người gửi: người kia có thể vừa xoá tài khoản.
+            if (access.require(id, me.id()).otherId() == null) {
+                throw new ApiException(ErrorCode.CHAT_RECIPIENT_UNAVAILABLE);
+            }
+            sender.requireRoom(me.id(), 1, now());
+            if (draft.replyToId() != null && messages.find(id, draft.replyToId()).isEmpty()) {
+                throw new ApiException(ErrorCode.CHAT_REPLY_NOT_FOUND);
+            }
+            UUID destination = sender.prepare(me.id(), draft);
+            Locked c = lock(id, me.id());
+            if (c.otherId() == null) {
+                throw new ApiException(ErrorCode.CHAT_RECIPIENT_UNAVAILABLE);
+            }
+            return views.message(sender.write(c, me.id(), clientId, draft, destination, now()), me.id());
+        });
+    }
+
+    /** Tin đã gửi theo trạng thái hiện tại, cho kết quả {@code Idempotency-Key} phát lại. */
+    public ChatMessage replay(UUID conversationId, UUID messageId, UUID senderId) {
+        return tx.execute(s -> messages.find(conversationId, messageId).map(r -> views.message(r, senderId))
+                .orElseThrow(() -> new ApiException(ErrorCode.CHAT_MESSAGE_NOT_FOUND)));
+    }
+
+    public ChatMessage recall(AccountRef me, String conversationId, String messageId) {
+        return tx.execute(s -> {
+            Locked c = lock(access.require(conversationId, me.id()).id(), me.id());
+            Row m = message(c.id(), messageId);
+            if (!me.id().equals(m.senderId())) {
+                throw new ApiException(ErrorCode.CHAT_NOT_MESSAGE_AUTHOR);
+            }
+            if (!m.recalled()) {
+                Instant now = now();
+                messages.recall(m.id(), c.lastSyncSeq() + 1, now);
+                conversations.saveSyncSeq(c.id(), c.lastSyncSeq() + 1);
+                if (m.mediaId() != null) {
+                    media.release(m.mediaId(), now);
+                }
+            }
+            return views.message(message(c.id(), messageId), me.id());
+        });
+    }
+
+    public Hearts setHeart(AccountRef me, String conversationId, String messageId, boolean on) {
+        return tx.execute(s -> {
+            Locked c = lock(access.require(conversationId, me.id()).id(), me.id());
+            Row m = message(c.id(), messageId);
+            if (on && m.recalled()) {
+                throw new ApiException(ErrorCode.CHAT_MESSAGE_RECALLED);
+            }
+            if (messages.setHeart(m.id(), me.id(), on)) {
+                messages.saveSyncSeq(m.id(), c.lastSyncSeq() + 1);
+                conversations.saveSyncSeq(c.id(), c.lastSyncSeq() + 1);
+            }
+            return messages.heartsOf(List.of(m.id()), me.id()).getOrDefault(m.id(), Hearts.NONE);
+        });
+    }
+
+    /** @return số tin còn chưa đọc */
+    public int markRead(AccountRef me, String conversationId, JsonNode upToSeq) {
+        ChatInput in = new ChatInput(ErrorCode.COMMON_VALIDATION_FAILED);
+        long upTo = in.nonNegative("upToSeq", upToSeq);
+        in.rejectIfAny();
+        return tx.execute(s -> {
+            UUID id = access.require(conversationId, me.id()).id();
+            conversations.markRead(id, me.id(), upTo);
+            return access.require(id, me.id()).unread();
+        });
+    }
+
+    public boolean setMuted(AccountRef me, String conversationId, JsonNode isMuted) {
+        ChatInput in = new ChatInput(ErrorCode.COMMON_VALIDATION_FAILED);
+        boolean muted = in.bool("isMuted", isMuted);
+        in.rejectIfAny();
+        tx.executeWithoutResult(s -> conversations.setMuted(access.require(conversationId, me.id()).id(), me.id(),
+                muted));
+        return muted;
+    }
+
+    private Locked lock(UUID conversation, UUID me) {
+        return conversations.lock(conversation, me)
+                .orElseThrow(() -> new ApiException(ErrorCode.CHAT_CONVERSATION_NOT_FOUND));
+    }
+
+    private Row message(UUID conversation, String rawMessageId) {
+        return messages.find(conversation, ChatAccess.id(rawMessageId, ErrorCode.CHAT_MESSAGE_NOT_FOUND))
+                .orElseThrow(() -> new ApiException(ErrorCode.CHAT_MESSAGE_NOT_FOUND));
+    }
+
+    private Instant now() {
+        return clock.instant().truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    public record ConversationPage(List<Conversation> items, int limit, int offset, long total) {
+    }
+
+    public record History(List<ChatMessage> messages, long latestSyncSeq, boolean hasMore) {
+    }
+}

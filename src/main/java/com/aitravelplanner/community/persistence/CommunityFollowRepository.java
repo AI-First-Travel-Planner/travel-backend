@@ -105,4 +105,11 @@ public class CommunityFollowRepository {
                 new MapSqlParameterSource("viewer", viewer).addValue("ids", accountIds),
                 (rs, i) -> rs.getObject(1, UUID.class)));
     }
+
+    /** Người {@code account} theo dõi và người theo dõi {@code account}. */
+    public Set<UUID> connectedWith(UUID account) {
+        return new HashSet<>(jdbc.query("SELECT followee_id FROM community_follow WHERE follower_id = ? "
+                        + "UNION SELECT follower_id FROM community_follow WHERE followee_id = ?",
+                (rs, i) -> rs.getObject(1, UUID.class), account, account));
+    }
 }

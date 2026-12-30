@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -63,6 +64,14 @@ public class SharedTripRepository {
                         + "ON CONFLICT (shared_trip_id, account_id) DO UPDATE SET link_token = EXCLUDED.link_token, "
                         + "granted_at = EXCLUDED.granted_at",
                 viewer, ts(now), sharedTripId, token);
+    }
+
+    /** Dòng trong {@code ids} mà {@code viewer} được xem, không theo thứ tự. */
+    public List<Row> findVisible(Collection<UUID> ids, UUID viewer) {
+        return named.query("SELECT st.* FROM community_shared_trip st WHERE st.id = ANY (CAST(:ids AS uuid[])) AND "
+                        + SharedTripAccess.visibleSql("st"),
+                new MapSqlParameterSource("viewer", viewer)
+                        .addValue("ids", ids.stream().map(UUID::toString).toArray(String[]::new)), ROW);
     }
 
     /**

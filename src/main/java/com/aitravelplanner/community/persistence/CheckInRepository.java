@@ -114,6 +114,14 @@ public class CheckInRepository {
                 new MapSqlParameterSource("id", id).addValue("viewer", viewer), ROW).stream().findFirst();
     }
 
+    /** Dòng trong {@code ids} mà {@code viewer} được xem, không theo thứ tự. */
+    public List<Row> findVisible(Collection<UUID> ids, UUID viewer) {
+        return named.query("SELECT ci.* FROM community_check_in ci WHERE ci.id = ANY (CAST(:ids AS uuid[])) AND "
+                        + CheckInAccess.visibleSql("ci"),
+                new MapSqlParameterSource("viewer", viewer)
+                        .addValue("ids", ids.stream().map(UUID::toString).toArray(String[]::new)), ROW);
+    }
+
     /** Bài của {@code owner} mà {@code viewer} xem được, mới đăng trước; tổng tính cùng câu lệnh. */
     public Page<Row> pageByOwner(UUID owner, UUID viewer, int limit, int offset) {
         MapSqlParameterSource p = new MapSqlParameterSource("owner", owner).addValue("viewer", viewer)

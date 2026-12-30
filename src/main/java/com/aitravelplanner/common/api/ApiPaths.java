@@ -122,6 +122,19 @@ public final class ApiPaths {
     public static final String ASSISTANT_MESSAGE = ASSISTANT_MESSAGES + "/{messageId}";
     public static final String ASSISTANT_QUOTA = ASSISTANT + "/quota";
 
+    // chat-api.md v0.1 (CR-023, TASK-193, TASK-194)
+    public static final String CHAT = APP_V1 + "/chat";
+    public static final String CHAT_CONVERSATIONS = CHAT + "/conversations";
+    public static final String CHAT_DIRECT = CHAT + "/direct";
+    public static final String CHAT_CONTACTS = CHAT + "/contacts";
+    public static final String CHAT_SEARCH = CHAT + "/search";
+    public static final String CHAT_SHARES = CHAT + "/shares";
+    public static final String CHAT_MESSAGES = CHAT_CONVERSATIONS + "/{conversationId}/messages";
+    public static final String CHAT_MESSAGE = CHAT_MESSAGES + "/{messageId}";
+    public static final String CHAT_MESSAGE_HEART = CHAT_MESSAGE + "/heart";
+    public static final String CHAT_READ = CHAT_CONVERSATIONS + "/{conversationId}/read";
+    public static final String CHAT_MUTE = CHAT_CONVERSATIONS + "/{conversationId}/mute";
+
     private ApiPaths() {
     }
 }
