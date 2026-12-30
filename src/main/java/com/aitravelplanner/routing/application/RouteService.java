@@ -21,7 +21,7 @@ import java.util.Optional;
 /**
  * Tuyến giữa hai địa điểm qua lưu đệm {@code route_cache} rồi {@link RouteProvider} (TASK-030 FR-T030-4, FR-T030-5;
  * ADR-E05 sửa 08/12/2026 S3, S4). Lưu đệm giữ giây thô; hệ số hiệu chỉnh áp khi đổi sang phút. Kết quả ước lượng
- * không lưu (TASK-031 FR-T031-4).
+ * không lưu (TASK-031 FR-T031-4). Tuyến có nơi người dùng tự thêm không đọc, không ghi lưu đệm (TASK-170 FR-T170-5).
  */
 @Service
 public class RouteService {
@@ -78,7 +78,7 @@ public class RouteService {
         }
         beforeProvider.run();
         RouteResult result = provider.route(a.lat(), a.lng(), b.lat(), b.lng(), profile);
-        if (result.status() == RouteResult.Status.ESTIMATED) {
+        if (result.status() == RouteResult.Status.ESTIMATED || hasCustom(from, to)) {
             return result;
         }
         cache.save(from.id(), to.id(), profile, version, new RouteCacheStore.Entry(a.lat().doubleValue(),
@@ -88,6 +88,9 @@ public class RouteService {
 
     /** Tuyến trong lưu đệm, không hỏi nhà cung cấp; rỗng khi chưa có hoặc địa điểm đã đổi toạ độ. */
     Optional<RouteResult> saved(Place from, Place to, RouteProfile profile) {
+        if (hasCustom(from, to)) {
+            return Optional.empty();
+        }
         return cache.find(from.id(), to.id(), profile, provider.dataVersion(profile))
                 .filter(e -> sameCoordinates(e, from.coordinates(), to.coordinates()))
                 .map(RouteCacheStore.Entry::result);
@@ -134,6 +137,10 @@ public class RouteService {
     /** Bộ tính chặng cho một job tạo phương án, theo phương tiện hiệu lực của chuyến đi (FR-T030-6). */
     public JobRoutes forJob(TransportMode effectiveMode) {
         return new JobRoutes(this, effectiveMode);
+    }
+
+    private static boolean hasCustom(Place from, Place to) {
+        return from.origin().isCustom() || to.origin().isCustom();
     }
 
     private static boolean sameCoordinates(RouteCacheStore.Entry e, Place.Coordinates a, Place.Coordinates b) {

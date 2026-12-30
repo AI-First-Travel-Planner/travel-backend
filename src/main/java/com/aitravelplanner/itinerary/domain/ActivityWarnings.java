@@ -81,6 +81,10 @@ public final class ActivityWarnings {
     }
 
     private static java.util.Optional<Type> openingHours(Slot s) {
+        // Nơi người dùng tự thêm: giờ mở cửa luôn chưa biết, cảnh báo không giúp gì (TASK-170 §6.2)
+        if (s.place().origin().isCustom()) {
+            return java.util.Optional.empty();
+        }
         Place.OpeningHours hours = s.place().openingHours();
         if (hours != null && hours.closedDates() != null && hours.closedDates().contains(s.date())) {
             return java.util.Optional.of(Type.OUTSIDE_OPENING_HOURS);

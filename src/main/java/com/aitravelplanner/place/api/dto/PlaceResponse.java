@@ -19,7 +19,7 @@ public record PlaceResponse(UUID id, UUID destinationId, String type, String nam
                             List<Interest> interestTags, List<String> dishes, OpeningHours openingHours,
                             VisitDuration visitDuration, Price price, BigDecimal rating, Integer ratingCount,
                             String providerUrl, String source, Instant updatedAt, String address, String category,
-                            String diningCategory, PhotoResponse coverPhoto) {
+                            String diningCategory, PhotoResponse coverPhoto, String origin) {
 
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -70,6 +70,7 @@ public record PlaceResponse(UUID id, UUID destinationId, String type, String nam
                         pr.updatedAt()),
                 p.rating(), p.ratingCount(), p.providerUrl(), p.source(), p.updatedAt(), p.address(),
                 p.category() == null ? null : p.category().value(),
-                p.diningCategory() == null ? null : p.diningCategory().value(), coverPhoto);
+                p.diningCategory() == null ? null : p.diningCategory().value(), coverPhoto,
+                p.origin().value());
     }
 }
