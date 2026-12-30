@@ -372,6 +372,96 @@ class AssistantIT {
         assertThat(reply.read("$.data.tripDraft.missing", List.class)).hasSize(4);
     }
 
+    DocumentContext trips(String token) throws Exception {
+        return call(authed(get(ApiPaths.ASSISTANT_TRIPS), token), 200);
+    }
+
+    DocumentContext history(String token, String trip, String query, int status) throws Exception {
+        return call(authed(get(ApiPaths.ASSISTANT_TRIP_MESSAGES + query, trip), token), status);
+    }
+
+    /** TASK-206 TC-01, TC-02: chuyến đã chọn phương án có một dòng với lời chào, chưa tốn lượt; nhắn rồi thì vào một cuộc. */
+    @Test
+    void task206_tc01_tripConversation_oneRow_oneConversation() throws Exception {
+        String noItinerary = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        assertThat(trips(TOKEN_USER_A).read("$.data", List.class)).isEmpty();
+        assertThat(history(TOKEN_USER_A, noItinerary, "", 404).read("$.error.code", String.class))
+                .isEqualTo("ITINERARY_NOT_FOUND");
+
+        String trip = tripWithChoices();
+        DocumentContext list = trips(TOKEN_USER_A);
+        assertThat(list.read("$.pagination.total", Integer.class)).isEqualTo(1);
+        assertThat(list.read("$.data[0].tripId", String.class)).isEqualTo(trip);
+        assertThat(list.read("$.data[0].conversationId", Object.class)).isNull();
+        assertThat(list.read("$.data[0].destinationNames", List.class)).isNotEmpty();
+        assertThat(list.read("$.data[0].lastMessage.text", String.class)).startsWith("Chào bạn!");
+        assertThat(list.read("$.data[0].lastMessageAt", Object.class)).isNotNull();
+        DocumentContext empty = history(TOKEN_USER_A, trip, "", 200);
+        assertThat(empty.read("$.data.messages", List.class)).isEmpty();
+        assertThat(empty.read("$.data.greeting", String.class)).contains("La Cà");
+        assertThat(used()).isZero();
+        assertThat(count("assistant_conversation")).isZero();
+
+        DocumentContext first = ask(null, trip, "Ngày 1 có gì?");
+        awaitReply(first);
+        DocumentContext second = ask(null, trip, "Đặt vé máy bay giúp mình");
+        awaitReply(second);
+        assertThat(second.read("$.data.conversationId", String.class)).isEqualTo(first.read("$.data.conversationId"));
+        assertThat(count("assistant_conversation")).isEqualTo(1);
+        list = trips(TOKEN_USER_A);
+        assertThat(list.read("$.data[0].conversationId", String.class)).isEqualTo(first.read("$.data.conversationId"));
+        assertThat(list.read("$.data[0].lastMessage.status", String.class)).isEqualTo("unsupported");
+
+        DocumentContext newest = history(TOKEN_USER_A, trip, "?limit=3", 200);
+        assertThat(newest.read("$.data.messages[*].role", List.class)).containsExactly("assistant", "user", "assistant");
+        assertThat(newest.read("$.data.hasMore", Boolean.class)).isTrue();
+        DocumentContext older = history(TOKEN_USER_A, trip,
+                "?limit=3&before=" + newest.read("$.data.messages[0].id", String.class), 200);
+        assertThat(older.read("$.data.messages[*].text", List.class)).containsExactly("Ngày 1 có gì?");
+        assertThat(older.read("$.data.hasMore", Boolean.class)).isFalse();
+        for (String bad : List.of("abc", UUID.randomUUID().toString())) {
+            assertThat(history(TOKEN_USER_A, trip, "?before=" + bad, 404).read("$.error.code", String.class))
+                    .isEqualTo("ASSISTANT_MESSAGE_NOT_FOUND");
+        }
+    }
+
+    /** TASK-206 TC-03: giữ quá 2 giờ, vẫn nhắn tiếp được; người khác không thấy; xoá chuyến là mất. */
+    @Test
+    void task206_tc03_keptPastSession_private_deletedWithTrip() throws Exception {
+        String trip = tripWithChoices();
+        DocumentContext sent = ask(null, trip, "Ngày 1 có gì?");
+        awaitReply(sent);
+        jdbc.update("UPDATE assistant_conversation SET last_message_at = now() - interval '30 days'");
+        jdbc.update("UPDATE assistant_message SET created_at = now() - interval '30 days'");
+
+        assertThat(maintenance.cleanUp(Instant.now())).isZero();
+        awaitReply(sent);
+        assertThat(history(TOKEN_USER_A, trip, "", 200).read("$.data.messages", List.class)).hasSize(2);
+        awaitReply(ask(sent.read("$.data.conversationId"), null, "Còn ngày 2?"));
+        assertThat(history(TOKEN_USER_A, trip, "", 200).read("$.data.messages", List.class)).hasSize(4);
+
+        assertThat(trips(TOKEN_USER_B).read("$.data[*].tripId", List.class)).doesNotContain(trip);
+        assertThat(history(TOKEN_USER_B, trip, "", 404).read("$.error.code", String.class)).isEqualTo("TRIP_NOT_FOUND");
+        call(authed(delete(ApiPaths.TRIP_TRIP_BY_ID, trip), TOKEN_USER_A), 200);
+        assertThat(count("assistant_conversation")).isZero();
+        assertThat(trips(TOKEN_USER_A).read("$.data", List.class)).isEmpty();
+    }
+
+    /** TASK-206 TC-04: hai thiết bị nhắn câu đầu cùng lúc vẫn chỉ có một cuộc, một câu được nhận. */
+    @Test
+    void task206_tc04_concurrentFirstMessages_oneConversation() throws Exception {
+        String trip = tripWithChoices();
+        CountDownLatch release = holdExecutor();
+        try {
+            List<Integer> statuses = together(5, () -> sendStatus(body(null, trip, "Ngày 1 có gì?")));
+            assertThat(statuses).containsOnlyOnce(202).filteredOn(s -> s == 409).hasSize(4);
+            assertThat(count("assistant_conversation")).isEqualTo(1);
+            assertThat(used()).isEqualTo(1);
+        } finally {
+            release.countDown();
+        }
+    }
+
     /** AC-ATP-33: đề xuất không đổi lịch; {@code days} nguyên văn được {@code PUT …/activities} nhận. */
     @ParameterizedTest
     @ValueSource(strings = {"Ngày 1 bắt đầu muộn hơn", "Ngày 1 đi nhẹ hơn", "Đổi điểm đầu ngày 1", "Thêm ngày 1",
