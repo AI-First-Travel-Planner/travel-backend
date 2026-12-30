@@ -9,7 +9,60 @@ Bộ đánh giá AI của afp-backend (rule 07).
 | EVAL-04 | Tất định — chuyến Hà Nội 2 ngày trên `data/places/ha_noi.json`: 3 nơi ở, mỗi ngày 3 nơi ăn của Hà Nội, hai ngày không trùng quán (TASK-028); 6 điểm đến trên `data/places/*.json` (đủ toạ độ, giờ mở cửa), mỗi điểm đến 3 ngày: cà phê không ở hạng 1 khi còn quán ăn mở giờ ăn, tối đa 1 cà phê khi đủ quán ăn, quán đóng giờ ăn không đứng trên quán mở, quán chuỗi không đứng trên quán khác khi ngang nhau; quán ăn gần nhất đóng cửa giờ ăn thì không ở hạng 1 (TASK-043) | `./gradlew test --tests 'com.aitravelplanner.planner.domain.StayChoicesEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../StayChoicesEvalTest.java` |
 | EVAL-05 | Tất định — Trợ lý La Cà: nơi lạ bị bỏ khỏi gợi ý; đề xuất sửa lịch dùng nơi lạ, chồng giờ, ngoài giờ mở cửa hay chạm hoạt động cố định thành `unsupported` (TASK-073) | `./gradlew test --tests 'com.aitravelplanner.assistant.application.AssistantEvalTest'` (cũng chạy trong `./gradlew test`, CI) | `src/test/.../AssistantEvalTest.java` |
 | EVAL-01 | Người chấm — bộ 20 chuyến mẫu FL-33 (FR-BE-45; chạy lại sau khi đổi prompt, lần gần nhất theo `plan-options.v13.md` ngày 28/12/2026): script tạo chuyến và phương án qua API như App, tự kiểm AC-BE-45.4 (có phương án; mỗi phương án một nhịp, `rank` theo nhịp, không ngày nào quá 4, 3, 2 điểm tham quan), xuất nội dung từng phương án cho người chấm | `EVAL_TOKEN=<ID token> node evals/eval-01/run.mjs --runs 3` (máy chủ mặc định staging; `EVAL_BASE_URL` để đổi; `--trips EV01-01,EV01-15` chạy thử) | `eval-01/trips.json` (bộ mẫu, chờ Sang chốt — AC-BE-45.7), `eval-01/runs/<mã lần chạy>/` (report.md, EV01-NN.md, phieu-cham.tsv, raw/) |
+| EVAL-05 (Gemini thật) | Gọi Gemini thật — câu lệnh La Cà: giờ đề xuất theo luật giờ đi, không tự đoán giờ đến nơi (TASK-178). Chạy khi đổi câu lệnh hoặc mô hình của La Cà | `./gradlew evalAssistant` (cần biến môi trường `GEMINI_API_KEY`, không cần Docker); `-Pcases=LC-01,LC-10`, `-Prepeats=5`, `-PmaxCalls=60` | `fixtures/assistant/live-cases.json` (11 tình huống), `src/test/.../AssistantModelLiveEval.java` |
 | EVAL-06 | Gọi Gemini thật — chấm đầu ra AI từng lần gọi, trước khi pipeline sửa hay bù (TASK-116). Chạy khi đổi prompt, schema hoặc mô hình | `./gradlew evalAi` (cần Docker và biến môi trường `GEMINI_API_KEY`); `-Pcases=EV06-01,EV06-21` chạy vài tình huống, `-Prepeats=2`, `-Pparallel=4`, `-PmaxCalls=100` (trần cứng số lần gọi AI) | `eval-06/cases.json` (30 tình huống), `eval-06/runs/<thời gian>-<version prompt>/` (report.md, summary.json, calls.jsonl, plans.jsonl, places.json), `src/test/.../PlannerModelLiveEval.java` |
+
+## EVAL-05 phần Gemini thật
+
+- Phần tất định không đọc câu lệnh, nên xanh không có nghĩa là câu lệnh tốt. Đổi câu lệnh La Cà thì chạy thêm phần này.
+- Tốn tiền, dùng chung khoá với staging: kiểm số dư Gemini và hỏi Bình trước mỗi đợt. Một lượt đủ là 11 tình huống × 5 lần = 55 lần gọi. Trần cả đợt là 180, tính cả lần chạy lại; `-PmaxCalls` là trần của một lượt nên phải tự cộng các lượt.
+- Ngưỡng ở TASK-178 §10, chỉ chặn khi chạy đủ 11 tình huống × 5 lần. Riêng "nhóm G không kém bản trước quá 1 lần" thì so hai báo cáo bằng mắt.
+- Lỗi mạng (`io …`, `http 408`, `429`, `5xx`) chạy lại một lần, vẫn lỗi thì không tính vào số đo. Đầu ra không đọc được thì tính là trượt. `http 4xx` khác (sai khoá, hết tiền) thì dừng cả lượt.
+- LC-08, LC-10 chấm bằng mẫu chữ, nên báo cáo in cả câu đạt để đọc lại bằng mắt. Ca dời giờ mà thời lượng bị đổi thì vẫn tính theo giờ bắt đầu như §10, và có ghi chú.
+- Báo cáo chỉ in ra màn hình; chép kết quả vào đây và mô tả PR.
+
+**Mốc câu lệnh v1** — 29/12/2026, `gemini-3.5-flash-lite`, 55 lần gọi, 195.170 token vào, 6.123 token ra, không lỗi mạng:
+
+| Nhóm | Tình huống | v1 | Ngưỡng |
+|---|---|---|---|
+| N — xếp trước giờ đi | LC-01 5/5 · LC-02 5/5 · LC-03 5/5 | 15/15 | đạt |
+| G — giữ giới hạn cũ | LC-04 0/5 · LC-05 0/5 · LC-06 5/5 · LC-07 5/5 | 10/20 | trượt |
+| H — trả lời giờ đi | LC-08 5/5 | 5/5 | đạt |
+| Q — giờ đã qua | LC-09 0/5 | 0/5 | trượt |
+| T — giờ đến nơi | LC-10 0/5 · LC-11 5/5 | 5/10 | trượt |
+
+- Cả đợt v1 là 59 lần gọi: 1 lần thử đường truyền, 55 lần đo, 3 lần xem nguyên nhân bên dưới.
+- LC-04, LC-05, LC-09 đều bị máy chủ từ chối `no_valid_schedule`. Gọi lại mỗi tình huống 1 lần thì cả ba xếp nơi cần 120 phút vào 15:30–17:30 trong khi nơi đó đóng cửa 17:00: AI không trừ thời lượng ra khỏi giờ đóng cửa, không liên quan giờ đi.
+- LC-10: AI không đoán giờ đến và có gợi ý, nhưng không hỏi lại giờ dự kiến tới.
+
+**Câu lệnh v2, lượt 1, chưa đạt ngưỡng** — 29/12/2026, commit `c36dd8a`, cùng mô hình, 55 lần gọi, 209.145 token vào, 6.132 token ra, không lỗi mạng:
+
+| Nhóm | Tình huống | v1 | v2 | Ngưỡng nhóm |
+|---|---|---|---|---|
+| N | LC-01 5/5 · LC-02 5/5 · LC-03 5/5 | 15/15 | 15/15 | đạt |
+| G | LC-04 5/5 · LC-05 **3/5** · LC-06 5/5 · LC-07 5/5 | 10/20 | 18/20 | đạt, nhưng LC-05 dưới 4/5 |
+| H | LC-08 5/5 | 5/5 | 5/5 | đạt |
+| Q | LC-09 **1/5** | 0/5 | 1/5 | trượt |
+| T | LC-10 **3/5** · LC-11 5/5 | 5/10 | 8/10 | đạt, nhưng LC-10 dưới 4/5 |
+
+- Cả 6 lần trượt của LC-05, LC-09 vẫn là nơi cần 120 phút xếp 15:30–17:30, đóng cửa 17:00: AI cộng đúng thời lượng nhưng không so với giờ đóng cửa. 15:00–17:00 thì vừa.
+- Hai lần trượt của LC-10: nói chưa tính được giờ đến nhưng quên hỏi lại.
+- Bộ chấm sửa sau khi đo v1. Báo cáo v1 chỉ lưu câu trượt: 5 câu LC-10 vẫn trượt theo cách chấm mới; câu đạt của LC-08 không lưu nên không chấm lại được. Các tình huống khác chấm như cũ.
+
+**Câu lệnh v2, lượt 2, ĐẠT mọi ngưỡng** — 29/12/2026, commit `ad7d486`, cùng mô hình, 55 lần gọi, 209.970 token vào, 6.175 token ra, không lỗi mạng. Khác lượt 1: máy chủ lùi giờ nơi thêm mới cho kịp giờ đóng cửa (§6.4), câu lệnh bắt buộc hỏi "Bạn dự kiến mấy giờ tới?". Không đổi bộ chấm và ngưỡng.
+
+| Nhóm | Tình huống | v1 | v2 lượt 1 | v2 lượt 2 |
+|---|---|---|---|---|
+| N | LC-01, 02, 03 đều 5/5 | 15/15 | 15/15 | 15/15 |
+| G | LC-04 5/5 · LC-05 5/5 · LC-06 4/5 · LC-07 5/5 | 10/20 | 18/20 | 19/20 |
+| H | LC-08 5/5 | 5/5 | 5/5 | 5/5 |
+| Q | LC-09 5/5 | 0/5 | 1/5 | 5/5 |
+| T | LC-10 5/5 · LC-11 5/5 | 5/10 | 8/10 | 10/10 |
+
+- Máy chủ phải lùi giờ 6 lần: cả 5 lần LC-09 (15:30 → 15:00) và 1 lần LC-04 (15:15 → 15:00). Riêng AI thì LC-09 vẫn xếp quá giờ đóng cửa cả 5 lần.
+- LC-06 trượt 1 lần: "bắt đầu sớm hơn" mà AI dời sớm 120 phút thay vì 60. Đề xuất vẫn hợp lệ.
+- Đã đọc lại 5 câu LC-10: câu nào cũng hỏi lại giờ tới, không đoán giờ đến.
+- Cả đợt đã gọi 169 trên trần 180.
 
 ## EVAL-06
 

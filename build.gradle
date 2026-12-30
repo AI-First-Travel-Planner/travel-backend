@@ -67,8 +67,8 @@ sourceSets {
 }
 
 tasks.named('test') {
-	// live-ai gọi Gemini thật (EVAL-06), chỉ chạy bằng ./gradlew evalAi
-	useJUnitPlatform { excludeTags 'live-ai' }
+	// live-ai (EVAL-06), live-assistant (EVAL-05) gọi Gemini thật, chỉ chạy bằng ./gradlew evalAi, evalAssistant
+	useJUnitPlatform { excludeTags 'live-ai', 'live-assistant' }
 	// PlaceDataFilesTest đọc data/places: đổi dữ liệu thì test chạy lại, không báo UP-TO-DATE.
 	inputs.dir('data/places').withPropertyName('placeData')
 	inputs.dir('data/destinations').withPropertyName('destinationData')
@@ -99,6 +99,30 @@ tasks.register('evalAi', Test) {
 	doFirst {
 		if (!replay.trim() && !apiKey.getOrElse('').trim()) {
 			throw new GradleException('evalAi cần biến môi trường GEMINI_API_KEY (khoá Gemini). Chưa gọi AI lần nào.')
+		}
+	}
+}
+
+// EVAL-05 phần Gemini thật (TASK-178): ./gradlew evalAssistant [-Pcases=LC-01,LC-10] [-Prepeats=5] [-PmaxCalls=60]. Cần GEMINI_API_KEY, không cần Docker
+tasks.register('evalAssistant', Test) {
+	description = 'Gọi Gemini thật cho câu lệnh trợ lý La Cà (EVAL-05), chấm và in báo cáo.'
+	group = 'verification'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform { includeTags 'live-assistant' }
+	filter { includeTestsMatching '*AssistantModelLiveEval' }
+	outputs.upToDateWhen { false }
+	systemProperty 'evalAssistant.cases', providers.gradleProperty('cases').getOrElse('')
+	systemProperty 'evalAssistant.repeats', providers.gradleProperty('repeats').getOrElse('5')
+	systemProperty 'evalAssistant.maxCalls', providers.gradleProperty('maxCalls').getOrElse('60')
+	testLogging {
+		showStandardStreams = true
+		exceptionFormat = 'full'
+	}
+	def apiKey = providers.environmentVariable('GEMINI_API_KEY')
+	doFirst {
+		if (!apiKey.getOrElse('').trim()) {
+			throw new GradleException('evalAssistant cần biến môi trường GEMINI_API_KEY (khoá Gemini). Chưa gọi AI lần nào.')
 		}
 	}
 }

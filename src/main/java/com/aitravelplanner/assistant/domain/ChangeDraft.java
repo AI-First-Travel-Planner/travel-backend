@@ -460,7 +460,7 @@ public final class ChangeDraft {
             throw new Refusal(UnsupportedReason.NOT_SUPPORTED, null);
         }
         for (Op op : ops) {
-            applyOne(op, items, days, allowed);
+            applyOne(op, items, days, allowed, now);
         }
         ops.stream().filter(op -> op.operation() == Operation.SET_TIME)
                 .forEach(op -> pushLater(find(items, op.activityId()), items));
@@ -530,11 +530,14 @@ public final class ChangeDraft {
                 .filter(i -> i.original != null && i.original.id().equals(id)).findFirst().orElse(null);
     }
 
-    private static void applyOne(Op op, List<Item> items, List<Day> days, Map<UUID, Place> allowed) {
+    private static void applyOne(Op op, List<Item> items, List<Day> days, Map<UUID, Place> allowed,
+                                 LocalDateTime now) {
         if (op.operation() == Operation.ADD) {
             Place place = allowed.get(op.placeId());
-            items.add(new Item(targetDay(op, days), place, op.start(),
-                    op.end() != null ? op.end() : plus(op.start(), visitMinutes(place))));
+            Item added = new Item(targetDay(op, days), place, op.start(),
+                    op.end() != null ? op.end() : plus(op.start(), visitMinutes(place)));
+            endByClosing(added, now);
+            items.add(added);
             return;
         }
         Item item = find(items, op.activityId());
@@ -551,6 +554,30 @@ public final class ChangeDraft {
         if (op.operation() != Operation.REMOVE) {
             setTime(item, op);
         }
+    }
+
+    /**
+     * Nơi mới bắt đầu trong giờ mở cửa mà xong sau giờ đóng cửa ⇒ kéo sớm lên để xong đúng lúc đóng, giữ thời lượng
+     * (TASK-178 §6.4). Mô hình hay bỏ sót bước này. Kéo không vừa thì để nguyên, phần kiểm giờ mở cửa sẽ từ chối.
+     */
+    private static void endByClosing(Item added, LocalDateTime now) {
+        Place.OpeningHours hours = added.place.openingHours();
+        LocalDate date = added.day.date();
+        if (hours == null || hours.status() != DataStatus.KNOWN || hours.weekly() == null) {
+            return;
+        }
+        int dayOfWeek = date.getDayOfWeek().getValue();
+        hours.weekly().stream().filter(d -> d.dayOfWeek() == dayOfWeek && !d.closed() && d.periods() != null)
+                .flatMap(d -> d.periods().stream())
+                .filter(p -> !added.start.isBefore(p.open()) && added.start.isBefore(p.close())
+                        && added.end.isAfter(p.close()))
+                .findFirst().ifPresent(p -> {
+                    int start = minuteOf(p.close()) - (minuteOf(added.end) - minuteOf(added.start));
+                    if (start >= minuteOf(p.open()) && !isPast(date, LocalTime.of(start / 60, start % 60), now)) {
+                        added.start = LocalTime.of(start / 60, start % 60);
+                        added.end = p.close();
+                    }
+                });
     }
 
     /**
