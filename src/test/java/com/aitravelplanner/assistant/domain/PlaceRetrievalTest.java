@@ -1,13 +1,16 @@
 package com.aitravelplanner.assistant.domain;
 
 import com.aitravelplanner.assistant.domain.PlaceRetrieval.DestinationPlaces;
+import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.integrations.places.MockPlaceSource;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -90,6 +93,32 @@ class PlaceRetrievalTest {
 
         assertThat(select("Hội An và Đà Nẵng có an toàn không, mình chưa đi", 20)).isEqualTo(neutral);
         assertThat(select("hoi an va da nang", 20)).isEqualTo(neutral);
+    }
+
+    /** BUG-015: nhiều quán hơn trần thì quán không được chiếm hết chỗ của kiểu nơi khác cùng được nhắc. */
+    @Test
+    void severalWants_eachGetsAShare_evenWhenDiningAloneFillsTheLimit() {
+        List<DestinationPlaces> crowded = List.of(new DestinationPlaces("Đà Nẵng", crowdedPlaces()));
+
+        List<Place> chosen = PlaceRetrieval.select("có biển và cafe view đẹp", List.of("đi Đà Nẵng 3 ngày"), crowded,
+                List.of(), 120);
+
+        assertThat(chosen).hasSize(120);
+        assertThat(chosen).filteredOn(p -> p.interestTags().contains(Interest.BEACH)).hasSize(3);
+        assertThat(PlaceRetrieval.select("lên plan đi", List.of("đi Đà Nẵng 3 ngày", "quán cafe nào đẹp?"), crowded,
+                List.of(), 120)).filteredOn(p -> p.type() == PlaceType.ATTRACTION).hasSizeGreaterThanOrEqualTo(3);
+        assertThat(PlaceRetrieval.select("quán cafe nào đẹp?", List.of("đi Đà Nẵng 3 ngày"), crowded, List.of(), 120))
+                .allMatch(p -> p.type() == PlaceType.DINING);
+    }
+
+    /** 150 quán đánh giá cao, 3 bãi biển đánh giá thấp. */
+    private static List<Place> crowdedPlaces() {
+        return IntStream.range(0, 153).mapToObj(i -> {
+            boolean beach = i >= 150;
+            return new Place(new UUID(1, i), DA_NANG, beach ? PlaceType.ATTRACTION : PlaceType.DINING,
+                    beach ? "Bãi tắm mẫu " + i : "Quán mẫu " + i, null, beach ? List.of(Interest.BEACH) : List.of(),
+                    List.of(), null, null, null, new BigDecimal(beach ? "3.5" : "4.9"), 10, null, "test", null);
+        }).toList();
     }
 
     @Test

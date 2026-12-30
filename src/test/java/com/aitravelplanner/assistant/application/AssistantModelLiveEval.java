@@ -171,7 +171,7 @@ class AssistantModelLiveEval {
     }
 
     /** Mã mô hình đang dùng thật, đọc từ cấu hình của ứng dụng. */
-    private static String modelId() throws IOException {
+    static String modelId() throws IOException {
         return new YamlPropertySourceLoader().load("application", new ClassPathResource("application.yaml")).stream()
                 .map(s -> s.getProperty("app.integration.ai.gemini.model")).filter(java.util.Objects::nonNull)
                 .map(Object::toString).findFirst().orElseThrow();
