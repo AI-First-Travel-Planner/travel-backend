@@ -5,6 +5,7 @@ import com.aitravelplanner.common.api.FieldErrorItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Những gì người dùng gắn vào một hoạt động ({@code itinerary-api.md} §2.9, CR-022); {@code null} là chưa có. Ghi chú có thể
@@ -12,24 +13,33 @@ import java.util.List;
  *
  * @param note      ghi chú đã qua {@link #cleanNote}
  * @param budgetVnd tiền dự kiến của cả nhóm
+ * @param backupPlaceId nơi dự phòng, kiểm ở người gọi vì cần dữ liệu địa điểm
  */
-public record ActivityExtras(String note, Long budgetVnd) {
+public record ActivityExtras(String note, Long budgetVnd, UUID backupPlaceId) {
 
-    public static final ActivityExtras NONE = new ActivityExtras(null, null);
+    public static final ActivityExtras NONE = new ActivityExtras(null, null, null);
 
     private static final int MAX_NOTE = 500;
     private static final long MAX_BUDGET = 10_000_000_000L;
+
+    public ActivityExtras(String note, Long budgetVnd) {
+        this(note, budgetVnd, null);
+    }
 
     public boolean isEmpty() {
         return equals(NONE);
     }
 
     public ActivityExtras withNote(String value) {
-        return new ActivityExtras(value, budgetVnd);
+        return new ActivityExtras(value, budgetVnd, backupPlaceId);
     }
 
     public ActivityExtras withBudgetVnd(Long value) {
-        return new ActivityExtras(note, value);
+        return new ActivityExtras(note, value, backupPlaceId);
+    }
+
+    public ActivityExtras withBackupPlaceId(UUID value) {
+        return new ActivityExtras(note, budgetVnd, value);
     }
 
     /**
@@ -75,6 +85,7 @@ public record ActivityExtras(String note, Long budgetVnd) {
 
     @Override
     public String toString() {
-        return "ActivityExtras[hasNote=" + (note != null) + ", hasBudget=" + (budgetVnd != null) + "]";
+        return "ActivityExtras[hasNote=" + (note != null) + ", hasBudget=" + (budgetVnd != null)
+                + ", backupPlaceId=" + backupPlaceId + "]";
     }
 }

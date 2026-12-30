@@ -196,10 +196,10 @@ public class ItineraryService {
 
     private static ActivityExtrasMatcher.Old attached(ItineraryActivityRepository.Attached a) {
         return new ActivityExtrasMatcher.Old(new ActivityExtrasMatcher.Slot(a.getId(), a.getPlaceId(), a.getDate(),
-                a.getStart()), new ActivityExtras(a.getNote(), a.getBudgetVnd()));
+                a.getStart()), new ActivityExtras(a.getNote(), a.getBudgetVnd(), a.getBackupPlaceId()));
     }
 
-    /** @param attached ghi chú, ngân sách riêng của lịch đang bị thay, giữ lại theo nơi (TASK-190) */
+    /** @param attached ghi chú, ngân sách riêng, nơi dự phòng của lịch đang bị thay, giữ lại theo nơi (TASK-190) */
     private void saveDays(UUID itineraryId, SelectedOption option, List<ActivityExtrasMatcher.Old> attached,
                           Instant now) {
         Map<UUID, ActivityExtras> kept = attached.isEmpty() ? Map.of() : ActivityExtrasMatcher.match(attached,
@@ -288,6 +288,12 @@ public class ItineraryService {
         tripList.forEach(t -> t.destinations().forEach(st -> destinationIds.add(st.destinationId())));
         Map<UUID, Place> placeById = places.placesById(destinationIds);
         Map<UUID, Map<UUID, Place>> customByTrip = customPlaces.ofTrips(tripList.stream().map(Trip::id).toList());
+        // Nơi dự phòng ngoài các điểm đến trên: đọc thêm một lần cho cả lô, thường là không có
+        Map<UUID, Place> otherBackups = places.placesIncludingRetired(actById.values().stream()
+                .map(a -> a.extras().backupPlaceId())
+                .filter(id -> id != null && !placeById.containsKey(id)
+                        && customByTrip.values().stream().noneMatch(c -> c.containsKey(id)))
+                .toList());
         Map<UUID, TravelProfile> profileByAccount = new HashMap<>();
         List<SavedDays> saved = new ArrayList<>();
         for (int i = 0; i < itineraryRows.size(); i++) {
@@ -308,7 +314,7 @@ public class ItineraryService {
             try {
                 out.put(trip.id(), composeOne(trip, itinerary,
                         daysByItinerary.getOrDefault(itinerary.getId(), List.of()), actsByDay, actById, legsByDay,
-                        placeById, customByTrip.getOrDefault(trip.id(), Map.of()), profile,
+                        placeById, customByTrip.getOrDefault(trip.id(), Map.of()), otherBackups, profile,
                         firstDayStarts.get(trip.id())));
             } catch (IllegalStateException e) {
                 if (unreadable == null) {
@@ -326,7 +332,7 @@ public class ItineraryService {
                                      Map<UUID, ItineraryActivityEntity> actById,
                                      Map<UUID, List<ItineraryLegEntity.Values>> legsByDay,
                                      Map<UUID, Place> placeById, Map<UUID, Place> custom,
-                                     TravelProfile profile, LocalTime firstDayStart) {
+                                     Map<UUID, Place> otherBackups, TravelProfile profile, LocalTime firstDayStart) {
         Map<LocalDate, UUID> destinationOfDay = new HashMap<>();
         dayRows.forEach(d -> destinationOfDay.put(d.getDayDate(), d.getDestinationId()));
         List<ItineraryView.Day> outDays = new ArrayList<>();
@@ -354,7 +360,8 @@ public class ItineraryService {
             List<ItineraryView.Activity> outActs = acts.stream()
                     .map(a -> new ItineraryView.Activity(a.getId(), d.getDayDate(), a.getStartTime(), a.getEndTime(),
                             placeOfActivity.get(a.getId()), a.isPinned(), a.isManuallyEdited(),
-                            warnings.getOrDefault(a.getId(), List.of()), a.extras()))
+                            warnings.getOrDefault(a.getId(), List.of()), a.extras(),
+                            backup(trip, d, a, placeById, custom, otherBackups)))
                     .toList();
             List<ItineraryLegEntity.Values> dayLegs = new ArrayList<>(legsByDay.getOrDefault(d.getId(), List.of()));
             dayLegs.sort(legOrder(actById));
@@ -384,6 +391,23 @@ public class ItineraryService {
                         read(itinerary.getUnscheduledSuggestions()), custom, destinationOfDay)), placeById),
                 withCovers(lodgingOptions, placeById), cost,
                 itinerary.getSelectedAt(), itinerary.getUpdatedAt());
+    }
+
+    /** Không còn trong dữ liệu ⇒ {@code null}, không ném lỗi như nơi chính (TASK-191 §6.3). */
+    private static Place backup(Trip trip, ItineraryDayEntity day, ItineraryActivityEntity a,
+                                Map<UUID, Place> placeById, Map<UUID, Place> custom, Map<UUID, Place> others) {
+        UUID id = a.extras().backupPlaceId();
+        if (id == null) {
+            return null;
+        }
+        if (custom.containsKey(id)) {
+            return custom.get(id).inDestination(day.getDestinationId());
+        }
+        Place place = placeById.getOrDefault(id, others.get(id));
+        if (place == null) {
+            log.warn("itinerary backup place missing tripId={} placeId={}", trip.id(), id);
+        }
+        return place;
     }
 
     private CostEstimate estimate(Trip trip, TravelProfile profile, List<PlanCostInputs.DayCost> days,

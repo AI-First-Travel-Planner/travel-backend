@@ -12,6 +12,8 @@ import com.aitravelplanner.itinerary.persistence.ItineraryDayEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryDayRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
+import com.aitravelplanner.place.application.PlaceService;
+import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Trip;
 import org.springframework.stereotype.Service;
@@ -20,11 +22,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
-/** Cố định, ghi chú, ngân sách riêng của một hoạt động trong lịch trình đã lưu (TASK-027, TASK-189). */
+/** Cố định, ghi chú, ngân sách riêng, nơi dự phòng của một hoạt động đã lưu (TASK-027, TASK-189, TASK-191). */
 @Service
 public class ItineraryPinService {
 
@@ -33,12 +38,17 @@ public class ItineraryPinService {
     private final ItineraryRepository itineraries;
     private final ItineraryDayRepository days;
     private final ItineraryActivityRepository activities;
+    private final PlaceService places;
+    private final CustomPlaces customPlaces;
     private final TransactionTemplate tx;
     private final Clock clock;
 
     public ItineraryPinService(TripService trips, ItineraryService itineraryViews, ItineraryRepository itineraries,
                                ItineraryDayRepository days, ItineraryActivityRepository activities,
-                               TransactionTemplate tx, Clock clock) {
+                               PlaceService places, CustomPlaces customPlaces, TransactionTemplate tx,
+                               Clock clock) {
+        this.places = places;
+        this.customPlaces = customPlaces;
         this.trips = trips;
         this.itineraryViews = itineraryViews;
         this.itineraries = itineraries;
@@ -59,7 +69,8 @@ public class ItineraryPinService {
     }
 
     /** Field {@code null} là không gửi, giữ giá trị cũ. */
-    public record Patch(int version, Boolean pinned, Change<String> note, Change<Long> budgetVnd) {
+    public record Patch(int version, Boolean pinned, Change<String> note, Change<Long> budgetVnd,
+                        Change<UUID> backupPlaceId) {
     }
 
     /** Hoạt động đang sửa, sau khi giữ khoá chuyến và so {@code version}. */
@@ -79,6 +90,14 @@ public class ItineraryPinService {
                 extras = extras.withBudgetVnd(patch.budgetVnd().value());
             }
             List<FieldErrorItem> errors = extras.errors("");
+            if (patch.backupPlaceId() != null) {
+                UUID backup = patch.backupPlaceId().value();
+                extras = extras.withBackupPlaceId(backup);
+                if (backup != null && !canBeBackup(target, backup)) {
+                    errors.add(new FieldErrorItem("backupPlaceId", ErrorCode.ITINERARY_BACKUP_NOT_ALLOWED.name(),
+                            ErrorCode.ITINERARY_BACKUP_NOT_ALLOWED.messageVi()));
+                }
+            }
             if (!errors.isEmpty()) {
                 throw new ApiException(ErrorCode.ITINERARY_VALIDATION_FAILED,
                         Map.of(ApiError.DETAIL_FIELD_ERRORS, errors));
@@ -93,6 +112,24 @@ public class ItineraryPinService {
             itineraries.flush();
             return itineraryViews.view(target.trip(), target.itinerary(), account);
         });
+    }
+
+    /** Nơi có sẵn, chưa ẩn, của điểm đến của ngày, cùng loại và khác nơi đang dùng (TASK-191 §6.1). */
+    private boolean canBeBackup(Target target, UUID placeId) {
+        Place backup = places.activePlacesById(List.of(target.day().getDestinationId())).get(placeId);
+        Place current = backup == null ? null : readablePlaces(target).get(target.activity().getPlaceId());
+        return current != null && backup.type() == current.type() && !backup.id().equals(current.id());
+    }
+
+    /** Mọi nơi mà lịch đọc được làm nơi chính: của các điểm đến, kể cả đã ẩn, và nơi tự thêm của chuyến. */
+    Map<UUID, Place> readablePlaces(Target target) {
+        Set<UUID> destinations = new HashSet<>();
+        target.trip().destinations().forEach(s -> destinations.add(s.destinationId()));
+        days.findByItineraryIdOrderByDayIndexAsc(target.itinerary().getId())
+                .forEach(d -> destinations.add(d.getDestinationId()));
+        Map<UUID, Place> out = new HashMap<>(customPlaces.ofTrip(target.trip().id()));
+        out.putAll(places.placesById(destinations));
+        return out;
     }
 
     /** Khoá chuyến → lịch → hoạt động → {@code version}, đúng thứ tự lỗi của §2.9. Gọi trong giao dịch. */

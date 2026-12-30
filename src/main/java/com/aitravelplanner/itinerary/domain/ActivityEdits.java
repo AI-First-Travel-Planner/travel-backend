@@ -87,10 +87,11 @@ public final class ActivityEdits {
      * @param itineraryDates  tập ngày của lịch trình
      * @param allowedPlaceIds địa điểm được phép cho hoạt động mới hoặc đổi địa điểm: dữ liệu điểm đến hiện tại của chuyến
      *                        đi (FR-T025-3) và "gợi ý chưa xếp giờ" của lịch trình (FR-T026-1)
+     * @param allowedBackupIds nơi được nhận làm dự phòng của hoạt động mới (hoàn tác xoá, TASK-191)
      * @param days            request
      */
     public static Result evaluate(List<Current> current, List<LocalDate> itineraryDates, Set<UUID> allowedPlaceIds,
-                                  List<InDay> days) {
+                                  Set<UUID> allowedBackupIds, List<InDay> days) {
         Map<UUID, Current> byId = new HashMap<>();
         current.forEach(c -> byId.put(c.id(), c));
         List<FieldErrorItem> errors = new ArrayList<>();
@@ -135,6 +136,10 @@ public final class ActivityEdits {
                 }
                 if (old == null) {
                     errors.addAll(in.extras().errors(at));
+                    UUID backup = in.extras().backupPlaceId();
+                    if (backup != null && (backup.equals(in.placeId()) || !allowedBackupIds.contains(backup))) {
+                        errors.add(error(at + "backupPlaceId", ErrorCode.ITINERARY_BACKUP_NOT_ALLOWED));
+                    }
                 }
                 if (!errors.isEmpty() || date == null) {
                     continue;
@@ -163,6 +168,12 @@ public final class ActivityEdits {
         Set<UUID> deletes = new LinkedHashSet<>();
         current.stream().map(Current::id).filter(id -> !seen.contains(id)).forEach(deletes::add);
         return new Plan(List.copyOf(updates), List.copyOf(creates), Set.copyOf(deletes), Set.copyOf(introduced));
+    }
+
+    /** Không có nơi dự phòng nào được nhận. */
+    public static Result evaluate(List<Current> current, List<LocalDate> itineraryDates, Set<UUID> allowedPlaceIds,
+                                  List<InDay> days) {
+        return evaluate(current, itineraryDates, allowedPlaceIds, Set.of(), days);
     }
 
     /** {@code null} khi có ngày sai định dạng. */

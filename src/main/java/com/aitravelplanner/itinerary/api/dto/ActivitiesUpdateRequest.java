@@ -56,18 +56,20 @@ public record ActivitiesUpdateRequest(@NotNull Integer version, @NotNull List<@N
 
     /**
      * {@code id = null} ⇒ hoạt động mới; {@code isPinned} vắng ⇒ giữ giá trị cũ; {@code isManuallyEdited} vắng ⇒
-     * Backend tự tính, có ⇒ lưu đúng giá trị đó (hoàn tác, TASK-071). {@code note}, {@code budgetVnd} chỉ đọc khi {@code
+     * Backend tự tính, có ⇒ lưu đúng giá trị đó (hoàn tác, TASK-071). {@code note}, {@code budgetVnd}, {@code backupPlaceId} chỉ đọc khi {@code
      * id = null}; hoạt động có sẵn gửi kèm thì bỏ qua, kể cả khi sai kiểu (TASK-189).
      */
     public record Activity(UUID id, @NotNull UUID placeId, @NotNull String startTime, @NotNull String endTime,
                            @JsonProperty("isPinned") Boolean isPinned,
                            @JsonProperty("isManuallyEdited") @JsonDeserialize(using = StrictBoolean.class)
-                           Boolean isManuallyEdited, JsonNode note, JsonNode budgetVnd) {
+                           Boolean isManuallyEdited, JsonNode note, JsonNode budgetVnd,
+                           JsonNode backupPlaceId) {
 
         ActivityExtras extras(String at, List<FieldErrorItem> errors) {
             return id != null ? ActivityExtras.NONE : new ActivityExtras(
                     ActivityExtras.cleanNote(ActivityFields.note(note, at + "note", errors)),
-                    ActivityFields.budget(budgetVnd, at + "budgetVnd", errors));
+                    ActivityFields.budget(budgetVnd, at + "budgetVnd", errors),
+                    ActivityFields.uuid(backupPlaceId, at + "backupPlaceId", errors));
         }
 
         /** Ghi chú là dữ liệu riêng tư: không in ra. */
@@ -111,7 +113,7 @@ public record ActivitiesUpdateRequest(@NotNull Integer version, @NotNull List<@N
                 .collect(Collectors.toMap(Stay::destinationId, Stay::placeIds, (first, second) -> second));
     }
 
-    /** Hoạt động mới có {@code note}, {@code budgetVnd} sai kiểu ⇒ {@code 422 COMMON_VALIDATION_FAILED}. */
+    /** Hoạt động mới có {@code note}, {@code budgetVnd}, {@code backupPlaceId} sai kiểu ⇒ {@code 422 COMMON_VALIDATION_FAILED}. */
     public List<ActivityEdits.InDay> toEdits() {
         List<FieldErrorItem> errors = new ArrayList<>();
         List<ActivityEdits.InDay> out = new ArrayList<>();

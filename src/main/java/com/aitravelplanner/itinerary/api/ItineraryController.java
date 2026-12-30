@@ -13,12 +13,14 @@ import com.aitravelplanner.common.idempotency.IdempotentExecution;
 import com.aitravelplanner.itinerary.api.dto.ActivitiesUpdateRequest;
 import com.aitravelplanner.itinerary.api.dto.ActivityPatchRequest;
 import com.aitravelplanner.itinerary.api.dto.AddActivityRequest;
+import com.aitravelplanner.itinerary.api.dto.BackupSwapRequest;
 import com.aitravelplanner.itinerary.api.dto.ItineraryResponse;
 import com.aitravelplanner.itinerary.api.dto.ItineraryResultResponse;
 import com.aitravelplanner.itinerary.api.dto.OptimizationRequest;
 import com.aitravelplanner.itinerary.api.dto.OptimizationResponse;
 import com.aitravelplanner.itinerary.api.dto.SelectionRequest;
 import com.aitravelplanner.itinerary.application.ItineraryAddService;
+import com.aitravelplanner.itinerary.application.ItineraryBackupService;
 import com.aitravelplanner.itinerary.application.ItineraryEditService;
 import com.aitravelplanner.itinerary.application.ItineraryOptimizationService;
 import com.aitravelplanner.itinerary.application.ItineraryPinService;
@@ -49,17 +51,19 @@ public class ItineraryController {
     private final ItineraryEditService edits;
     private final ItineraryAddService adds;
     private final ItineraryPinService pins;
+    private final ItineraryBackupService backups;
     private final ItineraryOptimizationService optimizations;
     private final IdempotentExecution idempotent;
 
     public ItineraryController(ItineraryService itineraries, ItineraryEditService edits,
                                ItineraryAddService adds,
-                               ItineraryPinService pins, ItineraryOptimizationService optimizations,
-                               IdempotentExecution idempotent) {
+                               ItineraryPinService pins, ItineraryBackupService backups,
+                               ItineraryOptimizationService optimizations, IdempotentExecution idempotent) {
         this.itineraries = itineraries;
         this.edits = edits;
         this.adds = adds;
         this.pins = pins;
+        this.backups = backups;
         this.optimizations = optimizations;
         this.idempotent = idempotent;
     }
@@ -131,7 +135,7 @@ public class ItineraryController {
         }
     }
 
-    /** Cố định, ghi chú, ngân sách riêng; không tính là sửa tay (§2.9). */
+    /** Cố định, ghi chú, ngân sách riêng, nơi dự phòng; không tính là sửa tay (§2.9). */
     @PatchMapping(value = ApiPaths.ITINERARY_TRIP_ACTIVITY, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ApiResponse<ItineraryResponse> patchActivity(@CurrentAccount AccountRef account,
                                                      @PathVariable String tripId,
@@ -139,6 +143,14 @@ public class ItineraryController {
                                                      @RequestBody ActivityPatchRequest body) {
         return ApiResponse.ok(ItineraryResponse.from(
                 pins.patch(account, tripId, activityId, body.toPatch())));
+    }
+
+    /** Đổi sang nơi dự phòng; gửi lại với {@code version} cũ ⇒ {@code 409}, không nhận {@code Idempotency-Key} (§2.13). */
+    @PostMapping(ApiPaths.ITINERARY_TRIP_BACKUP_SWAP)
+    public ApiResponse<ItineraryResponse> swapBackup(@CurrentAccount AccountRef account, @PathVariable String tripId,
+                                                     @PathVariable String activityId,
+                                                     @RequestBody BackupSwapRequest body) {
+        return ApiResponse.ok(ItineraryResponse.from(backups.swap(account, tripId, activityId, body.version())));
     }
 
     /** Xem trước sắp lại cho bớt thời gian đi đường; không ghi gì nên không nhận {@code Idempotency-Key} (§2.10). */

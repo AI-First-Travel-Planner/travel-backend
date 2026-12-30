@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /**
  * Địa điểm lịch trình đã lưu tham chiếu: hoạt động ({@code itinerary_activity.place_id}, TASK-020), gợi ý chưa xếp,
- * lựa chọn lưu trú, ăn uống (TASK-029 FR-T029-4).
+ * lựa chọn lưu trú, ăn uống (TASK-029 FR-T029-4), nơi dự phòng (TASK-191).
  */
 @Component
 public class ItineraryPlaceUsage implements PlaceUsagePort {
@@ -32,6 +32,7 @@ public class ItineraryPlaceUsage implements PlaceUsagePort {
             return Set.of();
         }
         Set<UUID> out = new HashSet<>(activities.findPlaceIdsIn(placeIds));
+        out.addAll(activities.findBackupPlaceIdsIn(placeIds));
         String[] ids = placeIds.stream().map(UUID::toString).toArray(String[]::new);
         itineraries.findJsonPlaceIdsIn(ids).forEach(s -> out.add(UUID.fromString(s)));
         return out;

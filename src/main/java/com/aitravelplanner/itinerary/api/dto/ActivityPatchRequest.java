@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Body của PATCH hoạt động ({@code itinerary-api.md} §2.9): {@code version} và ít nhất một field để đổi. Vắng là giữ,
@@ -35,11 +36,13 @@ public record ActivityPatchRequest(JsonNode body) {
                 ? new Change<>(ActivityFields.note(body.get("note"), "note", errors)) : null;
         Change<Long> budget = body.has("budgetVnd")
                 ? new Change<>(ActivityFields.budget(body.get("budgetVnd"), "budgetVnd", errors)) : null;
-        if (errors.isEmpty() && pinned == null && note == null && budget == null) {
+        Change<UUID> backup = body.has("backupPlaceId")
+                ? new Change<>(ActivityFields.uuid(body.get("backupPlaceId"), "backupPlaceId", errors)) : null;
+        if (errors.isEmpty() && pinned == null && note == null && budget == null && backup == null) {
             errors.add(ActivityFields.malformed("isPinned", "Cần ít nhất một trường để đổi"));
         }
         ActivityFields.requireNone(errors);
-        return new ItineraryPinService.Patch(version, pinned, note, budget);
+        return new ItineraryPinService.Patch(version, pinned, note, budget, backup);
     }
 
     /** Body có thể có ghi chú: không in ra. */

@@ -23,8 +23,9 @@ public record ItineraryView(UUID tripId, int version, String sourceOptionKind, S
                       List<Activity> activities, List<ItineraryLegEntity.Values> legs, JsonNode diningOptions) {
     }
 
+    /** @param backup nơi dự phòng; {@code null} khi chưa có hoặc nơi đó không còn trong dữ liệu */
     public record Activity(UUID id, LocalDate date, LocalTime startTime, LocalTime endTime, Place place,
                            boolean isPinned, boolean isManuallyEdited, List<ActivityWarnings.Warning> warnings,
-                           ActivityExtras extras) {
+                           ActivityExtras extras, Place backup) {
     }
 }

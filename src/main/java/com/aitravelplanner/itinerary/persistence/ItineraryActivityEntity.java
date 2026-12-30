@@ -46,6 +46,9 @@ public class ItineraryActivityEntity implements Persistable<UUID> {
     @Column(name = "budget_vnd")
     private Long budgetVnd;
 
+    @Column(name = "backup_place_id")
+    private UUID backupPlaceId;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -90,15 +93,25 @@ public class ItineraryActivityEntity implements Persistable<UUID> {
         this.updatedAt = now;
     }
 
-    /** Đặt cả ghi chú và ngân sách riêng; không tính là sửa tay (TASK-189). Giá trị phải đã qua bộ kiểm. */
+    /** Đặt cả ghi chú, ngân sách riêng, nơi dự phòng; không tính là sửa tay (TASK-189). Giá trị phải đã qua bộ kiểm. */
     public void attach(ActivityExtras extras, Instant now) {
         this.note = extras.note();
         this.budgetVnd = extras.budgetVnd();
+        this.backupPlaceId = extras.backupPlaceId();
         this.updatedAt = now;
     }
 
     public ActivityExtras extras() {
-        return new ActivityExtras(note, budgetVnd);
+        return new ActivityExtras(note, budgetVnd, backupPlaceId);
+    }
+
+    /** Hai nơi đổi chỗ, tính là sửa tay (TASK-191). Phải đang có nơi dự phòng. */
+    public void swapWithBackup(Instant now) {
+        UUID old = placeId;
+        this.placeId = backupPlaceId;
+        this.backupPlaceId = old;
+        this.manuallyEdited = true;
+        this.updatedAt = now;
     }
 
     public UUID getDayId() {

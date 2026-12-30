@@ -120,6 +120,21 @@ public class ItineraryEditService {
         return itineraryViews.get(account, tripId);
     }
 
+    /**
+     * Nơi dự phòng gửi lại khi hoàn tác xoá: nhận cả nơi đã ẩn và nơi tự thêm của chuyến (TASK-191 §6.1). Không có hoạt động
+     * nào gửi dự phòng ⇒ không đọc gì.
+     */
+    private Set<UUID> allowedBackups(Trip trip, List<ActivityEdits.InDay> requested) {
+        if (requested.stream().flatMap(d -> d.activities().stream())
+                .allMatch(a -> a.extras().backupPlaceId() == null)) {
+            return Set.of();
+        }
+        Set<UUID> out = new HashSet<>(places.placesById(trip.destinations().stream().map(Trip.Stop::destinationId)
+                .toList()).keySet());
+        out.addAll(customPlaces.idsOfTrip(trip.id()));
+        return out;
+    }
+
     private Saved save(AccountRef account, String tripId, int version, Edits request) {
         return tx.execute(s -> {
             Trip trip = trips.lockForPlanning(account, tripId);
@@ -166,7 +181,8 @@ public class ItineraryEditService {
             allowed.addAll(customPlaces.idsOfTrip(trip.id()));
 
             ActivityEdits.Result result = ActivityEdits.evaluate(current,
-                    dayRows.stream().map(ItineraryDayEntity::getDayDate).toList(), allowed, request.days());
+                    dayRows.stream().map(ItineraryDayEntity::getDayDate).toList(), allowed,
+                    allowedBackups(trip, request.days()), request.days());
             if (result instanceof ActivityEdits.Invalid invalid) {
                 throw new ApiException(ErrorCode.ITINERARY_VALIDATION_FAILED,
                         Map.of(ApiError.DETAIL_FIELD_ERRORS, invalid.fieldErrors()));
@@ -203,6 +219,9 @@ public class ItineraryEditService {
                 ItineraryActivityEntity row = rows.get(u.id());
                 row.edit(dayOfDate.get(u.date()), u.placeId(), u.start(), u.end(), u.manuallyEdited(), now);
                 row.pin(u.pinned(), now);
+                if (u.placeId().equals(row.extras().backupPlaceId())) {
+                    row.attach(row.extras().withBackupPlaceId(null), now);
+                }
                 changed.add(row);
             }
             for (ActivityEdits.Create c : plan.creates()) {

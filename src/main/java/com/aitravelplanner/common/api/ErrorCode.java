@@ -252,6 +252,13 @@ public enum ErrorCode {
     ITINERARY_BUDGET_OUT_OF_RANGE(HttpStatus.UNPROCESSABLE_ENTITY,
             "Ngân sách phải từ 1 đồng đến 10 tỷ đồng.",
             "The budget must be between 1 and 10,000,000,000 VND."),
+    // TASK-191 (itinerary-api.md v0.21 §2.9, §2.13)
+    ITINERARY_BACKUP_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Không chọn được nơi này làm dự phòng.",
+            "This place cannot be used as a backup."),
+    ITINERARY_NO_BACKUP(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Hoạt động này chưa có nơi dự phòng.",
+            "This activity has no backup place."),
     // TASK-169 (itinerary-api.md v0.20 §2.12)
     ITINERARY_SUGGESTION_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Gợi ý này không còn.",

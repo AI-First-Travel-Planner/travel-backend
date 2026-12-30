@@ -1924,6 +1924,71 @@
           "response": []
         },
         {
+          "name": "Đổi sang nơi dự phòng — chưa có dự phòng",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} (chạy request tạo nó trước)",
+                  "// Bỏ qua khi chưa có {{activityId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"planTripId\") || !pm.variables.get(\"activityId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 hoặc 422\", () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));",
+                  "if (pm.response.code === 422) pm.test(\"ITINERARY_NO_BACKUP\", () => pm.expect(pm.response.json().error.code).to.eql(\"ITINERARY_NO_BACKUP\"));",
+                  "try { const v = pm.response.json().data.version; if (v !== undefined && v !== null) pm.collectionVariables.set(\"itineraryVersion\", v); } catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/activities/{{activityId}}/backup-swap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "activities",
+                "{{activityId}}",
+                "backup-swap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{itineraryVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "itinerary-api §2.13. Đặt dự phòng bằng `PATCH` với `backupPlaceId` (cùng loại, cùng điểm đến của ngày) thì lần gọi này trả `200`."
+          },
+          "response": []
+        },
+        {
           "name": "Sửa hoạt động (gửi lại cả lịch)",
           "event": [
             {
