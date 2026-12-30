@@ -162,6 +162,8 @@ public class ItineraryEditService {
             readable.addAll(places.activePlacesById(dayRows.stream().map(ItineraryDayEntity::getDestinationId)
                     .toList()).keySet());
             UnscheduledSuggestions.placeIds(suggestions).stream().filter(readable::contains).forEach(allowed::add);
+            // Nơi tự thêm của chính chuyến, kể cả đã bỏ khỏi lịch, để hoàn tác được (TASK-172 §6.3)
+            allowed.addAll(customPlaces.idsOfTrip(trip.id()));
 
             ActivityEdits.Result result = ActivityEdits.evaluate(current,
                     dayRows.stream().map(ItineraryDayEntity::getDayDate).toList(), allowed, request.days());

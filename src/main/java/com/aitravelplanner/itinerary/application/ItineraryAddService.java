@@ -6,6 +6,7 @@ import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.itinerary.domain.CustomPlaceInput;
 import com.aitravelplanner.itinerary.persistence.ItineraryActivityEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryActivityRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryDayEntity;
@@ -39,8 +40,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Thêm một nơi có sẵn vào lịch và bỏ một dòng "Chưa xếp giờ" ({@code itinerary-api.md} §2.11, §2.12 — TASK-169). Mỗi lần ghi
- * là một giao dịch: khoá chuyến → lịch → {@code version} → kiểm → ghi.
+ * Thêm một nơi có sẵn, tự gõ tên hoặc ghim trên bản đồ vào lịch và bỏ một dòng "Chưa xếp giờ" ({@code itinerary-api.md}
+ * §2.11, §2.12 — TASK-169, TASK-172). Mỗi lần ghi là một giao dịch: khoá chuyến → lịch → {@code version} → kiểm → ghi.
  */
 @Service
 public class ItineraryAddService {
@@ -60,6 +61,7 @@ public class ItineraryAddService {
     private final ItineraryActivityRepository activities;
     private final ItineraryLegRepository legs;
     private final ItineraryLegRecalculator legRecalculator;
+    private final CustomPlaces customPlaces;
     private final TransactionTemplate tx;
     private final ObjectMapper json;
     private final Clock clock;
@@ -67,8 +69,9 @@ public class ItineraryAddService {
     public ItineraryAddService(TripService trips, PlaceService places, ItineraryService itineraryViews,
                                ItineraryRepository itineraries, ItineraryDayRepository days,
                                ItineraryActivityRepository activities, ItineraryLegRepository legs,
-                               ItineraryLegRecalculator legRecalculator, TransactionTemplate tx, ObjectMapper json,
-                               Clock clock) {
+                               ItineraryLegRecalculator legRecalculator, CustomPlaces customPlaces,
+                               TransactionTemplate tx, ObjectMapper json, Clock clock) {
+        this.customPlaces = customPlaces;
         this.trips = trips;
         this.places = places;
         this.itineraryViews = itineraryViews;
@@ -82,8 +85,12 @@ public class ItineraryAddService {
         this.clock = clock;
     }
 
-    /** Nơi muốn thêm; {@code date}, {@code startTime} giữ dạng chuỗi để báo đúng mã lỗi. */
-    public record NewPlace(int version, UUID placeId, String date, String startTime, Integer durationMinutes) {
+    /**
+     * Nơi muốn thêm: {@code placeId} của nơi có sẵn, hoặc {@code custom}, bên kia {@code null}. {@code date}, {@code startTime}
+     * giữ dạng chuỗi để báo đúng mã lỗi.
+     */
+    public record NewPlace(int version, UUID placeId, CustomPlaceInput custom, String date, String startTime,
+                           Integer durationMinutes) {
     }
 
     /**
@@ -102,13 +109,17 @@ public class ItineraryAddService {
             Map<UUID, Place> active = places.activePlacesById(trip.destinations().stream()
                     .map(Trip.Stop::destinationId).toList());
             Target target = validate(request, active, days.findByItineraryIdOrderByDayIndexAsc(itinerary.getId()));
-            UUID placeId = target.place().id();
             JsonNode suggestions = UnscheduledSuggestions.read(json, itinerary.getUnscheduledSuggestions());
             Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
+            UUID placeId = target.place() != null ? target.place().id()
+                    : customPlaces.create(trip.id(), target.day().getDestinationId(), request.custom(), now);
             UUID activityId = null;
             if (target.start() == null) {
-                suggestions = UnscheduledSuggestions.withUserAdded(suggestions, placeId,
-                        json.valueToTree(PlaceResponse.forStorage(target.place())), target.day().getDayDate());
+                // Nơi tự thêm chỉ lưu id: tên, địa chỉ, toạ độ đọc lại từ bảng riêng (TASK-170 §5b)
+                JsonNode stored = target.place() == null ? json.createObjectNode().put("id", placeId.toString())
+                        : json.valueToTree(PlaceResponse.forStorage(target.place()));
+                suggestions = UnscheduledSuggestions.withUserAdded(suggestions, placeId, stored,
+                        target.day().getDayDate());
             } else {
                 suggestions = UnscheduledSuggestions.without(suggestions, Set.of(placeId));
                 activityId = UuidV7.next();
@@ -173,15 +184,20 @@ public class ItineraryAddService {
                 suggestions.size());
     }
 
-    /** Dữ liệu đã kiểm; {@code start}, {@code end} cùng {@code null} khi thiếu giờ hoặc không biết thời lượng. */
+    /**
+     * Dữ liệu đã kiểm; {@code place = null} khi là nơi tự thêm; {@code start}, {@code end} cùng {@code null} khi thiếu giờ
+     * hoặc không biết thời lượng.
+     */
     private record Target(Place place, ItineraryDayEntity day, LocalTime start, LocalTime end) {
     }
 
     /** Gom mọi lỗi của §7; có lỗi ⇒ {@code ITINERARY_VALIDATION_FAILED}. */
     private static Target validate(NewPlace request, Map<UUID, Place> active, List<ItineraryDayEntity> dayRows) {
         List<FieldErrorItem> errors = new ArrayList<>();
-        Place place = active.get(request.placeId());
-        if (place == null) {
+        Place place = request.custom() == null ? active.get(request.placeId()) : null;
+        if (request.custom() != null) {
+            errors.addAll(request.custom().errors());
+        } else if (place == null) {
             errors.add(error("placeId", ErrorCode.ITINERARY_PLACE_NOT_ALLOWED));
         }
         ItineraryDayEntity day = dayRows.stream().filter(d -> d.getDayDate().toString().equals(request.date()))

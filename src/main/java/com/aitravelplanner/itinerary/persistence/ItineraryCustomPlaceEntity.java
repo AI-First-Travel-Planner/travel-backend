@@ -49,6 +49,23 @@ public class ItineraryCustomPlaceEntity {
     protected ItineraryCustomPlaceEntity() {
     }
 
+    /** Nơi mới thêm; {@code lat}, {@code lng} cùng {@code null} khi tự gõ tên. */
+    public static ItineraryCustomPlaceEntity of(UUID id, UUID tripId, UUID destinationId, String origin, String kind,
+                                                String name, String address, Double lat, Double lng, Instant now) {
+        ItineraryCustomPlaceEntity e = new ItineraryCustomPlaceEntity();
+        e.id = id;
+        e.tripId = tripId;
+        e.destinationId = destinationId;
+        e.origin = origin;
+        e.kind = kind;
+        e.name = name;
+        e.address = address;
+        e.lat = lat;
+        e.lng = lng;
+        e.createdAt = now;
+        return e;
+    }
+
     /** Nơi này vừa sang ngày của điểm đến khác. */
     public void moveTo(UUID destinationId) {
         this.destinationId = destinationId;
