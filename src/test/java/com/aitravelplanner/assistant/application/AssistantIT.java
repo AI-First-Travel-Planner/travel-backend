@@ -52,6 +52,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_GOOGLE_NEW;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
@@ -950,6 +951,47 @@ class AssistantIT {
         DocumentContext still = call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200);
         assertThat(still.read("$.data.version", Integer.class)).isEqualTo(1);
         assertThat(still.read("$.data.days[0].activities[0].startTime", String.class)).isEqualTo("14:00");
+    }
+
+    /** Dữ liệu chuyến gửi AI khi hỏi về ngày 1. */
+    AssistantModel.Trip sentTrip(String trip, boolean flag) throws Exception {
+        AtomicReference<AssistantModel.Trip> sent = new AtomicReference<>();
+        AssistantModel recorder = r -> {
+            sent.set(r.trip());
+            return new AssistantModel.Reply(AssistantModel.Outcome.ANSWER, "Mình xem rồi nhé.", List.of(), List.of());
+        };
+        daySpread(flag);
+        ReflectionTestUtils.setField(runner, "model", recorder);
+        try {
+            awaitReply(ask(null, trip, "Ngày 1 có gì?"));
+        } finally {
+            daySpread(false);
+            ReflectionTestUtils.setField(runner, "model", model);
+        }
+        return sent.get();
+    }
+
+    /** TASK-178 TC-01, TC-02: chuyến 3 ngày, giờ đi 13:00 ⇒ bật cờ thì ngày đầu không bị chặn, vẫn gửi giờ đi. */
+    @Test
+    void task178_tc01_tc02_multiDayTrip_earliestStartOnlyWhenFlagOff() throws Exception {
+        String trip = tripOfDays(3, "13:00", null, Act.of(1, P01, "14:00", "15:00"));
+
+        AssistantModel.Trip on = sentTrip(trip, true);
+        AssistantModel.Trip off = sentTrip(trip, false);
+
+        assertThat(on.departureTime()).isEqualTo(LocalTime.of(13, 0));
+        assertThat(on.earliestStart()).isNull();
+        assertThat(off.departureTime()).isEqualTo(LocalTime.of(13, 0));
+        assertThat(off.earliestStart()).isEqualTo(LocalTime.of(13, 0));
+    }
+
+    /** TASK-178 TC-03: chuyến trong ngày ⇒ giờ đi vẫn chặn, dù bật hay tắt cờ. */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void task178_tc03_dayTrip_earliestStartIsDeparture(boolean flag) throws Exception {
+        String trip = tripOfDays(1, "13:00", null, Act.of(1, P01, "14:00", "15:00"));
+
+        assertThat(sentTrip(trip, flag).earliestStart()).isEqualTo(LocalTime.of(13, 0));
     }
 
     /** TASK-163 TC-14: chuyến trong ngày ⇒ vẫn từ chối trước giờ đi, dù bật hay tắt cờ. */

@@ -51,6 +51,7 @@ class GeminiAssistantModelTest {
     volatile int status = 200;
     volatile String reply = "";
     volatile String seenBody;
+    LocalTime earliestStart;
 
     @BeforeEach
     void start() throws IOException {
@@ -77,7 +78,7 @@ class GeminiAssistantModelTest {
                 .reply(new Request(LocalDate.of(2026, 12, 21), LocalTime.of(9, 5), QUESTION,
                         List.of(new Turn(true, "Chào"), new Turn(false, "Chào bạn")),
                         new Trip(List.of("Đà Nẵng"), LocalDate.of(2026, 12, 23), LocalDate.of(2026, 12, 23),
-                                LocalTime.of(8, 30), null,
+                                LocalTime.of(8, 30), earliestStart, null,
                                 List.of(new Day(1, LocalDate.of(2026, 12, 23), "Đà Nẵng",
                                         List.of(new Activity(ACTIVITY, "Nơi 1", LocalTime.of(9, 0),
                                                 LocalTime.of(10, 0), true)),
@@ -134,6 +135,30 @@ class GeminiAssistantModelTest {
         assertThat(data.at("/places/1/rating").isNull()).isTrue();
         assertThat(data.at("/trip/departureTime").asText()).isEqualTo("08:30");
         assertThat(data.at("/trip/returnTime").isNull()).isTrue();
+    }
+
+    /** TASK-178 TC-04: câu lệnh v2, giờ sớm nhất của ngày đầu do code tính; {@code null} vẫn gửi để AI biết là không chặn. */
+    @Test
+    void request_earliestStart_withPromptV2(CapturedOutput log) throws IOException {
+        output("{\"outcome\":\"UNSUPPORTED\",\"text\":\"\",\"suggestions\":[],\"changes\":[]}");
+
+        earliestStart = LocalTime.of(13, 0);
+        ask();
+        JsonNode limited = JSON.readTree(seenBody);
+        earliestStart = null;
+        ask();
+        JsonNode open = JSON.readTree(seenBody);
+
+        assertThat(sentTrip(limited).path("earliestStart").asText()).isEqualTo("13:00");
+        assertThat(sentTrip(open).has("earliestStart")).isTrue();
+        assertThat(sentTrip(open).path("earliestStart").isNull()).isTrue();
+        assertThat(open.at("/systemInstruction/parts/0/text").asText())
+                .isEqualTo(PlannerPrompt.load("assistant.v2.md").instruction()).contains("`earliestStart`");
+        assertThat(log.getAll()).contains("prompt=v2").doesNotContain("trợ lý du lịch trong nước");
+    }
+
+    private static JsonNode sentTrip(JsonNode body) throws IOException {
+        return JSON.readTree(body.at("/contents/0/parts/0/text").asText()).path("trip");
     }
 
     @Test
