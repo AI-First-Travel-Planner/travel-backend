@@ -16,7 +16,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** TASK-180 · AC-T180-2..5 — ảnh ngoài kho cho quán ăn, chỗ ở. */
+/** TASK-180 · AC-T180-2..5 — ảnh ngoài kho cho quán ăn, chỗ ở, điểm tham quan (CR-020 §8). */
 @WebLayerTest
 class ExternalPlacePhotoIT {
 
@@ -89,8 +89,9 @@ class ExternalPlacePhotoIT {
     }
 
     @Test
-    void attraction_neverUsesExternalPhoto() {
-        assertThat(read(attraction).photos()).isEmpty();
+    void attraction_usesExternalPhoto() {
+        assertThat(read(attraction).photos()).singleElement()
+                .satisfies(f -> assertThat(f.url()).isEqualTo(URL + "=s1600"));
     }
 
     @Test

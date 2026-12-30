@@ -42,11 +42,11 @@ public class PlacePhotoStore {
                 rs.getString("license_url"), rs.getString("source_url")), destinationId);
     }
 
-    /** Ảnh ngoài kho của quán ăn, chỗ ở ở một điểm đến; điểm tham quan không dùng loại ảnh này (CR-020). */
+    /** Ảnh ngoài kho của mọi địa điểm ở một điểm đến (CR-020). */
     public List<ExternalRow> externalPhotosOf(UUID destinationId) {
         return jdbc.query("SELECT f.place_id, f.url, f.width, f.height, f.source, f.source_url "
                 + "FROM place_external_photo f JOIN place p ON p.id = f.place_id "
-                + "WHERE p.destination_id = ? AND p.type IN ('dining', 'lodging')", (rs, i) -> new ExternalRow(
+                + "WHERE p.destination_id = ?", (rs, i) -> new ExternalRow(
                 rs.getObject("place_id", UUID.class), rs.getString("url"), rs.getInt("width"), rs.getInt("height"),
                 rs.getString("source"), rs.getString("source_url")), destinationId);
     }

@@ -128,7 +128,7 @@ Thay `validate` bằng `load` để ghi (thay toàn bộ bảng). Khi `INTEGRATI
 | Biến | `mock` (mặc định) | Bản thật | Biến cần thêm |
 |---|---|---|---|
 | `INTEGRATION_IDENTITY` | token giả (`mock:…`) | `real`: Firebase (emulator nếu có `FIREBASE_AUTH_EMULATOR_HOST`) | `FIREBASE_PROJECT_ID`, `FIREBASE_CONFIG_PATH`, `FIREBASE_WEB_API_KEY` |
-| `INTEGRATION_PLACES` | dữ liệu mẫu trong code | `real`: đọc bảng `place*` đã nạp | `PLACES_EXTERNAL_PHOTOS` (mặc định `false`; `true` hiện ảnh Google Maps cho quán ăn, chỗ ở, chỉ cho demo nội bộ) |
+| `INTEGRATION_PLACES` | dữ liệu mẫu trong code | `real`: đọc bảng `place*` đã nạp | `PLACES_EXTERNAL_PHOTOS` (mặc định `false`; `true` hiện ảnh Google Maps cho nơi chưa có ảnh, chỉ cho demo nội bộ) |
 | `INTEGRATION_AI` | phương án mẫu | `real`: Gemini | `GEMINI_API_KEY` |
 | `INTEGRATION_ROUTES` | ước lượng đường chim bay | `vietmap`: Vietmap cho xe, đi bộ dùng Valhalla nếu có cấu hình, không thì ước lượng; `real`: chỉ Valhalla | `VIETMAP_API_KEY`, `VIETMAP_DAILY_LIMIT`, `VALHALLA_URL`, `VALHALLA_DATA_VERSION` |
 
