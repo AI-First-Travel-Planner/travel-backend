@@ -23,11 +23,12 @@ Nếu lỗi đúng lúc commit thì việc đổi về chạy sau khi đã nhả
 ## Test
 - Bước đỏ `dc22322`, trên máy phát triển: 19 test không cần Docker, 5 đỏ như dự kiến.
 - Sau khi có code, trên máy phát triển: 35 test của gói `integrations.identity` đạt.
-- Các test cần Postgres (`ContactEmailIT`, `PhoneAccountIT`) và toàn bộ test: chưa có kết quả, chạy trên máy ảo.
+- Bước đỏ `dc22322` trên máy ảo Linux: 70 test của `ContactEmailIT`, `PhoneAccountIT` và hai lớp không cần Docker, 21 đỏ như dự kiến, gồm đúng năm test cũ được phép đổi.
+- Toàn bộ test trên máy ảo tại `39e45f4`: 2.027 test, 1 đỏ (`t185_tc04_…`), không có test cũ nào đỏ. Địa chỉ giả lập `mail-down@example.com` trùng tài khoản seed nên nhận `409` đúng luật. Đã đổi sang `contact-mail-down@example.com`. Chạy lại toàn bộ sau khi sửa: chưa có kết quả.
 - Đổi giá trị mong đợi của năm test cũ trong `ContactEmailIT`: `tc01`, `tc02`, `tc03`, `tc08`, `tc09`, đúng bảng ở phiếu §10.
 
 ## Khác phiếu
-Không có.
+Địa chỉ giả lập gửi thư lỗi là `contact-mail-down@example.com`; phiếu TC-04 và `account-api.md` v1.3 §5 còn ghi `mail-down@example.com`, cần PR spec sửa theo.
 
 ## Còn lại
 Thử trên staging với Firebase thật (phiếu §10): `ct_iat` còn sau khi làm mới phiên (A1), phiên sau khi bấm liên kết xác minh, thư tới hộp thư thật, hai máy cùng tài khoản.
