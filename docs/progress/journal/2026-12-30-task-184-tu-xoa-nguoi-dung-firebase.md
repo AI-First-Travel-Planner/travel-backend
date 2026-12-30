@@ -23,7 +23,7 @@ Ca app gọi lại đúng lúc bộ xoá chốt được chặn bằng khoá dò
 ## Test
 - Bước đỏ tại `9b9e879` trên máy ảo Linux: 23 test của `IdentityConfigTest`, `IdentityDeleterIT`, `DeleteAccountIT`, 13 đỏ như dự kiến, 10 ca còn lại xanh.
 - Sau khi có code, trên máy phát triển: 17 test không cần Docker đạt.
-- Toàn bộ test trên máy ảo: chưa có kết quả.
+- Toàn bộ test trên máy ảo Linux tại `50faeb8`, có Postgres/PostGIS thật: 1.972 test đạt, 0 lỗi, 0 bỏ qua.
 - Không sửa giá trị mong đợi của test cũ nào.
 
 ## Khác phiếu
