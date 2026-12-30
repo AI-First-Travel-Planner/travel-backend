@@ -14,9 +14,9 @@ Căn cứ: TASK-170 (CR-019), `place-api.md` v0.7 §3.1, §3.8, `itinerary-api.m
 ## Test
 - Viết test trước: lượt đầu 20 test, 14 đỏ khi chưa có code. Thêm test đơn vị trước khi viết code.
 - `PlaceSearchIT.PLACE_KEYS` thêm `origin`, từ 19 thành 20 khoá, không bỏ khoá nào. Bình chốt 30/12/2026. Không sửa giá trị mong đợi của test cũ nào khác.
-- Test liên quan: 471 test, 2 lỗi, đều do phép so trong test mới. Đã sửa: đếm truy vấn theo cả tên bảng, so chi phí bỏ qua `calculatedAt`. Chưa chạy lại hai test này.
+- Test liên quan: 471 test, 2 lỗi, đều do phép so trong test mới. Đã sửa: đếm truy vấn theo cả tên bảng, so chi phí bỏ qua `calculatedAt`.
 - Sau lần sửa cuối, 27 test không cần Docker đạt.
-- Chưa chạy: toàn bộ test. Docker trên máy phát triển sập giữa chừng nên chạy ở máy khác.
+- Toàn bộ test trên máy ảo Linux tại `c1ddaf0`, specs `699e101`, chia ba phần chạy song song: 1.941 test đạt, 0 lỗi, 0 bỏ qua, gồm cả hai test vừa sửa. Không chạy trên máy phát triển vì Docker ở đó sập giữa chừng.
 
 ## Khác phiếu
 - Sửa thêm `CoverPhotos` (ngoài §12): JSON lưu trước phiếu này chưa có `origin` nên điền `catalog` lúc trả ra. Nhờ đó phương án cũ cũng có `origin`.
