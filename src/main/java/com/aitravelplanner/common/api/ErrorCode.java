@@ -259,6 +259,9 @@ public enum ErrorCode {
     ITINERARY_NO_BACKUP(HttpStatus.UNPROCESSABLE_ENTITY,
             "Hoạt động này chưa có nơi dự phòng.",
             "This activity has no backup place."),
+    ITINERARY_BACKUP_OUTSIDE_TRIP(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Nơi dự phòng không còn thuộc điểm đến của chuyến. Bạn chọn nơi khác nhé.",
+            "The backup place is no longer in this trip's destinations. Please choose another place."),
     // TASK-169 (itinerary-api.md v0.20 §2.12)
     ITINERARY_SUGGESTION_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Gợi ý này không còn.",

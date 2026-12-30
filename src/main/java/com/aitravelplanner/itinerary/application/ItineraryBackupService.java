@@ -10,6 +10,7 @@ import com.aitravelplanner.itinerary.persistence.ItineraryDayRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryLegRepository;
 import com.aitravelplanner.itinerary.persistence.ItineraryRepository;
+import com.aitravelplanner.place.application.PlaceService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -41,6 +42,7 @@ public class ItineraryBackupService {
     private final ItineraryLegRepository legs;
     private final ItineraryLegRecalculator legRecalculator;
     private final CustomPlaces customPlaces;
+    private final PlaceService places;
     private final TransactionTemplate tx;
     private final ObjectMapper json;
     private final Clock clock;
@@ -49,7 +51,7 @@ public class ItineraryBackupService {
                                   ItineraryRepository itineraries, ItineraryDayRepository days,
                                   ItineraryActivityRepository activities, ItineraryLegRepository legs,
                                   ItineraryLegRecalculator legRecalculator, CustomPlaces customPlaces,
-                                  TransactionTemplate tx, ObjectMapper json, Clock clock) {
+                                  PlaceService places, TransactionTemplate tx, ObjectMapper json, Clock clock) {
         this.pins = pins;
         this.itineraryViews = itineraryViews;
         this.itineraries = itineraries;
@@ -58,6 +60,7 @@ public class ItineraryBackupService {
         this.legs = legs;
         this.legRecalculator = legRecalculator;
         this.customPlaces = customPlaces;
+        this.places = places;
         this.tx = tx;
         this.json = json;
         this.clock = clock;
@@ -84,9 +87,13 @@ public class ItineraryBackupService {
         ItineraryActivityEntity activity = target.activity();
         ItineraryEntity itinerary = target.itinerary();
         UUID incoming = activity.extras().backupPlaceId();
-        // Nơi không đọc được qua các điểm đến của lịch mà thành nơi chính thì cả lịch không mở được nữa
-        if (incoming == null || !pins.readablePlaces(target).containsKey(incoming)) {
+        if (incoming == null) {
             throw new ApiException(ErrorCode.ITINERARY_NO_BACKUP);
+        }
+        // Nơi không đọc được qua các điểm đến của lịch mà thành nơi chính thì cả lịch không mở được nữa
+        if (!pins.readablePlaces(target).containsKey(incoming)) {
+            throw new ApiException(places.placesIncludingRetired(List.of(incoming)).containsKey(incoming)
+                    ? ErrorCode.ITINERARY_BACKUP_OUTSIDE_TRIP : ErrorCode.ITINERARY_NO_BACKUP);
         }
 
         Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
