@@ -1859,6 +1859,71 @@
           "response": []
         },
         {
+          "name": "Ghi chú và ngân sách riêng của hoạt động",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} (chạy request tạo nó trước)",
+                  "// Bỏ qua khi chưa có {{activityId}} (chạy request tạo nó trước)",
+                  "if (!pm.variables.get(\"planTripId\") || !pm.variables.get(\"activityId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "try { const v = pm.response.json().data.version; if (v !== undefined && v !== null) pm.collectionVariables.set(\"itineraryVersion\", v); } catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/activities/{{activityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "activities",
+                "{{activityId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{itineraryVersion}},\n  \"note\": \"Mang áo khoác, vé đã mua\",\n  \"budgetVnd\": 450000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "itinerary-api §2.9. Vắng field là giữ, `null` là xoá. `budgetVnd` là tiền của cả nhóm."
+          },
+          "response": []
+        },
+        {
           "name": "Sửa hoạt động (gửi lại cả lịch)",
           "event": [
             {

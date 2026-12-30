@@ -1,19 +1,50 @@
 package com.aitravelplanner.itinerary.api.dto;
 
+import com.aitravelplanner.common.api.FieldErrorItem;
+import com.aitravelplanner.itinerary.application.ItineraryPinService;
+import com.aitravelplanner.itinerary.application.ItineraryPinService.Change;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.databind.JsonNode;
-import jakarta.validation.constraints.NotNull;
 
-/** Body của PATCH đánh dấu cố định ({@code itinerary-api.md} §2.9). */
-public record PinRequest(@NotNull Integer version, @NotNull Boolean isPinned) {
+import java.util.ArrayList;
+import java.util.List;
 
-    /** Giá trị sai kiểu đi qua Bean Validation để trả 422, kể cả kiểu Jackson có thể tự ép. */
+/**
+ * Body của PATCH hoạt động ({@code itinerary-api.md} §2.9): {@code version} và ít nhất một field để đổi. Vắng là giữ,
+ * {@code null} là xoá; riêng {@code isPinned} không nhận {@code null}.
+ */
+public record ActivityPatchRequest(JsonNode body) {
+
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    static PinRequest fromJson(JsonNode body) {
-        JsonNode version = body.path("version");
-        JsonNode isPinned = body.path("isPinned");
-        return new PinRequest(
-                version.isIntegralNumber() && version.canConvertToInt() ? version.intValue() : null,
-                isPinned.isBoolean() ? isPinned.booleanValue() : null);
+    public ActivityPatchRequest {
+    }
+
+    /** Dạng dữ liệu sai ⇒ {@code 422 COMMON_VALIDATION_FAILED}, gom mọi trường sai. */
+    public ItineraryPinService.Patch toPatch() {
+        List<FieldErrorItem> errors = new ArrayList<>();
+        Integer version = ActivityFields.version(body, errors);
+        Boolean pinned = null;
+        if (body.has("isPinned")) {
+            if (body.get("isPinned").isBoolean()) {
+                pinned = body.get("isPinned").booleanValue();
+            } else {
+                errors.add(ActivityFields.malformed("isPinned", "Không phải true hoặc false"));
+            }
+        }
+        Change<String> note = body.has("note")
+                ? new Change<>(ActivityFields.note(body.get("note"), "note", errors)) : null;
+        Change<Long> budget = body.has("budgetVnd")
+                ? new Change<>(ActivityFields.budget(body.get("budgetVnd"), "budgetVnd", errors)) : null;
+        if (errors.isEmpty() && pinned == null && note == null && budget == null) {
+            errors.add(ActivityFields.malformed("isPinned", "Cần ít nhất một trường để đổi"));
+        }
+        ActivityFields.requireNone(errors);
+        return new ItineraryPinService.Patch(version, pinned, note, budget);
+    }
+
+    /** Body có thể có ghi chú: không in ra. */
+    @Override
+    public String toString() {
+        return "ActivityPatchRequest[]";
     }
 }

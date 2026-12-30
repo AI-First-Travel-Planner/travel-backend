@@ -6,9 +6,11 @@ import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.common.api.json.StrictBoolean;
 import com.aitravelplanner.itinerary.domain.ActivityEdits;
+import com.aitravelplanner.itinerary.domain.ActivityExtras;
 import com.aitravelplanner.itinerary.domain.ChoiceLists;
 import com.aitravelplanner.planner.domain.DiningChoices;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -54,12 +56,25 @@ public record ActivitiesUpdateRequest(@NotNull Integer version, @NotNull List<@N
 
     /**
      * {@code id = null} ⇒ hoạt động mới; {@code isPinned} vắng ⇒ giữ giá trị cũ; {@code isManuallyEdited} vắng ⇒
-     * Backend tự tính, có ⇒ lưu đúng giá trị đó (hoàn tác, TASK-071).
+     * Backend tự tính, có ⇒ lưu đúng giá trị đó (hoàn tác, TASK-071). {@code note}, {@code budgetVnd} chỉ đọc khi {@code
+     * id = null}; hoạt động có sẵn gửi kèm thì bỏ qua, kể cả khi sai kiểu (TASK-189).
      */
     public record Activity(UUID id, @NotNull UUID placeId, @NotNull String startTime, @NotNull String endTime,
                            @JsonProperty("isPinned") Boolean isPinned,
                            @JsonProperty("isManuallyEdited") @JsonDeserialize(using = StrictBoolean.class)
-                           Boolean isManuallyEdited) {
+                           Boolean isManuallyEdited, JsonNode note, JsonNode budgetVnd) {
+
+        ActivityExtras extras(String at, List<FieldErrorItem> errors) {
+            return id != null ? ActivityExtras.NONE : new ActivityExtras(
+                    ActivityExtras.cleanNote(ActivityFields.note(note, at + "note", errors)),
+                    ActivityFields.budget(budgetVnd, at + "budgetVnd", errors));
+        }
+
+        /** Ghi chú là dữ liệu riêng tư: không in ra. */
+        @Override
+        public String toString() {
+            return "Activity[id=" + id + ", placeId=" + placeId + "]";
+        }
     }
 
     /**
@@ -96,12 +111,21 @@ public record ActivitiesUpdateRequest(@NotNull Integer version, @NotNull List<@N
                 .collect(Collectors.toMap(Stay::destinationId, Stay::placeIds, (first, second) -> second));
     }
 
+    /** Hoạt động mới có {@code note}, {@code budgetVnd} sai kiểu ⇒ {@code 422 COMMON_VALIDATION_FAILED}. */
     public List<ActivityEdits.InDay> toEdits() {
-        return days.stream()
-                .map(d -> new ActivityEdits.InDay(d.date(), d.activities().stream()
-                        .map(a -> new ActivityEdits.InActivity(a.id(), a.placeId(), a.startTime(), a.endTime(),
-                                a.isPinned(), a.isManuallyEdited()))
-                        .toList()))
-                .toList();
+        List<FieldErrorItem> errors = new ArrayList<>();
+        List<ActivityEdits.InDay> out = new ArrayList<>();
+        for (int d = 0; d < days.size(); d++) {
+            List<ActivityEdits.InActivity> activities = new ArrayList<>();
+            for (int i = 0; i < days.get(d).activities().size(); i++) {
+                Activity a = days.get(d).activities().get(i);
+                activities.add(new ActivityEdits.InActivity(a.id(), a.placeId(), a.startTime(), a.endTime(),
+                        a.isPinned(), a.isManuallyEdited(),
+                        a.extras("days[" + d + "].activities[" + i + "].", errors)));
+            }
+            out.add(new ActivityEdits.InDay(days.get(d).date(), activities));
+        }
+        ActivityFields.requireNone(errors);
+        return out;
     }
 }

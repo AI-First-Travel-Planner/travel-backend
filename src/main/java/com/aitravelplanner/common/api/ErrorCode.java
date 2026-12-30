@@ -245,6 +245,13 @@ public enum ErrorCode {
     ITINERARY_CUSTOM_PLACE_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
             "Tên hoặc vị trí của nơi này chưa hợp lệ.",
             "The name or location of this place is not valid."),
+    // TASK-189 (itinerary-api.md v0.21 §2.9)
+    ITINERARY_NOTE_TOO_LONG(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Ghi chú tối đa 500 ký tự.",
+            "The note can have at most 500 characters."),
+    ITINERARY_BUDGET_OUT_OF_RANGE(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Ngân sách phải từ 1 đồng đến 10 tỷ đồng.",
+            "The budget must be between 1 and 10,000,000,000 VND."),
     // TASK-169 (itinerary-api.md v0.20 §2.12)
     ITINERARY_SUGGESTION_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Gợi ý này không còn.",

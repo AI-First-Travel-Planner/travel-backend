@@ -335,7 +335,7 @@ public class ItineraryService {
             List<ItineraryView.Activity> outActs = acts.stream()
                     .map(a -> new ItineraryView.Activity(a.getId(), d.getDayDate(), a.getStartTime(), a.getEndTime(),
                             placeOfActivity.get(a.getId()), a.isPinned(), a.isManuallyEdited(),
-                            warnings.getOrDefault(a.getId(), List.of())))
+                            warnings.getOrDefault(a.getId(), List.of()), a.extras()))
                     .toList();
             List<ItineraryLegEntity.Values> dayLegs = new ArrayList<>(legsByDay.getOrDefault(d.getId(), List.of()));
             dayLegs.sort(legOrder(actById));

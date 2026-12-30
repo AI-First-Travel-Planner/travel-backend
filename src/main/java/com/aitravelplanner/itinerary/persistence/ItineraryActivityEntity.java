@@ -1,5 +1,6 @@
 package com.aitravelplanner.itinerary.persistence;
 
+import com.aitravelplanner.itinerary.domain.ActivityExtras;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -38,6 +39,12 @@ public class ItineraryActivityEntity implements Persistable<UUID> {
 
     @Column(name = "is_manually_edited", nullable = false)
     private boolean manuallyEdited;
+
+    @Column(name = "note")
+    private String note;
+
+    @Column(name = "budget_vnd")
+    private Long budgetVnd;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -81,6 +88,17 @@ public class ItineraryActivityEntity implements Persistable<UUID> {
     public void pin(boolean pinned, Instant now) {
         this.pinned = pinned;
         this.updatedAt = now;
+    }
+
+    /** Đặt cả ghi chú và ngân sách riêng; không tính là sửa tay (TASK-189). Giá trị phải đã qua bộ kiểm. */
+    public void attach(ActivityExtras extras, Instant now) {
+        this.note = extras.note();
+        this.budgetVnd = extras.budgetVnd();
+        this.updatedAt = now;
+    }
+
+    public ActivityExtras extras() {
+        return new ActivityExtras(note, budgetVnd);
     }
 
     public UUID getDayId() {

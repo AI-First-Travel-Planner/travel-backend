@@ -43,9 +43,15 @@ public final class ActivityEdits {
     /**
      * Một hoạt động của request; {@code id = null} ⇒ hoạt động mới; {@code isPinned = null} ⇒ giữ giá trị cũ;
      * {@code isManuallyEdited = null} ⇒ tự tính, khác {@code null} ⇒ lấy đúng giá trị đó. Hoạt động mới bỏ qua cờ này.
+     * {@code extras} chỉ đọc khi {@code id = null} (hoàn tác xoá); hoạt động có sẵn luôn giữ giá trị đang lưu (TASK-189).
      */
     public record InActivity(UUID id, UUID placeId, String startTime, String endTime, Boolean isPinned,
-                             Boolean isManuallyEdited) {
+                             Boolean isManuallyEdited, ActivityExtras extras) {
+
+        public InActivity(UUID id, UUID placeId, String startTime, String endTime, Boolean isPinned,
+                          Boolean isManuallyEdited) {
+            this(id, placeId, startTime, endTime, isPinned, isManuallyEdited, ActivityExtras.NONE);
+        }
     }
 
     public sealed interface Result permits Invalid, Plan {
@@ -60,7 +66,12 @@ public final class ActivityEdits {
     }
 
     /** Hoạt động mới; luôn là sửa tay. */
-    public record Create(LocalDate date, UUID placeId, LocalTime start, LocalTime end, boolean pinned) {
+    public record Create(LocalDate date, UUID placeId, LocalTime start, LocalTime end, boolean pinned,
+                         ActivityExtras extras) {
+
+        public Create(LocalDate date, UUID placeId, LocalTime start, LocalTime end, boolean pinned) {
+            this(date, placeId, start, end, pinned, ActivityExtras.NONE);
+        }
     }
 
     /**
@@ -122,6 +133,9 @@ public final class ActivityEdits {
                 if (placeChanged && (in.placeId() == null || !allowedPlaceIds.contains(in.placeId()))) {
                     errors.add(error(at + "placeId", ErrorCode.ITINERARY_PLACE_NOT_ALLOWED));
                 }
+                if (old == null) {
+                    errors.addAll(in.extras().errors(at));
+                }
                 if (!errors.isEmpty() || date == null) {
                     continue;
                 }
@@ -129,7 +143,8 @@ public final class ActivityEdits {
                     introduced.add(in.placeId());
                 }
                 if (old == null) {
-                    creates.add(new Create(date, in.placeId(), start, end, Boolean.TRUE.equals(in.isPinned())));
+                    creates.add(new Create(date, in.placeId(), start, end, Boolean.TRUE.equals(in.isPinned()),
+                            in.extras()));
                     continue;
                 }
                 boolean edited = !old.date().equals(date) || placeChanged || !old.start().equals(start)

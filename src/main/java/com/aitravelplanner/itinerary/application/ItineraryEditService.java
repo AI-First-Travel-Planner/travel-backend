@@ -206,8 +206,10 @@ public class ItineraryEditService {
                 changed.add(row);
             }
             for (ActivityEdits.Create c : plan.creates()) {
-                changed.add(ItineraryActivityEntity.of(UuidV7.next(), dayOfDate.get(c.date()), c.placeId(),
-                        c.start(), c.end(), c.pinned(), true, now));
+                ItineraryActivityEntity row = ItineraryActivityEntity.of(UuidV7.next(), dayOfDate.get(c.date()),
+                        c.placeId(), c.start(), c.end(), c.pinned(), true, now);
+                row.attach(c.extras(), now);
+                changed.add(row);
             }
             activities.saveAllAndFlush(changed);
             if (!touchedDays.isEmpty()) {
