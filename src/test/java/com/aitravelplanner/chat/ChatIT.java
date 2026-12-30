@@ -1,5 +1,6 @@
 package com.aitravelplanner.chat;
 
+import com.aitravelplanner.chat.application.ChatPlaceUsage;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.community.CheckInFixtures;
 import com.aitravelplanner.community.CommunityHideIT;
@@ -537,8 +538,10 @@ class ChatIT {
         savePlace(USER_A, ATTRACTION);
         fx.sent(TOKEN_USER_A, ab, "\"placeId\":\"" + ATTRACTION + "\"");
         jdbc.update("DELETE FROM community_saved_place");
-        assertThat(placeUsages.stream().flatMap(u -> u.inUse(List.of(ATTRACTION, CheckInFixtures.DINING)).stream())
-                .distinct()).containsExactly(ATTRACTION);
+        // Dữ liệu mẫu cũng dùng các nơi này, nên chỉ hỏi phần của tin nhắn.
+        assertThat(placeUsages.stream().filter(ChatPlaceUsage.class::isInstance)
+                .flatMap(u -> u.inUse(List.of(ATTRACTION, CheckInFixtures.DINING)).stream()))
+                .containsExactly(ATTRACTION);
     }
 
     /** Bài đã gửi còn, người viết bài bị chặn với người đọc ⇒ không lộ. */
