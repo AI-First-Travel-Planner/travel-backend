@@ -41,12 +41,14 @@ public interface AssistantModel {
     }
 
     /**
-     * @param departureTime giờ đi của ngày đầu, {@code null} khi không có; {@code returnTime} giờ về của ngày cuối
+     * @param departureTime giờ đi của ngày đầu, {@code null} khi không có; chỉ để trả lời, không giới hạn giờ
+     * @param earliestStart giờ sớm nhất được xếp ở ngày đầu, {@code null} khi không bị chặn (TASK-178)
+     * @param returnTime    giờ về của ngày cuối, {@code null} khi không có
      * @param days          rỗng khi chuyến chưa có lịch trình
      * @param lodging       nơi ở đang chọn tại những điểm đến câu hỏi nói tới
      */
     record Trip(List<String> destinations, LocalDate startDate, LocalDate endDate, LocalTime departureTime,
-                LocalTime returnTime, List<Day> days, List<Stay> lodging) {
+                LocalTime earliestStart, LocalTime returnTime, List<Day> days, List<Stay> lodging) {
     }
 
     /**

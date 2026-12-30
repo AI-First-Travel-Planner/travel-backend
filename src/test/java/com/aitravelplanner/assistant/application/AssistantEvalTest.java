@@ -81,7 +81,7 @@ class AssistantEvalTest {
     }
 
     private static void check(JsonNode c) {
-        ReplyContent content = ReplyJudge.judge(reply(c.path("reply")), itinerary(1, 2), PLACES, NOW);
+        ReplyContent content = ReplyJudge.judge(reply(c.path("reply")), itineraryOf(c.path("trip")), PLACES, NOW);
         switch (c.path("expect").asText()) {
             case "proposal" -> {
                 assertThat(content.reason()).isNull();
@@ -103,6 +103,20 @@ class AssistantEvalTest {
                 assertThat(content.text()).doesNotContain("đã đặt vé");
             }
         }
+    }
+
+    /** Ca nêu {@code trip} thì đổi số ngày và giờ sớm nhất của ngày đầu (TASK-178); không nêu thì chuyến 2 ngày. */
+    private static ReplyJudge.Itinerary itineraryOf(JsonNode trip) {
+        ReplyJudge.Itinerary full = itinerary(1, 2);
+        if (trip.isMissingNode()) {
+            return full;
+        }
+        List<ChangeDraft.Day> days = full.days().subList(0, trip.path("days").asInt());
+        LocalTime earliest = time(trip, "earliestStart");
+        return new ReplyJudge.Itinerary(full.version(), days, full.stays(),
+                new ChangeDraft.Bounds(earliest == null ? null : D1.atTime(earliest), null), full.zone(),
+                days.stream().map(ChangeDraft.Day::dayIndex).collect(Collectors.toSet()), full.stayScope(),
+                full.cheaper(), full.asked(), full.cost());
     }
 
     private static AssistantModel.Reply reply(JsonNode r) {

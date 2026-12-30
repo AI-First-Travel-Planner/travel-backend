@@ -181,14 +181,15 @@ public class ReplyRunner {
                 past.shownPlaces(),
                 AssistantRules.MAX_PLACES).stream().filter(p -> !scheduledOutside(view, sentDays, p.id())).toList();
 
+        ChangeDraft.Bounds bounds = trip == null ? null : bounds(trip);
         AssistantModel.Request request = new AssistantModel.Request(now.toLocalDate(), now.toLocalTime(),
                 PersonalData.mask(question.content()), past.turns(),
-                trip == null ? null : tripInput(trip, view, names, sentDays, stayScope),
+                trip == null ? null : tripInput(trip, bounds, view, names, sentDays, stayScope),
                 chosen.stream().map(p -> placeInput(p, names)).toList());
         ReplyJudge.Itinerary current = trip == null ? null : view == null ? ReplyJudge.Itinerary.NONE
                 : new ReplyJudge.Itinerary(view.version(), view.days().stream()
                         .map(d -> draftDay(d, slots.get(d.dayIndex()))).toList(),
-                        stays(view), bounds(trip), ZoneId.of(trip.timezone()), sentDays, stayScope,
+                        stays(view), bounds, ZoneId.of(trip.timezone()), sentDays, stayScope,
                         PlaceRetrieval.asksCheaper(question.content()), asked, ready -> cost(trip, view, ready));
         Map<UUID, Place> allowed = chosen.stream().collect(Collectors.toMap(Place::id, Function.identity()));
 
@@ -245,8 +246,10 @@ public class ReplyRunner {
         return out;
     }
 
-    private static AssistantModel.Trip tripInput(Trip trip, ItineraryView view, Map<UUID, String> names,
-                                                 Set<Integer> sentDays, Set<UUID> stayScope) {
+    /** Giờ sớm nhất gửi AI lấy từ {@code bounds}, đúng giới hạn {@link ReplyJudge} kiểm (TASK-178 §6.1). */
+    private static AssistantModel.Trip tripInput(Trip trip, ChangeDraft.Bounds bounds, ItineraryView view,
+                                                 Map<UUID, String> names, Set<Integer> sentDays,
+                                                 Set<UUID> stayScope) {
         List<AssistantModel.Day> days = new ArrayList<>();
         List<AssistantModel.Stay> stays = new ArrayList<>();
         if (view != null) {
@@ -269,7 +272,8 @@ public class ReplyRunner {
             }
         }
         return new AssistantModel.Trip(trip.destinations().stream().map(Trip.Stop::name).toList(), trip.startDate(),
-                trip.endDate(), trip.departureTime(), trip.returnTime(), days, stays);
+                trip.endDate(), trip.departureTime(),
+                bounds.departure() == null ? null : bounds.departure().toLocalTime(), trip.returnTime(), days, stays);
     }
 
     /** Quán đang chọn của một bữa (TASK-081). */
@@ -388,7 +392,7 @@ public class ReplyRunner {
                 .flatMap(d -> d.activities().stream()).anyMatch(a -> a.place().id().equals(placeId));
     }
 
-    private static AssistantModel.PlaceInfo placeInput(Place p, Map<UUID, String> names) {
+    static AssistantModel.PlaceInfo placeInput(Place p, Map<UUID, String> names) {
         Place.VisitDuration d = p.visitDuration();
         return new AssistantModel.PlaceInfo(p.id(), p.name(), names.get(p.destinationId()), p.type().value(),
                 p.interestTags() == null ? List.of() : p.interestTags().stream().map(Interest::value).toList(),
