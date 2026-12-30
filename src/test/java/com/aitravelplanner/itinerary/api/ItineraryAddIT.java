@@ -343,7 +343,7 @@ class ItineraryAddIT {
         String tripId = saved();
         String ok = body(1, P04, 1, "11:00", 60);
         Map<String, String> cases = Map.of(
-                "source", ok.replace("\"catalog\"", "\"manual\""),
+                "source", ok.replace("\"catalog\"", "\"tour\""),
                 "placeId", ok.replace("\"placeId\":\"" + P04 + "\",", ""),
                 "itineraryVersion", ok.replace("\"itineraryVersion\":1", "\"itineraryVersion\":\"1\""),
                 "date", ok.replace("\"date\":\"" + date(1) + "\",", ""),
