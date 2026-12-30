@@ -3,6 +3,7 @@ package com.aitravelplanner.community.application;
 import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiError;
 import com.aitravelplanner.common.api.ApiException;
+import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.common.id.UuidV7;
@@ -136,8 +137,8 @@ public class TripShareService {
 
     private TripShare view(Row r) {
         return new TripShare(r.tripId(), r.id(), r.level(), r.linkToken(),
-                r.linkToken() == null ? null : webBaseUrl + "/s/" + r.linkToken(), r.showDates(), r.showCost(),
-                r.caption(), r.publishedAt(), r.updatedAt());
+                r.linkToken() == null ? null : webBaseUrl + ApiPaths.SHARE_LINK_PAGE + "/" + r.linkToken(),
+                r.showDates(), r.showCost(), r.caption(), r.publishedAt(), r.updatedAt());
     }
 
     private static TripShare neverShared(Trip trip) {

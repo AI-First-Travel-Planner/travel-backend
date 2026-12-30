@@ -14,6 +14,9 @@ public final class ApiPaths {
     /** Trang tĩnh điều khoản sử dụng và chính sách quyền riêng tư ({@code static/legal/}), link trả qua GET /account/legal. */
     public static final String LEGAL_PAGES = "/legal";
 
+    /** Trang chờ của link chia sẻ chuyến ({@code community-api.md} §3.12, TASK-207); link đã gửi dùng mãi, không đổi. */
+    public static final String SHARE_LINK_PAGE = "/s";
+
     public static final String ACCOUNT = APP_V1 + "/account";
     public static final String ACCOUNT_LEGAL = ACCOUNT + "/legal";
     public static final String ACCOUNT_ME = ACCOUNT + "/me";

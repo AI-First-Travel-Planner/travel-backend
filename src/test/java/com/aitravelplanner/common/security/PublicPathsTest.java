@@ -69,4 +69,14 @@ class PublicPathsTest {
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertThat(body).contains("Chính sách quyền riêng tư");
     }
+
+    /** TASK-207 TC-03 · trang chờ của link chia sẻ mở được khi chạy cả ứng dụng. */
+    @Test
+    void shareLinkPage_isPublicHtml() throws Exception {
+        String body = mvc.perform(get("/s/abcDEF_-123"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/html"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(body).contains("intent://s/abcDEF_-123#Intent;scheme=travelconnect;");
+    }
 }
