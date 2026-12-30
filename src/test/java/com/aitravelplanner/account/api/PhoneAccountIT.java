@@ -376,6 +376,19 @@ class PhoneAccountIT {
         mvc.perform(getMe(newToken)).andExpect(status().isOk());
     }
 
+    /** TASK-185 TC-11: phiên mở bằng custom token cấp trước lần đặt lại mật khẩu bị từ chối dù {@code iat} mới. */
+    @Test
+    void t185_tc11_reset_rejectsSessionsFromOlderCustomTokens() throws Exception {
+        mvc.perform(resetPassword(MockIdentityProvider.TOKEN_PHONE_USER, "mat-khau-moi")).andExpect(status().isOk());
+        long mark = jdbc.queryForObject("SELECT extract(epoch FROM sessions_valid_after)::bigint FROM account "
+                + "WHERE firebase_uid = ?", Long.class, MockIdentityProvider.PHONE_USER_SUB);
+        String session = MockIdentityProvider.TOKEN_PHONE_USER_SESSION + "@" + (mark + 5);
+        mvc.perform(getMe(session + "~" + (mark - 1))).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error.code").value("AUTH_SESSION_REVOKED"));
+        mvc.perform(getMe(session + "~" + mark)).andExpect(status().isOk());
+        mvc.perform(getMe(session)).andExpect(status().isOk());
+    }
+
     @Test
     void tc20_phoneAccount_directPasswordToken_401() throws Exception {
         mvc.perform(getMe(MockIdentityProvider.TOKEN_PHONE_USER_PASSWORD))

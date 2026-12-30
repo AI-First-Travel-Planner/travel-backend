@@ -596,7 +596,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200 hoặc 409\", () => pm.expect(pm.response.code).to.be.oneOf([200, 409]));",
-                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());"
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code === 200) pm.test(\"Có customToken, verificationEmailSent, account\", () => { const d = pm.response.json().data; pm.expect(d.customToken).to.be.a(\"string\"); pm.expect(d).to.have.property(\"verificationEmailSent\"); pm.expect(d.account).to.be.an(\"object\"); });"
                 ]
               }
             }
@@ -642,7 +643,7 @@
                 }
               ]
             },
-            "description": "account-api §2.14. Dành cho tài khoản số điện thoại."
+            "description": "account-api v1.3 §2.14. Dành cho tài khoản số điện thoại. Trả { customToken, verificationEmailSent, account }: Firebase huỷ phiên khi email đổi, App mở lại phiên bằng customToken. Gửi thư lỗi vẫn là 200, verificationEmailSent = false."
           },
           "response": []
         },
@@ -708,6 +709,7 @@
                 "exec": [
                   "pm.test(\"HTTP 200 hoặc 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
                   "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "if (pm.response.code === 200) pm.test(\"Có customToken, verificationEmailSent, account\", () => { const d = pm.response.json().data; pm.expect(d.customToken).to.be.a(\"string\"); pm.expect(d).to.have.property(\"verificationEmailSent\", null); pm.expect(d.account).to.be.an(\"object\"); });",
                   "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));"
                 ]
               }
@@ -740,7 +742,7 @@
                 }
               ]
             },
-            "description": "account-api §2.14."
+            "description": "account-api v1.3 §2.14. Trả { customToken, verificationEmailSent, account }: Firebase huỷ phiên khi email đổi, App mở lại phiên bằng customToken. verificationEmailSent luôn null."
           },
           "response": []
         },

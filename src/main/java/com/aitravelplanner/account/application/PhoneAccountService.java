@@ -212,7 +212,7 @@ public class PhoneAccountService {
 
     private String customToken(String subject) {
         try {
-            return identityProvider.createCustomToken(subject);
+            return identityProvider.createCustomToken(subject, clock.instant().truncatedTo(ChronoUnit.SECONDS));
         } catch (IdentityUnavailableException e) {
             log.warn("custom token failed ({})", e.getMessage());
             throw new ApiException(ErrorCode.COMMON_SERVICE_UNAVAILABLE);

@@ -1,6 +1,6 @@
 package com.aitravelplanner.account.api;
 
-import com.aitravelplanner.account.api.dto.AccountResponse;
+import com.aitravelplanner.account.api.dto.ContactEmailChangeResponse;
 import com.aitravelplanner.account.api.dto.ContactEmailRequest;
 import com.aitravelplanner.account.api.dto.EmailVerificationSentResponse;
 import com.aitravelplanner.account.application.ContactEmailService;
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
-/** {@code account-api.md} v1.0 §2.14, §2.15 (TASK-045). */
+/** {@code account-api.md} v1.3 §2.14, §2.15 (TASK-045, TASK-185). */
 @RestController
 public class ContactEmailController {
 
@@ -31,16 +31,14 @@ public class ContactEmailController {
     }
 
     @PutMapping(ApiPaths.ACCOUNT_CONTACT_EMAIL)
-    public ApiResponse<AccountResponse> put(@AuthenticationPrincipal AuthenticatedIdentity identity,
-                                            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization,
-                                            @RequestBody ContactEmailRequest request) {
-        return ApiResponse.ok(AccountResponse.from(contactEmails.put(identity.subject(), request.email(),
-                BearerTokenAuthenticationFilter.bearerToken(authorization))));
+    public ApiResponse<ContactEmailChangeResponse> put(@AuthenticationPrincipal AuthenticatedIdentity identity,
+                                                       @RequestBody ContactEmailRequest request) {
+        return ApiResponse.ok(ContactEmailChangeResponse.from(contactEmails.put(identity.subject(), request.email())));
     }
 
     @DeleteMapping(ApiPaths.ACCOUNT_CONTACT_EMAIL)
-    public ApiResponse<AccountResponse> delete(@AuthenticationPrincipal AuthenticatedIdentity identity) {
-        return ApiResponse.ok(AccountResponse.from(contactEmails.delete(identity.subject())));
+    public ApiResponse<ContactEmailChangeResponse> delete(@AuthenticationPrincipal AuthenticatedIdentity identity) {
+        return ApiResponse.ok(ContactEmailChangeResponse.from(contactEmails.delete(identity.subject())));
     }
 
     @PostMapping(ApiPaths.ACCOUNT_CONTACT_EMAIL_VERIFICATION)

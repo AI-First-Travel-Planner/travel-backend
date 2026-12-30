@@ -122,6 +122,19 @@ class FirebaseIdentityProviderMappingTest {
         assertThat(noAuthTime.authTime()).isNull();
     }
 
+    /** TASK-185 TC-13: claim {@code ct_iat} (giây) ⇒ {@code customTokenIssuedAt}; thiếu hoặc sai kiểu ⇒ {@code null}. */
+    @Test
+    void ctIatClaim_mapsToCustomTokenIssuedAt_missingOrWrongTypeIsNull() {
+        Map<String, Object> custom = Map.of("sign_in_provider", "custom");
+        assertThat(FirebaseIdentityProvider.toIdentity("uid-c", null, false, Map.of("firebase", custom,
+                "phone_number", "+84912345678", "ct_iat", 1_800_000_000L)).customTokenIssuedAt())
+                .isEqualTo(java.time.Instant.ofEpochSecond(1_800_000_000L));
+        assertThat(FirebaseIdentityProvider.toIdentity("uid-c", null, false, Map.of("firebase", custom,
+                "phone_number", "+84912345678")).customTokenIssuedAt()).isNull();
+        assertThat(FirebaseIdentityProvider.toIdentity("uid-c", null, false, Map.of("firebase", custom,
+                "phone_number", "+84912345678", "ct_iat", "1800000000")).customTokenIssuedAt()).isNull();
+    }
+
     /** TASK-067 TC-12: claim {@code name} ⇒ {@code displayName}; thiếu ⇒ {@code null}. */
     @Test
     void nameClaim_mapsToDisplayName_missingIsNull() {

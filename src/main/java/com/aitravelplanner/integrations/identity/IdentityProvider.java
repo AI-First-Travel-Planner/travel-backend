@@ -68,11 +68,12 @@ public interface IdentityProvider {
     String currentEmail(String subject);
 
     /**
-     * Custom token để App gọi {@code signInWithCustomToken}.
+     * Custom token để App gọi {@code signInWithCustomToken}. {@code issuedAt} nằm trong token ở claim {@code ct_iat}, đọc
+     * lại ở {@link VerifiedIdentity#customTokenIssuedAt()} (TASK-185 §6.4).
      *
      * @throws IdentityUnavailableException khi IdP không tạo được
      */
-    String createCustomToken(String subject);
+    String createCustomToken(String subject, java.time.Instant issuedAt);
 
     // --- Email liên hệ (account-api.md v1.0 §2.14, ADR-E06 P4, TASK-045) ---
 

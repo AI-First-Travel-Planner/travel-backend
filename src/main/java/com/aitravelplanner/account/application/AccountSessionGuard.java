@@ -40,6 +40,11 @@ public class AccountSessionGuard implements SessionGuard {
                 && identity.issuedAt().isBefore(f.sessionsValidAfter())) {
             return Status.TOKEN_REVOKED;
         }
+        // Phiên mở bằng custom token cấp trước mốc cũng bị thu hồi dù token được đổi, làm mới sau đó (TASK-185 FR-T185-6)
+        if (f.sessionsValidAfter() != null && identity.customTokenIssuedAt() != null
+                && identity.customTokenIssuedAt().isBefore(f.sessionsValidAfter())) {
+            return Status.TOKEN_REVOKED;
+        }
         // Google gộp vào email chưa xác minh (TASK-066 FR-T066-3): phiên mật khẩu đăng nhập không sau mốc bị thu hồi.
         // So auth_time, không so iat: token làm mới từ phiên cũ có iat mới nhưng giữ auth_time.
         if (identity.signInMethod() == SignInMethod.EMAIL_PASSWORD && identity.authTime() != null
