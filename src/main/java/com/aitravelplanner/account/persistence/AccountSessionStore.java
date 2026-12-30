@@ -62,8 +62,9 @@ public class AccountSessionStore {
         return t == null ? null : t.toInstant();
     }
 
-    public Optional<Deletion> findDeletion(String accountHash) {
-        return jdbc.query("SELECT id, deleted_at, idp_deleted_at FROM deletion_log WHERE account_hash = ?",
+    /** Khoá dòng: không đọc "chưa xong" rồi ghi hàng chờ đúng lúc bộ xoá vừa chốt (TASK-184). */
+    public Optional<Deletion> lockDeletion(String accountHash) {
+        return jdbc.query("SELECT id, deleted_at, idp_deleted_at FROM deletion_log WHERE account_hash = ? FOR UPDATE",
                 (rs, i) -> new Deletion(rs.getObject(1, UUID.class), rs.getTimestamp(2).toInstant(),
                         rs.getTimestamp(3) == null ? null : rs.getTimestamp(3).toInstant()),
                 accountHash).stream().findFirst();
@@ -82,9 +83,9 @@ public class AccountSessionStore {
     }
 
     /** Chỉ ghi lần đầu — gọi lại không đổi mốc. */
-    public void markIdpDeleted(String accountHash, Instant at) {
-        jdbc.update("UPDATE deletion_log SET idp_deleted_at = ? WHERE account_hash = ? AND idp_deleted_at IS NULL",
-                Timestamp.from(at), accountHash);
+    public void markIdpDeleted(UUID deletionLogId, Instant at) {
+        jdbc.update("UPDATE deletion_log SET idp_deleted_at = ? WHERE id = ? AND idp_deleted_at IS NULL",
+                Timestamp.from(at), deletionLogId);
     }
 
     public int deleteExpiredRevocations(Instant now) {

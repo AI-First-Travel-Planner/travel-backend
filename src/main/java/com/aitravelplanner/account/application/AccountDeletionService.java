@@ -3,6 +3,7 @@ package com.aitravelplanner.account.application;
 import com.aitravelplanner.account.persistence.AccountEntity;
 import com.aitravelplanner.account.persistence.AccountRepository;
 import com.aitravelplanner.account.persistence.AccountSessionStore;
+import com.aitravelplanner.account.persistence.IdentityDeletionRepository;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.id.UuidV7;
@@ -28,7 +29,8 @@ import java.util.UUID;
  * Xoá tài khoản trong ứng dụng ({@code account-api.md} §2.9, FR-BE-08, TASK-017). Bước dữ liệu là một giao dịch: khoá
  * tài khoản → xoá khoá idempotency của danh tính → ghi nhật ký xoá (chỉ băm) → xoá tài khoản, dữ liệu đi theo FK
  * cascade (chuyến đi, job, phương án, lịch trình, hồ sơ, đồng ý, token đã thu hồi). Sau commit mới xoá danh tính IdP;
- * lỗi ⇒ {@code 503}, gọi lại chạy tiếp bước IdP nhờ {@code deletion_log.idp_deleted_at}. Không có đường khôi phục.
+ * lỗi ⇒ {@code 503}, gọi lại chạy tiếp bước IdP nhờ {@code deletion_log.idp_deleted_at}; app không gọi lại thì
+ * {@link IdentityDeleter} làm tiếp từ hàng chờ ghi cùng giao dịch (TASK-184). Không có đường khôi phục.
  */
 @Service
 public class AccountDeletionService {
@@ -46,10 +48,15 @@ public class AccountDeletionService {
     private final Clock clock;
     private final SignInAttempts attempts;
     private final List<AccountDeletionParticipant> participants;
+    private final IdentityDeletionRepository identityDeletions;
+    private final IdentityDeleter identityDeleter;
 
     public AccountDeletionService(AccountRepository accounts, AccountSessionStore store, IdempotencyService idempotency,
                                   IdentityProvider identityProvider, TransactionTemplate tx, Clock clock,
-                                  SignInAttempts attempts, List<AccountDeletionParticipant> participants) {
+                                  SignInAttempts attempts, List<AccountDeletionParticipant> participants,
+                                  IdentityDeletionRepository identityDeletions, IdentityDeleter identityDeleter) {
+        this.identityDeletions = identityDeletions;
+        this.identityDeleter = identityDeleter;
         this.attempts = attempts;
         this.participants = List.copyOf(participants);
         this.accounts = accounts;
@@ -70,13 +77,18 @@ public class AccountDeletionService {
         String accountHash = Sha256.hex(subject);
         Optional<AccountSessionStore.Deletion> deletion = tx.execute(s -> {
             Optional<AccountEntity> account = accounts.lockByFirebaseUid(subject);
+            Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
+            Instant firstAttempt = now.plus(IdentityDeleter.FIRST_ATTEMPT_DELAY);
             if (account.isEmpty()) {
                 // Đã xoá ở lần gọi trước (hoặc request song song vừa xoá) ⇒ chạy tiếp bước IdP nếu chưa xong.
-                return store.findDeletion(accountHash);
+                Optional<AccountSessionStore.Deletion> previous = store.lockDeletion(accountHash);
+                previous.filter(p -> p.idpDeletedAt() == null)
+                        .ifPresent(p -> identityDeletions.enqueueIfAbsent(p.id(), subject, now, firstAttempt));
+                return previous;
             }
-            Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
             int keys = idempotency.deleteForSubject(subject);
             UUID logId = store.insertDeletion(UuidV7.next(), accountHash, "app", now, now.plus(LOG_RETENTION));
+            identityDeletions.enqueue(logId, subject, now, firstAttempt);
             if (account.get().getPhoneNumber() != null) {
                 // Bộ đếm sai mật khẩu của số xoá cùng tài khoản (account-api v1.0 §2.9, TASK-044 FR-T044-11)
                 attempts.reset(account.get().getPhoneNumber());
@@ -99,7 +111,7 @@ public class AccountDeletionService {
                 throw new ApiException(ErrorCode.COMMON_SERVICE_UNAVAILABLE);
             }
             Instant at = clock.instant().truncatedTo(ChronoUnit.MILLIS);
-            tx.executeWithoutResult(s -> store.markIdpDeleted(accountHash, at));
+            identityDeleter.finish(d.id(), at);
             log.info("identity deleted deletionLogId={}", d.id());
         }
         return d.deletedAt();
