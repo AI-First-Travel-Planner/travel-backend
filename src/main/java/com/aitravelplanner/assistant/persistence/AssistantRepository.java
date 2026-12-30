@@ -1,5 +1,6 @@
 package com.aitravelplanner.assistant.persistence;
 
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -10,7 +11,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -67,10 +70,44 @@ public class AssistantRepository {
                         .addValue("at", Timestamp.from(at)));
     }
 
+    /** Cuộc duy nhất của chuyến, giữ tới khi xoá chuyến (TASK-206): tạo khi chưa có, rồi khoá. */
+    public UUID lockKept(UUID newId, UUID accountId, UUID tripId, Instant at) {
+        MapSqlParameterSource p = new MapSqlParameterSource("id", newId).addValue("account", accountId)
+                .addValue("trip", tripId).addValue("at", Timestamp.from(at));
+        named.update("INSERT INTO assistant_conversation (id, account_id, trip_id, created_at, last_message_at, "
+                + "is_kept) VALUES (:id, :account, :trip, :at, :at, true) "
+                + "ON CONFLICT (trip_id) WHERE is_kept DO NOTHING", p);
+        return named.queryForObject("SELECT id FROM assistant_conversation WHERE trip_id = :trip AND is_kept "
+                + "AND account_id = :account FOR UPDATE", p, UUID.class);
+    }
+
+    public Optional<UUID> findKept(UUID accountId, UUID tripId) {
+        return named.queryForList("SELECT id FROM assistant_conversation WHERE trip_id = :trip AND is_kept "
+                        + "AND account_id = :account", new MapSqlParameterSource("trip", tripId)
+                        .addValue("account", accountId), UUID.class).stream().findFirst();
+    }
+
+    /** Tin cuối của mỗi cuộc theo chuyến, khoá là chuyến. */
+    public Map<UUID, Message> lastKeptMessages(UUID accountId) {
+        Map<UUID, Message> out = new HashMap<>();
+        named.query("SELECT DISTINCT ON (c.trip_id) c.trip_id, m.* FROM assistant_conversation c "
+                        + "JOIN assistant_message m ON m.conversation_id = c.id "
+                        + "WHERE c.account_id = :account AND c.is_kept ORDER BY c.trip_id, m.seq DESC",
+                new MapSqlParameterSource("account", accountId),
+                (RowCallbackHandler) rs -> out.put(rs.getObject("trip_id", UUID.class), MESSAGE.mapRow(rs, 0)));
+        return out;
+    }
+
+    public Optional<Long> seqOf(UUID conversationId, UUID messageId) {
+        return named.queryForList("SELECT seq FROM assistant_message WHERE id = :id AND conversation_id = :c",
+                new MapSqlParameterSource("id", messageId).addValue("c", conversationId), Long.class).stream()
+                .findFirst();
+    }
+
     /** Khoá cuộc để các câu gửi vào cùng một cuộc chạy lần lượt. */
     public Optional<Conversation> lockConversation(UUID accountId, UUID id, Instant liveSince) {
         return named.query("SELECT * FROM assistant_conversation WHERE id = :id AND account_id = :account "
-                        + "AND last_message_at > :since FOR UPDATE",
+                        + "AND (is_kept OR last_message_at > :since) FOR UPDATE",
                 new MapSqlParameterSource("id", id).addValue("account", accountId)
                         .addValue("since", Timestamp.from(liveSince)), CONVERSATION).stream().findFirst();
     }
@@ -88,7 +125,7 @@ public class AssistantRepository {
     }
 
     public int purgeIdleBefore(Instant cutoff) {
-        return named.update("DELETE FROM assistant_conversation WHERE last_message_at < :cutoff",
+        return named.update("DELETE FROM assistant_conversation WHERE last_message_at < :cutoff AND NOT is_kept",
                 new MapSqlParameterSource("cutoff", Timestamp.from(cutoff)));
     }
 
@@ -123,7 +160,7 @@ public class AssistantRepository {
     public Optional<Message> findMessage(UUID accountId, UUID id, Instant liveSince) {
         return named.query("SELECT m.* FROM assistant_message m JOIN assistant_conversation c "
                         + "ON c.id = m.conversation_id WHERE m.id = :id AND c.account_id = :account "
-                        + "AND c.last_message_at > :since",
+                        + "AND (c.is_kept OR c.last_message_at > :since)",
                 new MapSqlParameterSource("id", id).addValue("account", accountId)
                         .addValue("since", Timestamp.from(liveSince)), MESSAGE).stream().findFirst();
     }

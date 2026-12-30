@@ -122,6 +122,8 @@ public final class ApiPaths {
     public static final String ASSISTANT_MESSAGES = ASSISTANT + "/messages";
     public static final String ASSISTANT_MESSAGE = ASSISTANT_MESSAGES + "/{messageId}";
     public static final String ASSISTANT_QUOTA = ASSISTANT + "/quota";
+    public static final String ASSISTANT_TRIPS = ASSISTANT + "/trips";
+    public static final String ASSISTANT_TRIP_MESSAGES = ASSISTANT_TRIPS + "/{tripId}/messages";
 
     // chat-api.md v0.1 (CR-023, TASK-193, TASK-194)
     public static final String CHAT = APP_V1 + "/chat";

@@ -22,6 +22,8 @@ public final class AssistantRules {
     static final Duration SESSION_IDLE = Duration.ofHours(2);
     static final int QUOTA_KEPT_DAYS = 7;
 
+    static final int MAX_PREVIEW = 100;
+
     private AssistantRules() {
     }
 
