@@ -72,6 +72,7 @@ public class ItineraryService {
     private final TripService trips;
     private final PlanOptionService planOptions;
     private final PlaceService places;
+    private final CustomPlaces customPlaces;
     private final TravelProfileService profiles;
     private final ItineraryRepository itineraries;
     private final ItineraryDayRepository days;
@@ -83,12 +84,14 @@ public class ItineraryService {
     private boolean daySpread;
 
     public ItineraryService(TripService trips, PlanOptionService planOptions, PlaceService places,
-                            TravelProfileService profiles, ItineraryRepository itineraries, ItineraryDayRepository days,
+                            CustomPlaces customPlaces, TravelProfileService profiles,
+                            ItineraryRepository itineraries, ItineraryDayRepository days,
                             ItineraryActivityRepository activities, ItineraryLegRepository legs,
                             TransactionTemplate tx, ObjectMapper json, Clock clock) {
         this.trips = trips;
         this.planOptions = planOptions;
         this.places = places;
+        this.customPlaces = customPlaces;
         this.profiles = profiles;
         this.itineraries = itineraries;
         this.days = days;
@@ -139,6 +142,7 @@ public class ItineraryService {
                     write(suggestions), write(option.lodgingOptions()), now);
             itineraries.saveAndFlush(itinerary);
             saveDays(itinerary.getId(), option, now);
+            saveCustomDestinations(trip.id(), option, suggestions);
             trips.clearItineraryMismatch(trip.id());
             log.info("itinerary selected tripId={} version={} kind={}", trip.id(), itinerary.getVersion(),
                     picked.kind());
@@ -153,6 +157,7 @@ public class ItineraryService {
         trip.destinations().forEach(st -> destinationIds.add(st.destinationId()));
         Map<UUID, UUID> destinationOf = new HashMap<>();
         places.placesById(destinationIds).values().forEach(p -> destinationOf.put(p.id(), p.destinationId()));
+        customPlaces.ofTrip(trip.id()).values().forEach(p -> destinationOf.put(p.id(), p.destinationId()));
         Set<UUID> scheduled = new HashSet<>();
         option.days().forEach(d -> nullSafe(d.activities()).forEach(a -> scheduled.add(a.place().id())));
         return UnscheduledSuggestions.merge(
@@ -160,6 +165,18 @@ public class ItineraryService {
                 UnscheduledSuggestions.read(json, write(option.unscheduledSuggestions())), scheduled, destinationOf,
                 destinationIds, option.days().stream()
                         .map(d -> new UnscheduledSuggestions.PlanDay(d.date(), d.destinationId())).toList());
+    }
+
+    /** Nơi tự thêm theo điểm đến của ngày mới trong phương án vừa chọn (TASK-170 §6.1). */
+    private void saveCustomDestinations(UUID tripId, SelectedOption option, JsonNode suggestions) {
+        Map<UUID, LocalDate> dateByPlace = UnscheduledSuggestions.dates(suggestions);
+        Map<LocalDate, UUID> destinationOfDay = new HashMap<>();
+        for (SelectedOption.Day d : option.days()) {
+            destinationOfDay.put(d.date(), d.destinationId());
+            nullSafe(d.activities()).forEach(a -> dateByPlace.merge(a.place().id(), d.date(),
+                    (x, y) -> x.isAfter(y) ? x : y));
+        }
+        customPlaces.saveDestinations(tripId, dateByPlace, destinationOfDay);
     }
 
     /** Chuyến đi không có / của người khác ⇒ {@code TRIP_NOT_FOUND}; chưa chọn ⇒ {@code ITINERARY_NOT_FOUND}. */
@@ -251,6 +268,7 @@ public class ItineraryService {
         daysByItinerary.values().forEach(list -> list.forEach(d -> destinationIds.add(d.getDestinationId())));
         tripList.forEach(t -> t.destinations().forEach(st -> destinationIds.add(st.destinationId())));
         Map<UUID, Place> placeById = places.placesById(destinationIds);
+        Map<UUID, Map<UUID, Place>> customByTrip = customPlaces.ofTrips(tripList.stream().map(Trip::id).toList());
         Map<UUID, TravelProfile> profileByAccount = new HashMap<>();
         List<SavedDays> saved = new ArrayList<>();
         for (int i = 0; i < itineraryRows.size(); i++) {
@@ -271,7 +289,8 @@ public class ItineraryService {
             try {
                 out.put(trip.id(), composeOne(trip, itinerary,
                         daysByItinerary.getOrDefault(itinerary.getId(), List.of()), actsByDay, actById, legsByDay,
-                        placeById, profile, firstDayStarts.get(trip.id())));
+                        placeById, customByTrip.getOrDefault(trip.id(), Map.of()), profile,
+                        firstDayStarts.get(trip.id())));
             } catch (IllegalStateException e) {
                 if (unreadable == null) {
                     throw e;
@@ -287,8 +306,10 @@ public class ItineraryService {
                                      Map<UUID, List<ItineraryActivityEntity>> actsByDay,
                                      Map<UUID, ItineraryActivityEntity> actById,
                                      Map<UUID, List<ItineraryLegEntity.Values>> legsByDay,
-                                     Map<UUID, Place> placeById, TravelProfile profile,
-                                     LocalTime firstDayStart) {
+                                     Map<UUID, Place> placeById, Map<UUID, Place> custom,
+                                     TravelProfile profile, LocalTime firstDayStart) {
+        Map<LocalDate, UUID> destinationOfDay = new HashMap<>();
+        dayRows.forEach(d -> destinationOfDay.put(d.getDayDate(), d.getDestinationId()));
         List<ItineraryView.Day> outDays = new ArrayList<>();
         List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
         List<CostCalculator.DayDining> diningPrices = new ArrayList<>();
@@ -298,6 +319,9 @@ public class ItineraryService {
             Map<UUID, Place> placeOfActivity = new LinkedHashMap<>();
             for (ItineraryActivityEntity a : acts) {
                 Place place = placeById.get(a.getPlaceId());
+                if (place == null && custom.containsKey(a.getPlaceId())) {
+                    place = CustomPlaces.inDestination(custom.get(a.getPlaceId()), d.getDestinationId());
+                }
                 if (place == null) {
                     // OQ-BE-12: địa điểm bị gỡ khỏi dữ liệu — chưa quyết cách xử lý (TASK-016 §6).
                     log.error("itinerary place missing tripId={} placeId={}", trip.id(), a.getPlaceId());
@@ -337,7 +361,8 @@ public class ItineraryService {
 
         return new ItineraryView(trip.id(), itinerary.getVersion(), itinerary.getSourceOptionKind(),
                 itinerary.getTimezone(), trip.itineraryMismatch(), trip.itineraryMismatchReasons(), outDays,
-                withCovers(UnscheduledSuggestions.fillIds(read(itinerary.getUnscheduledSuggestions())), placeById),
+                withCovers(UnscheduledSuggestions.fillIds(UnscheduledSuggestions.withCustomPlaces(json,
+                        read(itinerary.getUnscheduledSuggestions()), custom, destinationOfDay)), placeById),
                 withCovers(lodgingOptions, placeById), cost,
                 itinerary.getSelectedAt(), itinerary.getUpdatedAt());
     }
@@ -370,12 +395,14 @@ public class ItineraryService {
         view.days().forEach(d -> destinationIds.add(d.destinationId()));
         trip.destinations().forEach(st -> destinationIds.add(st.destinationId()));
         Map<UUID, Place> placeById = places.placesById(destinationIds);
+        Map<UUID, Place> custom = customPlaces.ofTrip(trip.id());
         List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
         List<CostCalculator.DayDining> dining = new ArrayList<>();
         Map<Integer, MealSlots> slots = mealSlots(trip, view, daySpread);
         for (ItineraryView.Day d : view.days()) {
             costDays.add(new PlanCostInputs.DayCost(d.destinationId(), variant.activityPlaces().get(d.date()).stream()
-                    .map(id -> PlanCostInputs.ticketPrice(placeById.get(id))).toList()));
+                    .map(id -> PlanCostInputs.ticketPrice(placeById.getOrDefault(id, custom.get(id))))
+                    .toList()));
             Map<DiningChoices.Meal, ChoiceLists.MealPick> changed = variant.dining().getOrDefault(d.date(), Map.of());
             JsonNode rows = DiningRows.normalize(d.diningOptions());
             dining.add(PlanCostInputs.dining(slots.get(d.dayIndex()),

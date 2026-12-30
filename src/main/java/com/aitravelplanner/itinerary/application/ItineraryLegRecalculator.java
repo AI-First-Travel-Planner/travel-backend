@@ -57,6 +57,7 @@ public class ItineraryLegRecalculator {
     private final TripService trips;
     private final TravelProfileService profiles;
     private final PlaceService places;
+    private final CustomPlaces customPlaces;
     private final RouteService routes;
     private final ItineraryRepository itineraries;
     private final ItineraryDayRepository days;
@@ -65,12 +66,14 @@ public class ItineraryLegRecalculator {
     private final TransactionTemplate tx;
 
     public ItineraryLegRecalculator(TripService trips, TravelProfileService profiles, PlaceService places,
-                                    RouteService routes, ItineraryRepository itineraries, ItineraryDayRepository days,
+                                    CustomPlaces customPlaces, RouteService routes,
+                                    ItineraryRepository itineraries, ItineraryDayRepository days,
                                     ItineraryActivityRepository activities, ItineraryLegRepository legs,
                                     TransactionTemplate tx) {
         this.trips = trips;
         this.profiles = profiles;
         this.places = places;
+        this.customPlaces = customPlaces;
         this.routes = routes;
         this.itineraries = itineraries;
         this.days = days;
@@ -127,11 +130,13 @@ public class ItineraryLegRecalculator {
         trip.destinations().forEach(s -> destinations.add(s.destinationId()));
         dayRows.forEach(d -> destinations.add(d.getDestinationId()));
         Map<UUID, Place> placeById = places.placesById(destinations);
+        Map<UUID, Place> custom = customPlaces.ofTrip(trip.id());
         Map<UUID, List<Stop>> stopsByDay = new java.util.HashMap<>();
         for (ItineraryActivityEntity a : activities.findByDayIdInOrderByStartTimeAscEndTimeAsc(
                 dayRows.stream().map(ItineraryDayEntity::getId).toList())) {
             stopsByDay.computeIfAbsent(a.getDayId(), k -> new ArrayList<>())
-                    .add(new Stop(a.getId(), a.getStartTime(), a.getEndTime(), placeById.get(a.getPlaceId())));
+                    .add(new Stop(a.getId(), a.getStartTime(), a.getEndTime(), placeById.getOrDefault(a.getPlaceId(),
+                            custom.get(a.getPlaceId()))));
         }
         return Optional.of(dayRows.stream()
                 .map(d -> new DayStops(d.getId(), d.getDestinationId(), stopsByDay.getOrDefault(d.getId(), List.of())))

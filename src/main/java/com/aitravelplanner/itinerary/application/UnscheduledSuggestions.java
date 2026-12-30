@@ -1,5 +1,7 @@
 package com.aitravelplanner.itinerary.application;
 
+import com.aitravelplanner.place.api.dto.PlaceResponse;
+import com.aitravelplanner.place.domain.Place;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -8,6 +10,7 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -127,6 +130,41 @@ final class UnscheduledSuggestions {
             return oldDate;
         }
         return ofDestination.isEmpty() ? days.get(0).date().toString() : ofDestination.get(0);
+    }
+
+    /** Ngày của từng nơi trong danh sách; dòng không có {@code date} thì bỏ qua. */
+    static Map<UUID, LocalDate> dates(JsonNode rows) {
+        Map<UUID, LocalDate> out = new HashMap<>();
+        for (JsonNode row : rows) {
+            if (row.path(DATE).isTextual()) {
+                placeId(row).ifPresent(id -> out.put(id, LocalDate.parse(row.path(DATE).asText())));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Dựng lại {@code place} của nơi tự thêm: dòng của nó chỉ lưu {@code place.id} (TASK-170 §5b). Điểm đến theo {@code date}
+     * của dòng, ngày không còn trong lịch thì theo điểm đến đã lưu (§6.1). Dòng chỉ có id mà không phải nơi của chuyến thì
+     * không trả: không có gì để hiện.
+     */
+    static ArrayNode withCustomPlaces(ObjectMapper json, JsonNode rows, Map<UUID, Place> custom,
+                                      Map<LocalDate, UUID> destinationOfDay) {
+        ArrayNode out = JsonNodeFactory.instance.arrayNode();
+        for (JsonNode row : rows) {
+            Place place = placeId(row).map(custom::get).orElse(null);
+            if (place != null) {
+                UUID destination = row.path(DATE).isTextual()
+                        ? destinationOfDay.get(LocalDate.parse(row.path(DATE).asText())) : null;
+                ObjectNode filled = row.deepCopy();
+                filled.set(PLACE, json.valueToTree(PlaceResponse.forStorage(destination == null ? place
+                        : CustomPlaces.inDestination(place, destination))));
+                out.add(filled);
+            } else if (row.path(PLACE).size() != 1) {
+                out.add(row);
+            }
+        }
+        return out;
     }
 
     /** Điền {@code id} vào từng dòng của {@code rows}, kể cả dữ liệu lưu trước khi có trường này. */

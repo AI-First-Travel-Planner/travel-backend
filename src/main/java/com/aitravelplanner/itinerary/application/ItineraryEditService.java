@@ -37,6 +37,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Lưu chỉnh sửa thủ công lịch trình ({@code itinerary-api.md} §2.8, FR-BE-38, 39 — TASK-025, TASK-026). Một giao dịch: khoá
@@ -60,6 +62,7 @@ public class ItineraryEditService {
     private final Clock clock;
     private final ItineraryLegRecalculator legRecalculator;
     private final ItineraryChoiceWriter choices;
+    private final CustomPlaces customPlaces;
 
     /**
      * Một lần lưu.
@@ -80,7 +83,9 @@ public class ItineraryEditService {
                                 ItineraryRepository itineraries, ItineraryDayRepository days,
                                 ItineraryActivityRepository activities, ItineraryLegRepository legs,
                                 TransactionTemplate tx, ObjectMapper json, Clock clock,
-                                ItineraryLegRecalculator legRecalculator, ItineraryChoiceWriter choices) {
+                                ItineraryLegRecalculator legRecalculator, ItineraryChoiceWriter choices,
+                                CustomPlaces customPlaces) {
+        this.customPlaces = customPlaces;
         this.choices = choices;
         this.legRecalculator = legRecalculator;
         this.trips = trips;
@@ -203,6 +208,14 @@ public class ItineraryEditService {
                         c.start(), c.end(), c.pinned(), true, now));
             }
             activities.saveAllAndFlush(changed);
+            if (!touchedDays.isEmpty()) {
+                plan.deletes().forEach(rows::remove);
+                Map<UUID, LocalDate> dateByPlace = new HashMap<>();
+                Stream.concat(rows.values().stream(), changed.stream()).forEach(a -> dateByPlace.merge(a.getPlaceId(),
+                        dateOfDay.get(a.getDayId()), (x, y) -> x.isAfter(y) ? x : y));
+                customPlaces.saveDestinations(trip.id(), dateByPlace, dayRows.stream().collect(Collectors.toMap(
+                        ItineraryDayEntity::getDayDate, ItineraryDayEntity::getDestinationId)));
+            }
             if (!dining.isEmpty()) {
                 days.saveAllAndFlush(dayRows);
             }

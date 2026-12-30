@@ -1,6 +1,7 @@
 package com.aitravelplanner.place.api.dto;
 
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.place.domain.PlaceOrigin;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -9,11 +10,13 @@ import java.util.UUID;
 
 /**
  * Điền {@code place.coverPhoto} vào JSON đã lưu lúc trả ra (TASK-115 FR-T115-2): bản lưu không giữ URL ký vì URL do
- * Backend sinh mỗi lần trả (ADR-E11 mục 5). Địa điểm không còn hoặc chưa có ảnh ⇒ {@code null}.
+ * Backend sinh mỗi lần trả (ADR-E11 mục 5). Địa điểm không còn hoặc chưa có ảnh ⇒ {@code null}. Bản lưu trước TASK-170
+ * chưa có {@code origin}: chỉ gồm nơi có sẵn nên điền {@code catalog}.
  */
 public final class CoverPhotos {
 
     private static final String PLACE = "place";
+    private static final String ORIGIN = "origin";
 
     private CoverPhotos() {
     }
@@ -30,6 +33,9 @@ public final class CoverPhotos {
                 place.putNull("coverPhoto");
             } else {
                 place.set("coverPhoto", cover.toJson(place.objectNode()));
+            }
+            if (!place.hasNonNull(ORIGIN)) {
+                place.put(ORIGIN, PlaceOrigin.CATALOG.value());
             }
         }
         tree.forEach(child -> fill(child, places));

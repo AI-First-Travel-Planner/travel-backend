@@ -289,4 +289,32 @@ class ItineraryMapIT {
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM route_cache", Integer.class)).isEqualTo(before);
     }
+
+    // TASK-170 TC-10 — nơi ghim có trên bản đồ, nơi tự gõ nằm trong danh sách không định vị được
+    @Test
+    void task170_tc10_customPlaces_pinnedOnMap_manualUnlocatable() throws Exception {
+        Saved s = saved();
+        UUID pinned = customPlace(s.tripId(), "user_pinned", "Nhà cô Ba", 16.0471, 108.2067);
+        UUID manual = customPlace(s.tripId(), "user_manual", "Quán bạn Tư", null, null);
+        jdbc.update("UPDATE itinerary_activity SET place_id = ? WHERE id = ?", pinned, s.b1().id());
+        jdbc.update("UPDATE itinerary_activity SET place_id = ? WHERE id = ?", manual, s.b2().id());
+
+        MockHttpServletResponse r = send(map(s.tripId(), TOKEN_USER_A, null));
+
+        assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
+        Map<String, Object> point = JsonPath.read(r.getContentAsString(), "$.data.days[1].points[0]");
+        assertThat(point).containsEntry("placeId", pinned.toString()).containsEntry("name", "Nhà cô Ba");
+        assertThat((Object) JsonPath.read(r.getContentAsString(), "$.data.days[1].points[0].coordinates.lat"))
+                .isEqualTo(16.0471);
+        assertThat((List<String>) JsonPath.read(r.getContentAsString(), "$.data.days[1].unlocatable[*].placeId"))
+                .containsExactly(manual.toString());
+    }
+
+    UUID customPlace(String tripId, String origin, String name, Double lat, Double lng) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO itinerary_custom_place (id, trip_id, destination_id, origin, kind, name, lat, lng, "
+                        + "created_at) VALUES (?, ?, ?, ?, 'attraction', ?, ?, ?, now())", id, UUID.fromString(tripId),
+                UUID.fromString(DA_NANG), origin, name, lat, lng);
+        return id;
+    }
 }

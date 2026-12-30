@@ -34,6 +34,7 @@
 | V37 | `V37__assistant.sql` | TASK-073 | assistant | Bình | PR TASK-073 |
 | V41 | `V41__destination_photo.sql` | TASK-174 | trip | Bình | giữ chỗ |
 | V42 | `V42__community_avatar.sql` | TASK-176 | community, media | Bình | PR TASK-176 |
-| V43 | `V43__destination_coordinates.sql` | TASK-169 | trip | Bình | PR TASK-169 |
+| V43 | `V43__destination_coordinates.sql` | TASK-169 | trip | Bình | trên `main` (PR #168) |
+| V44 | `V44__itinerary_custom_place.sql` | TASK-170 | itinerary | Bình | giữ chỗ |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.

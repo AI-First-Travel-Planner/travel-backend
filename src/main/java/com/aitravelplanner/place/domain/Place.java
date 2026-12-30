@@ -14,13 +14,26 @@ import java.util.UUID;
  * kèm {@link DataStatus#UNKNOWN} (R-BE-01). Giờ là giờ địa phương của điểm đến. {@code address}, {@code category},
  * {@code introduction} là {@code null} khi chưa có; {@code category} chỉ có ở điểm tham quan (TASK-106).
  * {@code diningCategory} chỉ có ở quán ăn; {@code phone} dạng {@code +84…} hoặc tổng đài 1800, 1900 (TASK-108).
- * {@code photos} tối đa 5, ảnh đầu là ảnh bìa, rỗng khi chưa có (TASK-115).
+ * {@code photos} tối đa 5, ảnh đầu là ảnh bìa, rỗng khi chưa có (TASK-115). {@code origin} không {@code null}; nơi người
+ * dùng tự thêm chỉ có trong lịch của chính chuyến đó (TASK-170).
  */
 public record Place(UUID id, UUID destinationId, PlaceType type, String name, Coordinates coordinates,
                     List<Interest> interestTags, List<String> dishes, OpeningHours openingHours,
                     VisitDuration visitDuration, PlacePrice price, BigDecimal rating, Integer ratingCount,
                     String providerUrl, String source, Instant updatedAt, String address, PlaceCategory category,
-                    Introduction introduction, DiningCategory diningCategory, String phone, List<Photo> photos) {
+                    Introduction introduction, DiningCategory diningCategory, String phone, List<Photo> photos,
+                    PlaceOrigin origin) {
+
+    /** Địa điểm có sẵn. */
+    public Place(UUID id, UUID destinationId, PlaceType type, String name, Coordinates coordinates,
+                 List<Interest> interestTags, List<String> dishes, OpeningHours openingHours,
+                 VisitDuration visitDuration, PlacePrice price, BigDecimal rating, Integer ratingCount,
+                 String providerUrl, String source, Instant updatedAt, String address, PlaceCategory category,
+                 Introduction introduction, DiningCategory diningCategory, String phone, List<Photo> photos) {
+        this(id, destinationId, type, name, coordinates, interestTags, dishes, openingHours, visitDuration, price,
+                rating, ratingCount, providerUrl, source, updatedAt, address, category, introduction, diningCategory,
+                phone, photos, PlaceOrigin.CATALOG);
+    }
 
     /** Địa điểm chưa có ảnh. */
     public Place(UUID id, UUID destinationId, PlaceType type, String name, Coordinates coordinates,
@@ -40,6 +53,12 @@ public record Place(UUID id, UUID destinationId, PlaceType type, String name, Co
                  String providerUrl, String source, Instant updatedAt) {
         this(id, destinationId, type, name, coordinates, interestTags, dishes, openingHours, visitDuration, price,
                 rating, ratingCount, providerUrl, source, updatedAt, null, null, null, null, null);
+    }
+
+    /** Chỉ id: tên, địa chỉ, toạ độ của nơi tự thêm không được vào nhật ký hay thông báo lỗi (TASK-170). */
+    @Override
+    public String toString() {
+        return "Place[id=" + id + ", origin=" + origin + "]";
     }
 
     /** Biết giá và đúng đơn vị {@code unit}; giá sai đơn vị coi như thiếu (FR-T028-4). 0 đồng là đã biết giá. */

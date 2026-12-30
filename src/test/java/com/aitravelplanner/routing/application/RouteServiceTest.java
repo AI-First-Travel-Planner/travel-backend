@@ -80,4 +80,31 @@ class RouteServiceTest {
         assertThat(s.dataVersion(RouteProfile.PEDESTRIAN)).isEqualTo("walk-v");
         assertThat(s.sourceName(RouteProfile.AUTO)).isEqualTo("OpenStreetMap (Valhalla)");
     }
+
+    /** TASK-170 TC-08 — một đầu là nơi tự thêm: không đọc, không ghi lưu đệm. */
+    @Test
+    void task170_tc08_customPlace_cacheUntouched() {
+        RoutingFakes.MemoryCache cache = new RoutingFakes.MemoryCache();
+        RouteService s = new RouteService(provider, cache, CLOCK, new BigDecimal("1.5"));
+        Place a = place(1, "21.0287", "105.8524");
+        Place pinned = RoutingFakes.pinned(2, "21.0368", "105.8346");
+        // Dòng có sẵn cùng id: không được dùng
+        s.route(a, place(2, "21.0368", "105.8346"), RouteProfile.AUTO);
+        assertThat(cache.rows).hasSize(1);
+        provider.calls.clear();
+
+        s.route(a, pinned, RouteProfile.AUTO);
+        s.route(a, pinned, RouteProfile.AUTO);
+        s.route(pinned, a, RouteProfile.AUTO);
+
+        assertThat(provider.calls).hasSize(3);
+        assertThat(cache.rows).hasSize(1);
+        assertThat(s.saved(a, pinned, RouteProfile.AUTO)).isEmpty();
+    }
+
+    /** TASK-170 AC-T170-8 — in ra để gỡ lỗi cũng không lộ tên, toạ độ. */
+    @Test
+    void task170_placeToString_hasNoNameOrCoordinates() {
+        assertThat(RoutingFakes.pinned(7, "21.0368", "105.8346").toString()).doesNotContain("P7", "21.0368", "105.8346");
+    }
 }

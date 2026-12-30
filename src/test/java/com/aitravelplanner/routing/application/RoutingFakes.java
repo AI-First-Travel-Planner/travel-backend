@@ -6,6 +6,7 @@ import com.aitravelplanner.integrations.routes.RouteResult;
 import com.aitravelplanner.integrations.routes.RouteUnavailableException;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
+import com.aitravelplanner.place.domain.PlaceOrigin;
 import com.aitravelplanner.routing.persistence.RouteCacheStore;
 
 import java.math.BigDecimal;
@@ -100,5 +101,14 @@ public final class RoutingFakes {
         Place.Coordinates c = lat == null ? null : new Place.Coordinates(new BigDecimal(lat), new BigDecimal(lng));
         return new Place(id, UUID.fromString("01900000-0000-7000-8000-000000000001"), PlaceType.ATTRACTION,
                 "P" + n, c, List.of(), null, null, null, null, null, null, null, "test", Instant.EPOCH);
+    }
+
+    /** Nơi người dùng ghim trên bản đồ (TASK-170). */
+    public static Place pinned(int n, String lat, String lng) {
+        Place p = place(n, lat, lng);
+        return new Place(p.id(), p.destinationId(), p.type(), p.name(), p.coordinates(), p.interestTags(), p.dishes(),
+                p.openingHours(), p.visitDuration(), p.price(), p.rating(), p.ratingCount(), p.providerUrl(), p.source(),
+                p.updatedAt(), null, null, null, null, null, List.of(),
+                lat == null ? PlaceOrigin.USER_MANUAL : PlaceOrigin.USER_PINNED);
     }
 }
