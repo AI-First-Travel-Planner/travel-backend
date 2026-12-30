@@ -9,6 +9,7 @@ import com.aitravelplanner.account.persistence.MockAccountSeeder;
 import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
+import com.aitravelplanner.costing.domain.CostEstimate;
 import com.aitravelplanner.integrations.identity.IdentityProvider;
 import com.aitravelplanner.integrations.identity.MockIdentityProvider;
 import com.aitravelplanner.integrations.routes.RouteProvider;
@@ -447,7 +448,7 @@ class ItineraryCustomPlaceIT {
 
             assertThat(r.views()).hasSize(3);
             assertThat(r.unreadable()).isEmpty();
-            assertThat(Arrays.stream(stats.getQueries()).filter(q -> q.contains("ItineraryCustomPlace"))
+            assertThat(Arrays.stream(stats.getQueries()).filter(q -> q.contains("ItineraryCustomPlace") || q.contains("itinerary_custom_place"))
                     .mapToLong(q -> stats.getQueryStatistics(q).getExecutionCount()).sum()).isEqualTo(1);
         } finally {
             stats.setStatisticsEnabled(false);
@@ -464,8 +465,10 @@ class ItineraryCustomPlaceIT {
         AccountRef account = new AccountRef(MockAccountSeeder.USER_A_ID);
         ItineraryView view = itineraries.get(account, tripId);
 
-        assertThat(itineraries.previewCost(trips.get(account, tripId), view, new ItineraryService.Variant(
-                Map.of(start(), List.of(manual), start().plusDays(1), List.of()), Map.of(), Map.of())))
-                .isEqualTo(view.costEstimate());
+        CostEstimate preview = itineraries.previewCost(trips.get(account, tripId), view, new ItineraryService.Variant(
+                Map.of(start(), List.of(manual), start().plusDays(1), List.of()), Map.of(), Map.of()));
+
+        assertThat(preview).usingRecursiveComparison().ignoringFields("calculatedAt").isEqualTo(view.costEstimate());
+        assertThat(preview.isIncomplete()).isTrue();
     }
 }
