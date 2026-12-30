@@ -8,7 +8,8 @@ Căn cứ: TASK-190 (CR-022 câu 4), `itinerary-api.md` v0.21 §2.6 (PR travel-s
 
 ## Test
 - `ActivityExtrasMatcherTest` đạt.
-- `ItinerarySelectionExtrasIT` đã viết, chưa chạy: cần Docker, chạy trên máy ảo.
+- Toàn bộ test trên máy ảo Linux tại `98bdee4`: 2.225 test, 2.224 đạt, 1 đỏ, 0 bỏ qua. Test đỏ là `ListPlanOptionsIT.limitOffset_pagesByRank_outOfRange422`, đỏ y hệt trên `main` b84ed7e: chuyến thử bắt đầu Chủ nhật thì dữ liệu giả không đủ nơi mở cửa thứ Hai.
+- `ItinerarySelectionExtrasIT` 4/4 đạt trên máy ảo.
 
 ## Khác phiếu
 - Sửa thêm `ItineraryActivityRepository` (truy vấn ở trên).

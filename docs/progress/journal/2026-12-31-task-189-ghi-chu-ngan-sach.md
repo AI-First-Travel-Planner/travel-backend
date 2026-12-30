@@ -11,7 +11,8 @@ Căn cứ: TASK-189 (CR-022), `itinerary-api.md` v0.21 §2.8, 2.9, 3.4, 3.15 (PR
 
 ## Test
 - `ActivityExtrasTest`, ca mới trong `ActivityEditsTest`, `FlywayMigrationVersionsTest` đạt.
-- `ItineraryNoteBudgetIT` đã viết, chưa chạy: cần Docker, chạy trên máy ảo.
+- Toàn bộ test trên máy ảo Linux tại `98bdee4`: 2.225 test, 2.224 đạt, 1 đỏ, 0 bỏ qua. Test đỏ là `ListPlanOptionsIT.limitOffset_pagesByRank_outOfRange422`, đỏ y hệt trên `main` b84ed7e: chuyến thử bắt đầu Chủ nhật thì dữ liệu giả không đủ nơi mở cửa thứ Hai.
+- `ItineraryNoteBudgetIT` 14/14 đạt trên máy ảo.
 - Sửa một test cũ: `ItineraryQueryIT.get_returnsSameItineraryAsSelected_allFields` từ 8 thành 10 field. Bình đồng ý ngày 31/12/2026.
 
 ## Khác phiếu
