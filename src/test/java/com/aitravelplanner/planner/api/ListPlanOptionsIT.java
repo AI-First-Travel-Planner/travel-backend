@@ -166,9 +166,10 @@ class ListPlanOptionsIT {
         assertThat(topFlags).isNotEmpty().containsOnly(true);
     }
 
+    /** Chuyến 1 ngày: chuyến 2 ngày có thứ Hai thì dữ liệu giả không đủ nơi cho hai phương án (BUG-016). */
     @Test
     void limitOffset_pagesByRank_outOfRange422() throws Exception {
-        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L));
+        String jobId = succeededJob(createTrip(mvc, TOKEN_USER_A, 9_000_000L, 1));
         int optionCount = jdbc.queryForObject("SELECT option_count FROM plan_job WHERE id = ?", Integer.class,
                 UUID.fromString(jobId));
         assertThat(optionCount).isGreaterThanOrEqualTo(2);
