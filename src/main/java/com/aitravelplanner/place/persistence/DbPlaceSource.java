@@ -38,25 +38,33 @@ public class DbPlaceSource implements PlaceSource {
 
     private static final int COORDINATE_SCALE = 6;
 
+    /** Tham số cỡ của link ảnh Google: cạnh dài tối đa 1600, và bản cắt giữa cho thẻ. */
+    private static final String EXTERNAL_LARGE = "=s1600";
+    private static final String EXTERNAL_THUMBNAIL = "=w%1$d-h%1$d-c".formatted(Photo.THUMBNAIL_PX);
+
     private final PlaceStore store;
     private final Function<UUID, List<PlacePhotoStore.Row>> photosOf;
+    private final Function<UUID, List<PlacePhotoStore.ExternalRow>> externalPhotosOf;
     private final UnaryOperator<String> photoUrl;
     private final UnaryOperator<String> thumbnailUrl;
 
     /** Không có ảnh. */
     public DbPlaceSource(PlaceStore store) {
-        this(store, id -> List.of(), id -> id, id -> id);
+        this(store, id -> List.of(), id -> List.of(), id -> id, id -> id);
     }
 
     /**
      * @param photosOf ảnh của một điểm đến, theo địa điểm rồi thứ tự
+     * @param externalPhotosOf ảnh ngoài kho của một điểm đến, chỉ dùng cho địa điểm chưa có ảnh ở kho (TASK-180)
      * @param photoUrl     mã ảnh ở kho ⇒ URL ký của bản lớn (không gọi mạng)
      * @param thumbnailUrl như trên, bản thu nhỏ
      */
     public DbPlaceSource(PlaceStore store, Function<UUID, List<PlacePhotoStore.Row>> photosOf,
+                         Function<UUID, List<PlacePhotoStore.ExternalRow>> externalPhotosOf,
                          UnaryOperator<String> photoUrl, UnaryOperator<String> thumbnailUrl) {
         this.store = store;
         this.photosOf = photosOf;
+        this.externalPhotosOf = externalPhotosOf;
         this.photoUrl = photoUrl;
         this.thumbnailUrl = thumbnailUrl;
     }
@@ -85,6 +93,9 @@ public class DbPlaceSource implements PlaceSource {
         photosOf.apply(destinationId).forEach(f -> photos.computeIfAbsent(f.placeId(), k -> new ArrayList<>())
                 .add(new Photo(photoUrl.apply(f.publicId()), thumbnailUrl.apply(f.publicId()), f.width(), f.height(),
                         f.author(), f.license(), f.licenseUrl(), f.sourceUrl())));
+        externalPhotosOf.apply(destinationId).forEach(f -> photos.computeIfAbsent(f.placeId(), k -> List.of(
+                new Photo(f.url() + EXTERNAL_LARGE, f.url() + EXTERNAL_THUMBNAIL, f.width(), f.height(), f.source(),
+                        null, null, f.sourceUrl()))));
 
         List<Place> out = new ArrayList<>(rows.size());
         for (PlaceStore.StoredPlace r : rows) {

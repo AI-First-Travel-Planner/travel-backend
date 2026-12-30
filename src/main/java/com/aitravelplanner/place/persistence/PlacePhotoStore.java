@@ -19,6 +19,13 @@ public class PlacePhotoStore {
                       String license, String licenseUrl, String sourceUrl) {
     }
 
+    /**
+     * Ảnh ngoài kho, chưa có giấy phép (TASK-180). {@code url} là link gốc chưa có tham số cỡ; {@code width},
+     * {@code height} là cỡ bản lớn.
+     */
+    public record ExternalRow(UUID placeId, String url, int width, int height, String source, String sourceUrl) {
+    }
+
     private final JdbcTemplate jdbc;
 
     public PlacePhotoStore(JdbcTemplate jdbc) {
@@ -33,6 +40,15 @@ public class PlacePhotoStore {
                 rs.getObject("place_id", UUID.class), rs.getInt("position"), rs.getString("public_id"),
                 rs.getInt("width"), rs.getInt("height"), rs.getString("author"), rs.getString("license"),
                 rs.getString("license_url"), rs.getString("source_url")), destinationId);
+    }
+
+    /** Ảnh ngoài kho của quán ăn, chỗ ở ở một điểm đến; điểm tham quan không dùng loại ảnh này (CR-020). */
+    public List<ExternalRow> externalPhotosOf(UUID destinationId) {
+        return jdbc.query("SELECT f.place_id, f.url, f.width, f.height, f.source, f.source_url "
+                + "FROM place_external_photo f JOIN place p ON p.id = f.place_id "
+                + "WHERE p.destination_id = ? AND p.type IN ('dining', 'lodging')", (rs, i) -> new ExternalRow(
+                rs.getObject("place_id", UUID.class), rs.getString("url"), rs.getInt("width"), rs.getInt("height"),
+                rs.getString("source"), rs.getString("source_url")), destinationId);
     }
 
     /** Thay toàn bộ ảnh của một điểm đến. Gọi trong giao dịch. */
