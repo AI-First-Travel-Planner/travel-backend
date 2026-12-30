@@ -102,4 +102,20 @@ class ItineraryLegRecalculatorTest {
         assertThat(legs(routes, null, List.of(stop(A, "09:00", "10:00"), stop(null, "11:00", "12:00"))))
                 .isEmpty();
     }
+
+    /** TASK-170 TC-09 — nơi ghim có số phút; nơi tự gõ không có toạ độ thì chặng chưa xác định, không bỏ qua. */
+    @Test
+    void task170_tc09_pinnedHasMinutes_manualUnknown() {
+        RouteService routes = RoutingFakes.service(new RoutingFakes.CountingProvider(
+                p -> RouteResult.available(600, 2_000, "poly")));
+
+        List<ItineraryLegEntity.Values> out = legs(routes, TransportMode.MOTORBIKE, List.of(
+                stop(A, "08:00", "09:00"), stop(RoutingFakes.pinned(8, "21.0368", "105.8346"), "09:30", "10:00"),
+                stop(RoutingFakes.pinned(9, null, null), "11:00", "12:00")));
+
+        assertThat(out).hasSize(2);
+        assertThat(out.get(0).durationMinutes()).isEqualTo(15);
+        assertThat(out.get(1).durationMinutes()).isNull();
+        assertThat(out.get(1).routeStatus()).isEqualTo("unavailable");
+    }
 }

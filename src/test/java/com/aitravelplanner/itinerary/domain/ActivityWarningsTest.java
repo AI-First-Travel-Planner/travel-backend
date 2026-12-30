@@ -5,6 +5,7 @@ import com.aitravelplanner.itinerary.domain.ActivityWarnings.Slot;
 import com.aitravelplanner.itinerary.domain.ActivityWarnings.Type;
 import com.aitravelplanner.itinerary.domain.ActivityWarnings.Warning;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.routing.application.RoutingFakes;
 import org.junit.jupiter.api.Test;
 
 import java.time.DayOfWeek;
@@ -87,5 +88,15 @@ class ActivityWarningsTest {
         assertThat(Type.TIME_OVERLAP.value()).isEqualTo("time_overlap");
         assertThat(Type.OUTSIDE_OPENING_HOURS.value()).isEqualTo("outside_opening_hours");
         assertThat(Type.OPENING_HOURS_UNKNOWN.value()).isEqualTo("opening_hours_unknown");
+    }
+
+    /** TASK-170 TC-07 — nơi tự thêm không có giờ mở cửa để cảnh báo, chỉ còn chồng giờ. */
+    @Test
+    void task170_tc07_customPlace_onlyOverlap() {
+        Slot a = slot(TUESDAY, "09:00", "11:00", OPEN_8_17);
+        Slot b = slot(TUESDAY, "10:00", "12:00", RoutingFakes.pinned(1, null, null));
+
+        assertThat(ActivityWarnings.of(List.of(a, b)).get(b.activityId()))
+                .containsExactly(new Warning(Type.TIME_OVERLAP, a.activityId()));
     }
 }
