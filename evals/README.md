@@ -64,6 +64,10 @@ Bộ đánh giá AI của afp-backend (rule 07).
 - Đã đọc lại 5 câu LC-10: câu nào cũng hỏi lại giờ tới, không đoán giờ đến.
 - Cả đợt đã gọi 169 trên trần 180.
 
+## EVAL-05, phần hỏi chung
+
+`./gradlew evalAssistantChat` (BUG-015): 7 tình huống LH-01 → LH-07 của cuộc không gắn chuyến, mỗi tình huống 5 lần, 35 lần gọi Gemini, cần `GEMINI_API_KEY`. Đạt khi mỗi tình huống ít nhất 4/5. Đổi câu lệnh `assistant` thì chạy cả lệnh này và `evalAssistant`. Kết quả v2, v3: `docs/progress/bugs/BUG-015.md`.
+
 ## EVAL-06
 
 - Không chạy trong `./gradlew test`, `./gradlew build`, CI: tốn tiền và dùng chung khoá với staging. Kiểm số dư Gemini trước khi chạy.

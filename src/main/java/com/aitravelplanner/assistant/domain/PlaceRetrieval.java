@@ -10,11 +10,14 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -31,6 +34,8 @@ public final class PlaceRetrieval {
     private static final List<String> EATING = List.of("ăn", "quán", "món", "nhà hàng", "cà phê", "cafe", "hải sản",
             "đồ uống", "bữa");
     private static final List<String> STAYING = List.of("khách sạn", "chỗ ở", "lưu trú", "homestay", "resort");
+    private static final List<String> SIGHTSEEING = List.of("tham quan", "đi chơi", "chỗ chơi", "đi đâu", "lên lịch",
+            "lên plan", "kế hoạch");
     private static final List<String> CHEAPER = List.of("rẻ hơn", "tiết kiệm hơn", "đỡ tốn hơn", "giá thấp hơn",
             "bớt tiền");
     private static final Map<Interest, List<String>> INTERESTS = Map.of(
@@ -41,6 +46,9 @@ public final class PlaceRetrieval {
             Interest.ENTERTAINMENT, List.of("giải trí", "vui chơi", "trẻ em"),
             Interest.PHOTOGRAPHY, List.of("chụp ảnh", "check in", "sống ảo"),
             Interest.RELAXATION, List.of("thư giãn", "nghỉ dưỡng", "spa"));
+
+    /** Từ điểm này là nơi có tên, hoặc có món, được gọi tên trong câu. */
+    private static final int NAMED = 4;
 
     private PlaceRetrieval() {
     }
@@ -107,11 +115,52 @@ public final class PlaceRetrieval {
         boolean staying = anyWord(texts, STAYING);
         Map<Place, Integer> scores = new HashMap<>();
         places.forEach(p -> scores.put(p, score(texts, p, eating, staying)));
-        return places.stream().sorted(Comparator.comparing((Place p) -> scores.get(p)).reversed()
+        List<Place> ranked = places.stream().sorted(Comparator.comparing((Place p) -> scores.get(p)).reversed()
                         .thenComparing(p -> p.rating() == null ? BigDecimal.ZERO : p.rating(),
                                 Comparator.reverseOrder())
                         .thenComparing(Place::id))
                 .toList();
+        List<Predicate<Place>> wants = wants(texts, eating, staying);
+        return wants.size() < 2 ? ranked : share(ranked, wants, scores);
+    }
+
+    /** Các kiểu nơi được nhắc tới, thứ tự cố định. */
+    private static List<Predicate<Place>> wants(List<Text> texts, boolean eating, boolean staying) {
+        List<Predicate<Place>> out = new ArrayList<>();
+        for (Interest i : Interest.values()) {
+            if (anyWord(texts, INTERESTS.getOrDefault(i, List.of()))) {
+                out.add(p -> p.interestTags() != null && p.interestTags().contains(i));
+            }
+        }
+        if (anyWord(texts, SIGHTSEEING)) {
+            out.add(p -> p.type() == PlaceType.ATTRACTION);
+        }
+        if (eating) {
+            out.add(p -> p.type() == PlaceType.DINING);
+        }
+        if (staying) {
+            out.add(p -> p.type() == PlaceType.LODGING);
+        }
+        return out;
+    }
+
+    /**
+     * Nhắc nhiều kiểu nơi ⇒ lấy lần lượt mỗi kiểu một nơi, để kiểu có nhiều nơi (quán ăn) không chiếm hết trần
+     * (BUG-015). Nơi được gọi tên, có món được gọi tên vẫn đứng đầu.
+     */
+    private static List<Place> share(List<Place> ranked, List<Predicate<Place>> wants, Map<Place, Integer> scores) {
+        Set<Place> out = new LinkedHashSet<>(ranked.stream().filter(p -> scores.get(p) >= NAMED).toList());
+        List<Iterator<Place>> queues = wants.stream().map(w -> ranked.stream().filter(w).iterator()).toList();
+        while (queues.stream().anyMatch(Iterator::hasNext)) {
+            for (Iterator<Place> queue : queues) {
+                boolean added = false;
+                while (!added && queue.hasNext()) {
+                    added = out.add(queue.next());
+                }
+            }
+        }
+        out.addAll(ranked);
+        return List.copyOf(out);
     }
 
     private static int score(List<Text> texts, Place p, boolean eating, boolean staying) {
