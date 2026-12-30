@@ -5,7 +5,7 @@ import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.community.domain.CommunityEvents;
 import com.aitravelplanner.community.persistence.PostLikeRepository;
-import com.aitravelplanner.community.persistence.SharedTripRepository;
+import com.aitravelplanner.community.persistence.PostRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -22,15 +22,15 @@ public class PostLikeService {
 
     private static final String FOREIGN_KEY_VIOLATION = "23503";
 
-    private final SharedTripRepository shares;
+    private final VisiblePosts posts;
     private final PostLikeRepository likes;
     private final TransactionTemplate tx;
     private final ApplicationEventPublisher events;
 
-    public PostLikeService(SharedTripRepository shares, PostLikeRepository likes, TransactionTemplate tx,
+    public PostLikeService(VisiblePosts posts, PostLikeRepository likes, TransactionTemplate tx,
                            ApplicationEventPublisher events) {
         this.events = events;
-        this.shares = shares;
+        this.posts = posts;
         this.likes = likes;
         this.tx = tx;
     }
@@ -43,12 +43,13 @@ public class PostLikeService {
         UUID postId = parse(rawPostId);
         try {
             return tx.execute(s -> {
-                SharedTripRepository.Row post = shares.findVisible(postId, viewer.id())
+                PostRepository.Ref post = posts.find(postId, viewer.id())
                         .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_POST_NOT_FOUND));
                 if (like) {
                     Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
-                    if (likes.like(postId, viewer.id(), now) > 0) {
-                        events.publishEvent(new CommunityEvents.PostLiked(postId, post.ownerId(), viewer.id(), now));
+                    if (likes.like(postId, post.kind(), viewer.id(), now) > 0) {
+                        events.publishEvent(new CommunityEvents.PostLiked(postId, post.kind(), post.ownerId(),
+                                viewer.id(), now));
                     }
                 } else {
                     likes.unlike(postId, viewer.id());
@@ -60,7 +61,7 @@ public class PostLikeService {
                     || !FOREIGN_KEY_VIOLATION.equals(sql.getSQLState())) {
                 throw e;
             }
-            // Bài bị bỏ chia sẻ giữa lúc kiểm và lúc ghi.
+            // Bài bị bỏ chia sẻ hoặc bị xoá giữa lúc kiểm và lúc ghi.
             throw new ApiException(ErrorCode.COMMUNITY_POST_NOT_FOUND);
         }
     }

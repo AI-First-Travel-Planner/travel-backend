@@ -1,14 +1,10 @@
 package com.aitravelplanner.community.application;
 
-import com.aitravelplanner.account.application.AccountService;
 import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.community.application.SharedTripMapper.SharedTrip;
-import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileSummary;
-import com.aitravelplanner.community.domain.ProfileVisibility;
-import com.aitravelplanner.community.persistence.CommunityProfileRepository;
 import com.aitravelplanner.community.persistence.PostCommentRepository;
 import com.aitravelplanner.community.persistence.PostLikeRepository;
 import com.aitravelplanner.community.persistence.PostLikeRepository.Likes;
@@ -41,8 +37,6 @@ public class SharedTripQueryService {
     private final TripDirectory trips;
     private final SharedItineraryReader itineraries;
     private final CommunityAccess access;
-    private final CommunityProfileRepository profiles;
-    private final AccountService accounts;
     private final PostCommentRepository comments;
     private final PostLikeRepository postLikes;
     private final TripCopyRepository copies;
@@ -51,7 +45,6 @@ public class SharedTripQueryService {
 
     public SharedTripQueryService(SharedTripRepository shares, TripDirectory trips,
                                   SharedItineraryReader itineraries, CommunityAccess access,
-                                  CommunityProfileRepository profiles, AccountService accounts,
                                   PostCommentRepository comments, PostLikeRepository postLikes,
                                   TripCopyRepository copies, SavedTripRepository saves,
                                   TransactionTemplate tx) {
@@ -59,8 +52,6 @@ public class SharedTripQueryService {
         this.trips = trips;
         this.itineraries = itineraries;
         this.access = access;
-        this.profiles = profiles;
-        this.accounts = accounts;
         this.comments = comments;
         this.postLikes = postLikes;
         this.copies = copies;
@@ -92,17 +83,7 @@ public class SharedTripQueryService {
     public Page listOfAuthor(AccountRef viewer, UUID owner, int limit, int offset) {
         return tx.execute(s -> {
             boolean self = viewer.id().equals(owner);
-            if (!self) {
-                // Chặn hai chiều ⇒ như không có (community-api §2, R-12.1); hồ sơ riêng tư ⇒ 403 (R-12.4).
-                if (!accounts.exists(owner) || access.isBlockedEitherWay(owner, viewer.id())) {
-                    throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
-                }
-                boolean isPublic = profiles.find(owner).map(CommunityProfile::visibility)
-                        .orElse(ProfileVisibility.PRIVATE) == ProfileVisibility.PUBLIC;
-                if (!isPublic) {
-                    throw new ApiException(ErrorCode.COMMUNITY_PROFILE_PRIVATE);
-                }
-            }
+            access.requireOpenProfile(owner, viewer.id());
             SharedTripRepository.Page<Row> rows = shares.pageByOwner(owner, self, limit, offset);
             return new Page(assemble(rows.items(), viewer.id(), true), limit, offset, rows.total());
         });

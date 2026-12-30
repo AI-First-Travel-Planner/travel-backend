@@ -1,5 +1,6 @@
 package com.aitravelplanner.notification.persistence;
 
+import com.aitravelplanner.community.domain.PostKind;
 import com.aitravelplanner.notification.domain.NotificationType;
 import com.aitravelplanner.notification.domain.TargetKind;
 import org.springframework.jdbc.core.RowMapper;
@@ -8,6 +9,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -39,6 +41,7 @@ public class NotificationRepository {
             rs.getObject("trip_id", UUID.class),
             rs.getObject("job_id", UUID.class),
             rs.getObject("post_id", UUID.class),
+            rs.getString("post_kind") == null ? null : PostKind.fromValue(rs.getString("post_kind")),
             rs.getObject("comment_id", UUID.class),
             rs.getObject("target_account_id", UUID.class),
             (Integer) rs.getObject("option_count", Integer.class),
@@ -90,15 +93,16 @@ public class NotificationRepository {
 
     public void insert(New n) {
         named.update("INSERT INTO notification (id, recipient_id, type, target_kind, trip_id, job_id, post_id, "
-                        + "comment_id, target_account_id, option_count, destination_label, created_at) VALUES "
+                        + "comment_id, target_account_id, option_count, destination_label, created_at, post_kind) VALUES "
                         + "(:id, :recipient, :type, :kind, :trip, :job, :post, :comment, :account, :options, "
-                        + ":destination, :at)",
+                        + ":destination, :at, :postKind)",
                 new MapSqlParameterSource("id", n.id()).addValue("recipient", n.recipientId())
                         .addValue("type", n.type().value()).addValue("kind", n.type().targetKind().value())
                         .addValue("trip", n.tripId()).addValue("job", n.jobId()).addValue("post", n.postId())
                         .addValue("comment", n.commentId()).addValue("account", n.targetAccountId())
                         .addValue("options", n.optionCount()).addValue("destination", n.destinationLabel())
-                        .addValue("at", Timestamp.from(n.createdAt())));
+                        .addValue("at", Timestamp.from(n.createdAt()))
+                        .addValue("postKind", n.postKind() == null ? null : n.postKind().value(), Types.VARCHAR));
     }
 
     /** Thêm người làm; đã có ⇒ cập nhật lúc làm. */
@@ -175,14 +179,14 @@ public class NotificationRepository {
 
     /** Thông báo mới; người làm thêm bằng {@link #addActor}. */
     public record New(UUID id, UUID recipientId, NotificationType type, UUID tripId, UUID jobId, UUID postId,
-                      UUID commentId, UUID targetAccountId, Integer optionCount, String destinationLabel,
-                      Instant createdAt) {
+                      PostKind postKind, UUID commentId, UUID targetAccountId, Integer optionCount,
+                      String destinationLabel, Instant createdAt) {
     }
 
     /** Một thông báo thấy được: {@code latestActorId} và {@code actorCount} chỉ tính người không bị chặn. */
     public record Row(UUID id, UUID recipientId, NotificationType type, TargetKind targetKind, UUID tripId,
-                      UUID jobId, UUID postId, UUID commentId, UUID targetAccountId, Integer optionCount,
-                      String destinationLabel, UUID latestActorId, int actorCount, Instant createdAt,
+                      UUID jobId, UUID postId, PostKind postKind, UUID commentId, UUID targetAccountId,
+                      Integer optionCount, String destinationLabel, UUID latestActorId, int actorCount, Instant createdAt,
                       Instant readAt) {
     }
 }

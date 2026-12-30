@@ -91,8 +91,8 @@ public class PushDispatcher {
             return 0;
         }
         List<PushResult> results = sender.send(toSend.stream()
-                .map(c -> new PushMessage(c.token(), NotificationTexts.lockScreen(c.type()), c.type().value(),
-                        c.notificationId()))
+                .map(c -> new PushMessage(c.token(), NotificationTexts.lockScreen(c.type(), c.aboutCheckIn()),
+                        c.type().value(), c.notificationId()))
                 .toList());
         Instant done = clock.instant();
         int dead = 0;

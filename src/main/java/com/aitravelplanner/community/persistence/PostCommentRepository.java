@@ -1,7 +1,9 @@
 package com.aitravelplanner.community.persistence;
 
+import com.aitravelplanner.community.application.CheckInAccess;
 import com.aitravelplanner.community.application.SharedTripAccess;
 import com.aitravelplanner.community.persistence.SharedTripRepository.Page;
+import com.aitravelplanner.community.domain.PostKind;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -16,7 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Bảng {@code community_comment} (V25, TASK-057). Câu lệnh tham gia giao dịch đang mở. */
+/** Bảng {@code community_comment} (V25, TASK-057; bài check-in: V47, TASK-188). Câu lệnh tham gia giao dịch đang mở. */
 @Repository
 public class PostCommentRepository {
 
@@ -25,7 +27,7 @@ public class PostCommentRepository {
 
     private static final RowMapper<Row> ROW = (rs, i) -> new Row(
             rs.getObject("id", UUID.class),
-            rs.getObject("shared_trip_id", UUID.class),
+            rs.getObject("post_id", UUID.class),
             rs.getObject("author_id", UUID.class),
             rs.getObject("parent_comment_id", UUID.class),
             rs.getString("content"),
@@ -49,8 +51,8 @@ public class PostCommentRepository {
                 + "AND r.target_type = 'comment' AND r.target_id = " + a + "id)";
     }
 
-    public void insert(Row r) {
-        named.update("INSERT INTO community_comment (id, shared_trip_id, author_id, parent_comment_id, content, "
+    public void insert(Row r, PostKind kind) {
+        named.update("INSERT INTO community_comment (id, " + PostColumns.of(kind) + ", author_id, parent_comment_id, content, "
                         + "created_at) VALUES (:id, :post, :author, :parent, :content, :at)",
                 params(r));
     }
@@ -64,13 +66,13 @@ public class PostCommentRepository {
 
     /** Bình luận {@code id} thuộc bài {@code postId}. */
     public Optional<Row> find(UUID id, UUID postId) {
-        return named.query("SELECT * FROM community_comment WHERE id = :id AND shared_trip_id = :post",
+        return named.query("SELECT * FROM community_comment WHERE id = :id AND post_id = :post",
                 new MapSqlParameterSource("id", id).addValue("post", postId), ROW).stream().findFirst();
     }
 
     /** Như {@link #find} nhưng chỉ khi {@code viewer} thấy bình luận (không chặn hai chiều, chưa báo cáo). */
     public Optional<Row> findVisible(UUID id, UUID postId, UUID viewer) {
-        return named.query("SELECT * FROM community_comment c WHERE c.id = :id AND c.shared_trip_id = :post AND "
+        return named.query("SELECT * FROM community_comment c WHERE c.id = :id AND c.post_id = :post AND "
                         + visibleToViewer("c"),
                 new MapSqlParameterSource("id", id).addValue("post", postId).addValue("viewer", viewer), ROW)
                 .stream().findFirst();
@@ -78,7 +80,7 @@ public class PostCommentRepository {
 
     /** Bình luận {@code id} thuộc bài, tác giả không chặn hai chiều với {@code viewer} (thích, TASK-058). */
     public Optional<Row> findNotBlocked(UUID id, UUID postId, UUID viewer) {
-        return named.query("SELECT * FROM community_comment c WHERE c.id = :id AND c.shared_trip_id = :post AND "
+        return named.query("SELECT * FROM community_comment c WHERE c.id = :id AND c.post_id = :post AND "
                         + "NOT EXISTS (SELECT 1 FROM community_block b WHERE (b.blocker_id = :viewer AND b.blocked_id = "
                         + "c.author_id) OR (b.blocker_id = c.author_id AND b.blocked_id = :viewer))",
                 new MapSqlParameterSource("id", id).addValue("post", postId).addValue("viewer", viewer), ROW)
@@ -129,7 +131,7 @@ public class PostCommentRepository {
     public Page<Row> pageRoots(UUID postId, UUID viewer, int limit, int offset) {
         MapSqlParameterSource p = new MapSqlParameterSource("post", postId).addValue("viewer", viewer)
                 .addValue("limit", limit).addValue("offset", offset);
-        String where = "WHERE c.shared_trip_id = :post AND c.parent_comment_id IS NULL AND " + visibleToViewer("c");
+        String where = "WHERE c.post_id = :post AND c.parent_comment_id IS NULL AND " + visibleToViewer("c");
         List<Object[]> rows = named.query("SELECT c.*, count(*) OVER () AS total FROM community_comment c " + where
                         + " ORDER BY c.created_at, c.id LIMIT :limit OFFSET :offset", p,
                 (rs, i) -> new Object[]{ROW.mapRow(rs, i), rs.getLong("total")});
@@ -163,22 +165,24 @@ public class PostCommentRepository {
         if (postIds.isEmpty()) {
             return out;
         }
-        named.query("SELECT shared_trip_id, count(*) AS n FROM community_comment "
-                        + "WHERE shared_trip_id = ANY (CAST(:posts AS uuid[])) GROUP BY shared_trip_id",
+        named.query("SELECT post_id, count(*) AS n FROM community_comment "
+                        + "WHERE post_id = ANY (CAST(:posts AS uuid[])) GROUP BY post_id",
                 new MapSqlParameterSource("posts", postIds.stream().map(UUID::toString).toArray(String[]::new)),
                 rs -> {
-                    out.put(rs.getObject("shared_trip_id", UUID.class), rs.getInt("n"));
+                    out.put(rs.getObject("post_id", UUID.class), rs.getInt("n"));
                 });
         return out;
     }
 
     /**
-     * Tác giả của bình luận {@code id} khi bài xem được ({@link SharedTripAccess#visibleSql}) và tác giả không chặn hai
+     * Tác giả của bình luận {@code id} khi bài xem được ({@link SharedTripAccess}, {@link CheckInAccess}) và tác giả không chặn hai
      * chiều với {@code :viewer} — cho báo cáo bình luận (FR-T057-5).
      */
     public Optional<UUID> authorIfReportable(UUID id, UUID viewer) {
-        return named.query("SELECT c.author_id FROM community_comment c JOIN community_shared_trip st "
-                        + "ON st.id = c.shared_trip_id WHERE c.id = :id AND " + SharedTripAccess.visibleSql("st")
+        return named.query("SELECT c.author_id FROM community_comment c WHERE c.id = :id AND ("
+                        + "EXISTS (SELECT 1 FROM community_shared_trip st WHERE st.id = c.shared_trip_id AND "
+                        + SharedTripAccess.visibleSql("st") + ") OR EXISTS (SELECT 1 FROM community_check_in ci "
+                        + "WHERE ci.id = c.check_in_id AND " + CheckInAccess.visibleSql("ci") + "))"
                         + " AND NOT EXISTS (SELECT 1 FROM community_block b WHERE (b.blocker_id = :viewer AND "
                         + "b.blocked_id = c.author_id) OR (b.blocker_id = c.author_id AND b.blocked_id = :viewer))",
                 new MapSqlParameterSource("id", id).addValue("viewer", viewer),
@@ -186,7 +190,7 @@ public class PostCommentRepository {
     }
 
     private static MapSqlParameterSource params(Row r) {
-        return new MapSqlParameterSource("id", r.id()).addValue("post", r.sharedTripId())
+        return new MapSqlParameterSource("id", r.id()).addValue("post", r.postId())
                 .addValue("author", r.authorId()).addValue("parent", r.parentCommentId(), java.sql.Types.OTHER)
                 .addValue("content", r.content()).addValue("at", Timestamp.from(r.createdAt()));
     }
@@ -195,7 +199,7 @@ public class PostCommentRepository {
         public static final Likes NONE = new Likes(0, false);
     }
 
-    public record Row(UUID id, UUID sharedTripId, UUID authorId, UUID parentCommentId, String content,
+    public record Row(UUID id, UUID postId, UUID authorId, UUID parentCommentId, String content,
                       Instant createdAt) {
     }
 }

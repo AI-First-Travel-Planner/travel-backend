@@ -1,20 +1,20 @@
 package com.aitravelplanner.community.application;
 
 import com.aitravelplanner.community.domain.ReportTargetType;
-import com.aitravelplanner.community.persistence.SharedTripRepository;
+import com.aitravelplanner.community.persistence.PostRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 import java.util.UUID;
 
-/** Báo cáo bài ({@code targetType = post}, TASK-054 FR-T054-5): bài là chuyến được chia sẻ người gọi xem được. */
+/** Báo cáo bài ({@code targetType = post}, TASK-054 FR-T054-5): bài cả hai loại người gọi xem được, TASK-188. */
 @Component
 public class PostReportTarget implements ReportTarget {
 
-    private final SharedTripRepository shares;
+    private final VisiblePosts posts;
 
-    public PostReportTarget(SharedTripRepository shares) {
-        this.shares = shares;
+    public PostReportTarget(VisiblePosts posts) {
+        this.posts = posts;
     }
 
     @Override
@@ -24,6 +24,6 @@ public class PostReportTarget implements ReportTarget {
 
     @Override
     public Optional<UUID> ownerOf(UUID targetId, UUID viewer) {
-        return shares.findVisible(targetId, viewer).map(SharedTripRepository.Row::ownerId);
+        return posts.find(targetId, viewer).map(PostRepository.Ref::ownerId);
     }
 }

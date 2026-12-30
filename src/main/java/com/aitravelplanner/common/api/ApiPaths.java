@@ -87,6 +87,11 @@ public final class ApiPaths {
     public static final String COMMUNITY_HIDDEN_POST = COMMUNITY + "/hidden-posts/{postId}";
     public static final String COMMUNITY_REPORTS = COMMUNITY + "/reports";
     public static final String COMMUNITY_FEED = COMMUNITY + "/feed";
+    public static final String COMMUNITY_CHECKIN_PLACE_SUGGESTIONS = COMMUNITY + "/checkin/place-suggestions";
+    public static final String COMMUNITY_POSTS = COMMUNITY + "/posts";
+    public static final String COMMUNITY_POST = COMMUNITY_POSTS + "/{postId}";
+    public static final String COMMUNITY_PROFILE_CHECK_INS = COMMUNITY + "/profiles/{accountId}/check-ins";
+    public static final String COMMUNITY_SAVED_CHECK_IN = COMMUNITY + "/me/saved/check-ins/{postId}";
     public static final String COMMUNITY_POST_LIKE = COMMUNITY + "/posts/{postId}/like";
     public static final String COMMUNITY_POST_COMMENTS = COMMUNITY + "/posts/{postId}/comments";
     public static final String COMMUNITY_POST_COMMENT = COMMUNITY_POST_COMMENTS + "/{commentId}";

@@ -46,6 +46,11 @@ public interface TripRepository extends JpaRepository<TripEntity, UUID> {
             nativeQuery = true)
     int clearItineraryMismatch(@Param("id") UUID id);
 
+    /** Chuyến của tài khoản đang đi vào ngày {@code day}, mới tạo trước (TASK-187). */
+    @Query("select t from TripEntity t where t.accountId = :accountId and t.startDate <= :day and t.endDate >= :day "
+            + "order by t.id desc")
+    List<TripEntity> findOngoing(@Param("accountId") UUID accountId, @Param("day") java.time.LocalDate day);
+
     /** Id chuyến có điểm đến {@code destinationId} ở bất kỳ vị trí nào ({@code trip_destination}). */
     @Query(value = "select trip_id from trip_destination where destination_id = :destinationId", nativeQuery = true)
     List<UUID> findIdsByDestinationId(@Param("destinationId") UUID destinationId);

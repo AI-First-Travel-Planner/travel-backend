@@ -7,9 +7,11 @@ import com.aitravelplanner.trip.persistence.TripRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -46,6 +48,13 @@ public class TripDirectory {
             }
             return out;
         });
+    }
+
+    /** Chuyến của {@code accountId} có ngày {@code day} trong khoảng ngày đi (gợi ý nơi check-in, TASK-187). */
+    public List<Trip> ongoing(UUID accountId, LocalDate day) {
+        Map<UUID, String> names = destinations.all().stream()
+                .collect(Collectors.toMap(Destination::id, Destination::name));
+        return tx.execute(s -> trips.findOngoing(accountId, day).stream().map(e -> e.toDomain(names)).toList());
     }
 
     /** Id chuyến có điểm đến {@code destinationId} (lọc bảng tin, TASK-056); điểm đến không có ⇒ rỗng. */

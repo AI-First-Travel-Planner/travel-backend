@@ -17,6 +17,7 @@
 | `web` | Trang xoá tài khoản + chính sách quyền riêng tư | FL-03, 34 |
 | `media` | Ảnh dùng chung: chữ ký tải thẳng lên kho, kiểm lại, kiểm nội dung, trạng thái, xoá ở kho (CR-008, ADR-E11, TASK-070). Module khác chỉ giữ `mediaId`, báo đang giữ qua `MediaHolders`, bắt đầu và thôi giữ qua `MediaService.attach`, `release` (TASK-176) | FR-NN-87 (RD) |
 | `assistant` | Trợ lý La Cà: hỏi đáp, đề xuất sửa lịch (không tự sửa), cuộc trò chuyện giữ tạm trong phiên, lượt mỗi ngày (CR-011, TASK-073) | FR-ATP-31 |
+| `community` | Hồ sơ, theo dõi, chặn, ẩn, báo cáo, chia sẻ chuyến, bài check-in, bảng tin, thích, bình luận, mục đã lưu, đánh giá địa điểm (CR-007, TASK-046 → 065, 187, 188). Vị trí người dùng chỉ dùng trong lời gọi, không lưu, không log. Module khác hỏi qua `CommunityNotificationQueries` | FR-BE-49 → 65 |
 | `integrations` | Adapter duy nhất tới dịch vụ ngoài (AI, dữ liệu, bản đồ, email, kho ảnh) | — |
 
 ## Luật lớp (bắt buộc)

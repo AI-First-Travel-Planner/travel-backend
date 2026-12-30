@@ -5,6 +5,7 @@ import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.community.application.CommunityNotificationQueries;
+import com.aitravelplanner.community.domain.PostKind;
 import com.aitravelplanner.community.domain.ProfileSummary;
 import com.aitravelplanner.notification.domain.NotificationRules;
 import com.aitravelplanner.notification.domain.NotificationTexts;
@@ -107,7 +108,8 @@ public class NotificationService {
             };
             int grouped = r.type() == NotificationType.PLAN_JOB_COMPLETED ? 1 : Math.max(1, r.actorCount());
             NotificationTexts.Text text = NotificationTexts.inbox(r.type(),
-                    actor == null ? null : actor.displayName(), grouped, r.optionCount(), r.destinationLabel());
+                    actor == null ? null : actor.displayName(), grouped, r.optionCount(), r.destinationLabel(),
+                    r.postKind() == PostKind.CHECK_IN);
             return new View(r.id(), r.type(), text.title(), text.body(), actor, grouped,
                     new Target(r.targetKind(), available, r.tripId(), r.jobId(), r.postId(), r.commentId(),
                             r.targetAccountId()),
