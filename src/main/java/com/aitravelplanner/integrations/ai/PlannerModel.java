@@ -6,6 +6,7 @@ import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -89,14 +90,30 @@ public interface PlannerModel {
 
     /**
      * Hoạt động người dùng đã ghim hoặc sửa tay khi tạo lại (TASK-024 FR-T024-1; §3.11 "hoạt động cố định/sửa tay
-     * khi tạo lại"). Chỉ ngày, địa điểm, giờ — không cờ, không id hoạt động hay lịch trình.
+     * khi tạo lại"). Chỉ ngày, địa điểm, giờ — không cờ, không id hoạt động hay lịch trình. Nơi người dùng tự thêm chỉ gửi
+     * khoảng giờ và nhãn chung, xem {@link #custom} (TASK-179 §5).
      *
      * @param dayIndex ngày theo cách chia ngày hiện tại, khớp {@link Day#dayIndex()}
+     * @param placeId   {@code null} với nơi tự thêm
      * @param startTime giờ địa phương, gửi dạng {@code HH:mm} (TASK-024 §5)
+     * @param label     chỉ có, và chỉ gửi, với nơi tự thêm
      */
     record Retained(int dayIndex, LocalDate date, UUID placeId,
                     @JsonFormat(pattern = "HH:mm") LocalTime startTime,
-                    @JsonFormat(pattern = "HH:mm") LocalTime endTime) {
+                    @JsonFormat(pattern = "HH:mm") LocalTime endTime,
+                    @JsonInclude(JsonInclude.Include.NON_NULL) String label) {
+
+        static final String CUSTOM_LABEL = "Nơi tự thêm";
+
+        /** Nơi có sẵn. */
+        public Retained(int dayIndex, LocalDate date, UUID placeId, LocalTime startTime, LocalTime endTime) {
+            this(dayIndex, date, placeId, startTime, endTime, null);
+        }
+
+        /** Nơi người dùng tự thêm: AI không được biết id, tên, địa chỉ, toạ độ (AC-AI-02.8). */
+        public static Retained custom(int dayIndex, LocalDate date, LocalTime startTime, LocalTime endTime) {
+            return new Retained(dayIndex, date, null, startTime, endTime, CUSTOM_LABEL);
+        }
     }
 
     record Destination(UUID destinationId, String name, int order) {

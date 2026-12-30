@@ -67,7 +67,8 @@ public class PlanOptionSnapshotFactory {
                 act.put("date", a.date().toString());
                 act.put("startTime", a.startTime().format(HH_MM));
                 act.put("endTime", a.endTime().format(HH_MM));
-                act.put("place", PlaceResponse.forStorage(places.get(a.place().id())));
+                act.put("place", PlaceResponse.forStorage(places.get(a.place().id())
+                        .inDestination(day.destinationId())));
                 act.put("isPinned", a.pinned()); // hoạt động giữ lại khi tạo lại mang cờ của nó (TASK-023)
                 act.put("isManuallyEdited", a.manuallyEdited());
                 List<Object> ws = new ArrayList<>();

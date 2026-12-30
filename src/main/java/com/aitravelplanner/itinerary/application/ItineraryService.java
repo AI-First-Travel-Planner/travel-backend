@@ -320,7 +320,7 @@ public class ItineraryService {
             for (ItineraryActivityEntity a : acts) {
                 Place place = placeById.get(a.getPlaceId());
                 if (place == null && custom.containsKey(a.getPlaceId())) {
-                    place = CustomPlaces.inDestination(custom.get(a.getPlaceId()), d.getDestinationId());
+                    place = custom.get(a.getPlaceId()).inDestination(d.getDestinationId());
                 }
                 if (place == null) {
                     // OQ-BE-12: địa điểm bị gỡ khỏi dữ liệu — chưa quyết cách xử lý (TASK-016 §6).

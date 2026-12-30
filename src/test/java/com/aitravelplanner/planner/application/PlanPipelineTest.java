@@ -699,7 +699,7 @@ class PlanPipelineTest {
         RetainedActivity pinned = retainedOwn(1, pinnedPlace, "11:00", "12:00");
         RetainedActivity typed = retainedOwn(2, typedPlace, "11:00", "12:00");
         PlanPipeline pipeline = new PlanPipeline(placeService(), new MockPlannerModel(), withRoutes
-                ? RoutingFakes.service(new RoutingFakes.CountingProvider(p -> RouteResult.available(600, 3_000, null)))
+                ? RoutingFakes.service(new RoutingFakes.CountingProvider(p -> RouteResult.available(600, 3_000, "_p~iF~ps|U")))
                 : null, BUFFER);
         pipeline.setCatalogFill(flags);
         pipeline.setDaySpread(flags);

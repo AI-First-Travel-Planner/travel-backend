@@ -150,6 +150,8 @@ public class PlanJobRunner {
         PlanningInput input = PlanningInputFactory.from(trip, profiles.get(account), clock.instant(), retained);
         Map<UUID, Place> byId = new LinkedHashMap<>();
         input.destinationIds().forEach(d -> places.placesOf(d).forEach(p -> byId.put(p.id(), p)));
+        input.retained().stream().filter(RetainedActivity::isCustom)
+                .forEach(r -> byId.put(r.placeId(), r.customPlace()));
         PlanPipeline.PipelineResult result;
         try {
             result = pipeline.run(input,

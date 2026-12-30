@@ -55,6 +55,14 @@ public record Place(UUID id, UUID destinationId, PlaceType type, String name, Co
                 rating, ratingCount, providerUrl, source, updatedAt, null, null, null, null, null);
     }
 
+    /** Nơi tự thêm theo điểm đến của ngày nó đang nằm ({@code place-api.md} §3.8); nơi có sẵn giữ nguyên. */
+    public Place inDestination(UUID destination) {
+        return !origin.isCustom() || destination.equals(destinationId) ? this
+                : new Place(id, destination, type, name, coordinates, interestTags, dishes, openingHours, visitDuration,
+                price, rating, ratingCount, providerUrl, source, updatedAt, address, category, introduction,
+                diningCategory, phone, photos, origin);
+    }
+
     /** Chỉ id: tên, địa chỉ, toạ độ của nơi tự thêm không được vào nhật ký hay thông báo lỗi (TASK-170). */
     @Override
     public String toString() {
