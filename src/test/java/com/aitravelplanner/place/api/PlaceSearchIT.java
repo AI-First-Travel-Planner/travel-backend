@@ -36,7 +36,7 @@ class PlaceSearchIT {
 
     static final Set<String> PLACE_KEYS = Set.of("id", "destinationId", "type", "name", "coordinates", "interestTags",
             "dishes", "openingHours", "visitDuration", "price", "rating", "ratingCount", "providerUrl", "source",
-            "updatedAt", "address", "category", "diningCategory", "coverPhoto");
+            "updatedAt", "address", "category", "diningCategory", "coverPhoto", "origin");
 
     @Autowired
     MockMvc mvc;
@@ -212,5 +212,17 @@ class PlaceSearchIT {
         mvc.perform(get(BASE + HOI_AN + "/places").header(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN_GOOGLE_NEW))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error.code").value("ACCOUNT_NOT_REGISTERED"));
+    }
+
+    // TASK-170 TC-12 · AC-T170-7
+    @Test
+    void task170_tc12_catalogOnly() throws Exception {
+        String body = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .get(BASE + "01900000-0000-7000-8000-000000000002/places").param("limit", "50")
+                        .header("Authorization", "Bearer mock:user-a"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat((java.util.List<String>) JsonPath.read(body, "$.data[*].origin")).isNotEmpty()
+                .containsOnly("catalog");
     }
 }

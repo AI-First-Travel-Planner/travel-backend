@@ -304,4 +304,22 @@ class ItineraryOptimizationIT {
                 .isEqualTo("COMMON_BAD_REQUEST");
         assertThat(rows()).isEqualTo(before);
     }
+
+    // TASK-170 TC-11 — nơi tự gõ không có toạ độ: bỏ qua ngày đó, không lỗi
+    @Test
+    void task170_tc11_manualPlace_dayWithoutRouteData() throws Exception {
+        Saved s = saved();
+        UUID manual = UUID.randomUUID();
+        jdbc.update("INSERT INTO itinerary_custom_place (id, trip_id, destination_id, origin, kind, name, created_at) "
+                        + "VALUES (?, ?, ?, 'user_manual', 'attraction', 'Quán bạn Tư', now())", manual,
+                UUID.fromString(s.tripId()), UUID.fromString(DA_NANG));
+        jdbc.update("UPDATE itinerary_activity SET place_id = ? WHERE id = ?", manual, s.b2().id());
+
+        MockHttpServletResponse r = send(optimize(s.tripId(), TOKEN_USER_A, body(1)));
+
+        assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
+        assertThat((String) JsonPath.read(r.getContentAsString(), "$.data.days[1].status")).isEqualTo("skipped");
+        assertThat((String) JsonPath.read(r.getContentAsString(), "$.data.days[1].skipReason"))
+                .isEqualTo("route_data_missing");
+    }
 }
