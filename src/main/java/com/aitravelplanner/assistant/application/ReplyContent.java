@@ -1,6 +1,7 @@
 package com.aitravelplanner.assistant.application;
 
 import com.aitravelplanner.assistant.domain.ChangeDraft;
+import com.aitravelplanner.assistant.domain.TripDraft;
 import com.aitravelplanner.assistant.domain.UnsupportedReason;
 import com.aitravelplanner.itinerary.domain.ChoiceLists;
 import com.aitravelplanner.planner.domain.DiningChoices;
@@ -19,7 +20,12 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /** Nội dung trả lời đã qua kiểm, đúng thứ sẽ lưu. {@code reason} khác null ⇒ {@code unsupported}. */
-record ReplyContent(UnsupportedReason reason, String text, List<Suggestion> suggestions, Proposal proposal) {
+record ReplyContent(UnsupportedReason reason, String text, List<Suggestion> suggestions, Proposal proposal,
+                    TripDraft tripDraft) {
+
+    ReplyContent(UnsupportedReason reason, String text, List<Suggestion> suggestions, Proposal proposal) {
+        this(reason, text, suggestions, proposal, null);
+    }
 
     static ReplyContent unsupported(UnsupportedReason reason, boolean tripConversation, String pinnedPlace) {
         return new ReplyContent(reason, reason.text(tripConversation, pinnedPlace), List.of(), null);

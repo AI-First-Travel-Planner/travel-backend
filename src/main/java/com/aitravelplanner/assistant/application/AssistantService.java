@@ -1,6 +1,7 @@
 package com.aitravelplanner.assistant.application;
 
 import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.assistant.domain.TripDraft;
 import com.aitravelplanner.assistant.persistence.AssistantRepository;
 import com.aitravelplanner.assistant.persistence.AssistantRepository.Message;
 import com.aitravelplanner.common.api.ApiError;
@@ -39,6 +40,7 @@ import java.util.stream.Collectors;
 public class AssistantService {
 
     private static final TypeReference<List<ReplyContent.Suggestion>> SUGGESTIONS = new TypeReference<>() { };
+    private static final TypeReference<TripDraft> DRAFT = new TypeReference<>() { };
 
     private final AssistantRepository repository;
     private final ReplyRunner runner;
@@ -77,7 +79,8 @@ public class AssistantService {
     public record PlaceSuggestion(Place place, String destinationName, String reason) {
     }
 
-    public record MessageView(Message message, List<PlaceSuggestion> suggestions, JsonNode proposal) {
+    public record MessageView(Message message, List<PlaceSuggestion> suggestions, JsonNode proposal,
+                              TripDraft tripDraft) {
     }
 
     /**
@@ -153,7 +156,8 @@ public class AssistantService {
         return new MessageView(message, stored.stream().filter(s -> found.containsKey(s.placeId()))
                 .map(s -> new PlaceSuggestion(found.get(s.placeId()),
                         names.get(found.get(s.placeId()).destinationId()), s.reason())).toList(),
-                proposal(message.proposal()));
+                proposal(message.proposal()), message.tripDraft() == null ? null
+                        : Optional.of(read(message.tripDraft(), DRAFT)).filter(TripDraft::isActive).orElse(null));
     }
 
     /**

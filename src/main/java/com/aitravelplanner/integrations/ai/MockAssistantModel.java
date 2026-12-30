@@ -17,6 +17,10 @@ import java.util.stream.Stream;
 class MockAssistantModel implements AssistantModel {
 
     private static final Pattern DAY = Pattern.compile("ngày (\\d{1,2})");
+    private static final Pattern DATE = Pattern.compile("(\\d{1,2})/(\\d{1,2})/(\\d{4})");
+    private static final Pattern DAYS = Pattern.compile("(\\d{1,2}) ngày");
+    private static final Pattern MILLION = Pattern.compile("(\\d{1,3}) triệu");
+    private static final Pattern PEOPLE = Pattern.compile("(\\d{1,2}) người");
     private static final Pattern MOVE = Pattern.compile("dời ngày (\\d{1,2}) sang ngày (\\d{1,2})");
     private static final List<String> WEEK = List.of("T2", "T3", "T4", "T5", "T6", "T7", "CN");
     private static final Pattern HOURS_PART = Pattern.compile("(T[2-7]|CN)(?:-(T[2-7]|CN))? (.+)");
@@ -43,9 +47,35 @@ class MockAssistantModel implements AssistantModel {
             int target = moves ? Integer.parseInt(move.group(2)) : 0;
             return new Reply(Outcome.CHANGE, "", List.of(), changes(r, q, target));
         }
+        if (r.draft() != null && (q.contains("lên lịch") || r.draft().known() != null)) {
+            Plan plan = plan(r, q);
+            return new Reply(Outcome.ANSWER, plan.intent() == Intent.PLAN ? "Nghe vui đó!" : "Mình trả lời bạn nhé.",
+                    List.of(), List.of(), plan);
+        }
         return new Reply(Outcome.ANSWER, "Mình gợi ý vài nơi để bạn tham khảo nhé.", r.places().stream()
                 .filter(p -> !"lodging".equals(p.type())).limit(3)
                 .map(p -> new Suggestion(p.id(), "Hợp với điều bạn đang tìm.")).toList(), List.of());
+    }
+
+    /** "Lên lịch {điểm đến} N ngày", "dd/MM/yyyy", "N triệu", "N người", "thôi không đi". */
+    private static Plan plan(Request r, String q) {
+        List<String> stops = r.draft().supportedDestinations().stream()
+                .filter(d -> q.contains(d.toLowerCase(Locale.ROOT))).toList();
+        Matcher date = DATE.matcher(q);
+        Integer days = number(DAYS, q);
+        Integer million = number(MILLION, q);
+        Integer people = number(PEOPLE, q);
+        LocalDate start = date.find() ? LocalDate.of(Integer.parseInt(date.group(3)),
+                Integer.parseInt(date.group(2)), Integer.parseInt(date.group(1))) : null;
+        Intent intent = q.contains("thôi không đi") ? Intent.CANCEL : q.contains("lên lịch") || !stops.isEmpty()
+                || start != null || days != null || million != null || people != null ? Intent.PLAN : Intent.NONE;
+        return new Plan(intent, stops, false, start, null, days, million == null ? null : million * 1_000_000L, null,
+                null, people, List.of(), null, null);
+    }
+
+    private static Integer number(Pattern pattern, String q) {
+        Matcher m = pattern.matcher(q);
+        return m.find() ? Integer.valueOf(m.group(1)) : null;
     }
 
     /** Nơi đầu danh sách khác nơi đang chọn. */

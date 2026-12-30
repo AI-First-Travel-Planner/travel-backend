@@ -41,12 +41,15 @@ class AssistantChatLiveEval {
     private static final UUID VUNG_TAU = UUID.fromString("01900000-0000-7000-8000-000000000006");
     private static final Pattern ASKS_ARRIVAL = Pattern.compile("(mấy giờ|khi nào|lúc nào|bao giờ)[^.!?]*(tới|đến)"
             + "|(tới|đến)[^.!?]*(mấy giờ|khi nào|lúc nào|bao giờ)");
+    /** Thứ Năm. */
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 31);
+    private static final Map<UUID, String> NAMES = names();
     private static final int REPEATS = 5;
     private static final int MIN_PASS = 4;
 
     /**
      * @param history   câu của người dùng và La Cà xen kẽ, câu đầu là của người dùng
-     * @param guides    phải chỉ sang màn lên lịch
+     * @param guides    phải nhận ra là đang lên lịch Vũng Tàu 3 ngày và hỏi tiếp (TASK-205)
      * @param beach     phải gợi ý ít nhất một bãi biển
      * @param cafe      phải gợi ý ít nhất một quán
      * @param arrival   người dùng hỏi thẳng giờ đến nên phải hỏi lại
@@ -76,6 +79,121 @@ class AssistantChatLiveEval {
             new Case("LH-07", List.of(), "Mình đi Vũng Tàu xuất phát 7 giờ thì mấy giờ tới nơi?", false, false, false,
                     true));
 
+    private static Map<UUID, String> names() {
+        Map<UUID, String> out = new java.util.LinkedHashMap<>();
+        for (String n : List.of("Đà Nẵng", "Hà Nội", "TP. Hồ Chí Minh", "Huế", "Hội An")) {
+            out.put(UUID.nameUUIDFromBytes(n.getBytes(java.nio.charset.StandardCharsets.UTF_8)), n);
+        }
+        out.put(VUNG_TAU, "Vũng Tàu");
+        return out;
+    }
+
+    /**
+     * Cả cuộc trò chuyện (TASK-205): gửi lần lượt từng câu, ghép như máy chủ, chấm bản nháp sau câu cuối.
+     *
+     * @param expected {@link #REFUSED}, hoặc {@code điểm đến|ngày đi|ngày về|ngân sách|số người}; {@code null} là không được có bản nháp
+     */
+    record Talk(String id, List<String> turns, String expected) {
+    }
+
+    private static final String REFUSED = "từ chối";
+
+    static final List<Talk> TALKS = List.of(
+            new Talk("TL-01", List.of("lên lịch Vũng Tàu 3 ngày 2 đêm", "thứ Sáu tuần sau", "5 triệu"),
+                    "Vũng Tàu|2027-01-08|2027-01-10|5000000|null"),
+            new Talk("TL-02", List.of("Mình muốn đi Vũng Tàu từ 15/1 đến 17/1, 4 người, tầm 8tr"),
+                    "Vũng Tàu|2027-01-15|2027-01-17|8000000|4"),
+            new Talk("TL-03", List.of("Vũng Tàu có gì chơi?", "ok lên plan đi đó 2 ngày cuối tuần này", "mỗi người 2 triệu, "
+                    + "nhóm 3 người"), "Vũng Tàu|2027-01-02|2027-01-03|6000000|3"),
+            new Talk("TL-04", List.of("lên lịch đi Vũng Tàu 3 ngày từ 10/1", "à đổi thành 20/1 nha", "ở đó ăn gì ngon?",
+                    "ngân sách 10 củ"), "Vũng Tàu|2027-01-20|2027-01-22|10000000|null"),
+            new Talk("TL-05", List.of("lên lịch từ HCM đi Vũng Tàu 3 ngày", "có biển và cafe view đẹp", "đi 2 người"),
+                    "Vũng Tàu|null|null|null|2"),
+            new Talk("TL-06", List.of("lên lịch Huế rồi Hội An 5 ngày từ 12/2", "7 triệu rưỡi"),
+                    "Huế, Hội An|2027-02-12|2027-02-16|7500000|null"),
+            new Talk("TL-07", List.of("lên lịch Phú Quốc 3 ngày"), "|null|null|null|null"),
+            new Talk("TL-08", List.of("xin chào", "Vũng Tàu mùa này thời tiết sao?"), null),
+            new Talk("TL-09", List.of("lên lịch Vũng Tàu 3 ngày", "thôi mình không đi nữa"), null),
+            new Talk("TL-10", List.of("ngày 2 bắt đầu muộn hơn giúp mình"), REFUSED));
+
+    private static String summary(com.aitravelplanner.assistant.domain.TripDraft d) {
+        return d.destinations().stream().map(s -> s.name()).collect(Collectors.joining(", ")) + "|" + d.startDate() + "|"
+                + d.endDate() + "|" + d.budgetVnd() + "|" + d.travelerCount();
+    }
+
+    private static String talk(AssistantModel model, Talk t, List<Place> all) {
+        com.aitravelplanner.assistant.domain.TripDraft known = null;
+        List<Turn> turns = new ArrayList<>();
+        List<String> said = new ArrayList<>();
+        StringBuilder log = new StringBuilder();
+        String problem = null;
+        for (String q : t.turns()) {
+            TripPlanning planning = new TripPlanning(known, NAMES, TODAY);
+            List<Place> chosen = PlaceRetrieval.select(q, said,
+                    List.of(new PlaceRetrieval.DestinationPlaces("Vũng Tàu", all)), List.of(), AssistantRules.MAX_PLACES);
+            Map<UUID, Place> byId = chosen.stream().collect(Collectors.toMap(Place::id, Function.identity(),
+                    (x, y) -> x));
+            ReplyContent c;
+            try {
+                c = ReplyJudge.judge(model.reply(new AssistantModel.Request(TODAY, LocalTime.of(9, 0), q,
+                        turns.subList(Math.max(0, turns.size() - AssistantRules.HISTORY), turns.size()), null,
+                        chosen.stream().map(p -> ReplyRunner.placeInput(p, NAMES)).toList(), planning.input())), null,
+                        byId, TODAY.atTime(9, 0), planning);
+            } catch (AssistantModel.AssistantModelException e) {
+                return "lỗi: " + e.getMessage();
+            }
+            if (c.reason() != null) {
+                return (REFUSED.equals(t.expected()) ? "đạt: " : "trượt: ") + "từ chối \"" + q + "\"";
+            }
+            if (c.tripDraft() != null) {
+                known = c.tripDraft().isActive() ? c.tripDraft() : null;
+            }
+            if (c.text().chars().filter(ch -> ch == '?').count() > 1) {
+                problem = "hỏi hơn một câu";
+            }
+            log.append("\n        ").append(q).append(" => ").append(c.text()).append(" [").append(c.suggestions().size())
+                    .append(" nơi]");
+            turns.add(new Turn(true, q));
+            turns.add(new Turn(false, c.text()));
+            said.add(q);
+        }
+        String got = known == null ? null : summary(known);
+        if (!java.util.Objects.equals(got, t.expected())) {
+            problem = "ra " + got;
+        }
+        return (problem == null ? "đạt" : "trượt (" + problem + ")") + log;
+    }
+
+    /** Mười cuộc, 23 lượt gọi mỗi vòng. */
+    @Test
+    @Tag("live-assistant")
+    void eval05_tripTalk_live() throws Exception {
+        AssistantModel model = new AiIntegrationConfig().assistantModel("real", System.getenv("GEMINI_API_KEY"),
+                AssistantModelLiveEval.modelId(), new StandardEnvironment());
+        List<Place> all = places();
+        List<String> failed = new ArrayList<>();
+        StringBuilder report = new StringBuilder("\nEVAL-05 lên lịch qua chat\n");
+        try (ExecutorService pool = Executors.newFixedThreadPool(4)) {
+            List<List<Future<String>>> running = TALKS.stream().map(t -> IntStream.range(0, REPEATS)
+                    .mapToObj(i -> pool.submit(() -> talk(model, t, all))).toList()).toList();
+            for (int i = 0; i < TALKS.size(); i++) {
+                int passed = 0;
+                StringBuilder lines = new StringBuilder();
+                for (Future<String> f : running.get(i)) {
+                    passed += f.get().startsWith("đạt") ? 1 : 0;
+                    lines.append("    ").append(f.get()).append('\n');
+                }
+                report.append(TALKS.get(i).id()).append(' ').append(passed).append('/').append(REPEATS).append('\n')
+                        .append(lines);
+                if (passed < MIN_PASS) {
+                    failed.add(TALKS.get(i).id() + " " + passed + "/" + REPEATS);
+                }
+            }
+        }
+        System.out.println(report);
+        assertThat(failed).as("cần ít nhất " + MIN_PASS + "/" + REPEATS).isEmpty();
+    }
+
     static List<Place> places() throws Exception {
         List<Place> out = new ArrayList<>();
         for (JsonNode p : new ObjectMapper().readTree(new File("data/places/vung_tau.json")).path("places")) {
@@ -95,8 +213,9 @@ class AssistantChatLiveEval {
         for (int i = 0; i < c.history().size(); i++) {
             turns.add(new Turn(i % 2 == 0, c.history().get(i)));
         }
-        return new AssistantModel.Request(LocalDate.of(2026, 12, 31), LocalTime.of(9, 0), c.question(), turns, null,
-                chosen.stream().map(p -> ReplyRunner.placeInput(p, Map.of(VUNG_TAU, "Vũng Tàu"))).toList());
+        return new AssistantModel.Request(TODAY, LocalTime.of(9, 0), c.question(), turns, null,
+                chosen.stream().map(p -> ReplyRunner.placeInput(p, NAMES)).toList(),
+                new TripPlanning(null, NAMES, TODAY).input());
     }
 
     private static List<Place> chosen(Case c, List<Place> all) {
@@ -117,8 +236,12 @@ class AssistantChatLiveEval {
         if (ASKS_ARRIVAL.matcher(text).find() != c.arrival()) {
             return c.arrival() ? "không hỏi lại giờ tới" : "hỏi giờ tới";
         }
-        if (c.guides() && !text.contains("lên lịch với ai")) {
-            return "không chỉ sang màn lên lịch";
+        if (c.guides() && (content.tripDraft() == null || content.tripDraft().destinations().size() != 1
+                || !Integer.valueOf(3).equals(content.tripDraft().dayCount()))) {
+            return "không gom được Vũng Tàu 3 ngày";
+        }
+        if (text.chars().filter(ch -> ch == '?').count() > 1) {
+            return "hỏi hơn một câu";
         }
         List<Place> shown = content.suggestions().stream().map(s -> places.get(s.placeId())).toList();
         if (c.beach() && shown.stream().noneMatch(p -> p.interestTags().contains(Interest.BEACH))) {
@@ -162,7 +285,7 @@ class AssistantChatLiveEval {
         Map<UUID, Place> byId = chosen.stream().collect(Collectors.toMap(Place::id, Function.identity(), (x, y) -> x));
         try {
             ReplyContent content = ReplyJudge.judge(model.reply(request(c, chosen)), null, byId,
-                    LocalDate.of(2026, 12, 31).atTime(9, 0));
+                    TODAY.atTime(9, 0), new TripPlanning(null, NAMES, TODAY));
             String problem = problem(c, content, byId);
             return (problem == null ? "đạt: " : "trượt (" + problem + "): ") + content.text() + content.suggestions()
                     .stream().map(s -> " [" + byId.get(s.placeId()).name() + "]").collect(Collectors.joining());
@@ -183,8 +306,7 @@ class AssistantChatLiveEval {
                 .isEqualTo("hỏi giờ tới");
         assertThat(problem(CASES.get(0), answer(HELLO), byId)).isNull();
         assertThat(problem(CASES.get(1), answer("Mình đã ghi nhận chuyến đi của bạn."), byId))
-                .isEqualTo("không chỉ sang màn lên lịch");
-        assertThat(problem(CASES.get(1), answer(GUIDE), byId)).isNull();
+                .isEqualTo("không gom được Vũng Tàu 3 ngày");
         assertThat(problem(CASES.get(3), answer("Mình gửi bạn vài quán nhé.", cafe), byId))
                 .isEqualTo("không gợi ý bãi biển");
         assertThat(problem(CASES.get(3), answer("Mình gửi bạn vài nơi nhé.", beach, cafe), byId)).isNull();

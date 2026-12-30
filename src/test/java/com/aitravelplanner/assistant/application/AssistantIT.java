@@ -343,6 +343,35 @@ class AssistantIT {
                 String.class)).containsExactly("Đà Nẵng có gì chơi?", "Còn chỗ nào nữa?");
     }
 
+    /** TASK-205 TC-08: gom qua nhiều tin, đủ thì sẵn sàng; hỏi chuyện khác không mất; bỏ ý định thì gom lại từ đầu. */
+    @Test
+    void task205_tc08_planTripInGeneralChat() throws Exception {
+        DocumentContext sent = ask(null, null, "Lên lịch Đà Nẵng 3 ngày");
+        String conversation = sent.read("$.data.conversationId");
+        DocumentContext reply = awaitReply(sent);
+        assertThat(reply.read("$.data.tripDraft.destinations[*].name", List.class)).containsExactly("Đà Nẵng");
+        assertThat(reply.read("$.data.tripDraft.dayCount", Integer.class)).isEqualTo(3);
+        assertThat(reply.read("$.data.tripDraft.missing", List.class)).containsExactly("startDate", "endDate",
+                "budgetVnd");
+        assertThat(reply.read("$.data.tripDraft.isReady", Boolean.class)).isFalse();
+
+        java.time.LocalDate start = java.time.LocalDate.now(clock).plusDays(20);
+        awaitReply(ask(conversation, null, start.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
+        reply = awaitReply(ask(conversation, null, "Ở đó có gì chơi?"));
+        assertThat(reply.read("$.data.tripDraft", Object.class)).isNull();
+
+        reply = awaitReply(ask(conversation, null, "5 triệu"));
+        assertThat(reply.read("$.data.tripDraft.isReady", Boolean.class)).isTrue();
+        assertThat(reply.read("$.data.tripDraft.startDate", String.class)).isEqualTo(start.toString());
+        assertThat(reply.read("$.data.tripDraft.endDate", String.class)).isEqualTo(start.plusDays(2).toString());
+        assertThat(count("trip")).isZero();
+
+        reply = awaitReply(ask(conversation, null, "Thôi không đi nữa"));
+        assertThat(reply.read("$.data.tripDraft", Object.class)).isNull();
+        reply = awaitReply(ask(conversation, null, "Lên lịch"));
+        assertThat(reply.read("$.data.tripDraft.missing", List.class)).hasSize(4);
+    }
+
     /** AC-ATP-33: đề xuất không đổi lịch; {@code days} nguyên văn được {@code PUT …/activities} nhận. */
     @ParameterizedTest
     @ValueSource(strings = {"Ngày 1 bắt đầu muộn hơn", "Ngày 1 đi nhẹ hơn", "Đổi điểm đầu ngày 1", "Thêm ngày 1",
@@ -711,7 +740,7 @@ class AssistantIT {
         UUID reply = pending(Instant.now().minusSeconds(61));
 
         overlap(() -> {
-            LocalDate day = repository.finish(reply, "failed", null, null, null, null, Instant.now()).orElseThrow();
+            LocalDate day = repository.finish(reply, "failed", null, null, null, null, null, Instant.now()).orElseThrow();
             repository.refund(USER_A, day);
         }, () -> runner.complete(reply, answer()));
 
@@ -724,7 +753,7 @@ class AssistantIT {
     void tc14_sweepWhileResultIsBeingSaved_resultWins_notRefunded() throws Exception {
         UUID reply = pending(Instant.now().minusSeconds(61));
 
-        overlap(() -> repository.finish(reply, "completed", null, "Đi Đà Nẵng nhé.", "[]", null, Instant.now()),
+        overlap(() -> repository.finish(reply, "completed", null, "Đi Đà Nẵng nhé.", "[]", null, null, Instant.now()),
                 () -> runner.fail(reply));
 
         assertThat(status(reply)).isEqualTo("completed");

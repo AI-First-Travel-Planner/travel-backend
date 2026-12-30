@@ -26,6 +26,7 @@ public class AssistantRepository {
             rs.getObject("id", UUID.class), rs.getObject("conversation_id", UUID.class), rs.getLong("seq"),
             rs.getString("role"), rs.getString("status"), rs.getString("unsupported_reason"),
             rs.getString("content"), rs.getString("suggestions"), rs.getString("proposal"),
+            rs.getString("trip_draft"),
             rs.getTimestamp("created_at").toInstant(),
             rs.getTimestamp("completed_at") == null ? null : rs.getTimestamp("completed_at").toInstant());
 
@@ -39,7 +40,7 @@ public class AssistantRepository {
     }
 
     public record Message(UUID id, UUID conversationId, long seq, String role, String status,
-                          String unsupportedReason, String content, String suggestions, String proposal,
+                          String unsupportedReason, String content, String suggestions, String proposal, String tripDraft,
                           Instant createdAt, Instant completedAt) {
 
         public boolean isPending() {
@@ -137,19 +138,29 @@ public class AssistantRepository {
         return newestFirst;
     }
 
+    /** Bản nháp chuyến mới nhất của cuộc (TASK-205). */
+    public Optional<String> latestTripDraft(UUID conversationId, long beforeSeq) {
+        return named.queryForList("SELECT trip_draft::text FROM assistant_message WHERE conversation_id = :id "
+                        + "AND seq < :before AND trip_draft IS NOT NULL ORDER BY seq DESC LIMIT 1",
+                new MapSqlParameterSource("id", conversationId).addValue("before", beforeSeq), String.class).stream()
+                .findFirst();
+    }
+
     /**
      * Kết thúc trả lời nếu còn {@code pending}; đã kết thúc hoặc đã xoá ⇒ rỗng, kết quả về sau bị bỏ.
      *
      * @return ngày đã trừ lượt
      */
     public Optional<LocalDate> finish(UUID id, String status, String reason, String text, String suggestions,
-                                      String proposal, Instant at) {
+                                      String proposal, String tripDraft, Instant at) {
         return named.query("UPDATE assistant_message SET status = :status, unsupported_reason = :reason, "
                         + "content = :text, suggestions = CAST(:suggestions AS jsonb), "
-                        + "proposal = CAST(:proposal AS jsonb), completed_at = :at "
+                        + "proposal = CAST(:proposal AS jsonb), trip_draft = CAST(:draft AS jsonb), "
+                        + "completed_at = :at "
                         + "WHERE id = :id AND status = 'pending' RETURNING quota_day",
                 new MapSqlParameterSource("id", id).addValue("status", status).addValue("reason", reason)
                         .addValue("text", text).addValue("suggestions", suggestions).addValue("proposal", proposal)
+                        .addValue("draft", tripDraft)
                         .addValue("at", Timestamp.from(at)),
                 (rs, i) -> rs.getObject("quota_day", LocalDate.class)).stream().findFirst();
     }
