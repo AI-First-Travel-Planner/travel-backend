@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** TASK-049 · FR-BE-49 · {@code community-api.md} v0.1.2 §2.3 (hidden-authors). */
 @WebLayerTest
-class CommunityHideIT {
+public class CommunityHideIT {
 
     static final String CONSENT_OK = "{\"consent\":{\"accepted\":true,\"termsVersion\":\"mock-1\"}}";
     private static final UUID USER_A = MockAccountSeeder.USER_A_ID;
@@ -115,7 +115,7 @@ class CommunityHideIT {
         return ApiPaths.COMMUNITY_HIDDEN_AUTHOR.replace("{accountId}", id.toString());
     }
 
-    static UUID register(MockMvc mvc, String token) throws Exception {
+    public static UUID register(MockMvc mvc, String token) throws Exception {
         MockHttpServletResponse created = mvc.perform(authed(post(ApiPaths.ACCOUNT_ME), token)
                 .header(IdempotencyInterceptor.HEADER, UUID.randomUUID().toString())
                 .contentType(MediaType.APPLICATION_JSON).content(CONSENT_OK)).andReturn().getResponse();

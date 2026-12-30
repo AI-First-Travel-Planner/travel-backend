@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** TASK-048 · FR-BE-49 · {@code community-api.md} v0.1.2 §2.2 ({@code COMMUNITY_BLOCKED}), §2.3 (blocks). */
 @WebLayerTest
-class CommunityBlockIT {
+public class CommunityBlockIT {
 
     private static final String CONSENT_OK = "{\"consent\":{\"accepted\":true,\"termsVersion\":\"mock-1\"}}";
     private static final UUID USER_A = MockAccountSeeder.USER_A_ID;
@@ -201,7 +201,7 @@ class CommunityBlockIT {
         return ApiPaths.COMMUNITY_PROFILE_FOLLOW.replace("{accountId}", id.toString());
     }
 
-    static MockHttpServletRequestBuilder authed(MockHttpServletRequestBuilder b, String token) {
+    public static MockHttpServletRequestBuilder authed(MockHttpServletRequestBuilder b, String token) {
         return b.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
     }
 
