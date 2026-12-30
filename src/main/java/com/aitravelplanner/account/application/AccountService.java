@@ -160,6 +160,15 @@ public class AccountService {
         return out;
     }
 
+    /**
+     * Giữ các tài khoản này không bị xoá tới hết giao dịch đang mở, cho module khác sắp ghi dòng trỏ tới họ.
+     * @return người còn tài khoản
+     */
+    public java.util.Set<java.util.UUID> holdExisting(java.util.Collection<java.util.UUID> accountIds) {
+        return accountIds.isEmpty() ? java.util.Set.of()
+                : tx.execute(s -> new java.util.HashSet<>(accounts.holdExisting(accountIds)));
+    }
+
     /** Một người; {@code null} khi chưa đặt tên hoặc không có tài khoản. */
     public String displayName(java.util.UUID accountId) {
         return displayNames(java.util.List.of(accountId)).get(accountId);

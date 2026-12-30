@@ -5,6 +5,7 @@ import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.integrations.places.PlaceSource;
+import com.aitravelplanner.common.text.SearchText;
 import com.aitravelplanner.place.domain.GeoDistance;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.Coordinates;
@@ -15,15 +16,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 /**
  * Dữ liệu địa điểm của 6 điểm đến (FR-BE-40, FR-BE-44 phần mock). Module khác lấy địa điểm qua {@link #placesOf}
@@ -42,7 +40,6 @@ public class PlaceService {
 
     private static final Logger log = LoggerFactory.getLogger(PlaceService.class);
 
-    private static final Pattern MARKS = Pattern.compile("\\p{M}+");
 
     /** Số lượt đánh giá giảm dần → điểm giảm dần → id tăng dần; thiếu thì xếp sau (CQ-PL-01, TASK-186). */
     private static final Comparator<Place> ORDER = Comparator
@@ -225,8 +222,7 @@ public class PlaceService {
 
     /** Chữ thường → bỏ dấu tiếng Việt → {@code đ} thành {@code d} (⏳ AC-BE-40.6). */
     static String normalize(String text) {
-        String lower = text.toLowerCase(Locale.ROOT).replace('đ', 'd');
-        return MARKS.matcher(Normalizer.normalize(lower, Normalizer.Form.NFD)).replaceAll("");
+        return SearchText.normalize(text);
     }
 
     private UUID resolveDestination(String destinationId) {
