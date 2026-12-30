@@ -20,7 +20,7 @@ import java.util.UUID;
 /**
  * Dựng {@code SharedTrip} ({@code community-api.md} §3.4, TASK-054 FR-T054-3) từ dòng chia sẻ, chuyến và lịch trình
  * hiện tại. Chỉ field contract công bố: không ghi chú, thành viên, từng khoản chi, gợi ý lưu trú, ăn uống, chặng,
- * {@code version}. Hàm thuần.
+ * {@code version}, nơi người dùng tự thêm (TASK-171). Hàm thuần.
  */
 public final class SharedTripMapper {
 
@@ -41,13 +41,15 @@ public final class SharedTripMapper {
         int activityCount = 0;
         Map<String, Integer> byType = new TreeMap<>();
         if (itinerary != null) {
+            // Lọc trước rồi mới đếm: số hoạt động khớp với danh sách nên không lộ là có nơi bị ẩn
             List<SharedDay> days = itinerary.days().stream().map(d -> new SharedDay(d.dayIndex(),
                     dates ? d.date() : null, d.destinationId(), d.isIntercityTravelDay(),
-                    d.activities().stream().map(a -> new SharedActivity(dates ? a.date() : null, a.startTime(),
-                            a.endTime(), a.place(), cost)).toList())).toList();
+                    d.activities().stream().filter(a -> !a.place().origin().isCustom())
+                            .map(a -> new SharedActivity(dates ? a.date() : null, a.startTime(), a.endTime(), a.place(),
+                                    cost)).toList())).toList();
             shared = new SharedItinerary(itinerary.timezone(), days);
-            for (ItineraryView.Day d : itinerary.days()) {
-                for (ItineraryView.Activity a : d.activities()) {
+            for (SharedDay d : days) {
+                for (SharedActivity a : d.activities()) {
                     activityCount++;
                     byType.merge(a.place().type().value(), 1, Integer::sum);
                 }

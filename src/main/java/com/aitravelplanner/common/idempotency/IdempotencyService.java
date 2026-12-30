@@ -129,6 +129,17 @@ public class IdempotencyService {
         return n == null ? 0 : n;
     }
 
+    /**
+     * Xoá mọi khoá của danh tính trên một tài nguyên, trong giao dịch của người gọi (xoá chuyến đi, TASK-171): body lưu
+     * lại có tên, vị trí nơi người dùng tự thêm. Bỏ qua dòng request khác đang giữ: request đó chờ khoá tài nguyên mà
+     * người gọi đang giữ, chờ lại nó thì hai bên khoá nhau.
+     */
+    public int deleteForResource(String subject, UUID resourceId) {
+        Integer n = tx.execute(s -> repository.deleteUnlockedByScopeAndPathPart(subjectScope(subject),
+                resourceId.toString()));
+        return n == null ? 0 : n;
+    }
+
     public int deleteExpired() {
         Integer n = tx.execute(s -> repository.deleteExpired(clock.instant()));
         return n == null ? 0 : n;

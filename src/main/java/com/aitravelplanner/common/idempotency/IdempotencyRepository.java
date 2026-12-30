@@ -26,6 +26,15 @@ public interface IdempotencyRepository extends JpaRepository<IdempotencyRecord, 
     int deleteByScope(@Param("scope") String scope);
 
     /**
+     * Xoá khoá của một phạm vi có {@code pathPart} (chữ thường) trong đường dẫn. Dòng đang bị giao dịch khác khoá thì bỏ
+     * qua, không chờ (TASK-171 §6.3).
+     */
+    @Modifying
+    @Query(value = "DELETE FROM idempotency_key WHERE id IN (SELECT k.id FROM idempotency_key k WHERE k.scope = :scope "
+            + "AND position(:pathPart IN lower(k.path)) > 0 FOR UPDATE SKIP LOCKED)", nativeQuery = true)
+    int deleteUnlockedByScopeAndPathPart(@Param("scope") String scope, @Param("pathPart") String pathPart);
+
+    /**
      * Khoá bản ghi {@code in_progress} mà request này đang giữ ({@code FOR UPDATE}) trong giao dịch ghi tài nguyên
      * (BUG-003). Rỗng ⇒ đã bị request khác giành quyền.
      */
