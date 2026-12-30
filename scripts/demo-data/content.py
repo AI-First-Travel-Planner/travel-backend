@@ -26,9 +26,9 @@ USERS = [
     ("Diệu Hiền", "dieuhien_ha", "Thích dậy sớm và đi bộ.", True, "2026-11-03", 2),
     ("Công Vinh", "vinh_camera", "Chụp phim là chính.", True, "2026-11-10", 2),
     ("Hồng Ngọc", "hongngoc_di", "Mới tập đi một mình.", True, "2026-11-18", 2),
-    ("Anh Khoa", "anhkhoa_k", None, False, "2026-11-25", 1),
-    ("Kim Oanh", "kimoanh_96", None, False, "2026-12-05", 1),
-    ("Việt Hoàng", "viethoang_new", None, False, "2026-12-14", 1),
+    ("Anh Khoa", "anhkhoa_k", "Đi đâu cũng được, miễn là có bạn đi cùng.", False, "2026-11-25", 1),
+    ("Kim Oanh", "kimoanh_96", "Thích đồ ngọt và những con phố nhỏ.", False, "2026-12-05", 1),
+    ("Việt Hoàng", "viethoang_new", "Đang gom địa điểm cho chuyến đầu tiên.", False, "2026-12-14", 1),
 ]
 
 # (chủ, [(điểm đến, số ngày)], ngày đi, số người, phương tiện đi lại, phương tiện liên tỉnh, sở thích, mức chia sẻ,

@@ -195,9 +195,8 @@ for n, (name, username, bio, public, joined, activity) in enumerate(C.USERS, 1):
     people.append(a)
     add("account", "id", id=a["id"], firebase_uid=f"mau-demo-{n:04d}", email=f"mau{n:02d}@example.com",
         email_verification="verified", sign_in_methods=["google"], display_name=name, created_at=t, updated_at=t)
-    note = "Tài khoản mẫu."
     add("community_profile", "account_id", account_id=a["id"], username=username,
-        bio=f"{bio} {note}" if bio else note, profile_visibility="public" if public else "private",
+        bio=bio, profile_visibility="public" if public else "private",
         created_at=t + timedelta(minutes=4), updated_at=t + timedelta(minutes=4))
 by_n = {a["n"]: a for a in people}
 

@@ -1,6 +1,6 @@
 # Bộ dữ liệu mẫu cho bản demo
 
-Người, chuyến đi, lời kể, bình luận, lượt thích và **đánh giá sao đều là dữ liệu mẫu, không phải ý kiến của khách thật** về địa điểm có thật. Đánh giá chỉ gắn với điểm tham quan, không gắn với quán ăn hay khách sạn, không chê nơi nào. Tiểu sử mỗi tài khoản có câu "Tài khoản mẫu."
+Người, chuyến đi, lời kể, bình luận, lượt thích và **đánh giá sao đều là dữ liệu mẫu, không phải ý kiến của khách thật** về địa điểm có thật. Đánh giá chỉ gắn với điểm tham quan, không gắn với quán ăn hay khách sạn, không chê nơi nào. Nhận ra tài khoản mẫu bằng tiền tố id `0190da7a-`.
 
 | Tệp | Việc |
 |---|---|
