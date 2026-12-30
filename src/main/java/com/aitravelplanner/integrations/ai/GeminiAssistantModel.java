@@ -22,7 +22,7 @@ import java.util.stream.Stream;
  */
 class GeminiAssistantModel implements AssistantModel {
 
-    static final String PROMPT = "assistant.v2.md";
+    static final String PROMPT = "assistant.v3.md";
     private static final int MAX_OUTPUT_TOKENS = 8_192;
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     /** Nhận cả {@code 9:00}. */

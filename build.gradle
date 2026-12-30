@@ -103,6 +103,21 @@ tasks.register('evalAi', Test) {
 	}
 }
 
+// EVAL-05 phần hỏi chung (BUG-015): ./gradlew evalAssistantChat. 35 lần gọi Gemini, cần GEMINI_API_KEY, không cần Docker
+tasks.register('evalAssistantChat', Test) {
+	description = 'Gọi Gemini thật cho cuộc trò chuyện La Cà không gắn chuyến (EVAL-05), chấm và in báo cáo.'
+	group = 'verification'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform { includeTags 'live-assistant' }
+	filter { includeTestsMatching '*AssistantChatLiveEval' }
+	outputs.upToDateWhen { false }
+	testLogging {
+		showStandardStreams = true
+		exceptionFormat = 'full'
+	}
+}
+
 // EVAL-05 phần Gemini thật (TASK-178): ./gradlew evalAssistant [-Pcases=LC-01,LC-10] [-Prepeats=5] [-PmaxCalls=60]. Cần GEMINI_API_KEY, không cần Docker
 tasks.register('evalAssistant', Test) {
 	description = 'Gọi Gemini thật cho câu lệnh trợ lý La Cà (EVAL-05), chấm và in báo cáo.'
