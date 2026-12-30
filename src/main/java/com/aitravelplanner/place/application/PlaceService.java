@@ -43,10 +43,10 @@ public class PlaceService {
 
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
 
-    /** CQ-PL-01 ⏳: đánh giá giảm dần → số lượt giảm dần → thiếu đánh giá cuối → id tăng dần. */
+    /** Số lượt đánh giá giảm dần → điểm giảm dần → id tăng dần; thiếu thì xếp sau (CQ-PL-01, TASK-186). */
     private static final Comparator<Place> ORDER = Comparator
-            .comparing(Place::rating, Comparator.nullsLast(Comparator.reverseOrder()))
-            .thenComparing(Place::ratingCount, Comparator.nullsLast(Comparator.reverseOrder()))
+            .comparing(Place::ratingCount, Comparator.nullsLast(Comparator.reverseOrder()))
+            .thenComparing(Place::rating, Comparator.nullsLast(Comparator.reverseOrder()))
             .thenComparing(Place::id);
 
     private final PlaceSource source;

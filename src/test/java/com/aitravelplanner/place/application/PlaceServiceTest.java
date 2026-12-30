@@ -13,6 +13,8 @@ import com.aitravelplanner.trip.domain.Destination;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -93,15 +95,57 @@ class PlaceServiceTest {
     }
 
     @Test
-    void search_defaults_allTypes_sortedByRatingNullLast() {
+    void search_defaults_allTypes_sortedByRatingCountNullLast() {
         PlaceService.Page page = service.search(HOI_AN.toString(), null, null, null, null);
         assertThat(page.limit()).isEqualTo(20);
         assertThat(page.offset()).isEqualTo(0);
         assertThat(page.total()).isEqualTo(10);
-        // rating: 10=4.7, 01=4.6, 06=4.5, 04=4.4, 07=4.3, 02=4.2, 09=4.1, 03=4.0, 05=3.9, 08=null
+        // lượt: 01=12850, 06=5600, 10=3300, 04=2100, 07=980, 02=830, 09=760, 03=410, 05=150, 08=null
         assertThat(page.items()).extracting(Place::id).containsExactly(
-                placeId("0310"), placeId("0301"), placeId("0306"), placeId("0304"), placeId("0307"),
+                placeId("0301"), placeId("0306"), placeId("0310"), placeId("0304"), placeId("0307"),
                 placeId("0302"), placeId("0309"), placeId("0303"), placeId("0305"), placeId("0308"));
+    }
+
+    /** TASK-186 TC-01 — số lượt giảm dần, rồi điểm, rồi id; thiếu thì xếp sau. */
+    @Test
+    void task186_tc01_order() {
+        Place base = new MockPlaceSource().placesOf(HOI_AN).get(0);
+        Place sameA = rated(base, "11", "4.0", 500);
+        Place sameB = rated(base, "12", "4.0", 500);
+        Place sameHigher = rated(base, "13", "4.5", 500);
+        Place sameNoRating = rated(base, "14", null, 500);
+        Place famous = rated(base, "15", "3.9", 20000);
+        Place fewButPerfect = rated(base, "16", "5.0", 3);
+        Place noCount = rated(base, "17", "5.0", null);
+        Place nothing = rated(base, "18", null, null);
+        PlaceSource source = new PlaceSource() {
+            @Override
+            public List<Place> placesOf(UUID destinationId) {
+                return List.of(nothing, noCount, sameB, sameNoRating, fewButPerfect, sameA, famous, sameHigher);
+            }
+        };
+        DestinationService destinations = mock(DestinationService.class);
+        when(destinations.all()).thenReturn(List.of(new Destination(HOI_AN, "hoi_an", "Hội An", "Asia/Ho_Chi_Minh")));
+
+        assertThat(new PlaceService(source, destinations).search(HOI_AN.toString(), null, null, null, null).items())
+                .containsExactly(famous, sameHigher, sameA, sameB, sameNoRating, fewButPerfect, noCount, nothing);
+    }
+
+    private static Place rated(Place p, String seq, String rating, Integer ratingCount) {
+        return new Place(placeId("03" + seq), p.destinationId(), p.type(), p.name(), p.coordinates(), p.interestTags(),
+                p.dishes(), p.openingHours(), p.visitDuration(), p.price(),
+                rating == null ? null : new BigDecimal(rating), ratingCount, p.providerUrl(), p.source(), p.updatedAt());
+    }
+
+    /** TASK-186 TC-02 — đọc hết các trang: đủ, không trùng, cùng thứ tự với đọc một lần. */
+    @Test
+    void task186_tc02_allPages() {
+        List<Place> paged = new ArrayList<>();
+        for (int offset = 0; offset < 12; offset += 3) {
+            paged.addAll(service.search(HOI_AN.toString(), null, null, "3", String.valueOf(offset)).items());
+        }
+        assertThat(paged).isEqualTo(service.search(HOI_AN.toString(), null, null, null, null).items());
+        assertThat(paged).doesNotHaveDuplicates().hasSize(10);
     }
 
     @Test
