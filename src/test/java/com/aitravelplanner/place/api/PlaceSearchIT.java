@@ -55,7 +55,7 @@ class PlaceSearchIT {
     }
 
     @Test
-    void noQuery_returnsAllTenPlaces_fullShape_sortedByRating() throws Exception {
+    void noQuery_returnsAllTenPlaces_fullShape_sortedByRatingCount() throws Exception {
         String body = perform(HOI_AN, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
@@ -64,7 +64,7 @@ class PlaceSearchIT {
                 .andExpect(jsonPath("$.pagination.offset").value(0))
                 .andExpect(jsonPath("$.pagination.total").value(10))
                 .andExpect(jsonPath("$.data[*].id").value(contains(
-                        placeId("0310"), placeId("0301"), placeId("0306"), placeId("0304"), placeId("0307"),
+                        placeId("0301"), placeId("0306"), placeId("0310"), placeId("0304"), placeId("0307"),
                         placeId("0302"), placeId("0309"), placeId("0303"), placeId("0305"), placeId("0308"))))
                 .andExpect(jsonPath("$.data[*].destinationId").value(everyItem(org.hamcrest.Matchers.is(HOI_AN))))
                 .andReturn().getResponse().getContentAsString();
@@ -79,24 +79,24 @@ class PlaceSearchIT {
         assertThat(full.get("providerUrl")).isNull();
         assertThat(full.get("interestTags")).isEqualTo(List.of("culture_history", "photography"));
         assertThat(full.get("updatedAt")).isEqualTo("2026-10-20T00:00:00Z");
-        assertThat(JsonPath.<Double>read(body, "$.data[1].rating")).isEqualTo(4.6);
-        assertThat(JsonPath.<Integer>read(body, "$.data[1].ratingCount")).isEqualTo(12850);
-        assertThat(JsonPath.<Double>read(body, "$.data[1].coordinates.lat")).isEqualTo(15.8811);
-        assertThat(JsonPath.<Double>read(body, "$.data[1].coordinates.lng")).isEqualTo(108.339);
-        assertThat(JsonPath.<String>read(body, "$.data[1].openingHours.status")).isEqualTo("known");
-        assertThat(JsonPath.<List<Object>>read(body, "$.data[1].openingHours.weekly")).hasSize(7);
-        assertThat(JsonPath.<Integer>read(body, "$.data[1].openingHours.weekly[0].dayOfWeek")).isEqualTo(1);
-        assertThat(JsonPath.<Boolean>read(body, "$.data[1].openingHours.weekly[0].isClosed")).isFalse();
-        assertThat(JsonPath.<String>read(body, "$.data[1].openingHours.weekly[0].periods[0].open")).isEqualTo("08:00");
-        assertThat(JsonPath.<String>read(body, "$.data[1].openingHours.weekly[0].periods[0].close")).isEqualTo("17:00");
-        assertThat(JsonPath.<List<Object>>read(body, "$.data[1].openingHours.closedDates")).isEmpty();
-        assertThat(JsonPath.<Integer>read(body, "$.data[1].visitDuration.minutes")).isEqualTo(45);
-        assertThat(JsonPath.<String>read(body, "$.data[1].visitDuration.status")).isEqualTo("known");
-        assertThat(JsonPath.<String>read(body, "$.data[1].visitDuration.source")).isEqualTo("nhập tay");
-        assertThat(JsonPath.<Integer>read(body, "$.data[1].price.amountVnd")).isEqualTo(120000);
-        assertThat(JsonPath.<String>read(body, "$.data[1].price.unit")).isEqualTo("per_person");
-        assertThat(JsonPath.<Boolean>read(body, "$.data[1].price.isEstimate")).isTrue();
-        assertThat(JsonPath.<String>read(body, "$.data[1].price.status")).isEqualTo("known");
+        assertThat(JsonPath.<Double>read(body, "$.data[0].rating")).isEqualTo(4.6);
+        assertThat(JsonPath.<Integer>read(body, "$.data[0].ratingCount")).isEqualTo(12850);
+        assertThat(JsonPath.<Double>read(body, "$.data[0].coordinates.lat")).isEqualTo(15.8811);
+        assertThat(JsonPath.<Double>read(body, "$.data[0].coordinates.lng")).isEqualTo(108.339);
+        assertThat(JsonPath.<String>read(body, "$.data[0].openingHours.status")).isEqualTo("known");
+        assertThat(JsonPath.<List<Object>>read(body, "$.data[0].openingHours.weekly")).hasSize(7);
+        assertThat(JsonPath.<Integer>read(body, "$.data[0].openingHours.weekly[0].dayOfWeek")).isEqualTo(1);
+        assertThat(JsonPath.<Boolean>read(body, "$.data[0].openingHours.weekly[0].isClosed")).isFalse();
+        assertThat(JsonPath.<String>read(body, "$.data[0].openingHours.weekly[0].periods[0].open")).isEqualTo("08:00");
+        assertThat(JsonPath.<String>read(body, "$.data[0].openingHours.weekly[0].periods[0].close")).isEqualTo("17:00");
+        assertThat(JsonPath.<List<Object>>read(body, "$.data[0].openingHours.closedDates")).isEmpty();
+        assertThat(JsonPath.<Integer>read(body, "$.data[0].visitDuration.minutes")).isEqualTo(45);
+        assertThat(JsonPath.<String>read(body, "$.data[0].visitDuration.status")).isEqualTo("known");
+        assertThat(JsonPath.<String>read(body, "$.data[0].visitDuration.source")).isEqualTo("nhập tay");
+        assertThat(JsonPath.<Integer>read(body, "$.data[0].price.amountVnd")).isEqualTo(120000);
+        assertThat(JsonPath.<String>read(body, "$.data[0].price.unit")).isEqualTo("per_person");
+        assertThat(JsonPath.<Boolean>read(body, "$.data[0].price.isEstimate")).isTrue();
+        assertThat(JsonPath.<String>read(body, "$.data[0].price.status")).isEqualTo("known");
 
         // Thiếu dữ liệu: null + unknown, key vẫn có mặt (AC-BE-40.3)
         assertThat(JsonPath.<Object>read(body, "$.data[8].coordinates")).isNull(); // …0305
@@ -106,7 +106,7 @@ class PlaceSearchIT {
         assertThat(JsonPath.<String>read(body, "$.data[3].price.status")).isEqualTo("unknown");
         assertThat(JsonPath.<Object>read(body, "$.data[5].openingHours.weekly")).isNull(); // …0302
         assertThat(JsonPath.<String>read(body, "$.data[5].openingHours.status")).isEqualTo("unknown");
-        assertThat(JsonPath.<Boolean>read(body, "$.data[2].openingHours.weekly[0].isClosed")).isTrue(); // …0306
+        assertThat(JsonPath.<Boolean>read(body, "$.data[1].openingHours.weekly[0].isClosed")).isTrue(); // …0306
         assertThat(JsonPath.<Object>read(body, "$.data[9].rating")).isNull(); // …0308
         assertThat(JsonPath.<List<String>>read(body, "$.data[6].dishes")).containsExactly("Món mẫu A", "Món mẫu B");
         assertThat(body).doesNotContain("\"amountVnd\":0,").doesNotContain("\"minutes\":0,");
