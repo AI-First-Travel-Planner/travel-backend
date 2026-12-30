@@ -32,11 +32,13 @@ import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.insertOptio
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.select;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /** TASK-190 §10, TC-04 đến TC-06. */
 @WebLayerTest
 class ItinerarySelectionExtrasIT {
 
+    private static final String HOI_AN_PLACE = "01900000-0000-7000-8000-0000000e0301";
     private static final String FAIL = "tg_fail_new_activity";
 
     @Autowired
@@ -72,6 +74,28 @@ class ItinerarySelectionExtrasIT {
             assertThat(json.read("$.data.days[0].activities[0].budgetVnd", Long.class)).isEqualTo(450_000);
             assertThat(json.read("$.data.days[1].activities[*].note", List.class)).isEqualTo(List.of("mang áo"));
         }
+    }
+
+    // TASK-191 TC-10
+    @Test
+    void newOption_keepsBackup_evenWhenBackupIsInAnotherDestination() throws Exception {
+        String tripId = createTrip(mvc, TOKEN_USER_A);
+        Act a = Act.of(1, P01, "09:00", "10:00");
+        Act b = Act.of(1, P02, "13:00", "14:00");
+        choose(tripId, List.of(a, b));
+        ok(patchActivity(tripId, a, "{\"version\":1,\"backupPlaceId\":\"" + P04 + "\"}"));
+        jdbc.update("UPDATE itinerary_activity SET backup_place_id = ? WHERE id = ?", UUID.fromString(HOI_AN_PLACE),
+                b.id());
+
+        DocumentContext chosen = choose(tripId, List.of(a, b));
+
+        assertThat(chosen.read("$.data.days[0].activities[*].backup.place.id", List.class))
+                .isEqualTo(List.of(P04, HOI_AN_PLACE));
+        // Đổi sang nơi ngoài các điểm đến thì cả lịch không mở được nữa nên bị từ chối
+        MockHttpServletResponse swap = send(authed(post(ApiPaths.ITINERARY_TRIP_BACKUP_SWAP, tripId, b.id()),
+                TOKEN_USER_A).contentType(MediaType.APPLICATION_JSON).content("{\"version\":3}"));
+        assertThat(swap.getStatus()).isEqualTo(422);
+        ok(getItinerary(tripId, TOKEN_USER_A));
     }
 
     // TC-05
