@@ -227,4 +227,31 @@ class GeminiAssistantModelTest {
         assertThat(log.getAll()).contains("gemini assistant").doesNotContain(QUESTION).doesNotContain("Bình")
                 .doesNotContain("test-key").doesNotContain("secret detail").doesNotContain("thiếu outcome");
     }
+
+    /** TASK-205 TC-09: hỏi chung dùng câu lệnh, schema riêng; ngày giờ sai định dạng thì coi như không nói. */
+    @Test
+    void task205_tc09_chat_sendsKnownPlan_readsPlan() throws Exception {
+        String out = "{\"outcome\":\"ANSWER\",\"plan\":{\"intent\":\"PLAN\",\"destinations\":[\"Huế\"],"
+                + "\"unknownDestination\":false,\"startDate\":\"2027-01-08\",\"endDate\":\"mai\",\"dayCount\":3,"
+                + "\"budgetVnd\":5000000,\"departureTime\":\"7h\",\"returnTime\":null,\"travelerCount\":2,"
+                + "\"interests\":[\"beach\"],\"preferredTransport\":null,\"intercityTransport\":\"train\"},"
+                + "\"text\":\"Vui đó!\",\"suggestions\":[]}";
+        reply = JSON.writeValueAsString(java.util.Map.of("candidates", List.of(java.util.Map.of("finishReason", "STOP",
+                "content", java.util.Map.of("parts", List.of(java.util.Map.of("text", out)))))));
+        AssistantModel.Plan known = new AssistantModel.Plan(AssistantModel.Intent.PLAN, List.of("Huế"), false, null,
+                null, 3, null, null, null, null, List.of(), null, null);
+
+        AssistantModel.Plan plan = new GeminiAssistantModel(AiIntegrationConfig.httpClient(
+                "http://localhost:" + server.getAddress().getPort(), Duration.ofSeconds(5)), "gemini-test", "test-key")
+                .reply(new Request(LocalDate.of(2026, 12, 31), LocalTime.of(9, 5), "thứ Sáu tuần sau", List.of(), null,
+                        List.of(), new AssistantModel.Draft(List.of("Huế", "Vũng Tàu"), known))).plan();
+
+        assertThat(plan.startDate()).isEqualTo(LocalDate.of(2027, 1, 8));
+        assertThat(plan.endDate()).isNull();
+        assertThat(plan.departureTime()).isNull();
+        assertThat(plan.budgetVnd()).isEqualTo(5_000_000L);
+        assertThat(plan.intercityTransport()).isEqualTo("train");
+        assertThat(seenBody).contains("2027-01-08 thứ Sáu", "knownPlan", "supportedDestinations",
+                "unknownDestination").doesNotContain("activityId");
+    }
 }
