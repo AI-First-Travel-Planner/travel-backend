@@ -40,5 +40,7 @@
 | V46 | `V46__identity_deletion.sql` | TASK-184 | account | Bình | trên `main` (PR #179) |
 | V47 | `V47__community_check_in.sql` | TASK-187, 188 | community | Bình | giữ chỗ |
 | V48 | `V48__chat.sql` | TASK-193, 194 | chat | Bình | giữ chỗ |
+| V55 | `V55__notification_messages_setting.sql` | TASK-203 | notification | Bình | giữ chỗ |
+| V56 | `V56__notification_chat_message.sql` | TASK-204 | notification | Bình | giữ chỗ |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.
