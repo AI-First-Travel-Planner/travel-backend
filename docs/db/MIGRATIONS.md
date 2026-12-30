@@ -38,9 +38,14 @@
 | V44 | `V44__itinerary_custom_place.sql` | TASK-170 | itinerary | Bình | trên `main` (PR #175) |
 | V45 | `V45__place_external_photo.sql` | TASK-180 | place | Bình | PR TASK-180 |
 | V46 | `V46__identity_deletion.sql` | TASK-184 | account | Bình | trên `main` (PR #179) |
-| V47 | `V47__community_check_in.sql` | TASK-187, 188 | community | Bình | giữ chỗ |
-| V48 | `V48__chat.sql` | TASK-193, 194 | chat | Bình | giữ chỗ |
-| V55 | `V55__notification_messages_setting.sql` | TASK-203 | notification | Bình | giữ chỗ |
-| V56 | `V56__notification_chat_message.sql` | TASK-204 | notification | Bình | giữ chỗ |
+| V47 | `V47__community_check_in.sql` | TASK-187, 188 | community | Bình | trên `main` (PR #186) |
+| V48 | `V48__chat.sql` | TASK-193, 194 | chat | Bình | trên `main` (PR #187) |
+| V49 | `V49__itinerary_activity_note_budget.sql` | TASK-189 | itinerary | Bình | trên `main` (PR #193) |
+| V50 | `V50__itinerary_activity_backup.sql` | TASK-191 | itinerary | Bình | trên `main` (PR #193) |
+| V51 | `V51__assistant_trip_draft.sql` | TASK-205 | assistant | Bình | trên `main` (PR #194) |
+| V52, V53 | — | — | — | — | bỏ trống, không dùng: V54 lên trước |
+| V54 | `V54__assistant_trip_conversation.sql` | TASK-206 | assistant | Bình | trên `main` (PR #196) |
+| V55 | `V55__notification_messages_setting.sql` | TASK-203 | notification | Bình | trên `main` (PR #198) |
+| V56 | `V56__notification_chat_message.sql` | TASK-204 | notification | Bình | trên `main` (PR #198) |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.
