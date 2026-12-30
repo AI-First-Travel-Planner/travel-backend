@@ -219,12 +219,26 @@ public final class ChangeDraft {
     public static Result evaluate(List<Day> days, List<Stay> stays, Map<UUID, Place> allowed, Bounds bounds,
                                   LocalDateTime now, List<Op> ops, Set<Meal> asked) {
         try {
+            requireNoOwnPlace(days, ops);
             List<Op> all = ops.stream().flatMap(op -> diningAsChoice(op, days, allowed, asked)).toList();
             List<ChoiceChange> choices = choices(days, stays, allowed, asked, now.toLocalDate(),
                     all.stream().filter(ChangeDraft::isChoice).toList());
             return apply(days, allowed, bounds, now, all.stream().filter(op -> !isChoice(op)).toList(), choices);
         } catch (Refusal r) {
             return r.refused;
+        }
+    }
+
+    /**
+     * La Cà không sửa nơi người dùng tự thêm (TASK-171 §6.1). Xét trước mọi lý do khác: lý do đã cố định nêu tên nơi, mà
+     * tên này không được vào câu trả lời và hội thoại gửi AI.
+     */
+    private static void requireNoOwnPlace(List<Day> days, List<Op> ops) {
+        Set<UUID> own = days.stream().flatMap(d -> d.activities().stream()).filter(a -> a.place().origin().isCustom())
+                .map(Activity::id).collect(Collectors.toSet());
+        if (ops.stream().anyMatch(op -> !isChoice(op) && op.operation() != Operation.ADD && op.activityId() != null
+                && own.contains(op.activityId()))) {
+            throw new Refusal(UnsupportedReason.NOT_SUPPORTED, null);
         }
     }
 
@@ -583,7 +597,7 @@ public final class ChangeDraft {
     /**
      * Lùi một hoạt động làm nó chồng lên hoạt động sau ⇒ lùi tiếp hoạt động sau, giữ thời lượng và khoảng trống cũ (tối
      * đa {@link #MAX_KEPT_GAP} phút, đủ để di chuyển). Mô hình hay bỏ sót bước này khi lịch dày. Gặp hoạt động đã cố
-     * định thì dừng, phần kiểm chồng giờ sẽ từ chối.
+     * định hoặc nơi người dùng tự thêm thì dừng, phần kiểm chồng giờ sẽ từ chối.
      */
     private static void pushLater(Item moved, List<Item> items) {
         if (moved.removed || !moved.day.date().equals(moved.before.date()) || !moved.start.isAfter(moved.before.start())) {
@@ -594,7 +608,7 @@ public final class ChangeDraft {
                 .sorted(Comparator.comparing((Item i) -> i.before.start())).toList();
         Item previous = moved;
         for (Item next : after) {
-            if (!next.start.isBefore(previous.end) || next.original.pinned()) {
+            if (!next.start.isBefore(previous.end) || next.original.pinned() || next.place.origin().isCustom()) {
                 return;
             }
             int gap = Math.clamp(minuteOf(next.before.start()) - minuteOf(previous.before.end()), 0, MAX_KEPT_GAP);

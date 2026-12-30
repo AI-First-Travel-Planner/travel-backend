@@ -158,7 +158,7 @@ final class UnscheduledSuggestions {
                         ? destinationOfDay.get(LocalDate.parse(row.path(DATE).asText())) : null;
                 ObjectNode filled = row.deepCopy();
                 filled.set(PLACE, json.valueToTree(PlaceResponse.forStorage(destination == null ? place
-                        : CustomPlaces.inDestination(place, destination))));
+                        : place.inDestination(destination))));
                 out.add(filled);
             } else if (row.path(PLACE).size() != 1) {
                 out.add(row);

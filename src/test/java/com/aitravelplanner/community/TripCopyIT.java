@@ -17,6 +17,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -277,6 +278,43 @@ class TripCopyIT {
                 .andExpect(status().isOk());
         assertThat(count("SELECT count(*) FROM trip WHERE id = ?", second)).isEqualTo(1);
         assertThat(count("SELECT count(*) FROM community_trip_copy")).isZero();
+    }
+
+    // TASK-171 TC-07
+    @Test
+    void copy_leavesOutOwnPlaces_scheduledAndUnscheduled() throws Exception {
+        List<Map<String, Object>> source = activities(TripMockSeeder.TRIP_1);
+        UUID scheduled = ownPlace();
+        UUID unscheduled = ownPlace();
+        jdbc.update("INSERT INTO itinerary_activity (id, day_id, place_id, start_time, end_time, is_pinned, "
+                + "is_manually_edited, created_at, updated_at) SELECT ?, d.id, ?, '18:00', '19:30', true, true, now(), "
+                + "now() FROM itinerary_day d JOIN itinerary i ON i.id = d.itinerary_id WHERE i.trip_id = ? "
+                + "AND d.day_index = 1", UUID.randomUUID(), scheduled, TripMockSeeder.TRIP_1);
+        jdbc.update("UPDATE itinerary SET unscheduled_suggestions = ?::jsonb WHERE trip_id = ?", "[{\"place\":{\"id\":\""
+                + unscheduled + "\"},\"reason\":\"user_added\",\"date\":\"2027-01-10\"}]", TripMockSeeder.TRIP_1);
+        assertThat(activities(TripMockSeeder.TRIP_1)).hasSize(source.size() + 1);
+
+        UUID tripId = copied(SHARED_1, TOKEN_USER_B);
+
+        assertThat(activities(tripId)).extracting(a -> a.get("place_id")).isEqualTo(source.stream()
+                .map(a -> a.get("place_id")).toList());
+        assertThat(count("SELECT count(*) FROM itinerary_custom_place")).isEqualTo(2);
+        assertThat(count("SELECT count(*) FROM itinerary_custom_place WHERE trip_id = ?", tripId)).isZero();
+        String body = mvc.perform(authed(get(ApiPaths.ITINERARY_TRIP_ITINERARY.replace("{tripId}",
+                        tripId.toString())), TOKEN_USER_B))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.unscheduledSuggestions").isEmpty())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(body).doesNotContain("Nhà cô Ba", "12 Trần Phú", scheduled.toString(), unscheduled.toString());
+    }
+
+    /** Nơi tự thêm của chuyến gốc, ghi thẳng vào bảng. */
+    private UUID ownPlace() {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO itinerary_custom_place (id, trip_id, destination_id, origin, kind, name, address, lat, "
+                + "lng, created_at) VALUES (?, ?, '01900000-0000-7000-8000-000000000001', 'user_pinned', 'attraction', "
+                + "'Nhà cô Ba', '12 Trần Phú', 21.0271234, 105.8367891, now())", id, TripMockSeeder.TRIP_1);
+        return id;
     }
 
     private UUID copied(UUID sharedTripId, String token) throws Exception {

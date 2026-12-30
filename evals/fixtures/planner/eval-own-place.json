@@ -1,0 +1,28 @@
+{
+  "_comment": "TASK-179. Chuyến tạo lại 2 ngày Đà Nẵng, giữ một nơi tự thêm (`place`) ở ngày 2 18:00–19:30. `calls`: lần 1 không chọn nơi nào nên ngày 1 trống, pipeline gọi AI lần hai; lần 2 có nhãn \"Nơi tự thêm\" như một mã địa điểm ở buổi sáng và ở `extra`, phải bị loại như ID lạ.",
+  "place": {
+    "id": "01900000-0000-7000-8000-0000000c0001",
+    "name": "Nhà cô Ba",
+    "address": "K123/45 Đường Thử Nghiệm",
+    "lat": "16.0471234",
+    "lng": "108.2067891"
+  },
+  "calls": [
+    {
+      "options": [
+        { "days": [
+          { "dayIndex": 1, "morning": [], "afternoon": [], "evening": [], "extra": [] },
+          { "dayIndex": 2, "morning": [], "afternoon": [], "evening": [], "extra": [] }
+        ] }
+      ]
+    },
+    {
+      "options": [
+        { "days": [
+          { "dayIndex": 1, "morning": ["Nơi tự thêm", "01900000-0000-7000-8000-0000000e0201"], "afternoon": ["01900000-0000-7000-8000-0000000e0205"], "evening": [], "extra": [] },
+          { "dayIndex": 2, "morning": ["01900000-0000-7000-8000-0000000e0202"], "afternoon": [], "evening": [], "extra": ["Nơi tự thêm"] }
+        ] }
+      ]
+    }
+  ]
+}

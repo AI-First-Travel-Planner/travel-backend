@@ -13,7 +13,9 @@ import com.aitravelplanner.planner.application.PlanGenerationException.Failure;
 import com.aitravelplanner.planner.application.PlanPipeline.PipelineResult;
 import com.aitravelplanner.planner.application.PlanPipeline.RejectReason;
 import com.aitravelplanner.place.application.PlaceService;
+import com.aitravelplanner.integrations.routes.RouteResult;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.planner.domain.GeneratedOption;
 import com.aitravelplanner.planner.domain.OptionPace;
 import com.aitravelplanner.planner.domain.PlanStage;
@@ -22,24 +24,32 @@ import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.planner.domain.ScheduledPlan;
 import com.aitravelplanner.costing.domain.CostEstimate;
+import com.aitravelplanner.routing.application.RoutingFakes;
 import com.aitravelplanner.trip.application.DestinationService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.LocalTime;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.aitravelplanner.planner.application.PipelineFixtures.DA_NANG;
 import static com.aitravelplanner.planner.application.PipelineFixtures.HOI_AN;
 import static com.aitravelplanner.planner.application.PipelineFixtures.TUESDAY;
 import static com.aitravelplanner.planner.application.PipelineFixtures.ids;
 import static com.aitravelplanner.planner.application.PipelineFixtures.input;
+import static com.aitravelplanner.planner.application.PipelineFixtures.ownPlace;
 import static com.aitravelplanner.planner.application.PipelineFixtures.place;
 import static com.aitravelplanner.planner.application.PipelineFixtures.placeService;
 import static com.aitravelplanner.planner.application.PipelineFixtures.retained;
+import static com.aitravelplanner.planner.application.PipelineFixtures.retainedOwn;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.mockito.Mockito.mock;
@@ -665,5 +675,174 @@ class PlanPipelineTest {
             assertThat(r.options()).isNotEmpty().allSatisfy(o -> assertThat(new PlanValidator().validate(
                     in.toFrame(true), o.plan(), List.of(), o.pace(), id -> false).violations()).isEmpty());
         }
+    }
+
+    // --- TASK-179: nơi người dùng tự thêm khi tạo lại ---
+
+    static List<UUID> destinationsOf(PipelineResult r) {
+        List<List<UUID>> all = r.options().stream().map(o -> o.plan().days().stream()
+                .map(ScheduledPlan.Day::destinationId).toList()).distinct().toList();
+        assertThat(all).hasSize(1);
+        return all.get(0);
+    }
+
+    static PipelineResult run(PlanningInput in, RetainedActivity... retained) {
+        return pipeline(new MockPlannerModel()).run(withRetained(in, retained), s -> { }, ids());
+    }
+
+    /** TC-01 · AC-T179-1: có tuyến thật giả lập và chỉ ước tính, tắt và bật hai cờ của bộ xếp lịch. */
+    @ParameterizedTest
+    @CsvSource({"true,false", "true,true", "false,false", "false,true"})
+    void task179_tc01_pinnedAndTypedPlace_inEveryOption_noHoursWarning(boolean withRoutes, boolean flags) {
+        Place pinnedPlace = ownPlace(1, PlaceType.ATTRACTION, DA_NANG);
+        Place typedPlace = ownPlace(2, PlaceType.ATTRACTION, DA_NANG, "Quán bạn Tư", null, null, null);
+        RetainedActivity pinned = retainedOwn(1, pinnedPlace, "11:00", "12:00");
+        RetainedActivity typed = retainedOwn(2, typedPlace, "11:00", "12:00");
+        PlanPipeline pipeline = new PlanPipeline(placeService(), new MockPlannerModel(), withRoutes
+                ? RoutingFakes.service(new RoutingFakes.CountingProvider(p -> RouteResult.available(600, 3_000, "_p~iF~ps|U")))
+                : null, BUFFER);
+        pipeline.setCatalogFill(flags);
+        pipeline.setDaySpread(flags);
+
+        PipelineResult r = pipeline.run(PlanPipelineRoutingTest.motorbike(withRetained(input(9_000_000L, 2, DA_NANG),
+                pinned, typed)), s -> { }, ids());
+
+        assertThat(r.options()).isNotEmpty().allSatisfy(o -> {
+            List<ScheduledPlan.Activity> first = o.plan().days().get(0).activities();
+            List<ScheduledPlan.Activity> second = o.plan().days().get(1).activities();
+            assertThat(first).filteredOn(pinned::matches).hasSize(1);
+            assertThat(second).filteredOn(typed::matches).hasSize(1);
+            Set<UUID> own = Stream.concat(first.stream(), second.stream()).filter(ScheduledPlan.Activity::isRetained)
+                    .map(ScheduledPlan.Activity::id).collect(Collectors.toSet());
+            assertThat(own).hasSize(2);
+            assertThat(o.warnings()).extracting(PlanValidator.Warning::activityId).doesNotContainAnyElementsOf(own);
+            if (withRoutes) {
+                assertThat(o.intracityLegsOfDay(0)).isNotEmpty().allMatch(l -> l.durationMinutes() != null);
+                UUID typedId = second.stream().filter(typed::matches).findFirst().orElseThrow().id();
+                assertThat(o.intracityLegsOfDay(1)).filteredOn(l -> l.fromActivityId().equals(typedId)
+                        || l.toActivityId().equals(typedId)).allMatch(l -> l.durationMinutes() == null);
+            }
+        });
+        assertThat(r.options()).anySatisfy(o -> assertThat(o.plan().days().get(1).activities()).hasSizeGreaterThan(1));
+    }
+
+    /** TC-02 · §6.1 dòng 1: chia đều là Đà Nẵng, Đà Nẵng, Hội An; "Nhà cô Ba" ở ngày Hội An kéo ngày 2 về Hội An. */
+    @Test
+    void task179_tc02_onlyOwnPlace_dayKeepsItsDestination() {
+        assertThat(destinationsOf(run(input(9_000_000L, 3, DA_NANG, HOI_AN)))).containsExactly(DA_NANG, DA_NANG, HOI_AN);
+        assertThat(destinationsOf(run(input(9_000_000L, 3, DA_NANG, HOI_AN),
+                retainedOwn(2, ownPlace(1, PlaceType.ATTRACTION, HOI_AN), "18:00", "19:30"))))
+                .containsExactly(DA_NANG, HOI_AN, HOI_AN);
+    }
+
+    /** TC-02 · §6.1 dòng 2, cả khi nơi tự thêm đứng trước trong ngày. */
+    @Test
+    void task179_tc02_withCatalogPlaceSameDay_dayFollowsCatalogPlace() {
+        assertThat(destinationsOf(run(input(9_000_000L, 3, DA_NANG, HOI_AN),
+                retainedOwn(2, ownPlace(1, PlaceType.ATTRACTION, DA_NANG), "08:00", "09:00"),
+                retained(2, "0301", "14:00", "14:45", true, false)))).containsExactly(DA_NANG, HOI_AN, HOI_AN);
+    }
+
+    /** TC-02 · §6.1 dòng 3: Đà Nẵng đã bỏ khỏi chuyến. */
+    @Test
+    void task179_tc02_destinationRemovedFromTrip_noBinding() {
+        RetainedActivity own = retainedOwn(1, ownPlace(1, PlaceType.ATTRACTION, DA_NANG), "18:00", "19:30");
+
+        PipelineResult r = run(input(9_000_000L, 2, HOI_AN), own);
+
+        assertThat(destinationsOf(r)).containsExactly(HOI_AN, HOI_AN);
+        assertThat(r.options()).allSatisfy(o -> assertThat(o.plan().days().get(0).activities())
+                .filteredOn(own::matches).hasSize(1));
+    }
+
+    /** TC-02 · §6.1 dòng 4: chỉ bỏ ràng buộc làm không chia được, xét theo thứ tự ngày dù đầu vào xếp ngược. */
+    @Test
+    void task179_tc02_bindingImpossible_droppedInDayOrder() {
+        // Đà Nẵng phải đứng trước Hội An: ngày 2 buộc Hội An được, ngày 3 buộc Đà Nẵng thì không chia được nữa.
+        assertThat(destinationsOf(run(input(9_000_000L, 4, DA_NANG, HOI_AN),
+                retainedOwn(3, ownPlace(2, PlaceType.ATTRACTION, DA_NANG), "18:00", "19:30"),
+                retainedOwn(2, ownPlace(1, PlaceType.ATTRACTION, HOI_AN), "18:00", "19:30"))))
+                .containsExactly(DA_NANG, HOI_AN, HOI_AN, HOI_AN);
+        // Nơi có sẵn xét trước mọi nơi tự thêm, kể cả nơi ở ngày sớm hơn.
+        assertThat(destinationsOf(run(input(9_000_000L, 4, DA_NANG, HOI_AN),
+                retainedOwn(2, ownPlace(1, PlaceType.ATTRACTION, HOI_AN), "18:00", "19:30"),
+                retained(3, "0201", "14:00", "14:45", true, false))))
+                .containsExactly(DA_NANG, DA_NANG, DA_NANG, HOI_AN);
+    }
+
+    /** TC-03. */
+    @Test
+    void task179_tc03_ownPlaceOutsideTripDates_noOption_aiNotCalled() {
+        PlannerModel model = mock(PlannerModel.class);
+
+        PlanGenerationException e = catchThrowableOfType(PlanGenerationException.class, () -> pipeline(model)
+                .run(withRetained(input(9_000_000L, 2, DA_NANG), retainedOwn(3, ownPlace(1, PlaceType.ATTRACTION, DA_NANG),
+                        "09:00", "09:45")), s -> { }, ids()));
+
+        assertThat(e.failure()).isEqualTo(Failure.NO_OPTION);
+        org.mockito.Mockito.verifyNoInteractions(model);
+    }
+
+    /** TC-04 · AC-T179-3, 4: không vào ứng viên, quán ăn, chỗ ở; AI chỉ thấy khoảng giờ và nhãn chung. */
+    @Test
+    void task179_tc04_ownDiningAndLodging_neverOffered_requestHasOnlyBusySlots() {
+        Place dining = ownPlace(1, PlaceType.DINING, DA_NANG);
+        Place lodging = ownPlace(2, PlaceType.LODGING, DA_NANG);
+        List<PlannerRequest> seen = new ArrayList<>();
+
+        PipelineResult r = pipeline(capturing(seen)).run(withRetained(input(9_000_000L, 2, DA_NANG),
+                retainedOwn(1, dining, "11:30", "12:30"), retainedOwn(2, lodging, "14:00", "15:00")), s -> { }, ids());
+
+        assertThat(seen.get(0).candidates()).extracting(PlannerModel.Candidate::id)
+                .containsExactlyInAnyOrderElementsOf(candidatesWithoutRetained());
+        assertThat(seen.get(0).retained()).containsExactly(
+                Retained.custom(1, TUESDAY, LocalTime.of(11, 30), LocalTime.of(12, 30)),
+                Retained.custom(2, TUESDAY.plusDays(1), LocalTime.of(14, 0), LocalTime.of(15, 0)));
+        assertThat(seen.get(0).retained()).allSatisfy(x -> {
+            assertThat(x.placeId()).isNull();
+            assertThat(x.label()).isEqualTo("Nơi tự thêm");
+        });
+        assertThat(r.options()).isNotEmpty().allSatisfy(o -> {
+            assertThat(o.stayChoices().diningByDay()).allSatisfy(day -> assertThat(day).isNotEmpty()
+                    .extracting(c -> c.place().id()).doesNotContain(dining.id(), lodging.id()));
+            assertThat(o.stayChoices().lodging()).isNotEmpty().allSatisfy(l -> assertThat(l.choices()).isNotEmpty()
+                    .extracting(Place::id).doesNotContain(dining.id(), lodging.id()));
+        });
+    }
+
+    private static List<UUID> candidatesWithoutRetained() {
+        List<PlannerRequest> seen = new ArrayList<>();
+        pipeline(capturing(seen)).run(input(9_000_000L, 2, DA_NANG), s -> { }, ids());
+        return seen.get(0).candidates().stream().map(PlannerModel.Candidate::id).toList();
+    }
+
+    /** §6.2: AI trả đúng id nơi tự thêm thì vẫn là ID lạ. */
+    @Test
+    void task179_aiReturnsOwnPlaceId_rejectedAsUnknown() {
+        Place own = ownPlace(1, PlaceType.ATTRACTION, DA_NANG);
+        PlannerModel model = req -> oneOption(new DayChoice(1, List.of(own.id(), place("0205")), List.of(), List.of(),
+                List.of(own.id())), day(2, List.of(place("0204")), List.of()));
+
+        PipelineResult r = pipeline(model).run(withRetained(input(9_000_000L, 2, DA_NANG),
+                retainedOwn(1, own, "14:00", "15:00")), s -> { }, ids());
+
+        assertThat(r.rejected()).hasSize(2).extracting(PlanPipeline.RejectedPlace::reason)
+                .containsOnly(RejectReason.UNKNOWN_PLACE);
+        assertThat(r.options()).hasSize(1);
+    }
+
+    /** §6.3: nơi tự thêm loại quán ăn không thay cho quán bữa trưa ⇒ lịch xếp như với một nơi không phải quán. */
+    @Test
+    void task179_ownDiningAtNoon_lunchStillReserved() {
+        assertThat(startsAroundNoonStop(PlaceType.DINING)).isEqualTo(startsAroundNoonStop(PlaceType.LODGING));
+    }
+
+    private static List<LocalTime> startsAroundNoonStop(PlaceType type) {
+        PlanningInput in = withRetained(trip(1, null, null, CREATED_EARLIER),
+                retainedOwn(1, ownPlace(1, type, DA_NANG), "11:00", "11:45"));
+        PipelineResult r = runSpread(true, in, PlanPipelinePaceTest.fiftySpots(), new ArrayList<>(),
+                PlanPipelinePaceTest.fourPerDay(1, 1));
+        return r.options().get(0).plan().days().get(0).activities().stream()
+                .map(ScheduledPlan.Activity::startTime).toList();
     }
 }

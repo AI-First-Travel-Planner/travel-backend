@@ -2,25 +2,37 @@ package com.aitravelplanner.trip.api;
 
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
+import com.aitravelplanner.itinerary.api.ItineraryTestSupport;
 import com.aitravelplanner.support.TestData;
 import com.aitravelplanner.support.WebLayerTest;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_GOOGLE_NEW;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
@@ -43,6 +55,9 @@ class DeleteTripIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    TransactionTemplate tx;
 
     @BeforeEach
     @AfterEach
@@ -167,6 +182,160 @@ class DeleteTripIT {
 
         assertThat(count("SELECT count(*) FROM plan_option_report WHERE trip_id = ?::uuid", gone)).isZero();
         assertThat(count("SELECT count(*) FROM plan_option_report WHERE trip_id = ?::uuid", keep)).isEqualTo(1);
+    }
+
+    static final String OWN_NAME = "Nhà cô Ba";
+
+    /** Kết quả lưu của một lần thêm nơi tự thêm, khoá {@code key}. */
+    void stored(String sub, String path, String key) {
+        jdbc.update("INSERT INTO idempotency_key (id, scope, method, path, idem_key, request_hash, state, "
+                        + "response_status, response_body, created_at, expires_at) VALUES (?, ?, 'POST', ?, ?, 'x', "
+                        + "'completed', 201, ?, now(), now() + interval '1 day')", UUID.randomUUID(), "sub:" + sub, path,
+                key, "{\"data\":{\"name\":\"" + OWN_NAME + "\"}}");
+    }
+
+    static String activitiesPath(String tripId) {
+        return ApiPaths.ITINERARY_TRIP_ACTIVITIES.replace("{tripId}", tripId);
+    }
+
+    /** Gửi lại một lần thêm nơi có sẵn 0204 vào ngày 1, 15:00. */
+    MockHttpServletResponse addActivity(String tripId, String key) throws Exception {
+        return mvc.perform(authed(post(activitiesPath(tripId)), TOKEN_USER_A)
+                .header(IdempotencyInterceptor.HEADER, key).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"itineraryVersion\":1,\"source\":\"catalog\",\"placeId\":\"" + ItineraryTestSupport.P04
+                        + "\",\"date\":\"" + ItineraryTestSupport.start() + "\",\"startTime\":\"15:00\","
+                        + "\"durationMinutes\":60}")).andReturn().getResponse();
+    }
+
+    int keys(String key) {
+        return count("SELECT count(*) FROM idempotency_key WHERE idem_key = ?", key);
+    }
+
+    int storedNames() {
+        return count("SELECT count(*) FROM idempotency_key WHERE response_body LIKE ?", "%" + OWN_NAME + "%");
+    }
+
+    void ownPlace(String tripId) {
+        jdbc.update("INSERT INTO itinerary_custom_place (id, trip_id, destination_id, origin, kind, name, address, lat, "
+                + "lng, created_at) VALUES (?, ?::uuid, '01900000-0000-7000-8000-000000000002', 'user_pinned', "
+                + "'attraction', ?, '12 Trần Phú', 16.0471234, 108.2067891, now())", UUID.randomUUID(), tripId, OWN_NAME);
+    }
+
+    /** TASK-171 TC-08: chỉ kết quả lưu của chuyến này mất; gửi lại cùng key chạy như mới, nhận {@code 404}. */
+    @Test
+    void task171_tc08_delete_removesStoredResultsOfThatTripOnly() throws Exception {
+        String gone = createTrip(TOKEN_USER_A);
+        String keep = createTrip(TOKEN_USER_A);
+        ownPlace(gone);
+        ownPlace(keep);
+        int created = count("SELECT count(*) FROM idempotency_key");
+        stored(TestData.USER_A_SUB, activitiesPath(gone), "same-trip");
+        stored(TestData.USER_A_SUB, activitiesPath(gone.toUpperCase(Locale.ROOT)), "same-trip-upper");
+        stored(TestData.USER_A_SUB, activitiesPath(keep), "other-trip");
+        stored("mock-user-b", activitiesPath(gone), "other-user");
+
+        // Xoá chuyến của người khác: không dòng nào mất, kể cả dòng của chính người gọi
+        mvc.perform(authed(delete(ApiPaths.TRIP_TRIP_BY_ID, gone), TOKEN_USER_B)).andExpect(status().isNotFound());
+        assertThat(count("SELECT count(*) FROM idempotency_key")).isEqualTo(created + 4);
+
+        mvc.perform(authed(delete(ApiPaths.TRIP_TRIP_BY_ID, gone.toUpperCase(Locale.ROOT)), TOKEN_USER_A))
+                .andExpect(status().isOk());
+
+        assertThat(keys("same-trip")).isZero();
+        assertThat(keys("same-trip-upper")).isZero();
+        assertThat(keys("other-trip")).isEqualTo(1);
+        assertThat(keys("other-user")).isEqualTo(1);
+        // Dòng của POST tạo chuyến giữ nguyên
+        assertThat(count("SELECT count(*) FROM idempotency_key")).isEqualTo(created + 2);
+        assertThat(count("SELECT count(*) FROM itinerary_custom_place WHERE trip_id = ?::uuid", gone)).isZero();
+        assertThat(count("SELECT count(*) FROM itinerary_custom_place WHERE trip_id = ?::uuid", keep)).isEqualTo(1);
+
+        MockHttpServletResponse again = addActivity(gone, "same-trip");
+        assertThat(again.getStatus()).as(again.getContentAsString()).isEqualTo(404);
+        assertThat(JsonPath.<String>read(again.getContentAsString(), "$.error.code")).isEqualTo("TRIP_NOT_FOUND");
+        assertThat(again.getHeader(IdempotencyInterceptor.REPLAYED_HEADER)).isNull();
+    }
+
+    /** Chờ tới khi có {@code n} kết nối đang đợi khoá. Không đọc {@code pg_stat_activity}: nó đứng yên trong một giao dịch. */
+    void awaitBlocked(int n) throws Exception {
+        for (int i = 0; i < 100; i++) {
+            if (count("SELECT count(*) FROM pg_locks WHERE NOT granted") >= n) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("no " + n + " waiting connections");
+    }
+
+    /**
+     * TASK-171 TC-09: một lần thêm nơi giữ dòng idempotency và chờ khoá chuyến, cùng lúc xoá chuyến. Bên nào tới khoá trước
+     * cũng xong cả hai: xoá trước thì lần thêm nhận {@code 404}, thêm trước thì kết quả vừa lưu bị xoá.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void task171_tc09_deleteWhileAdding_noDeadlock_noNameLeft(boolean deleteFirst) throws Exception {
+        String tripId = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        ownPlace(tripId);
+        UUID job = ItineraryTestSupport.insertJob(jdbc, tripId, "succeeded");
+        UUID option = ItineraryTestSupport.insertOption(jdbc, job, 1, "valid",
+                List.of(ItineraryTestSupport.Act.of(1, ItineraryTestSupport.P01, "09:00", "10:00")));
+        assertThat(mvc.perform(ItineraryTestSupport.select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), job,
+                option)).andReturn().getResponse().getStatus()).isEqualTo(201);
+        stored(TestData.USER_A_SUB, activitiesPath(tripId), "earlier");
+        Callable<MockHttpServletResponse> remove = () -> mvc.perform(
+                authed(delete(ApiPaths.TRIP_TRIP_BY_ID, tripId), TOKEN_USER_A)).andReturn().getResponse();
+        Callable<MockHttpServletResponse> add = () -> addActivity(tripId, "adding");
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            // Giữ khoá chuyến cho tới khi cả hai cùng chờ, rồi nhả: ai chờ trước được trước
+            List<Future<MockHttpServletResponse>> waiting = tx.execute(s -> {
+                jdbc.queryForList("SELECT id FROM trip WHERE id = ?::uuid FOR UPDATE", tripId);
+                try {
+                    Future<MockHttpServletResponse> first = pool.submit(deleteFirst ? remove : add);
+                    awaitBlocked(1);
+                    Future<MockHttpServletResponse> second = pool.submit(deleteFirst ? add : remove);
+                    awaitBlocked(2);
+                    return deleteFirst ? List.of(first, second) : List.of(second, first);
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            MockHttpServletResponse removed = waiting.get(0).get(5, TimeUnit.SECONDS);
+            MockHttpServletResponse added = waiting.get(1).get(5, TimeUnit.SECONDS);
+
+            assertThat(removed.getStatus()).as(removed.getContentAsString()).isEqualTo(200);
+            assertThat(added.getStatus()).as(added.getContentAsString()).isEqualTo(deleteFirst ? 404 : 201);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(count("SELECT count(*) FROM trip WHERE id = ?::uuid", tripId)).isZero();
+        assertThat(count("SELECT count(*) FROM itinerary_custom_place WHERE trip_id = ?::uuid", tripId)).isZero();
+        assertThat(keys("earlier")).isZero();
+        assertThat(keys("adding")).isEqualTo(deleteFirst ? 1 : 0);
+        assertThat(storedNames()).isZero();
+    }
+
+    /** TASK-171 TC-10: xoá chuyến lỗi sau khi đã xoá kết quả lưu ⇒ hoàn cả hai. */
+    @Test
+    void task171_tc10_deleteFails_everythingKept() throws Exception {
+        String tripId = createTrip(TOKEN_USER_A);
+        ownPlace(tripId);
+        stored(TestData.USER_A_SUB, activitiesPath(tripId), "kept");
+        jdbc.execute("CREATE TABLE tmp_blocks_trip_delete (trip_id uuid REFERENCES trip (id))");
+        try {
+            jdbc.update("INSERT INTO tmp_blocks_trip_delete VALUES (?::uuid)", tripId);
+
+            int status = mvc.perform(authed(delete(ApiPaths.TRIP_TRIP_BY_ID, tripId), TOKEN_USER_A)).andReturn()
+                    .getResponse().getStatus();
+
+            assertThat(status).isGreaterThanOrEqualTo(400);
+            assertThat(count("SELECT count(*) FROM trip WHERE id = ?::uuid", tripId)).isEqualTo(1);
+            assertThat(count("SELECT count(*) FROM itinerary_custom_place WHERE trip_id = ?::uuid", tripId)).isEqualTo(1);
+            assertThat(keys("kept")).isEqualTo(1);
+        } finally {
+            jdbc.execute("DROP TABLE tmp_blocks_trip_delete");
+        }
     }
 
     @Test

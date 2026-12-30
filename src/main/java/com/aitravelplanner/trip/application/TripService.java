@@ -5,6 +5,7 @@ import com.aitravelplanner.common.api.ApiError;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.common.idempotency.IdempotencyService;
 import com.aitravelplanner.common.time.ClockConfig;
 import com.aitravelplanner.trip.domain.Destination;
 import com.aitravelplanner.trip.domain.ItineraryMismatch;
@@ -44,13 +45,15 @@ public class TripService {
     private final Clock clock;
     private final TripPlanningPort planning;
     private final TripItineraryPort itineraries;
+    private final IdempotencyService idempotency;
 
     public TripService(TripRepository trips, DestinationService destinations, TransactionTemplate tx, Clock clock,
-                       TripPlanningPort planning, TripItineraryPort itineraries) {
+                       TripPlanningPort planning, TripItineraryPort itineraries, IdempotencyService idempotency) {
         this.trips = trips;
         this.destinations = destinations;
         this.planning = planning;
         this.itineraries = itineraries;
+        this.idempotency = idempotency;
         this.tx = tx;
         this.clock = clock;
     }
@@ -121,15 +124,20 @@ public class TripService {
     /**
      * Xoá hẳn chuyến đi và điểm đến của nó (FK cascade). Không có, đã xoá, của người khác, hoặc id hỏng
      * ⇒ {@code TRIP_NOT_FOUND}, không xoá gì (R-03). Lịch trình/lượt tạo phương án nối khi có module đó (TASK-006 §11).
+     * Kết quả lưu theo {@code Idempotency-Key} của chuyến mất cùng giao dịch: khoá chuyến trước, để lần ghi đang chạy hoặc
+     * đã chốt xong, hoặc nhận {@code TRIP_NOT_FOUND} (TASK-171 §6.3).
      *
+     * @param subject danh tính đang đăng nhập, cùng phạm vi với khoá idempotency
      * @return thời điểm xoá (UTC, mili-giây)
      */
-    public Instant delete(AccountRef account, String tripId) {
+    public Instant delete(AccountRef account, String subject, String tripId) {
         UUID id = parseId(tripId);
-        Integer deleted = tx.execute(s -> trips.deleteByIdAndAccountId(id, account.id()));
-        if (deleted == null || deleted == 0) {
-            throw new ApiException(ErrorCode.TRIP_NOT_FOUND);
-        }
+        tx.executeWithoutResult(s -> {
+            trips.lockByIdAndAccountId(id, account.id())
+                    .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND));
+            idempotency.deleteForResource(subject, id);
+            trips.deleteByIdAndAccountId(id, account.id());
+        });
         log.info("Trip deleted tripId={}", id);
         return Instant.now(clock).truncatedTo(ChronoUnit.MILLIS);
     }

@@ -18,9 +18,15 @@ import com.aitravelplanner.costing.domain.MealSlots;
 import com.aitravelplanner.integrations.places.MockPlaceSource;
 import com.aitravelplanner.itinerary.domain.ChoiceLists.MealPick;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.place.domain.Place.DataStatus;
+import com.aitravelplanner.place.domain.Place.PlaceType;
+import com.aitravelplanner.place.domain.PlaceOrigin;
 import com.aitravelplanner.planner.domain.DiningChoices.Meal;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -207,6 +213,56 @@ class ChangeDraftTest {
                         op(Operation.SET_TIME, pinned, null, null, "10:00", null)));
 
         assertThat(r).isEqualTo(new Refused(UnsupportedReason.PINNED, place(1).name()));
+    }
+
+    static final Place OWN = new Place(UUID.fromString("01900000-0000-7000-8000-0000000c0001"), DA_NANG, PlaceType.ATTRACTION, "Nhà cô Ba",
+                    new Place.Coordinates(new BigDecimal("16.0471234"), new BigDecimal("108.2067891")), List.of(), null,
+                    new Place.OpeningHours(DataStatus.UNKNOWN, null, List.of(), null, null),
+                    new Place.VisitDuration(null, DataStatus.UNKNOWN, null, null),
+                    new Place.PlacePrice(null, DataStatus.UNKNOWN, Place.PriceUnit.PER_PERSON, true, null, null), null,
+                    null, null, "Người dùng thêm", null, "12 Trần Phú", null, null, null, null, List.of(),
+                    PlaceOrigin.USER_PINNED);
+
+    /** Ngày 1: a 09–10, nơi tự thêm 18:00–19:30; ngày 2: c 09–10:30. */
+    static ChangeDraft.Result withOwn(Activity a, Activity own, Activity c, LocalDateTime now, Op... ops) {
+        return ChangeDraft.evaluate(List.of(new Day(1, D1, DA_NANG, List.of(a, own), DINING),
+                new Day(2, D2, DA_NANG, List.of(c), List.of())), STAYS, PLACES, Bounds.NONE, now, List.of(ops));
+    }
+
+    /** TASK-171 TC-04: dời, chuyển ngày, bỏ, thay nơi tự thêm ⇒ {@code not_supported}, không kèm tên, kể cả đang cố định. */
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void task171_tc04_operationOnOwnPlace_notSupported_withoutName(boolean pinned) {
+        Activity own = new Activity(UUID.randomUUID(), OWN, t("18:00"), t("19:30"), pinned);
+        Refused refused = new Refused(UnsupportedReason.NOT_SUPPORTED, null);
+
+        for (Op op : List.of(op(Operation.SET_TIME, own, null, null, "17:00", null),
+                op(Operation.MOVE_DAY, own, null, 2, null, null), op(Operation.REMOVE, own, null, null, null, null),
+                op(Operation.REPLACE_PLACE, own, 3, null, null, null),
+                op(Operation.REPLACE_PLACE, own, 10, null, null, null))) {
+            assertThat(withOwn(a, own, c, BEFORE, op)).as(op.operation().name()).isEqualTo(refused);
+            // Kèm một thao tác hợp lệ khác thì vẫn bỏ cả đề xuất
+            assertThat(withOwn(a, own, c, BEFORE, op(Operation.SET_TIME, c, null, null, "14:00", null), op))
+                    .as(op.operation().name()).isEqualTo(refused);
+        }
+    }
+
+    /** TASK-171 TC-04: nơi tự thêm chưa cố định vẫn đứng yên khi nơi trước nó bị lùi. */
+    @Test
+    void task171_tc04_ownPlaceStaysPut() {
+        Activity own = new Activity(UUID.randomUUID(), OWN, t("10:15"), t("11:00"), false);
+
+        assertThat(withOwn(a, own, c, BEFORE, op(Operation.SET_TIME, a, null, null, "09:30", null)))
+                .isEqualTo(new Refused(UnsupportedReason.NO_VALID_SCHEDULE, null));
+
+        Ready fits = (Ready) withOwn(a, own, c, BEFORE, op(Operation.SET_TIME, a, null, null, "09:15", null));
+        assertThat(fits.changes()).singleElement().satisfies(x -> assertThat(x.activityId()).isEqualTo(a.id()));
+        assertThat(fits.days().get(0).activities()).contains(
+                new NewActivity(own.id(), OWN.id(), t("10:15"), t("11:00")));
+
+        Ready removed = (Ready) withOwn(a, own, c, BEFORE, op(Operation.REMOVE, a, null, null, null, null));
+        assertThat(removed.days().get(0).activities()).containsExactly(
+                new NewActivity(own.id(), OWN.id(), t("10:15"), t("11:00")));
     }
 
     @Test

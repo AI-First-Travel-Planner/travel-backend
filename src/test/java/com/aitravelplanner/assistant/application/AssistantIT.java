@@ -1,5 +1,10 @@
 package com.aitravelplanner.assistant.application;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.classic.spi.ThrowableProxyUtil;
+import ch.qos.logback.core.read.ListAppender;
 import com.aitravelplanner.account.persistence.MockAccountSeeder;
 import com.aitravelplanner.assistant.persistence.AssistantRepository;
 import com.aitravelplanner.common.api.ApiPaths;
@@ -23,6 +28,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
@@ -53,6 +59,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_GOOGLE_NEW;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
@@ -1018,5 +1025,129 @@ class AssistantIT {
         String trip = tripOfDays(3, null, "15:00", Act.of(2, P01, "09:00", "10:00"));
 
         assertRefused(askToMove(trip, 3, "15:00", true, null), "no_valid_schedule");
+    }
+
+    static final String OWN_NAME = "Nhà cô Ba";
+    static final String OWN_LABEL = "Nơi tự thêm";
+    static final List<String> OWN_DATA = List.of(OWN_NAME, "12 Trần Phú", "16.0471234", "108.2067891");
+
+    /** Ngày 1: P01 09–10, "Nhà cô Ba" 18:00–19:30 đang cố định; ngày 2: P04. Chưa có API thêm nên ghi thẳng vào bảng. */
+    String tripWithOwnPlace() throws Exception {
+        String trip = ItineraryTestSupport.createTrip(mvc, TOKEN_USER_A);
+        UUID own = UUID.randomUUID();
+        jdbc.update("INSERT INTO itinerary_custom_place (id, trip_id, destination_id, origin, kind, name, address, lat, "
+                        + "lng, created_at) VALUES (?, ?, ?, 'user_pinned', 'attraction', ?, ?, ?::float8, ?::float8, now())",
+                own, UUID.fromString(trip), UUID.fromString(DA_NANG), OWN_DATA.get(0), OWN_DATA.get(1),
+                OWN_DATA.get(2), OWN_DATA.get(3));
+        UUID job = ItineraryTestSupport.insertJob(jdbc, trip, "succeeded");
+        UUID option = ItineraryTestSupport.insertOption(jdbc, job, 1, "valid",
+                List.of(a1, Act.of(1, own.toString(), "18:00", "19:30"), b1));
+        call(ItineraryTestSupport.select(trip, TOKEN_USER_A, UUID.randomUUID().toString(), job, option), 201);
+        assertThat(jdbc.update("UPDATE itinerary_activity SET is_pinned = true WHERE place_id = ?", own)).isEqualTo(1);
+        return trip;
+    }
+
+    /** Hỏi một câu với AI giả {@code answer}; trả lời và dữ liệu đã gửi AI. */
+    record Exchange(DocumentContext sent, DocumentContext reply, AssistantModel.Request request) {
+    }
+
+    Exchange exchange(Object conversation, Object trip, String text,
+                      Function<AssistantModel.Request, AssistantModel.Reply> answer) throws Exception {
+        AtomicReference<AssistantModel.Request> seen = new AtomicReference<>();
+        AssistantModel recorder = r -> {
+            seen.set(r);
+            return answer.apply(r);
+        };
+        ReflectionTestUtils.setField(runner, "model", recorder);
+        try {
+            DocumentContext sent = ask(conversation, trip, text);
+            return new Exchange(sent, awaitReply(sent), seen.get());
+        } finally {
+            ReflectionTestUtils.setField(runner, "model", model);
+        }
+    }
+
+    static AssistantModel.Reply answered(AssistantModel.Request r) {
+        return new AssistantModel.Reply(AssistantModel.Outcome.ANSWER, "Mình xem rồi nhé.", List.of(), List.of());
+    }
+
+    static AssistantModel.Activity activityNamed(AssistantModel.Request r, String name) {
+        return r.trip().days().get(0).activities().stream().filter(a -> a.name().equals(name)).findFirst()
+                .orElseThrow();
+    }
+
+    /** TASK-171 TC-01: AI chỉ biết nhãn và khoảng giờ; nhật ký không có dữ liệu của nơi tự thêm. */
+    @Test
+    void task171_tc01_ownPlace_onlyLabelAndTimeSent_nothingLogged() throws Exception {
+        Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+        Logger app = (Logger) LoggerFactory.getLogger("com.aitravelplanner");
+        Level before = app.getLevel();
+        ListAppender<ILoggingEvent> logs = new ListAppender<>();
+        logs.start();
+        root.addAppender(logs);
+        app.setLevel(Level.DEBUG);
+        Exchange e;
+        try {
+            e = exchange(null, tripWithOwnPlace(), "Ngày 1 có gì?", AssistantIT::answered);
+            awaitIdle();
+        } finally {
+            root.detachAppender(logs);
+            app.setLevel(before);
+        }
+
+        assertThat(e.reply().read("$.data.status", String.class)).isEqualTo("completed");
+        AssistantModel.Activity own = activityNamed(e.request(), OWN_LABEL);
+        assertThat(own.startTime()).isEqualTo(LocalTime.of(18, 0));
+        assertThat(own.endTime()).isEqualTo(LocalTime.of(19, 30));
+        assertThat(own.isPinned()).isTrue();
+        assertThat(e.request().trip().days().get(0).activities()).hasSize(2);
+        assertThat(json.writeValueAsString(e.request())).doesNotContain(OWN_DATA);
+        assertThat(logs.list).isNotEmpty();
+        for (ILoggingEvent event : List.copyOf(logs.list)) {
+            String line = event.getFormattedMessage() + (event.getThrowableProxy() == null ? ""
+                    : ThrowableProxyUtil.asString(event.getThrowableProxy()));
+            assertThat(line).doesNotContain(OWN_DATA);
+        }
+    }
+
+    void awaitIdle() throws Exception {
+        for (int i = 0; i < 200 && executor.getActiveCount() > 0; i++) {
+            Thread.sleep(25);
+        }
+    }
+
+    /** TASK-171 TC-02: nhờ bỏ nơi tự thêm, gọi bằng tên ⇒ vẫn nhận ra ngày, không làm, không nhắc tên, hoàn lượt. */
+    @Test
+    void task171_tc02_removeOwnPlace_notSupported_refunded() throws Exception {
+        String trip = tripWithOwnPlace();
+
+        Exchange e = exchange(null, trip, "Bỏ Nhà cô Ba giúp mình", r -> new AssistantModel.Reply(
+                AssistantModel.Outcome.CHANGE, "", List.of(), List.of(new AssistantModel.Change(
+                        AssistantModel.Operation.REMOVE, activityNamed(r, OWN_LABEL).id(), null, null, null, null))));
+
+        assertRefused(e.reply(), "not_supported");
+        assertThat(e.reply().read("$.data.text", String.class)).doesNotContain(OWN_NAME);
+        assertThat(json.writeValueAsString(e.request().trip())).doesNotContain(OWN_DATA);
+        assertThat(used()).isZero();
+        assertThat(call(ItineraryTestSupport.getItinerary(trip, TOKEN_USER_A), 200)
+                .read("$.data.version", Integer.class)).isEqualTo(1);
+    }
+
+    /** TASK-171 TC-03: lượt trước đề xuất dời nơi có sẵn cùng ngày ⇒ phần hội thoại cũ không có tên nơi tự thêm. */
+    @Test
+    void task171_tc03_followUp_historyWithoutOwnPlace() throws Exception {
+        Exchange first = exchange(null, tripWithOwnPlace(), "Ngày 1 bắt đầu muộn hơn", r -> new AssistantModel.Reply(
+                AssistantModel.Outcome.CHANGE, "", List.of(), List.of(new AssistantModel.Change(
+                        AssistantModel.Operation.SET_TIME, r.trip().days().get(0).activities().get(0).id(), null, null,
+                        LocalTime.of(10, 0), null))));
+        assertThat(first.reply().read("$.data.proposal.changes[0].kind", String.class)).isEqualTo("change_time");
+        assertThat(first.reply().read("$.data.proposal.days[0].activities", List.class)).hasSize(2);
+
+        Exchange next = exchange(first.sent().read("$.data.conversationId"), null, "Muộn hơn nữa thì sao?",
+                AssistantIT::answered);
+
+        assertThat(next.request().history()).hasSize(2);
+        assertThat(next.request().history().get(1).text()).contains("[Đã đề xuất: change_time");
+        assertThat(json.writeValueAsString(next.request())).doesNotContain(OWN_DATA);
     }
 }

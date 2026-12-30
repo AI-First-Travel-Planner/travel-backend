@@ -39,6 +39,12 @@
     { "name": "TASK-178: chuyến 2 ngày, cờ tắt, giờ đi 13:00, dời tới 08:00", "trip": { "days": 2, "earliestStart": "13:00" }, "reply": { "outcome": "CHANGE", "changes": [
         { "operation": "SET_TIME", "activityId": "a1", "startTime": "08:00" } ] }, "expect": "no_valid_schedule" },
     { "name": "TASK-178: thêm nơi đóng cửa 17:00 lúc 15:30-17:30 ⇒ máy chủ lùi về 15:00", "reply": { "outcome": "CHANGE", "changes": [
-        { "operation": "ADD", "placeId": "01900000-0000-7000-8000-0000000e0206", "dayIndex": 2, "startTime": "15:30", "endTime": "17:30" } ] }, "expect": "proposal" }
+        { "operation": "ADD", "placeId": "01900000-0000-7000-8000-0000000e0206", "dayIndex": 2, "startTime": "15:30", "endTime": "17:30" } ] }, "expect": "proposal" },
+    { "name": "TASK-171: dời nơi người dùng tự thêm ⇒ chưa hỗ trợ", "trip": { "days": 2, "ownPlace": true }, "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_TIME", "activityId": "b2", "startTime": "16:00" } ] }, "expect": "not_supported" },
+    { "name": "TASK-171: dời nơi có sẵn cùng ngày với nơi tự thêm", "trip": { "days": 2, "ownPlace": true }, "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "SET_TIME", "activityId": "b1", "startTime": "14:00" } ] }, "expect": "proposal" },
+    { "name": "TASK-171: thêm nơi có sẵn chồng lên nơi tự thêm", "trip": { "days": 2, "ownPlace": true }, "reply": { "outcome": "CHANGE", "changes": [
+        { "operation": "ADD", "placeId": "01900000-0000-7000-8000-0000000e0203", "dayIndex": 2, "startTime": "17:30" } ] }, "expect": "no_valid_schedule" }
   ]
 }

@@ -210,4 +210,30 @@ class PlanOptionSnapshotFactoryTest {
         assertThat(pinned).isEqualTo(1);
         assertThat(edited).isEqualTo(1);
     }
+
+    /** TASK-179 §6.1: nơi tự thêm mang điểm đến của ngày sau khi chia, không phải của lịch cũ. */
+    @Test
+    void ownPlace_destinationIsThatOfItsDay() throws Exception {
+        Place own = PipelineFixtures.ownPlace(1, Place.PlaceType.ATTRACTION, DA_NANG);
+        PlanningInput in = input(9_000_000L, 2, PipelineFixtures.HOI_AN)
+                .withRetained(java.util.List.of(PipelineFixtures.retainedOwn(1, own, "18:00", "19:30")));
+        GeneratedOption option = new PlanPipeline(placeService(), new MockPlannerModel(), 15)
+                .run(in, s -> { }, ids()).options().get(0);
+        Map<UUID, Place> places = new LinkedHashMap<>();
+        new MockPlaceSource().placesOf(PipelineFixtures.HOI_AN).forEach(p -> places.put(p.id(), p));
+        places.put(own.id(), own);
+
+        JsonNode root = JSON.readTree(new PlanOptionSnapshotFactory(JSON).toJson(option, in, places));
+
+        JsonNode place = null;
+        for (JsonNode act : root.get("days").get(0).get("activities")) {
+            if (act.get("place").get("id").asText().equals(own.id().toString())) {
+                place = act.get("place");
+            }
+        }
+        assertThat(place).isNotNull();
+        assertThat(place.get("destinationId").asText()).isEqualTo(PipelineFixtures.HOI_AN.toString());
+        assertThat(place.get("origin").asText()).isEqualTo("user_pinned");
+        assertThat(place.get("name").asText()).isEqualTo("Nhà cô Ba");
+    }
 }
