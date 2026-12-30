@@ -155,10 +155,12 @@ public class AssistantRepository {
                                       String proposal, String tripDraft, Instant at) {
         return named.query("UPDATE assistant_message SET status = :status, unsupported_reason = :reason, "
                         + "content = :text, suggestions = CAST(:suggestions AS jsonb), "
-                        + "proposal = CAST(:proposal AS jsonb), trip_draft = CAST(:draft AS jsonb), completed_at = :at "
+                        + "proposal = CAST(:proposal AS jsonb), trip_draft = CAST(:draft AS jsonb), "
+                        + "completed_at = :at "
                         + "WHERE id = :id AND status = 'pending' RETURNING quota_day",
                 new MapSqlParameterSource("id", id).addValue("status", status).addValue("reason", reason)
-                        .addValue("text", text).addValue("suggestions", suggestions).addValue("proposal", proposal).addValue("draft", tripDraft)
+                        .addValue("text", text).addValue("suggestions", suggestions).addValue("proposal", proposal)
+                        .addValue("draft", tripDraft)
                         .addValue("at", Timestamp.from(at)),
                 (rs, i) -> rs.getObject("quota_day", LocalDate.class)).stream().findFirst();
     }
