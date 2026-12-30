@@ -357,9 +357,9 @@ class NotificationIT {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.error.code").value("COMMON_VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.error.details.fieldErrors[0].field").value("community"));
-        patchSettings(TOKEN_USER_A, "{\"messages\":true}")
+        patchSettings(TOKEN_USER_A, "{\"emails\":true}")
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.error.details.fieldErrors[0].field").value("messages"));
+                .andExpect(jsonPath("$.error.details.fieldErrors[0].field").value("emails"));
         patchSettings(TOKEN_USER_A, "{\"community\":\"yes\"}").andExpect(status().isUnprocessableEntity());
         mvc.perform(authed(get(ApiPaths.NOTIFICATION_SETTINGS), TOKEN_USER_A))
                 .andExpect(jsonPath("$.data.community").value(true));
