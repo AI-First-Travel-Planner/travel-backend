@@ -8,4 +8,6 @@
   - AC-5: WHEN chạy `remove.sql` mặc định, THE script SHALL giữ nguyên mọi dòng của tài khoản thật, kể cả lượt thích, bình luận của họ trên bài mẫu.
 - Quyết định nhỏ: nạp bằng SQL qua psql, không thêm lệnh vào ứng dụng, vì không phải deploy lại và gỡ được bằng một lệnh. Tài khoản mẫu không có trên Firebase.
 - Việc đã làm: `scripts/demo-data` (24 người, 21 chuyến trong đó 19 công khai, 48 check-in, 845 lượt thích, 250 bình luận, 216 đánh giá).
-- Bằng chứng: chạy trên PostgreSQL 18 tạm ở máy (48 migration, dữ liệu địa điểm từ bản sao lưu staging 30/12, PostGIS thay bằng hàm giả): AC-1, 2, 3, 5 đạt; AC-4 do `generate.py` và phần tự kiểm trong `load.sql` chặn. Chưa chạy trên PostGIS thật và chưa gọi qua API.
+- Bằng chứng: chạy trên PostgreSQL 18 tạm ở máy (48 migration, dữ liệu địa điểm từ bản sao lưu staging 30/12, PostGIS thay bằng hàm giả): AC-1, 2, 3, 5 đạt; AC-4 do `generate.py` và phần tự kiểm trong `load.sql` chặn.
+- Thử tiếp (bản `bd6d625`): PostGIS 16 và backend `67f9fb9` ngoài staging, nạp, đọc bảng tin, chuyến, check-in, hồ sơ, đánh giá qua API, người thật tương tác, gỡ hai kiểu: đạt. Bản `60cb8c4` chỉ đổi chữ tiểu sử.
+- Staging: Bình nạp lúc 23:53 30/12, đủ số dòng. Còn xem ảnh check-in trên App.
