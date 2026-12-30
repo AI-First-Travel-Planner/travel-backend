@@ -12,6 +12,8 @@ import com.aitravelplanner.costing.domain.CostCalculator;
 import com.aitravelplanner.costing.domain.CostCalculator.Price;
 import com.aitravelplanner.costing.domain.CostEstimate;
 import com.aitravelplanner.costing.domain.MealSlots;
+import com.aitravelplanner.itinerary.domain.ActivityExtras;
+import com.aitravelplanner.itinerary.domain.ActivityExtrasMatcher;
 import com.aitravelplanner.itinerary.domain.ActivityWarnings;
 import com.aitravelplanner.itinerary.persistence.ItineraryActivityEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryActivityRepository;
@@ -132,16 +134,18 @@ public class ItineraryService {
             Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
             JsonNode suggestions = option.unscheduledSuggestions();
             ItineraryEntity itinerary = current;
+            List<ActivityExtrasMatcher.Old> attached = List.of();
             if (itinerary == null) {
                 itinerary = ItineraryEntity.create(UuidV7.next(), trip.id());
             } else {
                 suggestions = mergeSuggestions(trip, itinerary, option);
+                attached = activities.findAttached(itinerary.getId()).stream().map(ItineraryService::attached).toList();
                 days.deleteByItineraryId(itinerary.getId());
             }
             itinerary.select(picked.kind(), picked.optionId(), option.timezone(),
                     write(suggestions), write(option.lodgingOptions()), now);
             itineraries.saveAndFlush(itinerary);
-            saveDays(itinerary.getId(), option, now);
+            saveDays(itinerary.getId(), option, attached, now);
             saveCustomDestinations(trip.id(), option, suggestions);
             trips.clearItineraryMismatch(trip.id());
             log.info("itinerary selected tripId={} version={} kind={}", trip.id(), itinerary.getVersion(),
@@ -190,7 +194,18 @@ public class ItineraryService {
         });
     }
 
-    private void saveDays(UUID itineraryId, SelectedOption option, Instant now) {
+    private static ActivityExtrasMatcher.Old attached(ItineraryActivityRepository.Attached a) {
+        return new ActivityExtrasMatcher.Old(new ActivityExtrasMatcher.Slot(a.getId(), a.getPlaceId(), a.getDate(),
+                a.getStart()), new ActivityExtras(a.getNote(), a.getBudgetVnd()));
+    }
+
+    /** @param attached ghi chú, ngân sách riêng của lịch đang bị thay, giữ lại theo nơi (TASK-190) */
+    private void saveDays(UUID itineraryId, SelectedOption option, List<ActivityExtrasMatcher.Old> attached,
+                          Instant now) {
+        Map<UUID, ActivityExtras> kept = attached.isEmpty() ? Map.of() : ActivityExtrasMatcher.match(attached,
+                option.days().stream().flatMap(d -> nullSafe(d.activities()).stream()
+                        .map(a -> new ActivityExtrasMatcher.Slot(a.id(), a.place().id(), d.date(), a.startTime())))
+                        .toList());
         List<ItineraryDayEntity> dayRows = new ArrayList<>();
         List<ItineraryActivityEntity> activityRows = new ArrayList<>();
         List<ItineraryLegEntity> legRows = new ArrayList<>();
@@ -199,8 +214,12 @@ public class ItineraryService {
                     d.destinationId(), d.isIntercityTravelDay(), write(d.diningOptions()));
             dayRows.add(day);
             for (SelectedOption.Activity a : nullSafe(d.activities())) {
-                activityRows.add(ItineraryActivityEntity.of(a.id(), day.getId(), a.place().id(), a.startTime(),
-                        a.endTime(), a.isPinned(), a.isManuallyEdited(), now));
+                ItineraryActivityEntity row = ItineraryActivityEntity.of(a.id(), day.getId(), a.place().id(),
+                        a.startTime(), a.endTime(), a.isPinned(), a.isManuallyEdited(), now);
+                if (kept.containsKey(a.id())) {
+                    row.attach(kept.get(a.id()), now);
+                }
+                activityRows.add(row);
             }
             for (SelectedOption.Leg l : nullSafe(d.legs())) {
                 legRows.add(ItineraryLegEntity.of(day.getId(), new ItineraryLegEntity.Values(l.id(), l.scope(),
