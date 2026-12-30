@@ -113,6 +113,11 @@ public class TripService {
                 .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND)));
     }
 
+    /** Mọi chuyến của tài khoản (danh sách cuộc La Cà theo chuyến, TASK-206). */
+    public List<Trip> all(AccountRef account) {
+        return list(account, Integer.MAX_VALUE, 0).items();
+    }
+
     /** Một trang chuyến đi của tài khoản, sửa gần nhất trước (CQ-TR-02). */
     public Page list(AccountRef account, int limit, int offset) {
         Map<UUID, String> names = names(destinations.all());

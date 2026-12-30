@@ -14,7 +14,7 @@ public record DestinationPhotoResponse(String url, int width, int height, String
         return of(s.photo(), s.url(), s.photo().width(), s.photo().height());
     }
 
-    static DestinationPhotoResponse thumbnail(SignedPhoto s) {
+    public static DestinationPhotoResponse thumbnail(SignedPhoto s) {
         return of(s.photo(), s.thumbnailUrl(), THUMBNAIL_PX, THUMBNAIL_PX);
     }
 

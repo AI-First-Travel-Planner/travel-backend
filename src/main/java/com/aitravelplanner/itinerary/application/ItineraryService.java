@@ -52,6 +52,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -60,6 +61,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Chọn phương án làm lịch trình (FR-BE-36) và xem lịch trình đã lưu (FR-BE-37) — TASK-016. Gọi {@code trip} (khoá
@@ -181,6 +183,12 @@ public class ItineraryService {
                     (x, y) -> x.isAfter(y) ? x : y));
         }
         customPlaces.saveDestinations(tripId, dateByPlace, destinationOfDay);
+    }
+
+    /** Lúc chọn phương án của các chuyến trong lô, một truy vấn; chưa chọn ⇒ không có khoá (TASK-206). */
+    public Map<UUID, Instant> selectedAt(Collection<UUID> tripIds) {
+        return tripIds.isEmpty() ? Map.of() : itineraries.findByTripIdIn(tripIds).stream()
+                .collect(Collectors.toMap(ItineraryEntity::getTripId, ItineraryEntity::getSelectedAt));
     }
 
     /** Chuyến đi không có / của người khác ⇒ {@code TRIP_NOT_FOUND}; chưa chọn ⇒ {@code ITINERARY_NOT_FOUND}. */

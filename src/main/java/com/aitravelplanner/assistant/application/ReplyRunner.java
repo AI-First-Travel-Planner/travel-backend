@@ -148,7 +148,8 @@ public class ReplyRunner {
     }
 
     private ReplyContent answer(Conversation conversation, Message reply) {
-        List<Message> before = repository.messagesBefore(conversation.id(), reply.seq(), AssistantRules.HISTORY + 1);
+        List<Message> before = currentSession(repository.messagesBefore(conversation.id(), reply.seq(),
+                AssistantRules.HISTORY + 1));
         Message question = before.get(before.size() - 1);
         List<Message> history = before.subList(0, before.size() - 1).stream().filter(m -> m.content() != null)
                 .toList();
@@ -213,6 +214,19 @@ public class ReplyRunner {
         pause();
         requireCall(conversation);
         return ReplyJudge.judge(model.reply(request), current, allowed, now, planning);
+    }
+
+    /**
+     * Phần sau lần im lặng quá 2 giờ gần nhất. Cuộc theo chuyến giữ lâu (TASK-206); "muộn hơn nữa" của hôm nay không được
+     * hiểu theo ngày nói tới từ tuần trước.
+     */
+    static List<Message> currentSession(List<Message> messages) {
+        int from = messages.size() - 1;
+        while (from > 0 && Duration.between(messages.get(from - 1).createdAt(), messages.get(from).createdAt())
+                .compareTo(AssistantRules.SESSION_IDLE) <= 0) {
+            from--;
+        }
+        return messages.subList(from, messages.size());
     }
 
     private TripDraft readDraft(String stored) {
