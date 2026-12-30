@@ -14,7 +14,7 @@ Căn cứ: TASK-172 (CR-019 §5.8), `itinerary-api.md` v0.20 §2.8, 2.11, 3.14, 
 ## Test
 - Viết test trước. Lượt đầu không biên dịch được vì chưa có `CustomPlaceInput` và mã lỗi mới, nên chưa thấy từng ca đỏ riêng.
 - Sau khi có code, 1.257 test không cần Docker đạt, 0 lỗi, 0 bỏ qua.
-- Chưa chạy: test cần Docker, gồm `ItineraryAddCustomIT` (TC-01, 02, 04 → 09) và `ItineraryAddIT`. Chưa chạy bộ Postman.
+- Toàn bộ test trên máy ảo Linux tại `c80f22f`, specs `19e9e0f`: 2.063 test đạt, 0 lỗi, 0 bỏ qua, gồm `ItineraryAddCustomIT` và `ItineraryAddIT`. Chưa chạy bộ Postman.
 - Sửa một ca của test cũ: `ItineraryAddIT.tc05_malformedBody_commonValidation`, `source` từ `manual` thành `tour`, vẫn mong `422`. Lý do: `manual` nay hợp lệ, phiếu §10 đã báo trước. Bình chốt 30/12/2026, treo hard rule #3 cho riêng ca này. Không sửa giá trị mong đợi nào khác.
 
 ## Khác phiếu
