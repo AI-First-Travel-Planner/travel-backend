@@ -222,6 +222,22 @@ class ItineraryBackupIT {
         assertError(send(swap(s, 2)), 422, "ITINERARY_NO_BACKUP");
     }
 
+    // TC-12
+    @Test
+    void backupOutsideTripDestinations_stillShown_swapRefused_canBeCleared() throws Exception {
+        Saved s = saved();
+        jdbc.update("UPDATE itinerary_activity SET backup_place_id = ? WHERE id = ?", UUID.fromString(HOI_AN_PLACE),
+                s.a().id());
+
+        assertThat(ok(getItinerary(s.tripId(), TOKEN_USER_A)).read(A + ".backup.place.id", String.class))
+                .isEqualTo(HOI_AN_PLACE);
+        assertError(send(swap(s, 1)), 422, "ITINERARY_BACKUP_OUTSIDE_TRIP");
+        DocumentContext after = ok(getItinerary(s.tripId(), TOKEN_USER_A));
+        assertThat(after.read("$.data.version", Integer.class)).isEqualTo(1);
+        assertThat(after.read(A + ".place.id", String.class)).isEqualTo(P01);
+        assertThat(ok(setBackup(s, 1, null)).<Object>read(A + ".backup")).isNull();
+    }
+
     // TC-09
     @Test
     void legsFail_swapStillSaved() throws Exception {
