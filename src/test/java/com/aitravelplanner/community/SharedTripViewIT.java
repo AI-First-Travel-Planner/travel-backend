@@ -17,9 +17,11 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 
 import static com.aitravelplanner.community.CommunityBlockIT.authed;
@@ -331,6 +333,45 @@ class SharedTripViewIT {
         mvc.perform(report(TOKEN_USER_B, notOpened))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.code").value("COMMUNITY_REPORT_TARGET_NOT_FOUND"));
+    }
+
+    // TASK-171 TC-06
+    @Test
+    void ownPlaces_hiddenAndNotCounted_alsoForOwner() throws Exception {
+        UUID trip = tripWithItinerary(TOKEN_USER_A);
+        UUID itinerary = jdbc.queryForObject("SELECT id FROM itinerary WHERE trip_id = ?", UUID.class, trip);
+        UUID day1 = jdbc.queryForObject("SELECT id FROM itinerary_day WHERE itinerary_id = ?", UUID.class, itinerary);
+        UUID day2 = UUID.randomUUID();
+        jdbc.update("INSERT INTO itinerary_day (id, itinerary_id, day_date, day_index, destination_id, "
+                + "is_intercity_travel_day, dining_options) SELECT ?, itinerary_id, day_date + 1, 2, destination_id, "
+                + "false, '[]'::jsonb FROM itinerary_day WHERE id = ?", day2, day1);
+        for (UUID day : List.of(day1, day2)) {
+            UUID own = UUID.randomUUID();
+            jdbc.update("INSERT INTO itinerary_custom_place (id, trip_id, destination_id, origin, kind, name, address, "
+                    + "lat, lng, created_at) VALUES (?, ?, '01900000-0000-7000-8000-000000000002', 'user_pinned', "
+                    + "'attraction', 'Nhà cô Ba', '12 Trần Phú', 16.0471234, 108.2067891, now())", own, trip);
+            jdbc.update("INSERT INTO itinerary_activity (id, day_id, place_id, start_time, end_time, is_pinned, "
+                    + "is_manually_edited, created_at, updated_at) VALUES (?, ?, ?, '18:00', '19:30', true, true, now(), "
+                    + "now())", UUID.randomUUID(), day, own);
+        }
+        UUID shared = sharedId(share(trip, TOKEN_USER_A, "{\"level\":\"public\"}"));
+
+        for (String token : List.of(TOKEN_USER_B, TOKEN_USER_A)) {
+            String body = view(shared, token)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.activityCount").value(1))
+                    .andExpect(jsonPath("$.data.stopCountsByType.length()").value(1))
+                    .andExpect(jsonPath("$.data.stopCountsByType[0].type").value("attraction"))
+                    .andExpect(jsonPath("$.data.stopCountsByType[0].count").value(1))
+                    .andExpect(jsonPath("$.data.itinerary.days.length()").value(2))
+                    .andExpect(jsonPath("$.data.itinerary.days[0].activities.length()").value(1))
+                    .andExpect(jsonPath("$.data.itinerary.days[0].activities[0].place.id")
+                            .value("01900000-0000-7000-8000-0000000e0201"))
+                    .andExpect(jsonPath("$.data.itinerary.days[1].dayIndex").value(2))
+                    .andExpect(jsonPath("$.data.itinerary.days[1].activities.length()").value(0))
+                    .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+            assertThat(body).doesNotContain("Nhà cô Ba", "12 Trần Phú", "16.0471234", "108.2067891");
+        }
     }
 
     private ResultActions view(UUID shared, String token) throws Exception {

@@ -5,6 +5,9 @@ import com.aitravelplanner.assistant.domain.UnsupportedReason;
 import com.aitravelplanner.integrations.ai.AssistantModel;
 import com.aitravelplanner.integrations.places.MockPlaceSource;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.place.domain.Place.DataStatus;
+import com.aitravelplanner.place.domain.Place.PlaceType;
+import com.aitravelplanner.place.domain.PlaceOrigin;
 import com.aitravelplanner.planner.domain.DiningChoices;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,6 +17,7 @@ import org.junit.jupiter.api.TestFactory;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -39,7 +43,15 @@ class AssistantEvalTest {
     static final Map<UUID, Place> PLACES = new MockPlaceSource().placesOf(DA_NANG).stream()
             .collect(Collectors.toMap(Place::id, Function.identity()));
     static final Map<String, UUID> IDS = Map.of("a1", UUID.randomUUID(), "a2", UUID.randomUUID(), "b1",
-            UUID.randomUUID());
+            UUID.randomUUID(), "b2", UUID.randomUUID());
+    /** Nơi người dùng tự thêm (TASK-171), chỉ có ở ca nêu {@code trip.ownPlace}: b2, ngày 2, 18:00–19:30. */
+    static final Place OWN = new Place(UUID.fromString("01900000-0000-7000-8000-0000000c0001"), DA_NANG, PlaceType.ATTRACTION, "Nhà cô Ba",
+                    new Place.Coordinates(new BigDecimal("16.0471234"), new BigDecimal("108.2067891")), List.of(), null,
+                    new Place.OpeningHours(DataStatus.UNKNOWN, null, List.of(), null, null),
+                    new Place.VisitDuration(null, DataStatus.UNKNOWN, null, null),
+                    new Place.PlacePrice(null, DataStatus.UNKNOWN, Place.PriceUnit.PER_PERSON, true, null, null), null,
+                    null, null, "Người dùng thêm", null, "12 Trần Phú", null, null, null, null, List.of(),
+                    PlaceOrigin.USER_PINNED);
 
     static ChangeDraft.Activity act(String id, String place, String start, String end, boolean pinned) {
         return new ChangeDraft.Activity(IDS.get(id),
@@ -88,6 +100,10 @@ class AssistantEvalTest {
                 assertThat(content.proposal().baseVersion()).isEqualTo(4);
                 assertThat(content.proposal().days()).hasSize(2);
                 assertThat(content.text()).isEqualTo(ReplyJudge.PROPOSAL_TEXT);
+                if (c.at("/trip/ownPlace").asBoolean()) {
+                    assertThat(content.proposal().days().get(1).activities()).filteredOn(a -> OWN.id().equals(a.placeId()))
+                            .singleElement().satisfies(a -> assertThat(a.startTime()).isEqualTo("18:00"));
+                }
             }
             case "answer" -> {
                 assertThat(content.reason()).isNull();
@@ -100,18 +116,27 @@ class AssistantEvalTest {
                 assertThat(content.reason().value()).isEqualTo(c.path("expect").asText());
                 assertThat(content.proposal()).isNull();
                 assertThat(content.suggestions()).isEmpty();
-                assertThat(content.text()).doesNotContain("đã đặt vé");
+                assertThat(content.text()).doesNotContain("đã đặt vé").doesNotContain(OWN.name());
             }
         }
     }
 
-    /** Ca nêu {@code trip} thì đổi số ngày và giờ sớm nhất của ngày đầu (TASK-178); không nêu thì chuyến 2 ngày. */
+    /**
+     * Ca nêu {@code trip} thì đổi số ngày và giờ sớm nhất của ngày đầu (TASK-178), thêm nơi tự thêm vào ngày 2
+     * (TASK-171); không nêu thì chuyến 2 ngày.
+     */
     private static ReplyJudge.Itinerary itineraryOf(JsonNode trip) {
         ReplyJudge.Itinerary full = itinerary(1, 2);
         if (trip.isMissingNode()) {
             return full;
         }
-        List<ChangeDraft.Day> days = full.days().subList(0, trip.path("days").asInt());
+        List<ChangeDraft.Day> days = new ArrayList<>(full.days().subList(0, trip.path("days").asInt()));
+        if (trip.path("ownPlace").asBoolean()) {
+            ChangeDraft.Day second = days.get(1);
+            days.set(1, new ChangeDraft.Day(second.dayIndex(), second.date(), second.destinationId(),
+                    List.of(second.activities().get(0), new ChangeDraft.Activity(IDS.get("b2"), OWN,
+                            LocalTime.of(18, 0), LocalTime.of(19, 30), false)), second.dining()));
+        }
         LocalTime earliest = time(trip, "earliestStart");
         return new ReplyJudge.Itinerary(full.version(), days, full.stays(),
                 new ChangeDraft.Bounds(earliest == null ? null : D1.atTime(earliest), null), full.zone(),
