@@ -33,6 +33,7 @@
 | Package | Pin | Vì sao (1 dòng) | License | Duyệt (ai · ngày) |
 |---|---|---|---|---|
 | `spring-boot-starter-actuator` | theo Spring Boot BOM 3.5.6 | `/healthz` và metric (ADR-E02 Decision 8) | Apache-2.0 | Sang · 26/10/2026 |
+| `spring-boot-starter-websocket` | theo Spring Boot BOM 3.5.6 | WebSocket thuần cho nhắn riêng (ADR-E14, TASK-202) | Apache-2.0 | theo ADR-E14 (PR travel-spec 286) · 31/12/2026 |
 | `org.flywaydb:flyway-core`, `flyway-database-postgresql` | theo Spring Boot BOM 3.5.6 | Migration forward-only (ADR-E02 Decision 2) | Apache-2.0 (bản Community) | Sang · 26/10/2026 |
 | `org.hibernate.orm:hibernate-spatial` | theo Spring Boot BOM 3.5.6 | Kiểu `geometry`/`geography` cho PostGIS (ADR-E02 Decision 2) | LGPL-2.1 | Sang · 26/10/2026 |
 | `spring-boot-testcontainers`, `org.testcontainers:junit-jupiter`, `org.testcontainers:postgresql` | theo Spring Boot BOM 3.5.6 | Test tích hợp với Postgres/PostGIS thật (ADR-E02 Decision 8) | MIT | Sang · 26/10/2026 |

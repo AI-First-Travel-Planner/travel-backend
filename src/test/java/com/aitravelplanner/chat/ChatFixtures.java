@@ -29,82 +29,82 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Gọi API nhắn riêng cho test (TASK-193, TASK-194). */
-final class ChatFixtures {
+public final class ChatFixtures {
 
-    static final UUID USER_A = CheckInFixtures.USER_A;
-    static final UUID USER_B = CheckInFixtures.USER_B;
+    public static final UUID USER_A = CheckInFixtures.USER_A;
+    public static final UUID USER_B = CheckInFixtures.USER_B;
 
-    final CheckInFixtures posts;
-    final JdbcTemplate jdbc;
+    public final CheckInFixtures posts;
+    public final JdbcTemplate jdbc;
     private final MockMvc mvc;
 
-    ChatFixtures(MockMvc mvc, JdbcTemplate jdbc, MockMediaStorage store) {
+    public ChatFixtures(MockMvc mvc, JdbcTemplate jdbc, MockMediaStorage store) {
         this.mvc = mvc;
         this.jdbc = jdbc;
         this.posts = new CheckInFixtures(mvc, jdbc, store);
     }
 
-    void reset(CommunityMockSeeder seeder) {
+    public void reset(CommunityMockSeeder seeder) {
         jdbc.update("DELETE FROM chat_conversation");
         posts.reset(seeder);
     }
 
-    ResultActions openRaw(String token, String accountId) throws Exception {
+    public ResultActions openRaw(String token, String accountId) throws Exception {
         return mvc.perform(authed(post(ApiPaths.CHAT_DIRECT), token).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"accountId\":\"" + accountId + "\"}"));
     }
 
-    UUID open(String token, UUID other) throws Exception {
+    public UUID open(String token, UUID other) throws Exception {
         return id(openRaw(token, other.toString()).andExpect(status().is2xxSuccessful()));
     }
 
-    static String text(String text) {
+    public static String text(String text) {
         return "\"text\":\"" + text + "\"";
     }
 
-    ResultActions send(String token, UUID conversation, String key, UUID clientId, String fields) throws Exception {
+    public ResultActions send(String token, UUID conversation, String key, UUID clientId, String fields) throws Exception {
         return mvc.perform(authed(post(path(ApiPaths.CHAT_MESSAGES, conversation, null)), token)
                 .header(IdempotencyInterceptor.HEADER, key).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"clientMessageId\":\"" + clientId + "\"" + (fields.isEmpty() ? "" : "," + fields) + "}"));
     }
 
-    ResultActions send(String token, UUID conversation, String fields) throws Exception {
+    public ResultActions send(String token, UUID conversation, String fields) throws Exception {
         return send(token, conversation, UUID.randomUUID().toString(), UUID.randomUUID(), fields);
     }
 
     /** Gửi được một tin, trả id tin. */
-    UUID sent(String token, UUID conversation, String fields) throws Exception {
+    public UUID sent(String token, UUID conversation, String fields) throws Exception {
         return id(send(token, conversation, fields).andExpect(status().isCreated()));
     }
 
-    ResultActions conversations(String token, String query) throws Exception {
+    public ResultActions conversations(String token, String query) throws Exception {
         return perform(get(ApiPaths.CHAT_CONVERSATIONS + query), token);
     }
 
-    ResultActions messages(String token, UUID conversation, String query) throws Exception {
+    public ResultActions messages(String token, UUID conversation, String query) throws Exception {
         return perform(get(path(ApiPaths.CHAT_MESSAGES, conversation, null) + query), token);
     }
 
-    ResultActions recall(String token, UUID conversation, UUID message) throws Exception {
+    public ResultActions recall(String token, UUID conversation, UUID message) throws Exception {
         return perform(delete(path(ApiPaths.CHAT_MESSAGE, conversation, message)), token);
     }
 
-    ResultActions heart(String token, UUID conversation, UUID message, boolean on) throws Exception {
+    public ResultActions heart(String token, UUID conversation, UUID message, boolean on) throws Exception {
         String url = path(ApiPaths.CHAT_MESSAGE_HEART, conversation, message);
         return perform(on ? put(url) : delete(url), token);
     }
 
-    ResultActions read(String token, UUID conversation, String upToSeq) throws Exception {
+    public ResultActions read(String token, UUID conversation, String upToSeq) throws Exception {
         return perform(post(path(ApiPaths.CHAT_READ, conversation, null)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"upToSeq\":" + upToSeq + "}"), token);
     }
 
-    ResultActions mute(String token, UUID conversation, String muted) throws Exception {
+    public ResultActions mute(String token, UUID conversation, String muted) throws Exception {
         return perform(put(path(ApiPaths.CHAT_MUTE, conversation, null)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"isMuted\":" + muted + "}"), token);
     }
 
-    ResultActions perform(MockHttpServletRequestBuilder request, String token) throws Exception {
+    public ResultActions perform(MockHttpServletRequestBuilder request, String token) throws Exception {
         return mvc.perform(authed(request, token));
     }
 
@@ -113,17 +113,17 @@ final class ChatFixtures {
                 .replace("{messageId}", String.valueOf(message));
     }
 
-    static UUID id(ResultActions r) throws Exception {
+    public static UUID id(ResultActions r) throws Exception {
         return UUID.fromString(read(r, "$.data.id"));
     }
 
-    static <T> T read(ResultActions r, String path) throws Exception {
+    public static <T> T read(ResultActions r, String path) throws Exception {
         return JsonPath.read(r.andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8),
                 path);
     }
 
     /** Chạy cùng lúc, chờ hết, giữ thứ tự. */
-    static <T> List<T> together(List<Callable<T>> work) throws Exception {
+    public static <T> List<T> together(List<Callable<T>> work) throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(work.size());
         try {
             CyclicBarrier start = new CyclicBarrier(work.size());

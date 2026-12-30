@@ -50,6 +50,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, ApiPaths.ACCOUNT_LEGAL).permitAll()
                         .requestMatchers(HttpMethod.POST, ApiPaths.ACCOUNT_PASSWORD_RESET_REQUESTS).permitAll()
                         .requestMatchers(HttpMethod.POST, ApiPaths.ACCOUNT_SESSIONS).permitAll()
+                        // Bắt tay WebSocket không gửi được Bearer: kiểm bằng vé một lần (realtime-api.md §2.2, TASK-202)
+                        .requestMatchers(HttpMethod.GET, ApiPaths.REALTIME_SOCKET).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new BearerTokenAuthenticationFilter(identityProvider, sessions.getIfAvailable(() -> SessionGuard.NONE)),
                         AnonymousAuthenticationFilter.class);

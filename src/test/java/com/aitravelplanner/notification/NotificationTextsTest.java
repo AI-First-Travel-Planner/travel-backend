@@ -35,6 +35,17 @@ class NotificationTextsTest {
                 .isEqualTo("Lịch trình của bạn đã sẵn sàng");
     }
 
+    // TASK-204: tin nhắn không nêu tên người, không chép chữ của tin
+    @Test
+    void chatMessageIsGeneric() {
+        assertThat(NotificationTexts.inbox(NotificationType.CHAT_MESSAGE_RECEIVED, "Hà", 1, null, null))
+                .isEqualTo(new NotificationTexts.Text("Tin nhắn", "Bạn có tin nhắn mới"));
+        assertThat(NotificationTexts.inbox(NotificationType.CHAT_MESSAGE_RECEIVED, "Hà", 3, null, null))
+                .isEqualTo(new NotificationTexts.Text("Tin nhắn", "Bạn có 3 tin nhắn mới"));
+        assertThat(NotificationTexts.lockScreen(NotificationType.CHAT_MESSAGE_RECEIVED))
+                .isEqualTo("Bạn có tin nhắn mới");
+    }
+
     // TASK-188: bài check-in có câu riêng; loại khác không đổi
     @Test
     void checkInPostHasOwnWording() {

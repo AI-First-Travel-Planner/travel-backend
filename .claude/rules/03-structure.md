@@ -19,6 +19,7 @@
 | `assistant` | Trợ lý La Cà: hỏi đáp, đề xuất sửa lịch (không tự sửa), cuộc trò chuyện giữ tạm trong phiên, lượt mỗi ngày (CR-011, TASK-073) | FR-ATP-31 |
 | `community` | Hồ sơ, theo dõi, chặn, ẩn, báo cáo, chia sẻ chuyến, bài check-in, bảng tin, thích, bình luận, mục đã lưu, đánh giá địa điểm (CR-007, TASK-046 → 065, 187, 188). Vị trí người dùng chỉ dùng trong lời gọi, không lưu, không log. Module khác hỏi qua `CommunityNotificationQueries`, `CommunityChatQueries` | FR-BE-49 → 65 |
 | `chat` | Nhắn riêng hai người: cuộc, tin, bù tin theo `syncSeq`, thu hồi, tim, tìm, gửi nhiều người (CR-023, TASK-193, 194). Mọi lần ghi tin khoá dòng cuộc trước; không log chữ của tin | FR-BE-67 |
+| `realtime` | Vé một lần và WebSocket phát thay đổi của nhắn riêng khi App đang mở (CR-026, ADR-E14, TASK-202). Vé và kết nối chỉ ở bộ nhớ, một replica. Chỉ phát sau commit; dữ liệu lấy qua `ChatService`; không log vé, URI hay khung | FR-KP-73 |
 | `integrations` | Adapter duy nhất tới dịch vụ ngoài (AI, dữ liệu, bản đồ, email, kho ảnh) | — |
 
 ## Luật lớp (bắt buộc)

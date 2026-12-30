@@ -5,7 +5,8 @@ public enum TargetKind {
 
     PLAN_OPTIONS("plan_options"),
     PROFILE("profile"),
-    POST("post");
+    POST("post"),
+    CHAT_CONVERSATION("chat_conversation");
 
     private final String value;
 

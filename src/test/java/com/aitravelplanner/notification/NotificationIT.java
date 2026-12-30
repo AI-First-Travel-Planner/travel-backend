@@ -357,9 +357,9 @@ class NotificationIT {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.error.code").value("COMMON_VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.error.details.fieldErrors[0].field").value("community"));
-        patchSettings(TOKEN_USER_A, "{\"messages\":true}")
+        patchSettings(TOKEN_USER_A, "{\"emails\":true}")
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.error.details.fieldErrors[0].field").value("messages"));
+                .andExpect(jsonPath("$.error.details.fieldErrors[0].field").value("emails"));
         patchSettings(TOKEN_USER_A, "{\"community\":\"yes\"}").andExpect(status().isUnprocessableEntity());
         mvc.perform(authed(get(ApiPaths.NOTIFICATION_SETTINGS), TOKEN_USER_A))
                 .andExpect(jsonPath("$.data.community").value(true));
@@ -368,6 +368,33 @@ class NotificationIT {
         patchSettings(TOKEN_USER_A, "{\"community\":false}").andExpect(status().isOk());
         follow(USER_A, TOKEN_USER_B).andExpect(status().isOk());
         unread(TOKEN_USER_A).andExpect(jsonPath("$.data.unreadCount").value(1));
+    }
+
+    // TASK-203 TC-1, TC-2: công tắc Tin nhắn mặc định tắt, đổi riêng từng field
+    @Test
+    void messagesSwitch() throws Exception {
+        mvc.perform(authed(get(ApiPaths.NOTIFICATION_SETTINGS), TOKEN_USER_A))
+                .andExpect(jsonPath("$.data.messages").value(false));
+        // Dòng lưu từ trước khi có cột
+        jdbc.update("INSERT INTO notification_settings (account_id, trip_changes, community, updated_at) "
+                + "VALUES (?, false, true, now())", USER_A);
+        mvc.perform(authed(get(ApiPaths.NOTIFICATION_SETTINGS), TOKEN_USER_A))
+                .andExpect(jsonPath("$.data.messages").value(false));
+        patchSettings(TOKEN_USER_A, "{\"messages\":true}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.messages").value(true))
+                .andExpect(jsonPath("$.data.tripChanges").value(false))
+                .andExpect(jsonPath("$.data.community").value(true));
+        patchSettings(TOKEN_USER_A, "{\"community\":false}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.messages").value(true))
+                .andExpect(jsonPath("$.data.tripChanges").value(false));
+        for (String bad : new String[]{"null", "1", "\"true\""}) {
+            patchSettings(TOKEN_USER_A, "{\"messages\":" + bad + "}").andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.error.details.fieldErrors[0].field").value("messages"));
+        }
+        mvc.perform(authed(get(ApiPaths.NOTIFICATION_SETTINGS), TOKEN_USER_A))
+                .andExpect(jsonPath("$.data.messages").value(true));
+        mvc.perform(authed(get(ApiPaths.NOTIFICATION_SETTINGS), TOKEN_USER_B))
+                .andExpect(jsonPath("$.data.messages").value(false));
     }
 
     // TC-12: lượt tạo phương án succeeded ⇒ plan.job.completed; chọn phương án ⇒ đích không còn

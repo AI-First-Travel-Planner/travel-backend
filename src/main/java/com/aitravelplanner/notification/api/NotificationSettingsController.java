@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * {@code notification-api.md} v0.1 §2.6: công tắc đẩy. PATCH chỉ gửi công tắc cần đổi; field vắng ⇒ giữ nguyên;
+ * {@code notification-api.md} v0.2 §2.6: công tắc đẩy. PATCH chỉ gửi công tắc cần đổi; field vắng ⇒ giữ nguyên;
  * {@code null}, không phải boolean, hoặc field lạ ⇒ {@code 422 COMMON_VALIDATION_FAILED} tại field đó.
  */
 @RestController
@@ -31,7 +31,8 @@ public class NotificationSettingsController {
 
     private static final String TRIP_CHANGES = "tripChanges";
     private static final String COMMUNITY = "community";
-    private static final Set<String> FIELDS = Set.of(TRIP_CHANGES, COMMUNITY);
+    private static final String MESSAGES = "messages";
+    private static final Set<String> FIELDS = Set.of(TRIP_CHANGES, COMMUNITY, MESSAGES);
 
     private final NotificationSettingsService service;
 
@@ -60,7 +61,8 @@ public class NotificationSettingsController {
         if (!errors.isEmpty()) {
             throw invalid(errors);
         }
-        return ApiResponse.ok(service.patch(account, flag(body, TRIP_CHANGES), flag(body, COMMUNITY)));
+        return ApiResponse.ok(service.patch(account, flag(body, TRIP_CHANGES), flag(body, COMMUNITY),
+                flag(body, MESSAGES)));
     }
 
     private static Boolean flag(JsonNode body, String name) {

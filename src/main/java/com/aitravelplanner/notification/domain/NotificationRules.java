@@ -7,13 +7,15 @@ public final class NotificationRules {
 
     /** Giữ 90 ngày. */
     public static final Duration RETENTION = Duration.ofDays(90);
-    /** Tối đa 200 thông báo mới nhất mỗi người. */
+    /** Tối đa 200 thông báo mới nhất mỗi người; tin nhắn có 200 dòng riêng (CR-026). */
     public static final int MAX_PER_RECIPIENT = 200;
     /** Chống lặp: cùng người, cùng loại, cùng đối tượng trong 24 giờ (thích, theo dõi). */
     public static final Duration DEDUPE_WINDOW = Duration.ofHours(24);
     /** Gộp lượt thích trong 5 phút kể từ thông báo đầu, khi thông báo đó chưa đọc. */
     public static final Duration LIKE_GROUP_WINDOW = Duration.ofMinutes(5);
-    /** Tối đa 60 lần đẩy mỗi giờ mỗi người; vượt ⇒ chỉ ghi hộp. */
+    /** Gộp tin nhắn của một cuộc trong 5 phút kể từ tin đầu, khi chưa đọc tới tin cuối của nhóm (CR-026). */
+    public static final Duration CHAT_GROUP_WINDOW = Duration.ofMinutes(5);
+    /** Tối đa 60 lần đẩy mỗi giờ mỗi người; vượt ⇒ chỉ ghi hộp. Tin nhắn đếm riêng, cùng mức (CR-026). */
     public static final int MAX_PUSH_PER_HOUR = 60;
     /** Đẩy chưa gửi được sau 1 giờ kể từ lúc tạo ⇒ bỏ (§3.6). */
     public static final Duration PUSH_GIVE_UP = Duration.ofHours(1);

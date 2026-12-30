@@ -32,7 +32,8 @@ public class ChatConversationRepository {
 
     private static final RowMapper<Row> ROW = (rs, i) -> new Row(rs.getObject("id", UUID.class),
             rs.getObject("other_id", UUID.class), rs.getLong("last_seq"), rs.getLong("last_sync_seq"),
-            rs.getInt("unread"), rs.getBoolean("is_muted"), rs.getTimestamp("created_at").toInstant());
+            rs.getInt("unread"), rs.getBoolean("is_muted"), rs.getLong("last_read_seq"),
+            rs.getTimestamp("created_at").toInstant());
 
     private final NamedParameterJdbcTemplate named;
 
@@ -64,6 +65,12 @@ public class ChatConversationRepository {
 
     public Optional<Row> find(UUID id, UUID me) {
         return named.query(SELECT + " FROM (" + VIEW + " AND c.id = :id) v", of(id, me), ROW).stream().findFirst();
+    }
+
+    /** Các cuộc trong {@code ids} mà {@code me} ở trong. */
+    public List<Row> findAll(Collection<UUID> ids, UUID me) {
+        return named.query(SELECT + " FROM (" + VIEW + " AND c.id = ANY (CAST(:ids AS uuid[]))) v",
+                of(null, me).addValue("ids", array(ids)), ROW);
     }
 
     /** Khoá dòng cuộc tới hết giao dịch: mọi lần ghi tin của cuộc chạy tuần tự. Cuộc vừa mất ⇒ rỗng. */
@@ -132,16 +139,19 @@ public class ChatConversationRepository {
                 + "AND v.other_id IS NOT NULL", of(null, me), UUID.class);
     }
 
-    /** Chỉ tăng, không quá tin cuối. */
-    public void markRead(UUID id, UUID me, long upToSeq) {
-        named.update("UPDATE chat_member m SET last_read_seq = GREATEST(m.last_read_seq, LEAST(:up, c.last_seq)) "
+    /** Chỉ tăng, không quá tin cuối. @return mốc mới; không tiến ⇒ rỗng */
+    public Optional<Long> markRead(UUID id, UUID me, long upToSeq) {
+        return named.query("UPDATE chat_member m SET last_read_seq = LEAST(:up, c.last_seq) "
                         + "FROM chat_conversation c WHERE c.id = m.conversation_id AND m.conversation_id = :id "
-                        + "AND m.account_id = :me", of(id, me).addValue("up", upToSeq));
+                        + "AND m.account_id = :me AND m.last_read_seq < LEAST(:up, c.last_seq) "
+                        + "RETURNING m.last_read_seq", of(id, me).addValue("up", upToSeq),
+                (rs, i) -> rs.getLong("last_read_seq")).stream().findFirst();
     }
 
-    public void setMuted(UUID id, UUID me, boolean muted) {
-        named.update("UPDATE chat_member SET is_muted = :muted WHERE conversation_id = :id AND account_id = :me",
-                of(id, me).addValue("muted", muted));
+    /** @return có đổi thật */
+    public boolean setMuted(UUID id, UUID me, boolean muted) {
+        return named.update("UPDATE chat_member SET is_muted = :muted WHERE conversation_id = :id "
+                + "AND account_id = :me AND is_muted <> :muted", of(id, me).addValue("muted", muted)) > 0;
     }
 
     /**
@@ -166,7 +176,7 @@ public class ChatConversationRepository {
 
     /** {@code otherId} {@code null} ⇒ người kia đã xoá tài khoản. */
     public record Row(UUID id, UUID otherId, long lastSeq, long lastSyncSeq, int unread, boolean isMuted,
-                      Instant createdAt) {
+                      long lastReadSeq, Instant createdAt) {
     }
 
     public record Locked(UUID id, UUID otherId, long lastSeq, long lastSyncSeq) {

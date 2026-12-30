@@ -5,17 +5,20 @@ import com.aitravelplanner.chat.application.ChatSender.Draft;
 import com.aitravelplanner.chat.persistence.ChatConversationRepository;
 import com.aitravelplanner.chat.persistence.ChatConversationRepository.Locked;
 import com.aitravelplanner.chat.persistence.ChatMessageRepository;
+import com.aitravelplanner.chat.persistence.ChatMessageRepository.Row;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.community.application.CommunityChatQueries;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -38,15 +41,18 @@ public class ChatShareService {
     private final CommunityChatQueries community;
     private final TransactionTemplate tx;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public ChatShareService(ChatConversationRepository conversations, ChatMessageRepository messages,
-                            ChatSender sender, CommunityChatQueries community, TransactionTemplate tx, Clock clock) {
+                            ChatSender sender, CommunityChatQueries community, TransactionTemplate tx, Clock clock,
+                            ApplicationEventPublisher events) {
         this.conversations = conversations;
         this.messages = messages;
         this.sender = sender;
         this.community = community;
         this.tx = tx;
         this.clock = clock;
+        this.events = events;
     }
 
     /** Trường của body, chưa kiểm. */
@@ -101,15 +107,22 @@ public class ChatShareService {
                     .sorted(Comparator.comparing(p -> pairKey(me.id(), p)))
                     .collect(Collectors.toMap(p -> conversations.openPair(me.id(), p, now(), UuidV7.next()).id(),
                             p -> p, (a, b) -> a, LinkedHashMap::new));
+            List<ChatEvents.MessageCreated> created = new ArrayList<>();
             // Thứ tự chữ của UUID trùng thứ tự của Postgres (lúc xoá tài khoản cũng khoá theo id).
             personByConversation.keySet().stream().sorted(Comparator.comparing(UUID::toString)).forEach(id -> {
                 UUID person = personByConversation.get(id);
                 Locked c = conversations.lock(id, me.id()).orElse(null);
-                results.put(person, c == null || c.otherId() == null
-                        ? Result.failed(person, ErrorCode.COMMUNITY_PROFILE_NOT_FOUND)
-                        : new Result(person, true, id, sender.write(c, me.id(), UuidV7.next(), draft, destination,
-                        now()).id(), null));
+                if (c == null || c.otherId() == null) {
+                    results.put(person, Result.failed(person, ErrorCode.COMMUNITY_PROFILE_NOT_FOUND));
+                    return;
+                }
+                Row written = sender.write(c, me.id(), UuidV7.next(), draft, destination, now());
+                results.put(person, new Result(person, true, id, written.id(), null));
+                created.add(ChatSender.created(c, written));
             });
+            // Sau khi đã khoá hết cuộc, theo thứ tự người nhận: bên nghe khoá theo người nhận cũng không khoá chết.
+            created.stream().sorted(Comparator.comparing(e -> e.recipientId().toString()))
+                    .forEach(events::publishEvent);
             return new Results(people.stream().map(results::get).toList());
         });
     }

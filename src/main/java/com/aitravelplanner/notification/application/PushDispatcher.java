@@ -1,5 +1,6 @@
 package com.aitravelplanner.notification.application;
 
+import com.aitravelplanner.chat.application.ChatNotificationQueries;
 import com.aitravelplanner.community.application.CommunityNotificationQueries;
 import com.aitravelplanner.integrations.push.PushMessage;
 import com.aitravelplanner.integrations.push.PushResult;
@@ -44,19 +45,21 @@ public class PushDispatcher {
     private final NotificationSettingsRepository settings;
     private final NotificationDeviceRepository devices;
     private final CommunityNotificationQueries community;
+    private final ChatNotificationQueries chat;
     private final PushSender sender;
     private final TransactionTemplate tx;
     private final Clock clock;
 
     public PushDispatcher(PushOutboxRepository outbox, NotificationRepository notifications,
                           NotificationSettingsRepository settings, NotificationDeviceRepository devices,
-                          CommunityNotificationQueries community, PushSender sender, TransactionTemplate tx,
-                          Clock clock) {
+                          CommunityNotificationQueries community, ChatNotificationQueries chat,
+                          PushSender sender, TransactionTemplate tx, Clock clock) {
         this.outbox = outbox;
         this.notifications = notifications;
         this.settings = settings;
         this.devices = devices;
         this.community = community;
+        this.chat = chat;
         this.sender = sender;
         this.tx = tx;
         this.clock = clock;
@@ -140,6 +143,12 @@ public class PushDispatcher {
         Set<java.util.UUID> hidden = community.blockedEitherWay(c.recipientId());
         return Boolean.TRUE.equals(tx.execute(t -> notifications
                 .findVisible(c.recipientId(), c.notificationId(), hidden, now.minus(NotificationRules.RETENTION))
-                .map(n -> n.readAt() == null).orElse(false)));
+                .map(n -> n.readAt() == null && (n.conversationId() == null || chatWanted(n))).orElse(false)));
+    }
+
+    /** Tin nhắn: cuộc chưa tắt thông báo, còn quyền xem, chưa đọc tới tin cuối của nhóm (TASK-204). */
+    private boolean chatWanted(NotificationRepository.Row n) {
+        return chat.stateOf(n.conversationId(), n.recipientId())
+                .filter(m -> !m.isMuted() && m.lastReadSeq() < n.lastMessageSeq()).isPresent();
     }
 }

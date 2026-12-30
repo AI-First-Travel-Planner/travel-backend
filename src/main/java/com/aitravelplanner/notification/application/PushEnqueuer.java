@@ -43,7 +43,7 @@ public class PushEnqueuer {
         if (targets.isEmpty()) {
             return;
         }
-        if (notifications.countPushedSince(recipient, at.minus(java.time.Duration.ofHours(1)))
+        if (notifications.countPushedSince(recipient, type, at.minus(java.time.Duration.ofHours(1)))
                 >= NotificationRules.MAX_PUSH_PER_HOUR) {
             return;
         }
@@ -58,6 +58,7 @@ public class PushEnqueuer {
         return switch (type.group()) {
             case TRIP_CHANGES -> s.tripChanges();
             case COMMUNITY -> s.community();
+            case MESSAGES -> s.messages();
         };
     }
 }

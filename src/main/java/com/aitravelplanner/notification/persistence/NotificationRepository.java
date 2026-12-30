@@ -17,7 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Bảng {@code notification}, {@code notification_actor} ({@code V34}, TASK-068). Đọc luôn bỏ người làm trong
+ * Bảng {@code notification}, {@code notification_actor} ({@code V34}, {@code V56}, TASK-068, TASK-204). Đọc luôn bỏ người làm trong
  * {@code hidden} (chặn hai chiều): thông báo cộng đồng không còn người làm nào thấy được thì không hiện, không tính
  * chưa đọc; bỏ chặn ⇒ hiện lại.
  */
@@ -32,6 +32,9 @@ public class NotificationRepository {
             + "AND a.actor_id <> ALL (CAST(:hidden AS uuid[]))) va ON true "
             + "WHERE n.recipient_id = :recipient AND n.created_at >= :since "
             + "AND (n.type = 'plan.job.completed' OR va.cnt > 0) ";
+
+    private static final String CHAT = "conversation_id IS NOT NULL";
+    private static final String NOT_CHAT = "conversation_id IS NULL";
 
     private static final RowMapper<Row> ROW = (rs, i) -> new Row(
             rs.getObject("id", UUID.class),
@@ -49,7 +52,10 @@ public class NotificationRepository {
             rs.getObject("latest_actor", UUID.class),
             rs.getInt("cnt"),
             rs.getTimestamp("created_at").toInstant(),
-            rs.getTimestamp("read_at") == null ? null : rs.getTimestamp("read_at").toInstant());
+            rs.getTimestamp("read_at") == null ? null : rs.getTimestamp("read_at").toInstant(),
+            rs.getObject("conversation_id", UUID.class),
+            rs.getInt("message_count"),
+            rs.getLong("last_message_seq"));
 
     private final NamedParameterJdbcTemplate named;
 
@@ -113,17 +119,60 @@ public class NotificationRepository {
                         .addValue("at", Timestamp.from(at)));
     }
 
-    /** Giữ {@code keep} thông báo mới nhất của {@code recipient}. */
+    /**
+     * Nhóm tin của cuộc còn gộp được: tạo từ {@code since}, dòng hộp chưa đọc, người nhận chưa đọc tới tin cuối của nhóm.
+     */
+    public Optional<ChatGroup> findChatGroup(UUID recipient, UUID conversationId, long lastReadSeq, Instant since) {
+        return named.query("SELECT id, pushed_at IS NOT NULL AS pushed FROM notification "
+                        + "WHERE recipient_id = :recipient AND conversation_id = :conversation AND read_at IS NULL "
+                        + "AND last_message_seq > :read AND created_at >= :since ORDER BY created_at DESC, id DESC LIMIT 1",
+                new MapSqlParameterSource("recipient", recipient).addValue("conversation", conversationId)
+                        .addValue("read", lastReadSeq).addValue("since", Timestamp.from(since)),
+                (rs, i) -> new ChatGroup(rs.getObject("id", UUID.class), rs.getBoolean("pushed"))).stream().findFirst();
+    }
+
+    /** Dòng của tin đầu trong nhóm; người gửi thêm bằng {@link #addActor}. */
+    public void insertChat(UUID id, UUID recipient, UUID conversationId, UUID sender, long seq, Instant at) {
+        named.update("INSERT INTO notification (id, recipient_id, type, target_kind, target_account_id, "
+                        + "conversation_id, message_count, last_message_seq, created_at) VALUES (:id, :recipient, :type, "
+                        + ":kind, :sender, :conversation, 1, :seq, :at)",
+                new MapSqlParameterSource("id", id).addValue("recipient", recipient)
+                        .addValue("type", NotificationType.CHAT_MESSAGE_RECEIVED.value())
+                        .addValue("kind", TargetKind.CHAT_CONVERSATION.value()).addValue("sender", sender)
+                        .addValue("conversation", conversationId).addValue("seq", seq)
+                        .addValue("at", Timestamp.from(at)));
+    }
+
+    public void addMessage(UUID id, long seq) {
+        named.update("UPDATE notification SET message_count = message_count + 1, last_message_seq = :seq WHERE id = :id",
+                new MapSqlParameterSource("id", id).addValue("seq", seq));
+    }
+
+    /** Giữ {@code keep} thông báo mới nhất của {@code recipient}, không tính tin nhắn. */
     public int trim(UUID recipient, int keep) {
+        return trim(recipient, keep, false);
+    }
+
+    /** Như {@link #trim}, chỉ với tin nhắn: hai tập cắt riêng (§3.7). */
+    public int trimChat(UUID recipient, int keep) {
+        return trim(recipient, keep, true);
+    }
+
+    private int trim(UUID recipient, int keep, boolean chat) {
         return named.update("DELETE FROM notification WHERE id IN (SELECT id FROM notification "
-                        + "WHERE recipient_id = :recipient ORDER BY created_at DESC, id DESC OFFSET :keep)",
+                        + "WHERE recipient_id = :recipient AND " + (chat ? CHAT : NOT_CHAT)
+                        + " ORDER BY created_at DESC, id DESC OFFSET :keep)",
                 new MapSqlParameterSource("recipient", recipient).addValue("keep", keep));
     }
 
-    /** Số thông báo của {@code recipient} đã xếp đẩy từ {@code since} (giới hạn 60 lần mỗi giờ). */
-    public int countPushedSince(UUID recipient, Instant since) {
+    /**
+     * Số thông báo của {@code recipient} đã xếp đẩy từ {@code since} (giới hạn 60 lần mỗi giờ), cùng tập với
+     * {@code type}: tin nhắn hoặc mọi loại khác.
+     */
+    public int countPushedSince(UUID recipient, NotificationType type, Instant since) {
         Integer n = named.queryForObject("SELECT count(*) FROM notification WHERE recipient_id = :recipient "
-                        + "AND pushed_at >= :since",
+                        + "AND pushed_at >= :since AND "
+                        + (type == NotificationType.CHAT_MESSAGE_RECEIVED ? CHAT : NOT_CHAT),
                 new MapSqlParameterSource("recipient", recipient).addValue("since", Timestamp.from(since)),
                 Integer.class);
         return n == null ? 0 : n;
@@ -183,10 +232,17 @@ public class NotificationRepository {
                       String destinationLabel, Instant createdAt) {
     }
 
-    /** Một thông báo thấy được: {@code latestActorId} và {@code actorCount} chỉ tính người không bị chặn. */
+    /**
+     * Một thông báo thấy được: {@code latestActorId} và {@code actorCount} chỉ tính người không bị chặn. Ba field
+     * cuối chỉ có ở tin nhắn (0 ở loại khác).
+     */
     public record Row(UUID id, UUID recipientId, NotificationType type, TargetKind targetKind, UUID tripId,
                       UUID jobId, UUID postId, PostKind postKind, UUID commentId, UUID targetAccountId,
                       Integer optionCount, String destinationLabel, UUID latestActorId, int actorCount, Instant createdAt,
-                      Instant readAt) {
+                      Instant readAt, UUID conversationId, int messageCount, long lastMessageSeq) {
+    }
+
+    /** {@code isPushed}: nhóm đã xếp đẩy một lần. */
+    public record ChatGroup(UUID id, boolean isPushed) {
     }
 }

@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Bảng {@code notification_settings} ({@code V34}, TASK-068). */
+/** Bảng {@code notification_settings} ({@code V34}, {@code V55}, TASK-068, TASK-203). */
 @Repository
 public class NotificationSettingsRepository {
 
@@ -21,18 +21,20 @@ public class NotificationSettingsRepository {
     }
 
     public Optional<NotificationSettings> find(UUID account) {
-        return named.query("SELECT trip_changes, community FROM notification_settings WHERE account_id = :account",
+        return named.query("SELECT trip_changes, community, messages FROM notification_settings WHERE account_id = :account",
                 new MapSqlParameterSource("account", account),
-                (rs, i) -> new NotificationSettings(rs.getBoolean("trip_changes"), rs.getBoolean("community")))
+                (rs, i) -> new NotificationSettings(rs.getBoolean("trip_changes"), rs.getBoolean("community"),
+                        rs.getBoolean("messages")))
                 .stream().findFirst();
     }
 
     public void save(UUID account, NotificationSettings s, Instant now) {
-        named.update("INSERT INTO notification_settings (account_id, trip_changes, community, updated_at) "
-                        + "VALUES (:account, :trip, :community, :at) ON CONFLICT (account_id) DO UPDATE SET "
-                        + "trip_changes = EXCLUDED.trip_changes, community = EXCLUDED.community, "
+        named.update("INSERT INTO notification_settings (account_id, trip_changes, community, messages, updated_at) "
+                        + "VALUES (:account, :trip, :community, :messages, :at) ON CONFLICT (account_id) DO UPDATE SET "
+                        + "trip_changes = EXCLUDED.trip_changes, community = EXCLUDED.community, messages = EXCLUDED.messages, "
                         + "updated_at = EXCLUDED.updated_at",
                 new MapSqlParameterSource("account", account).addValue("trip", s.tripChanges())
-                        .addValue("community", s.community()).addValue("at", Timestamp.from(now)));
+                        .addValue("community", s.community()).addValue("messages", s.messages())
+                        .addValue("at", Timestamp.from(now)));
     }
 }

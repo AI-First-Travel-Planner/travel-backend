@@ -16,6 +16,7 @@ import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.community.application.CommunityChatQueries;
 import com.aitravelplanner.media.application.MediaService;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -47,10 +48,11 @@ public class ChatService {
     private final MediaService media;
     private final TransactionTemplate tx;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public ChatService(ChatConversationRepository conversations, ChatMessageRepository messages, ChatAccess access,
                        ChatViews views, ChatSender sender, CommunityChatQueries community, MediaService media,
-                       TransactionTemplate tx, Clock clock) {
+                       TransactionTemplate tx, Clock clock, ApplicationEventPublisher events) {
         this.conversations = conversations;
         this.messages = messages;
         this.access = access;
@@ -60,6 +62,7 @@ public class ChatService {
         this.media = media;
         this.tx = tx;
         this.clock = clock;
+        this.events = events;
     }
 
     public record OpenResult(Conversation conversation, boolean created) {
@@ -151,7 +154,11 @@ public class ChatService {
                 return views.message(sent.get(), me.id());
             }
             // Đọc lại sau khi có khoá người gửi: người kia có thể vừa xoá tài khoản.
-            if (access.require(id, me.id()).otherId() == null) {
+            UUID other = access.require(id, me.id()).otherId();
+            // Giữ tài khoản người nhận trước khi khoá cuộc, cùng thứ tự với xoá tài khoản: ghi thông báo cho họ (TASK-204)
+            // không khoá chết.
+            if (other == null || !community.reachable(me.id(), List.of(other)).contains(other)) {
+                access.require(id, me.id());
                 throw new ApiException(ErrorCode.CHAT_RECIPIENT_UNAVAILABLE);
             }
             sender.requireRoom(me.id(), 1, now());
@@ -163,9 +170,14 @@ public class ChatService {
             if (c.otherId() == null) {
                 throw new ApiException(ErrorCode.CHAT_RECIPIENT_UNAVAILABLE);
             }
-            Row written = sender.write(c, me.id(), clientId, draft, destination, now());
             // Gửi trong cuộc là đang đọc cuộc đó.
+            boolean caughtUp = conversations.markRead(id, me.id(), c.lastSeq()).isPresent();
+            Row written = sender.write(c, me.id(), clientId, draft, destination, now());
             conversations.markRead(id, me.id(), written.seq());
+            events.publishEvent(ChatSender.created(c, written));
+            if (caughtUp) {
+                events.publishEvent(new ChatEvents.ConversationRead(id, me.id(), written.seq()));
+            }
             return views.message(written, me.id());
         });
     }
@@ -190,6 +202,7 @@ public class ChatService {
                 if (m.mediaId() != null) {
                     media.release(m.mediaId(), now);
                 }
+                events.publishEvent(updated(c, me.id(), m.id()));
             }
             return views.message(message(c.id(), messageId), me.id());
         });
@@ -205,6 +218,7 @@ public class ChatService {
             if (messages.setHeart(m.id(), me.id(), on)) {
                 messages.saveSyncSeq(m.id(), c.lastSyncSeq() + 1);
                 conversations.saveSyncSeq(c.id(), c.lastSyncSeq() + 1);
+                events.publishEvent(updated(c, me.id(), m.id()));
             }
             return messages.heartsOf(List.of(m.id()), me.id()).getOrDefault(m.id(), Hearts.NONE);
         });
@@ -216,8 +230,10 @@ public class ChatService {
         long upTo = in.nonNegative("upToSeq", upToSeq);
         in.rejectIfAny();
         return tx.execute(s -> {
-            UUID id = access.require(conversationId, me.id()).id();
-            conversations.markRead(id, me.id(), upTo);
+            // Khoá cuộc để đọc và gửi cùng lúc có thứ tự: thông báo của tin mới không sót, không thừa (TASK-204).
+            UUID id = lock(access.require(conversationId, me.id()).id(), me.id()).id();
+            conversations.markRead(id, me.id(), upTo).ifPresent(seq ->
+                    events.publishEvent(new ChatEvents.ConversationRead(id, me.id(), seq)));
             return access.require(id, me.id()).unread();
         });
     }
@@ -226,9 +242,28 @@ public class ChatService {
         ChatInput in = new ChatInput(ErrorCode.COMMON_VALIDATION_FAILED);
         boolean muted = in.bool("isMuted", isMuted);
         in.rejectIfAny();
-        tx.executeWithoutResult(s -> conversations.setMuted(access.require(conversationId, me.id()).id(), me.id(),
-                muted));
+        tx.executeWithoutResult(s -> {
+            UUID id = access.require(conversationId, me.id()).id();
+            if (conversations.setMuted(id, me.id(), muted)) {
+                events.publishEvent(new ChatEvents.ConversationMuted(id, me.id(), muted));
+            }
+        });
         return muted;
+    }
+
+    /** Tin như {@code viewer} thấy lúc này; không còn quyền xem cuộc hoặc tin không còn ⇒ rỗng. */
+    public Optional<ChatMessage> messageFor(UUID conversationId, UUID messageId, UUID viewer) {
+        return tx.execute(s -> access.find(conversationId, viewer)
+                .flatMap(c -> messages.find(c.id(), messageId)).map(m -> views.message(m, viewer)));
+    }
+
+    public boolean canView(UUID conversationId, UUID viewer) {
+        return Boolean.TRUE.equals(tx.execute(s -> access.find(conversationId, viewer).isPresent()));
+    }
+
+    private static ChatEvents.MessageUpdated updated(Locked c, UUID me, UUID messageId) {
+        return new ChatEvents.MessageUpdated(c.id(), messageId,
+                c.otherId() == null ? List.of(me) : List.of(me, c.otherId()));
     }
 
     private Locked lock(UUID conversation, UUID me) {

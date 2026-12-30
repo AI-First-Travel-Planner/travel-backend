@@ -34,6 +34,22 @@ public class PushOutboxRepository {
                 new MapSqlParameterSource("device", deviceId));
     }
 
+    /** Bỏ đẩy đang chờ của {@code recipient} thuộc một loại (vừa tắt công tắc). */
+    public int deleteForType(UUID recipient, NotificationType type) {
+        return named.update("DELETE FROM push_outbox o USING notification n WHERE n.id = o.notification_id "
+                        + "AND n.recipient_id = :recipient AND n.type = :type",
+                new MapSqlParameterSource("recipient", recipient).addValue("type", type.value()));
+    }
+
+    /** Bỏ đẩy đang chờ của các nhóm tin mà {@code recipient} đã đọc tới tin cuối ({@code upToSeq}). */
+    public int deleteForConversation(UUID recipient, UUID conversationId, long upToSeq) {
+        return named.update("DELETE FROM push_outbox o USING notification n WHERE n.id = o.notification_id "
+                        + "AND n.recipient_id = :recipient AND n.conversation_id = :conversation "
+                        + "AND n.last_message_seq <= :seq",
+                new MapSqlParameterSource("recipient", recipient).addValue("conversation", conversationId)
+                        .addValue("seq", upToSeq));
+    }
+
     /**
      * Nhận tối đa {@code limit} dòng đến hạn, chưa ai giữ hoặc hết hạn giữ: đặt hạn giữ mới và trả dòng kèm dữ liệu kiểm
      * lại lúc gửi. Một replica (ADR-E02 Decision 4); {@code SKIP LOCKED} để an toàn khi chạy chồng.
