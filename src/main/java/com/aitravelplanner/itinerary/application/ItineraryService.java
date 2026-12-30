@@ -372,8 +372,9 @@ public class ItineraryService {
                             firstDayStart),
                     selectedPlace(dining, DiningChoices.Meal.LUNCH, placeById, trip),
                     selectedPlace(dining, DiningChoices.Meal.DINNER, placeById, trip)));
-            costDays.add(new PlanCostInputs.DayCost(d.getDestinationId(), acts.stream()
-                    .map(a -> PlanCostInputs.ticketPrice(placeOfActivity.get(a.getId()))).toList()));
+            costDays.add(PlanCostInputs.DayCost.of(d.getDestinationId(), acts.stream()
+                    .map(a -> new PlanCostInputs.ActivityCost(PlanCostInputs.ticketPrice(placeOfActivity.get(a.getId())),
+                            a.extras().budgetVnd())).toList()));
         }
 
         JsonNode lodgingOptions = read(itinerary.getLodgingOptions());
@@ -423,13 +424,28 @@ public class ItineraryService {
     /**
      * Lịch trình nếu đổi như {@code variant}, chỉ để tính tiền, không lưu (TASK-079).
      *
-     * @param activityPlaces địa điểm của các hoạt động theo từng ngày, đủ mọi ngày
+     * @param activities     các hoạt động theo từng ngày, đủ mọi ngày; hoạt động giữ id thì giữ ngân sách riêng (TASK-192)
      * @param dining         quán mới của những bữa có đổi, chỉ ngày có đổi (TASK-081)
      * @param lodging        danh sách nơi ở mới, chỉ điểm đến có đổi
      */
-    public record Variant(Map<LocalDate, List<UUID>> activityPlaces,
+    public record Variant(List<VariantDay> activities,
                           Map<LocalDate, Map<DiningChoices.Meal, ChoiceLists.MealPick>> dining,
                           Map<UUID, List<UUID>> lodging) {
+
+        /** Chỉ biết địa điểm, không hoạt động nào có ngân sách riêng. */
+        public Variant(Map<LocalDate, List<UUID>> activityPlaces,
+                       Map<LocalDate, Map<DiningChoices.Meal, ChoiceLists.MealPick>> dining,
+                       Map<UUID, List<UUID>> lodging) {
+            this(activityPlaces.entrySet().stream().map(e -> new VariantDay(e.getKey(), e.getValue().stream()
+                    .map(place -> new VariantActivity(null, place)).toList())).toList(), dining, lodging);
+        }
+    }
+
+    public record VariantDay(LocalDate date, List<VariantActivity> activities) {
+    }
+
+    /** @param id {@code null} khi là hoạt động mới */
+    public record VariantActivity(UUID id, UUID placeId) {
     }
 
     /** Cùng phép tính với {@code view.costEstimate()}. */
@@ -442,9 +458,14 @@ public class ItineraryService {
         List<PlanCostInputs.DayCost> costDays = new ArrayList<>();
         List<CostCalculator.DayDining> dining = new ArrayList<>();
         Map<Integer, MealSlots> slots = mealSlots(trip, view, daySpread);
+        Map<LocalDate, List<VariantActivity>> activitiesOf = new HashMap<>();
+        variant.activities().forEach(d -> activitiesOf.put(d.date(), d.activities()));
+        Map<UUID, Long> budgetOf = new HashMap<>();
+        view.days().forEach(d -> d.activities().forEach(a -> budgetOf.put(a.id(), a.extras().budgetVnd())));
         for (ItineraryView.Day d : view.days()) {
-            costDays.add(new PlanCostInputs.DayCost(d.destinationId(), variant.activityPlaces().get(d.date()).stream()
-                    .map(id -> PlanCostInputs.ticketPrice(placeById.getOrDefault(id, custom.get(id))))
+            costDays.add(PlanCostInputs.DayCost.of(d.destinationId(), activitiesOf.get(d.date()).stream()
+                    .map(a -> new PlanCostInputs.ActivityCost(PlanCostInputs.ticketPrice(
+                            placeById.getOrDefault(a.placeId(), custom.get(a.placeId()))), budgetOf.get(a.id())))
                     .toList()));
             Map<DiningChoices.Meal, ChoiceLists.MealPick> changed = variant.dining().getOrDefault(d.date(), Map.of());
             JsonNode rows = DiningRows.normalize(d.diningOptions());

@@ -89,13 +89,22 @@ public final class CostCalculator {
      * @param travelerCount     {@code null} ⇒ tạm tính 1 người
      * @param lodging           theo thứ tự điểm đến; tổng {@code days} = số ngày lịch
      * @param diningByDay       ăn uống của từng ngày lịch (TASK-080)
-     * @param attractionTickets giá vé/người của từng hoạt động có vé
+     * @param attractionTickets giá vé/người của từng hoạt động có vé và không có ngân sách riêng
+     * @param activityBudgets   ngân sách riêng của từng hoạt động, tiền cả nhóm, thay cho giá vé (TASK-192)
      * @param intracityLegs     chi phí từng chặng nội thành, tính theo xe cho cả nhóm
      * @param transportModes    phương tiện phương án dùng — quyết nhóm gửi xe
      */
     public record CostInput(int calendarDays, Integer travelerCount, long budgetVnd, List<LodgingStay> lodging,
-                            List<DayDining> diningByDay, List<Price> attractionTickets, List<Price> intracityLegs,
-                            Set<TransportMode> transportModes) {
+                            List<DayDining> diningByDay, List<Price> attractionTickets, List<Long> activityBudgets,
+                            List<Price> intracityLegs, Set<TransportMode> transportModes) {
+
+        /** Không có hoạt động nào có ngân sách riêng. */
+        public CostInput(int calendarDays, Integer travelerCount, long budgetVnd, List<LodgingStay> lodging,
+                         List<DayDining> diningByDay, List<Price> attractionTickets, List<Price> intracityLegs,
+                         Set<TransportMode> transportModes) {
+            this(calendarDays, travelerCount, budgetVnd, lodging, diningByDay, attractionTickets, List.of(),
+                    intracityLegs, transportModes);
+        }
 
         public CostInput {
             if (calendarDays < 1) {
@@ -110,6 +119,7 @@ public final class CostCalculator {
             lodging = List.copyOf(lodging);
             diningByDay = List.copyOf(diningByDay);
             attractionTickets = List.copyOf(attractionTickets);
+            activityBudgets = List.copyOf(activityBudgets);
             intracityLegs = List.copyOf(intracityLegs);
             transportModes = Set.copyOf(transportModes);
             if (lodging.isEmpty() || lodging.stream().mapToInt(LodgingStay::days).sum() != calendarDays) {
@@ -133,7 +143,7 @@ public final class CostCalculator {
         List<Price> meals = in.diningByDay().stream().flatMap(d -> d.meals().stream()).toList();
         categories.add(meals.isEmpty() ? new CategoryCost(CostCategory.DINING, null, CostStatus.NOT_APPLICABLE, true,
                 List.of()) : sum(CostCategory.DINING, meals, travelers, true));
-        categories.add(sum(CostCategory.ATTRACTION_TICKETS, in.attractionTickets(), travelers, false));
+        categories.add(tickets(in, travelers));
         categories.add(sum(CostCategory.TRANSPORT, in.intracityLegs(), 1, false));
         categories.add(parking(in.transportModes()));
 
@@ -185,6 +195,17 @@ public final class CostCalculator {
         boolean applies = modes.stream().anyMatch(PERSONAL_VEHICLES::contains);
         return new CategoryCost(CostCategory.PARKING, null,
                 applies ? CostStatus.UNKNOWN : CostStatus.NOT_APPLICABLE, false, List.of());
+    }
+
+    /** Σ ngân sách riêng + Σ giá vé của hoạt động không có ngân sách riêng × số người (§3.8, TASK-192). */
+    private static CategoryCost tickets(CostInput in, long travelers) {
+        List<Price> prices = new ArrayList<>(in.attractionTickets());
+        List<Long> quantities = new ArrayList<>(in.attractionTickets().stream().map(p -> travelers).toList());
+        for (Long budget : in.activityBudgets()) {
+            prices.add(new Price(budget, null));
+            quantities.add(1L);
+        }
+        return aggregate(CostCategory.ATTRACTION_TICKETS, prices, quantities, false);
     }
 
     private static CategoryCost sum(CostCategory category, List<Price> prices, long quantity, boolean topChoice) {
