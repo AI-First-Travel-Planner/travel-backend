@@ -178,7 +178,8 @@ public record Place(UUID id, UUID destinationId, PlaceType type, String name, Co
     /**
      * Ảnh do đội dự án nạp (CR-014). {@code url} (bản lớn) và {@code thumbnailUrl}
      * (cạnh {@link #THUMBNAIL_PX}) là URL ký sinh lúc đọc: không lưu, không log. {@code license},
-     * {@code licenseUrl}, {@code sourceUrl} là {@code null} với ảnh đội tự chụp.
+     * {@code licenseUrl}, {@code sourceUrl} là {@code null} với ảnh đội tự chụp. Ảnh ngoài kho
+     * (TASK-180): {@code author} là tên nguồn, {@code license} {@code null}, {@code sourceUrl} luôn có.
      */
     public record Photo(String url, String thumbnailUrl, int width, int height, String author, String license,
                         String licenseUrl, String sourceUrl) {

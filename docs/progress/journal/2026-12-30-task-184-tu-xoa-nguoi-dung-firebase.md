@@ -24,12 +24,12 @@ Ca app gọi lại đúng lúc bộ xoá chốt được chặn bằng khoá dò
 - Bước đỏ tại `9b9e879` trên máy ảo Linux: 23 test của `IdentityConfigTest`, `IdentityDeleterIT`, `DeleteAccountIT`, 13 đỏ như dự kiến, 10 ca còn lại xanh.
 - Sau khi có code, trên máy phát triển: 17 test không cần Docker đạt.
 - Toàn bộ test trên máy ảo Linux tại `50faeb8`, có Postgres/PostGIS thật: 1.972 test đạt, 0 lỗi, 0 bỏ qua.
+- Sau đó ghép `main` `992e13e` (V45 của TASK-180 đã vào `main`, nên giữ V46). Toàn bộ test sau khi ghép: chưa có kết quả.
 - Không sửa giá trị mong đợi của test cũ nào.
 
 ## Khác phiếu
 Không có.
 
 ## Còn lại
-- Chọn lại số migration ngay trước khi merge: V45 thuộc TASK-180 (PR 177). Phiếu này merge trước thì đổi V46 thành V45.
 - Sau khi triển khai, đếm dòng kẹt cũ trên staging bằng lệnh ở phiếu §6.5.
 - Thử trên Firebase thật rằng email dùng lại được sau khi xoá.

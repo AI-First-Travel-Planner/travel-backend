@@ -7,8 +7,15 @@ import com.aitravelplanner.place.persistence.PlaceStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
+import java.util.List;
+import java.util.UUID;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /** TASK-008 · FR-T008-6 · TASK-021 FR-T021-1 · R-BE-09 · ADR-E07 — chọn adapter dữ liệu địa điểm theo {@code INTEGRATION_PLACES}. */
 class PlaceSourceConfigTest {
@@ -44,6 +51,29 @@ class PlaceSourceConfigTest {
                 .withBean(MediaStorage.class, () -> mock(MediaStorage.class))
                 .run(ctx -> assertThat(ctx).hasNotFailed().getBean(PlaceSource.class)
                         .isInstanceOf(DbPlaceSource.class));
+    }
+
+    /** TASK-180 AC-T180-1 — cờ ảnh ngoài mặc định tắt; tắt thì không đọc bảng ảnh ngoài. */
+    @Test
+    void externalPhotos_offByDefault_readOnlyWhenOn() {
+        for (boolean on : new boolean[]{false, true}) {
+            PlacePhotoStore photos = mock(PlacePhotoStore.class);
+            PlaceStore store = mock(PlaceStore.class);
+            UUID destination = UUID.randomUUID();
+            when(store.placesOf(destination)).thenReturn(List.of(mock(PlaceStore.StoredPlace.class)));
+            ApplicationContextRunner r = on
+                    ? runner.withPropertyValues("app.integration.places.external-photos=true") : runner;
+            r.withPropertyValues("app.integration.places.mode=real")
+                    .withBean(PlaceStore.class, () -> store)
+                    .withBean(PlacePhotoStore.class, () -> photos)
+                    .withBean(MediaStorage.class, () -> mock(MediaStorage.class))
+                    .run(ctx -> {
+                        // Dòng địa điểm giả không đủ dữ liệu để dựng Place; chỉ cần biết bảng nào được đọc.
+                        catchThrowable(() -> ctx.getBean(PlaceSource.class).placesOf(destination));
+                        verify(photos).photosOf(destination);
+                        verify(photos, times(on ? 1 : 0)).externalPhotosOf(destination);
+                    });
+        }
     }
 
     @Test
