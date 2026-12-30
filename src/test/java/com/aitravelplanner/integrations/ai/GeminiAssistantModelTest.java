@@ -153,8 +153,8 @@ class GeminiAssistantModelTest {
         assertThat(sentTrip(open).has("earliestStart")).isTrue();
         assertThat(sentTrip(open).path("earliestStart").isNull()).isTrue();
         assertThat(open.at("/systemInstruction/parts/0/text").asText())
-                .isEqualTo(PlannerPrompt.load("assistant.v2.md").instruction()).contains("`earliestStart`");
-        assertThat(log.getAll()).contains("prompt=v2").doesNotContain("trợ lý du lịch trong nước");
+                .isEqualTo(PlannerPrompt.load("assistant.v3.md").instruction()).contains("`earliestStart`");
+        assertThat(log.getAll()).contains("prompt=v3").doesNotContain("trợ lý du lịch trong nước");
     }
 
     private static JsonNode sentTrip(JsonNode body) throws IOException {

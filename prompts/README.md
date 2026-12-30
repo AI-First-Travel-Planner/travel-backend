@@ -8,7 +8,8 @@ Prompt gửi nhà cung cấp AI (rule 07, FR-AI-04). Thư mục này là nguồn
 
 | Prompt | Dùng ở | Đầu ra |
 |---|---|---|
-| `assistant.v2.md` | `integrations/ai/GeminiAssistantModel` (từ TASK-178) | `AssistantModel.Reply` (TASK-073 §5) |
+| `assistant.v3.md` | `integrations/ai/GeminiAssistantModel` (từ BUG-015) | `AssistantModel.Reply` (TASK-073 §5) |
+| `assistant.v2.md` | không dùng từ BUG-015; v3 = v2 + luật riêng cho cuộc hỏi chung (chào tự nhiên, nhờ lên lịch thì tóm tắt và chỉ sang "Lên lịch với AI"), không hỏi lại điều đã biết, đủ mỗi kiểu nơi được nhắc, câu hỏi giờ tới chỉ khi được hỏi giờ đến. Quay lại v2: đổi hằng `PROMPT` | như trên |
 | `assistant.v1.md` | không dùng từ TASK-178; v2 = v1 + `earliestStart` thay `departureTime` ở luật giờ ngày đầu, không tự chọn giờ đã qua, giờ đến nơi (hỏi lại, không đoán), nơi thêm mới phải xong trước giờ đóng cửa. Quay lại v1: đổi hằng `PROMPT`, v1 bỏ qua `earliestStart` | như trên |
 | `plan-options.v13.md` | `integrations/ai/GeminiPlannerModel` (từ TASK-139) | `PlannerResponse` (TASK-011 §5.2, thêm `extra` ở TASK-042 §5), ID là mã ngắn |
 | `plan-options.v12.md` | chỉ dùng để đo ở TASK-139, `pace_ok` 22%; v13 = v12 + `targetPlaces` ghi theo tên phương án (`option1`, `option2`, `option3`) thay mảng ba số, nhắc kỹ không dùng lại địa điểm giữa các ngày. v12 không khớp dữ liệu code đang gửi | như trên |
