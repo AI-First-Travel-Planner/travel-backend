@@ -1,6 +1,7 @@
 package com.aitravelplanner.realtime;
 
 import com.aitravelplanner.chat.ChatFixtures;
+import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.community.CommunityHideIT;
 import com.aitravelplanner.community.persistence.CommunityMockSeeder;
 import com.aitravelplanner.integrations.media.MediaStorage;
@@ -32,6 +33,7 @@ import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOK
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_B;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -180,6 +182,16 @@ class RealtimeSocketIT {
         fx.sent(TOKEN_USER_B, c, text("Mai nhé"));
         b.next("chat.message.created");
         b.nothing();
+    }
+
+    @Test
+    void signOut_withRefreshedToken_closesSocket() throws Exception {
+        Line old = connect(USER_A, TOKEN_USER_A + "@1700000000");
+        Line otherSignIn = connect(USER_A, TOKEN_USER_A + "@1700000500");
+        // Token khác, cùng lần đăng nhập: "0" ở đầu không đổi auth_time
+        fx.perform(post(ApiPaths.ACCOUNT_SIGN_OUT), TOKEN_USER_A + "@01700000000").andExpect(status().is2xxSuccessful());
+        old.next("close-4401");
+        otherSignIn.nothing();
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.aitravelplanner.realtime.application;
 
+import com.aitravelplanner.account.application.SignedOutEvent;
+import com.aitravelplanner.integrations.identity.MockIdentityProvider;
 import com.aitravelplanner.realtime.application.RealtimeSessionCheck.State;
 import com.aitravelplanner.realtime.application.RealtimeTickets.Grant;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.AbstractExecutorService;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -262,6 +265,81 @@ class RealtimeSessionsTest {
         c.pong();
         pool.runAll();
         assertThat(socket.closedWith).isEqualTo(4401);
+    }
+
+    // Đăng xuất bằng token đã làm mới: đóng kết nối và bỏ vé của đúng lần đăng nhập đó
+    @Test
+    void signOut_closesSameSignInOnly_evenAfterRefresh() {
+        RealtimeTickets tickets = new RealtimeTickets(clock);
+        FakeSocket phone = new FakeSocket();
+        FakeSocket tablet = new FakeSocket();
+        sessions.open(new Grant(account, UUID.randomUUID(), "phone-old"), phone);
+        sessions.open(new Grant(account, UUID.randomUUID(), "tablet"), tablet);
+        String phoneTicket = tickets.issue(new Grant(account, UUID.randomUUID(), "phone-old"));
+        String tabletTicket = tickets.issue(new Grant(account, UUID.randomUUID(), "tablet"));
+        when(check.isSameSignIn("phone-old", "phone-new")).thenReturn(true);
+        new RealtimeSignOut(sessions, tickets, check).on(new SignedOutEvent(account, "phone-new"));
+        pool.runAll();
+        assertThat(phone.closedWith).isEqualTo(4401);
+        assertThat(tablet.closedWith).isNull();
+        assertThat(tickets.redeem(phoneTicket)).isEmpty();
+        assertThat(tickets.redeem(tabletTicket)).isPresent();
+    }
+
+    @Test
+    void sameSignIn_byTokenOrAuthTime() {
+        RealtimeSessionCheck real = new RealtimeSessionCheck(new MockIdentityProvider(), null, null);
+        String a = MockIdentityProvider.TOKEN_USER_A;
+        assertThat(real.isSameSignIn(a, a)).isTrue();
+        assertThat(real.isSameSignIn(a + "@100", MockIdentityProvider.TOKEN_USER_B + "@100")).isTrue();
+        assertThat(real.isSameSignIn(a + "@100", a + "@200")).isFalse();
+        assertThat(real.isSameSignIn(a, a + "@200")).isFalse();
+        assertThat(real.isSameSignIn("rác", a + "@200")).isFalse();
+    }
+
+    // Nhiều máy mạng yếu không làm máy khác chờ
+    @Test
+    void stalledSockets_doNotDelayOthers() throws Exception {
+        RealtimeSessions real = new RealtimeSessions(check, new ObjectMapper().registerModule(new JavaTimeModule()),
+                clock);
+        real.start();
+        CountDownLatch release = new CountDownLatch(1);
+        CountDownLatch stalled = new CountDownLatch(20);
+        try {
+            for (int i = 0; i < 20; i++) {
+                real.open(new Grant(UUID.randomUUID(), UUID.randomUUID(), "token"), new RealtimeConnection.Socket() {
+                    @Override
+                    public void send(String frame) {
+                        stalled.countDown();
+                        try {
+                            release.await();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                    }
+
+                    @Override
+                    public void close(int code) {
+                    }
+                });
+            }
+            assertThat(stalled.await(10, TimeUnit.SECONDS)).isTrue();
+            CountDownLatch healthy = new CountDownLatch(1);
+            real.open(grant(UUID.randomUUID()), new RealtimeConnection.Socket() {
+                @Override
+                public void send(String frame) {
+                    healthy.countDown();
+                }
+
+                @Override
+                public void close(int code) {
+                }
+            });
+            assertThat(healthy.await(5, TimeUnit.SECONDS)).isTrue();
+        } finally {
+            release.countDown();
+            real.stop();
+        }
     }
 
     @Test

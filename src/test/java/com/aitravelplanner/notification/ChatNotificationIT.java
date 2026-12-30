@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
@@ -366,6 +367,33 @@ class ChatNotificationIT {
                 .isEqualTo(10);
         assertThat(count("SELECT CAST(sum(message_count) AS int) FROM notification WHERE recipient_id = ?", USER_A))
                 .isEqualTo(10);
+    }
+
+    // Người nhận đang xoá tài khoản (khoá tài khoản rồi mới khoá cuộc): lượt gửi chờ ở tài khoản, chưa giữ cuộc
+    @Test
+    void sendWhileRecipientDeleting_waitsBeforeLockingConversation() throws Exception {
+        CompletableFuture<Integer> send = tx.execute(s -> {
+            jdbc.queryForList("SELECT id FROM account WHERE id = ? FOR UPDATE", USER_B);
+            CompletableFuture<Integer> f = CompletableFuture.supplyAsync(() -> {
+                try {
+                    return fx.send(TOKEN_USER_A, c, text("a")).andReturn().getResponse().getStatus();
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            int waiting = 0;
+            while (waiting == 0 && System.nanoTime() < until) {
+                jdbc.queryForList("SELECT CAST(pg_stat_clear_snapshot() AS text)");
+                waiting = count("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' "
+                        + "AND datname = current_database()");
+            }
+            assertThat(waiting).isEqualTo(1);
+            assertThat(jdbc.queryForList("SELECT id FROM chat_conversation WHERE id = ? FOR UPDATE NOWAIT", c))
+                    .hasSize(1);
+            return f;
+        });
+        assertThat(send.get(10, TimeUnit.SECONDS)).isEqualTo(201);
     }
 
     // Người gửi xoá tài khoản ⇒ dòng ở hộp người nhận đi theo (§3.7)
