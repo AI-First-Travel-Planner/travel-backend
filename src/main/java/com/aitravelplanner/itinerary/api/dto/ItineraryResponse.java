@@ -35,7 +35,18 @@ public record ItineraryResponse(UUID tripId, int version, String sourceOptionKin
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record Activity(UUID id, LocalDate date, String startTime, String endTime, PlaceResponse place,
                            @JsonProperty("isPinned") boolean isPinned,
-                           @JsonProperty("isManuallyEdited") boolean isManuallyEdited, List<Warning> warnings) {
+                           @JsonProperty("isManuallyEdited") boolean isManuallyEdited, List<Warning> warnings,
+                           String note, Long budgetVnd, Backup backup) {
+
+        /** Ghi chú là dữ liệu riêng tư ({@code itinerary-api.md} §3.15): không in ra. */
+        @Override
+        public String toString() {
+            return "Activity[id=" + id + "]";
+        }
+    }
+
+    /** Nơi dự phòng (§3.4, TASK-191). */
+    public record Backup(PlaceResponse place) {
     }
 
     @JsonInclude(JsonInclude.Include.ALWAYS)
@@ -99,7 +110,8 @@ public record ItineraryResponse(UUID tripId, int version, String sourceOptionKin
     private static Activity activity(ItineraryView.Activity a) {
         return new Activity(a.id(), a.date(), a.startTime().format(HH_MM), a.endTime().format(HH_MM),
                 PlaceResponse.from(a.place()), a.isPinned(), a.isManuallyEdited(),
-                a.warnings().stream().map(ItineraryResponse::warning).toList());
+                a.warnings().stream().map(ItineraryResponse::warning).toList(), a.extras().note(),
+                a.extras().budgetVnd(), a.backup() == null ? null : new Backup(PlaceResponse.from(a.backup())));
     }
 
     private static Warning warning(ActivityWarnings.Warning w) {

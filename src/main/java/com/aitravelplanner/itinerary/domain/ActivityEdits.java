@@ -43,9 +43,15 @@ public final class ActivityEdits {
     /**
      * Một hoạt động của request; {@code id = null} ⇒ hoạt động mới; {@code isPinned = null} ⇒ giữ giá trị cũ;
      * {@code isManuallyEdited = null} ⇒ tự tính, khác {@code null} ⇒ lấy đúng giá trị đó. Hoạt động mới bỏ qua cờ này.
+     * {@code extras} chỉ đọc khi {@code id = null} (hoàn tác xoá); hoạt động có sẵn luôn giữ giá trị đang lưu (TASK-189).
      */
     public record InActivity(UUID id, UUID placeId, String startTime, String endTime, Boolean isPinned,
-                             Boolean isManuallyEdited) {
+                             Boolean isManuallyEdited, ActivityExtras extras) {
+
+        public InActivity(UUID id, UUID placeId, String startTime, String endTime, Boolean isPinned,
+                          Boolean isManuallyEdited) {
+            this(id, placeId, startTime, endTime, isPinned, isManuallyEdited, ActivityExtras.NONE);
+        }
     }
 
     public sealed interface Result permits Invalid, Plan {
@@ -60,7 +66,12 @@ public final class ActivityEdits {
     }
 
     /** Hoạt động mới; luôn là sửa tay. */
-    public record Create(LocalDate date, UUID placeId, LocalTime start, LocalTime end, boolean pinned) {
+    public record Create(LocalDate date, UUID placeId, LocalTime start, LocalTime end, boolean pinned,
+                         ActivityExtras extras) {
+
+        public Create(LocalDate date, UUID placeId, LocalTime start, LocalTime end, boolean pinned) {
+            this(date, placeId, start, end, pinned, ActivityExtras.NONE);
+        }
     }
 
     /**
@@ -76,10 +87,11 @@ public final class ActivityEdits {
      * @param itineraryDates  tập ngày của lịch trình
      * @param allowedPlaceIds địa điểm được phép cho hoạt động mới hoặc đổi địa điểm: dữ liệu điểm đến hiện tại của chuyến
      *                        đi (FR-T025-3) và "gợi ý chưa xếp giờ" của lịch trình (FR-T026-1)
+     * @param allowedBackupIds nơi được nhận làm dự phòng của hoạt động mới (hoàn tác xoá, TASK-191)
      * @param days            request
      */
     public static Result evaluate(List<Current> current, List<LocalDate> itineraryDates, Set<UUID> allowedPlaceIds,
-                                  List<InDay> days) {
+                                  Set<UUID> allowedBackupIds, List<InDay> days) {
         Map<UUID, Current> byId = new HashMap<>();
         current.forEach(c -> byId.put(c.id(), c));
         List<FieldErrorItem> errors = new ArrayList<>();
@@ -122,6 +134,13 @@ public final class ActivityEdits {
                 if (placeChanged && (in.placeId() == null || !allowedPlaceIds.contains(in.placeId()))) {
                     errors.add(error(at + "placeId", ErrorCode.ITINERARY_PLACE_NOT_ALLOWED));
                 }
+                if (old == null) {
+                    errors.addAll(in.extras().errors(at));
+                    UUID backup = in.extras().backupPlaceId();
+                    if (backup != null && (backup.equals(in.placeId()) || !allowedBackupIds.contains(backup))) {
+                        errors.add(error(at + "backupPlaceId", ErrorCode.ITINERARY_BACKUP_NOT_ALLOWED));
+                    }
+                }
                 if (!errors.isEmpty() || date == null) {
                     continue;
                 }
@@ -129,7 +148,8 @@ public final class ActivityEdits {
                     introduced.add(in.placeId());
                 }
                 if (old == null) {
-                    creates.add(new Create(date, in.placeId(), start, end, Boolean.TRUE.equals(in.isPinned())));
+                    creates.add(new Create(date, in.placeId(), start, end, Boolean.TRUE.equals(in.isPinned()),
+                            in.extras()));
                     continue;
                 }
                 boolean edited = !old.date().equals(date) || placeChanged || !old.start().equals(start)
@@ -148,6 +168,12 @@ public final class ActivityEdits {
         Set<UUID> deletes = new LinkedHashSet<>();
         current.stream().map(Current::id).filter(id -> !seen.contains(id)).forEach(deletes::add);
         return new Plan(List.copyOf(updates), List.copyOf(creates), Set.copyOf(deletes), Set.copyOf(introduced));
+    }
+
+    /** Không có nơi dự phòng nào được nhận. */
+    public static Result evaluate(List<Current> current, List<LocalDate> itineraryDates, Set<UUID> allowedPlaceIds,
+                                  List<InDay> days) {
+        return evaluate(current, itineraryDates, allowedPlaceIds, Set.of(), days);
     }
 
     /** {@code null} khi có ngày sai định dạng. */

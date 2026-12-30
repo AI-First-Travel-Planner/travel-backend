@@ -143,6 +143,20 @@ class DbPlaceSourceIT {
         assertThat(retired).isEqualTo(bySourceRef.get("manual:bia-hoi-ta-hien"));
     }
 
+    /** TASK-191 §6.3 — theo id: chỉ đọc điểm đến có nơi cần tìm, không có thì không đọc danh sách nào. */
+    @Test
+    void byIds_readsOnlyTheirDestination() {
+        PlaceStore counted = spy(new PlaceStore(jdbc));
+        DbPlaceSource source = new DbPlaceSource(counted);
+        UUID taHien = bySourceRef.get("manual:bia-hoi-ta-hien").id();
+        jdbc.update("UPDATE place SET retired_at = now() WHERE id = ?", taHien);
+
+        assertThat(source.placesIncludingRetired(List.of(taHien), List.of(HA_NOI, DA_NANG))).extracting(Place::id)
+                .containsExactly(taHien);
+        assertThat(source.placesIncludingRetired(List.of(UUID.randomUUID()), List.of(HA_NOI, DA_NANG))).isEmpty();
+        verify(counted, times(1)).placesIncludingRetiredOf(any());
+    }
+
     @Test
     void destinationNotLoaded_empty() {
         assertThat(new DbPlaceSource(store).placesOf(DA_NANG)).isEmpty();

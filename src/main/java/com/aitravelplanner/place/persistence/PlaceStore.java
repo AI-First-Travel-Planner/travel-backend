@@ -226,6 +226,13 @@ public class PlaceStore {
         return query(destinationId, true);
     }
 
+    /** Các điểm đến có ít nhất một địa điểm trong {@code placeIds}, kể cả đã ẩn. */
+    public List<UUID> destinationsHolding(Collection<UUID> placeIds) {
+        return jdbc.query("SELECT DISTINCT destination_id FROM place WHERE id = ANY (?)",
+                ps -> ps.setArray(1, ps.getConnection().createArrayOf("uuid", placeIds.toArray())),
+                (rs, i) -> rs.getObject(1, UUID.class));
+    }
+
     private List<StoredPlace> query(UUID destinationId, boolean includeRetired) {
         return jdbc.query("SELECT id, destination_id, type, name, ST_Y(location::geometry) AS lat, "
                 + "ST_X(location::geometry) AS lng, interest_tags, dishes, visit_minutes, visit_source, "

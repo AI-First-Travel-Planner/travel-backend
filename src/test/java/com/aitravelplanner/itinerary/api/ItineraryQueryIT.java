@@ -125,7 +125,7 @@ class ItineraryQueryIT {
                 "isIntercityTravelDay", "activities", "legs", "diningOptions");
         Map<String, Object> act = JsonPath.read(json, "$.data.days[0].activities[0]");
         assertThat(act.keySet()).containsExactlyInAnyOrder("id", "date", "startTime", "endTime", "place", "isPinned",
-                "isManuallyEdited", "warnings");
+                "isManuallyEdited", "warnings", "note", "budgetVnd", "backup");
         assertThat(act.get("id")).isEqualTo(s.day1().id().toString());
         assertThat((List<String>) JsonPath.read(json, "$.data.days[1].activities[0].warnings[*].type"))
                 .containsExactly("opening_hours_unknown");

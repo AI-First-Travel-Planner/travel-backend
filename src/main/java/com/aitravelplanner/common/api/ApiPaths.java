@@ -50,6 +50,7 @@ public final class ApiPaths {
     public static final String ITINERARY_TRIP_SELECTION = ITINERARY_TRIP_ITINERARY + "/selection";
     public static final String ITINERARY_TRIP_ACTIVITIES = ITINERARY_TRIP_ITINERARY + "/activities";
     public static final String ITINERARY_TRIP_ACTIVITY = ITINERARY_TRIP_ACTIVITIES + "/{activityId}";
+    public static final String ITINERARY_TRIP_BACKUP_SWAP = ITINERARY_TRIP_ACTIVITY + "/backup-swap";
     public static final String ITINERARY_TRIP_UNSCHEDULED_SUGGESTION =
             ITINERARY_TRIP_ITINERARY + "/unscheduled-suggestions/{suggestionId}";
     public static final String ITINERARY_TRIP_OPTIMIZATIONS = ITINERARY_TRIP_ITINERARY + "/optimizations";

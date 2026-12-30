@@ -120,6 +120,24 @@ public class ItineraryEditService {
         return itineraryViews.get(account, tripId);
     }
 
+    /**
+     * Nơi dự phòng gửi lại khi hoàn tác xoá: nhận mọi nơi mà lịch đang đọc được, kể cả nơi đã ẩn, nơi tự thêm và nơi thuộc
+     * điểm đến chỉ còn trong lịch (TASK-191 §6.1). Không có hoạt động nào gửi dự phòng ⇒ không đọc gì.
+     */
+    private Set<UUID> allowedBackups(Trip trip, List<ItineraryDayEntity> dayRows,
+                                     List<ActivityEdits.InDay> requested) {
+        if (requested.stream().flatMap(d -> d.activities().stream())
+                .allMatch(a -> a.extras().backupPlaceId() == null)) {
+            return Set.of();
+        }
+        Set<UUID> destinations = new HashSet<>();
+        trip.destinations().forEach(s -> destinations.add(s.destinationId()));
+        dayRows.forEach(d -> destinations.add(d.getDestinationId()));
+        Set<UUID> out = new HashSet<>(places.placesById(destinations).keySet());
+        out.addAll(customPlaces.idsOfTrip(trip.id()));
+        return out;
+    }
+
     private Saved save(AccountRef account, String tripId, int version, Edits request) {
         return tx.execute(s -> {
             Trip trip = trips.lockForPlanning(account, tripId);
@@ -166,7 +184,8 @@ public class ItineraryEditService {
             allowed.addAll(customPlaces.idsOfTrip(trip.id()));
 
             ActivityEdits.Result result = ActivityEdits.evaluate(current,
-                    dayRows.stream().map(ItineraryDayEntity::getDayDate).toList(), allowed, request.days());
+                    dayRows.stream().map(ItineraryDayEntity::getDayDate).toList(), allowed,
+                    allowedBackups(trip, dayRows, request.days()), request.days());
             if (result instanceof ActivityEdits.Invalid invalid) {
                 throw new ApiException(ErrorCode.ITINERARY_VALIDATION_FAILED,
                         Map.of(ApiError.DETAIL_FIELD_ERRORS, invalid.fieldErrors()));
@@ -203,11 +222,16 @@ public class ItineraryEditService {
                 ItineraryActivityEntity row = rows.get(u.id());
                 row.edit(dayOfDate.get(u.date()), u.placeId(), u.start(), u.end(), u.manuallyEdited(), now);
                 row.pin(u.pinned(), now);
+                if (u.placeId().equals(row.extras().backupPlaceId())) {
+                    row.attach(row.extras().withBackupPlaceId(null), now);
+                }
                 changed.add(row);
             }
             for (ActivityEdits.Create c : plan.creates()) {
-                changed.add(ItineraryActivityEntity.of(UuidV7.next(), dayOfDate.get(c.date()), c.placeId(),
-                        c.start(), c.end(), c.pinned(), true, now));
+                ItineraryActivityEntity row = ItineraryActivityEntity.of(UuidV7.next(), dayOfDate.get(c.date()),
+                        c.placeId(), c.start(), c.end(), c.pinned(), true, now);
+                row.attach(c.extras(), now);
+                changed.add(row);
             }
             activities.saveAllAndFlush(changed);
             if (!touchedDays.isEmpty()) {

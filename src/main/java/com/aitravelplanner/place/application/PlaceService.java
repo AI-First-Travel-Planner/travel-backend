@@ -102,6 +102,16 @@ public class PlaceService {
         return out;
     }
 
+    /** Như {@link #activePlaces} nhưng kể cả đã ẩn: nơi dự phòng ngoài các điểm đến của lịch (TASK-191 §6.3). */
+    public Map<UUID, Place> placesIncludingRetired(java.util.Collection<UUID> placeIds) {
+        Map<UUID, Place> out = new java.util.HashMap<>();
+        if (!placeIds.isEmpty()) {
+            source.placesIncludingRetired(new java.util.HashSet<>(placeIds),
+                    destinations.all().stream().map(Destination::id).toList()).forEach(p -> out.put(p.id(), p));
+        }
+        return out;
+    }
+
     /** Địa điểm đang dùng theo id, ở mọi điểm đến; không có hoặc đã ẩn ⇒ rỗng (TASK-061, TASK-064). */
     public Optional<Place> activePlace(UUID placeId) {
         for (Destination d : destinations.all()) {

@@ -30,13 +30,33 @@ public final class PlanCostInputs {
     private PlanCostInputs() {
     }
 
-    /** Một ngày lịch: điểm đến của ngày + giá vé/người của từng hoạt động theo thứ tự giờ. */
-    public record DayCost(UUID destinationId, List<Price> tickets) {
+    /**
+     * Một ngày lịch: điểm đến của ngày và tiền của từng hoạt động. Mỗi hoạt động nằm ở đúng một danh sách.
+     *
+     * @param tickets giá vé/người của hoạt động không có ngân sách riêng
+     * @param budgets ngân sách riêng, tiền cả nhóm (TASK-192)
+     */
+    public record DayCost(UUID destinationId, List<Price> tickets, List<Long> budgets) {
 
         public DayCost {
             Objects.requireNonNull(destinationId, "destinationId");
             tickets = List.copyOf(tickets);
+            budgets = List.copyOf(budgets);
         }
+
+        public DayCost(UUID destinationId, List<Price> tickets) {
+            this(destinationId, tickets, List.of());
+        }
+
+        public static DayCost of(UUID destinationId, List<ActivityCost> activities) {
+            return new DayCost(destinationId,
+                    activities.stream().filter(a -> a.budgetVnd() == null).map(ActivityCost::ticket).toList(),
+                    activities.stream().map(ActivityCost::budgetVnd).filter(Objects::nonNull).toList());
+        }
+    }
+
+    /** @param budgetVnd ngân sách riêng, {@code null} ⇒ dùng giá vé */
+    public record ActivityCost(Price ticket, Long budgetVnd) {
     }
 
     /**
@@ -69,14 +89,17 @@ public final class PlanCostInputs {
             }
         }
         List<Price> tickets = new ArrayList<>();
+        List<Long> budgets = new ArrayList<>();
         List<Price> legs = new ArrayList<>();
         for (DayCost day : days) {
             tickets.addAll(day.tickets());
-            for (int k = 1; k < day.tickets().size(); k++) {
+            budgets.addAll(day.budgets());
+            for (int k = 1; k < day.tickets().size() + day.budgets().size(); k++) {
                 legs.add(UNKNOWN);
             }
         }
-        return new CostInput(days.size(), travelerCount, budgetVnd, lodging, diningByDay, tickets, legs, modes);
+        return new CostInput(days.size(), travelerCount, budgetVnd, lodging, diningByDay, tickets, budgets, legs,
+                modes);
     }
 
     /** Giá phòng/đêm của nơi ở hạng 1; không có lựa chọn, chưa biết giá hoặc sai đơn vị ⇒ {@code Price(null)}. */

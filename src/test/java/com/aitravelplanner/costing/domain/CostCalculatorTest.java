@@ -306,4 +306,29 @@ class CostCalculatorTest {
                 false)), CostCategory.DINING);
         assertThat(noBreakfast.amountVnd()).isEqualTo(300_000L);
     }
+
+    /** TASK-192 §6.1: chỉ phần tham quan, một ngày. */
+    static CategoryCost tickets(int travelers, List<Price> tickets, List<Long> budgets) {
+        return category(CostCalculator.calculate(new CostInput(1, travelers, 1L,
+                List.of(new LodgingStay(DA_NANG, 1, missing())), same(missing()), tickets, budgets, List.of(), TAXI), NOW),
+                CostCategory.ATTRACTION_TICKETS);
+    }
+
+    @Test
+    void task192_tc01_activityBudget_replacesTicket_notMultiplied() {
+        assertThat(tickets(3, List.of(vnd(40_000), missing()), List.of())).isEqualTo(new CategoryCost(
+                CostCategory.ATTRACTION_TICKETS, 120_000L, CostStatus.PARTIAL, false, List.of(PLACE_DATA)));
+        assertThat(tickets(3, List.of(vnd(40_000)), List.of(450_000L))).isEqualTo(new CategoryCost(
+                CostCategory.ATTRACTION_TICKETS, 570_000L, CostStatus.KNOWN, false, List.of(PLACE_DATA)));
+        assertThat(tickets(3, List.of(missing()), List.of(450_000L))).isEqualTo(new CategoryCost(
+                CostCategory.ATTRACTION_TICKETS, 450_000L, CostStatus.PARTIAL, false, List.of()));
+    }
+
+    @Test
+    void task192_tc02_onlyBudgets_noSources_noActivity_unchanged() {
+        assertThat(tickets(3, List.of(), List.of(450_000L, 50_000L))).isEqualTo(new CategoryCost(
+                CostCategory.ATTRACTION_TICKETS, 500_000L, CostStatus.KNOWN, false, List.of()));
+        assertThat(tickets(3, List.of(), List.of())).isEqualTo(new CategoryCost(
+                CostCategory.ATTRACTION_TICKETS, 0L, CostStatus.KNOWN, false, List.of()));
+    }
 }

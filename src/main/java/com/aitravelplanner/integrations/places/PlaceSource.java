@@ -2,6 +2,7 @@ package com.aitravelplanner.integrations.places;
 
 import com.aitravelplanner.place.domain.Place;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,5 +21,11 @@ public interface PlaceSource {
      */
     default List<Place> placesIncludingRetiredOf(UUID destinationId) {
         return placesOf(destinationId);
+    }
+
+    /** Địa điểm theo id, kể cả đã ẩn, tìm trong {@code destinationIds}; id không có thì bỏ qua (TASK-191 §6.3). */
+    default List<Place> placesIncludingRetired(Collection<UUID> placeIds, Collection<UUID> destinationIds) {
+        return destinationIds.stream().flatMap(d -> placesIncludingRetiredOf(d).stream())
+                .filter(p -> placeIds.contains(p.id())).toList();
     }
 }

@@ -357,14 +357,19 @@ public class ReplyRunner {
                         .collect(Collectors.toSet());
     }
 
-    /** Tiền trước và sau khi đổi, cùng phép tính với lịch trình; nơi bị đổi chưa có giá ⇒ không nêu chênh lệch. */
+    /**
+     * Tiền trước và sau khi đổi, cùng phép tính với lịch trình; nơi bị đổi chưa có giá ⇒ không nêu chênh lệch, trừ khi hoạt
+     * động có ngân sách riêng (TASK-192).
+     */
     private ReplyContent.Cost cost(Trip trip, ItineraryView view, ChangeDraft.Ready ready) {
         CostEstimate after = itineraries.previewCost(trip, view, new ItineraryService.Variant(
-                ready.days().stream().collect(Collectors.toMap(ChangeDraft.NewDay::date,
-                        d -> d.activities().stream().map(ChangeDraft.NewActivity::placeId).toList())),
+                ready.days().stream().map(d -> new ItineraryService.VariantDay(d.date(), d.activities().stream()
+                        .map(a -> new ItineraryService.VariantActivity(a.id(), a.placeId())).toList())).toList(),
                 ready.dining(), ready.lodging()));
+        Set<UUID> budgeted = view.days().stream().flatMap(d -> d.activities().stream())
+                .filter(a -> a.extras().budgetVnd() != null).map(ItineraryView.Activity::id).collect(Collectors.toSet());
         Set<UUID> swapped = new HashSet<>();
-        ready.changes().stream().filter(c -> c.before() == null || c.after() == null
+        ready.changes().stream().filter(c -> c.activityId() == null || !budgeted.contains(c.activityId())).filter(c -> c.before() == null || c.after() == null
                         || !c.before().place().id().equals(c.after().place().id()))
                 .flatMap(c -> Stream.of(c.before(), c.after())).filter(Objects::nonNull)
                 .forEach(s -> swapped.add(s.place().id()));

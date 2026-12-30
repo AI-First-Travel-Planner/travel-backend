@@ -322,4 +322,42 @@ class ActivityEditsTest {
 
         assertThat(p.creates()).containsExactly(new Create(D1, P4, LocalTime.of(10, 30), LocalTime.of(11, 30), false));
     }
+
+    // TASK-189 TC-10
+    @Test
+    void extras_onlyReadForNewActivity() {
+        ActivityExtras note = new ActivityExtras("vé đã mua", 450_000L);
+        ActivityExtras invalid = new ActivityExtras("x".repeat(501), 0L);
+
+        Plan plan = (Plan) ActivityEdits.evaluate(List.of(new Current(A, D1, P1, LocalTime.of(9, 0),
+                        LocalTime.of(10, 0), false, false)), List.of(D1), Set.of(P1, P4),
+                List.of(new InDay(D1.toString(), List.of(
+                        new InActivity(A, P1, "09:00", "10:00", null, null, invalid),
+                        new InActivity(null, P4, "10:30", "11:30", null, null, note)))));
+
+        assertThat(plan.updates()).isEmpty();
+        assertThat(plan.creates()).extracting(Create::extras).containsExactly(note);
+
+        ActivityEdits.Result rejected = ActivityEdits.evaluate(List.of(), List.of(D1), Set.of(P4),
+                List.of(new InDay(D1.toString(), List.of(
+                        new InActivity(null, P4, "10:30", "11:30", null, null, invalid)))));
+        assertThat(((Invalid) rejected).fieldErrors()).extracting(e -> e.field() + " " + e.code()).containsExactly(
+                "days[0].activities[0].note ITINERARY_NOTE_TOO_LONG",
+                "days[0].activities[0].budgetVnd ITINERARY_BUDGET_OUT_OF_RANGE");
+    }
+
+    // TASK-191 §6.1
+    @Test
+    void backup_ofNewActivity_mustBeAllowedAndDifferent() {
+        List<UUID> backups = List.of(P2, P4, OUTSIDE);
+        List<InActivity> activities = backups.stream().map(b -> new InActivity(null, P4, "10:30", "11:30", null, null,
+                ActivityExtras.NONE.withBackupPlaceId(b))).toList();
+
+        Result r = ActivityEdits.evaluate(List.of(), List.of(D1), ALLOWED, ALLOWED,
+                List.of(new InDay(D1.toString(), activities)));
+
+        assertThat(((Invalid) r).fieldErrors()).extracting(e -> e.field() + " " + e.code()).containsExactly(
+                "days[0].activities[1].backupPlaceId ITINERARY_BACKUP_NOT_ALLOWED",
+                "days[0].activities[2].backupPlaceId ITINERARY_BACKUP_NOT_ALLOWED");
+    }
 }
