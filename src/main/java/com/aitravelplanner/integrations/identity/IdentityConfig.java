@@ -35,6 +35,8 @@ public class IdentityConfig {
 
     static final String EMULATOR_ENV = "FIREBASE_AUTH_EMULATOR_HOST";
     private static final String FIREBASE_APP_NAME = "travel-backend";
+    private static final int FIREBASE_CONNECT_TIMEOUT_MS = 5_000;
+    private static final int FIREBASE_READ_TIMEOUT_MS = 10_000;
     private static final Logger log = LoggerFactory.getLogger(IdentityConfig.class);
 
     @Bean
@@ -128,7 +130,7 @@ public class IdentityConfig {
                 return existing;
             }
         }
-        FirebaseOptions.Builder options = FirebaseOptions.builder().setProjectId(firebase.projectId());
+        FirebaseOptions.Builder options = firebaseOptions(firebase.projectId());
         String emulatorHost = System.getenv(EMULATOR_ENV);
         if (emulatorHost != null && !emulatorHost.isBlank()) {
             log.info("Identity provider: Firebase Auth Emulator, project '{}'", firebase.projectId());
@@ -138,6 +140,16 @@ public class IdentityConfig {
             log.info("Identity provider: Firebase project '{}'", firebase.projectId());
         }
         return FirebaseApp.initializeApp(options.build(), FIREBASE_APP_NAME);
+    }
+
+    /**
+     * Thư viện mặc định không giới hạn thời gian chờ: một lời gọi treo chặn mọi việc định kỳ (TASK-184 FR-T184-6). Áp cho
+     * mọi lời gọi Firebase, gồm FCM.
+     */
+    static FirebaseOptions.Builder firebaseOptions(String projectId) {
+        return FirebaseOptions.builder().setProjectId(projectId)
+                .setConnectTimeout(FIREBASE_CONNECT_TIMEOUT_MS)
+                .setReadTimeout(FIREBASE_READ_TIMEOUT_MS);
     }
 
     private static GoogleCredentials serviceAccount(String configPath, ResourceLoader resourceLoader)

@@ -1,7 +1,12 @@
 package com.aitravelplanner.integrations.identity;
 
+import com.google.auth.oauth2.AccessToken;
+import com.google.auth.oauth2.GoogleCredentials;
+import com.google.firebase.FirebaseOptions;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+
+import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -25,5 +30,17 @@ class IdentityConfigTest {
                     assertThat(ctx.getStartupFailure()).rootCause().hasMessageContaining(IdentityConfig.EMULATOR_ENV)
                             .hasMessageContaining("prod");
                 });
+    }
+
+    /** TASK-184 AC-T184-8: thư viện mặc định không giới hạn, một lời gọi treo sẽ chặn mọi việc định kỳ. */
+    @Test
+    void firebaseOptions_haveConnectAndReadTimeouts() {
+        FirebaseOptions options = IdentityConfig.firebaseOptions("demo-travel")
+                .setCredentials(GoogleCredentials.create(new AccessToken("test", new Date(Long.MAX_VALUE))))
+                .build();
+
+        assertThat(options.getProjectId()).isEqualTo("demo-travel");
+        assertThat(options.getConnectTimeout()).isEqualTo(5_000);
+        assertThat(options.getReadTimeout()).isEqualTo(10_000);
     }
 }
