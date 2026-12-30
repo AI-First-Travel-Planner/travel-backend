@@ -132,16 +132,19 @@ public class ChatConversationRepository {
                 + "AND v.other_id IS NOT NULL", of(null, me), UUID.class);
     }
 
-    /** Chỉ tăng, không quá tin cuối. */
-    public void markRead(UUID id, UUID me, long upToSeq) {
-        named.update("UPDATE chat_member m SET last_read_seq = GREATEST(m.last_read_seq, LEAST(:up, c.last_seq)) "
+    /** Chỉ tăng, không quá tin cuối. @return mốc mới; không tiến ⇒ rỗng */
+    public Optional<Long> markRead(UUID id, UUID me, long upToSeq) {
+        return named.query("UPDATE chat_member m SET last_read_seq = LEAST(:up, c.last_seq) "
                         + "FROM chat_conversation c WHERE c.id = m.conversation_id AND m.conversation_id = :id "
-                        + "AND m.account_id = :me", of(id, me).addValue("up", upToSeq));
+                        + "AND m.account_id = :me AND m.last_read_seq < LEAST(:up, c.last_seq) "
+                        + "RETURNING m.last_read_seq", of(id, me).addValue("up", upToSeq),
+                (rs, i) -> rs.getLong("last_read_seq")).stream().findFirst();
     }
 
-    public void setMuted(UUID id, UUID me, boolean muted) {
-        named.update("UPDATE chat_member SET is_muted = :muted WHERE conversation_id = :id AND account_id = :me",
-                of(id, me).addValue("muted", muted));
+    /** @return có đổi thật */
+    public boolean setMuted(UUID id, UUID me, boolean muted) {
+        return named.update("UPDATE chat_member SET is_muted = :muted WHERE conversation_id = :id "
+                + "AND account_id = :me AND is_muted <> :muted", of(id, me).addValue("muted", muted)) > 0;
     }
 
     /**

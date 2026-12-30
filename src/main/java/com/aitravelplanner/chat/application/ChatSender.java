@@ -130,4 +130,10 @@ class ChatSender {
         conversations.saveNewMessage(c.id(), row.seq(), row.syncSeq(), now);
         return row;
     }
+
+    /** Sự kiện của tin vừa {@link #write}; cuộc phải còn người kia. */
+    static ChatEvents.MessageCreated created(Locked c, Row written) {
+        return new ChatEvents.MessageCreated(c.id(), written.id(), written.seq(), written.senderId(), c.otherId(),
+                written.createdAt());
+    }
 }

@@ -138,6 +138,11 @@ public final class ApiPaths {
     public static final String CHAT_READ = CHAT_CONVERSATIONS + "/{conversationId}/read";
     public static final String CHAT_MUTE = CHAT_CONVERSATIONS + "/{conversationId}/mute";
 
+    // realtime-api.md v0.1 (CR-026, TASK-202)
+    public static final String REALTIME = APP_V1 + "/realtime";
+    public static final String REALTIME_TICKETS = REALTIME + "/tickets";
+    public static final String REALTIME_SOCKET = REALTIME + "/socket";
+
     private ApiPaths() {
     }
 }

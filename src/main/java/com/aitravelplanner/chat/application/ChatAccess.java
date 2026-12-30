@@ -7,6 +7,7 @@ import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.community.application.CommunityChatQueries;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /** Một chỗ hỏi quyền vào cuộc: phải ở trong cuộc và hai bên không chặn nhau (R-12.1). */
@@ -27,9 +28,14 @@ public class ChatAccess {
     }
 
     Row require(UUID conversationId, UUID me) {
-        return conversations.find(conversationId, me)
-                .filter(c -> c.otherId() == null || !community.blockedEitherWay(me).contains(c.otherId()))
+        return find(conversationId, me)
                 .orElseThrow(() -> new ApiException(ErrorCode.CHAT_CONVERSATION_NOT_FOUND));
+    }
+
+    /** Như {@link #require}, không có quyền ⇒ rỗng. */
+    Optional<Row> find(UUID conversationId, UUID me) {
+        return conversations.find(conversationId, me)
+                .filter(c -> c.otherId() == null || !community.blockedEitherWay(me).contains(c.otherId()));
     }
 
     static UUID id(String raw, ErrorCode notFound) {

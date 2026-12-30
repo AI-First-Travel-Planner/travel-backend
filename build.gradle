@@ -27,6 +27,8 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	// WebSocket cho nhắn riêng (ADR-E14, TASK-202)
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'
 
 	// Migration + dữ liệu không gian (ADR-E02 Decision 2)
 	implementation 'org.flywaydb:flyway-core'
