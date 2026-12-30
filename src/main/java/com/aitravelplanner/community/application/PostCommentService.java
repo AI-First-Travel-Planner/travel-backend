@@ -11,6 +11,7 @@ import com.aitravelplanner.community.domain.ProfileSummary;
 import com.aitravelplanner.community.persistence.PostCommentRepository;
 import com.aitravelplanner.community.persistence.PostCommentRepository.Likes;
 import com.aitravelplanner.community.persistence.PostCommentRepository.Row;
+import com.aitravelplanner.community.persistence.PostRepository;
 import com.aitravelplanner.community.persistence.SharedTripRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -28,8 +29,8 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
- * Bình luận một tầng trả lời trên chuyến được chia sẻ (FR-BE-54, TASK-057). Mọi thao tác kiểm quyền xem bài
- * ({@link SharedTripAccess}); không có ⇒ {@code 404 COMMUNITY_POST_NOT_FOUND}. Log chỉ id, không log nội dung.
+ * Bình luận một tầng trả lời trên bài đăng (FR-BE-54, TASK-057, TASK-188). Mọi thao tác kiểm quyền xem bài
+ * ({@link VisiblePosts}); không có ⇒ {@code 404 COMMUNITY_POST_NOT_FOUND}. Log chỉ id, không log nội dung.
  */
 @Service
 public class PostCommentService {
@@ -37,16 +38,16 @@ public class PostCommentService {
     /** Độ dài nội dung sau khi cắt khoảng trắng, đếm theo ký tự ({@code community-api.md} §2.8). */
     public static final int MAX_CONTENT = 300;
 
-    private final SharedTripRepository shares;
+    private final VisiblePosts posts;
     private final PostCommentRepository comments;
     private final CommunityAccess access;
     private final TransactionTemplate tx;
     private final ApplicationEventPublisher events;
 
-    public PostCommentService(SharedTripRepository shares, PostCommentRepository comments, CommunityAccess access,
+    public PostCommentService(VisiblePosts posts, PostCommentRepository comments, CommunityAccess access,
                               TransactionTemplate tx, ApplicationEventPublisher events) {
         this.events = events;
-        this.shares = shares;
+        this.posts = posts;
         this.comments = comments;
         this.access = access;
         this.tx = tx;
@@ -59,7 +60,7 @@ public class PostCommentService {
     public Page list(AccountRef viewer, String rawPostId, int limit, int offset) {
         UUID postId = parsePost(rawPostId);
         return tx.execute(s -> {
-            UUID owner = visiblePostOwner(postId, viewer.id());
+            UUID owner = visiblePost(postId, viewer.id()).ownerId();
             SharedTripRepository.Page<Row> roots = comments.pageRoots(postId, viewer.id(), limit, offset);
             List<Row> replies = comments.repliesOf(roots.items().stream().map(Row::id).toList(), viewer.id());
             Map<UUID, ProfileSummary> authors = access.summaries(Stream.concat(roots.items().stream(),
@@ -107,7 +108,8 @@ public class PostCommentService {
         UUID parentArg = replyTo;
         try {
             return tx.execute(s -> {
-                UUID owner = visiblePostOwner(postId, viewer.id());
+                PostRepository.Ref post = visiblePost(postId, viewer.id());
+                UUID owner = post.ownerId();
                 UUID root = null;
                 UUID repliedTo = null;
                 if (parentArg != null) {
@@ -119,9 +121,9 @@ public class PostCommentService {
                 }
                 Row row = new Row(UuidV7.next(), postId, viewer.id(), root, content,
                         Instant.now().truncatedTo(ChronoUnit.MILLIS));
-                comments.insert(row);
-                events.publishEvent(new CommunityEvents.CommentCreated(postId, owner, row.id(), viewer.id(),
-                        repliedTo, row.createdAt()));
+                comments.insert(row, post.kind());
+                events.publishEvent(new CommunityEvents.CommentCreated(postId, post.kind(), owner, row.id(),
+                        viewer.id(), repliedTo, row.createdAt()));
                 ProfileSummary author = access.summaries(List.of(viewer.id()), viewer.id()).get(viewer.id());
                 return toComment(row, author, viewer.id(), owner, Likes.NONE, root == null ? List.of() : null);
             });
@@ -129,7 +131,7 @@ public class PostCommentService {
             if (!isForeignKeyViolation(e)) {
                 throw e;
             }
-            // Bài bỏ chia sẻ hoặc bình luận gốc bị xoá giữa lúc kiểm và lúc ghi: khoá ngoại chặn.
+            // Bài bỏ chia sẻ, bị xoá hoặc bình luận gốc bị xoá giữa lúc kiểm và lúc ghi: khoá ngoại chặn.
             throw new ApiException(parentArg == null ? ErrorCode.COMMUNITY_POST_NOT_FOUND
                     : ErrorCode.COMMUNITY_COMMENT_PARENT_INVALID);
         }
@@ -140,7 +142,7 @@ public class PostCommentService {
         UUID postId = parsePost(rawPostId);
         UUID commentId = parseUuid(rawCommentId);
         return tx.execute(s -> {
-            UUID owner = visiblePostOwner(postId, viewer.id());
+            UUID owner = visiblePost(postId, viewer.id()).ownerId();
             Row row = commentId == null ? null : comments.find(commentId, postId).orElse(null);
             if (row == null || !(row.authorId().equals(viewer.id()) || owner.equals(viewer.id()))) {
                 throw new ApiException(ErrorCode.COMMUNITY_COMMENT_NOT_FOUND);
@@ -170,7 +172,7 @@ public class PostCommentService {
         UUID commentId = parseUuid(rawCommentId);
         try {
             return tx.execute(s -> {
-                visiblePostOwner(postId, viewer.id());
+                visiblePost(postId, viewer.id());
                 Row row = commentId == null ? null
                         : comments.findNotBlocked(commentId, postId, viewer.id()).orElse(null);
                 if (row == null) {
@@ -192,15 +194,15 @@ public class PostCommentService {
         }
     }
 
-    private UUID visiblePostOwner(UUID postId, UUID viewer) {
-        return shares.findVisible(postId, viewer).map(SharedTripRepository.Row::ownerId)
+    private PostRepository.Ref visiblePost(UUID postId, UUID viewer) {
+        return posts.find(postId, viewer)
                 .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_POST_NOT_FOUND));
     }
 
     private static Comment toComment(Row r, ProfileSummary author, UUID viewer, UUID postOwner, Likes likes,
                                      List<Comment> replies) {
         boolean canDelete = r.authorId().equals(viewer) || postOwner.equals(viewer);
-        return new Comment(r.id(), r.sharedTripId(), r.parentCommentId(), author, r.content(), likes.count(),
+        return new Comment(r.id(), r.postId(), r.parentCommentId(), author, r.content(), likes.count(),
                 likes.likedByViewer(), canDelete, replies, r.createdAt());
     }
 

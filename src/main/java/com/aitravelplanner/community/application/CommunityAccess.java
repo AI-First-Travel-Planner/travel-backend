@@ -1,8 +1,11 @@
 package com.aitravelplanner.community.application;
 
 import com.aitravelplanner.account.application.AccountService;
+import com.aitravelplanner.common.api.ApiException;
+import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.community.domain.CommunityProfile;
 import com.aitravelplanner.community.domain.ProfileSummary;
+import com.aitravelplanner.community.domain.ProfileVisibility;
 import com.aitravelplanner.community.persistence.CommunityBlockRepository;
 import com.aitravelplanner.community.persistence.CommunityFollowRepository;
 import com.aitravelplanner.community.persistence.CommunityHideRepository;
@@ -54,7 +57,7 @@ public class CommunityAccess {
         return hides.hiddenBy(viewer);
     }
 
-    /** Bài ({@code sharedTripId}) {@code viewer} đã ẩn khỏi bảng tin (TASK-055; lọc ở TASK-056, TASK-065). */
+    /** Bài (cả hai loại) {@code viewer} đã ẩn khỏi bảng tin (TASK-055; lọc ở TASK-056, TASK-065). */
     public Set<UUID> hiddenPosts(UUID viewer) {
         return hiddenPosts.hiddenBy(viewer);
     }
@@ -62,6 +65,24 @@ public class CommunityAccess {
     /** {@code a} chặn {@code b} hoặc {@code b} chặn {@code a} (R-12.1). */
     public boolean isBlockedEitherWay(UUID a, UUID b) {
         return blocks.exists(a, b) || blocks.exists(b, a);
+    }
+
+    /**
+     * Xem danh sách bài ở trang của {@code owner}: chính họ luôn được; không có tài khoản hoặc chặn hai chiều ⇒ như
+     * không có (R-12.1); hồ sơ riêng tư ⇒ {@code 403} (R-12.4).
+     */
+    public void requireOpenProfile(UUID owner, UUID viewer) {
+        if (viewer.equals(owner)) {
+            return;
+        }
+        if (!accounts.exists(owner) || isBlockedEitherWay(owner, viewer)) {
+            throw new ApiException(ErrorCode.COMMUNITY_PROFILE_NOT_FOUND);
+        }
+        boolean isPublic = profiles.find(owner).map(CommunityProfile::visibility)
+                .orElse(ProfileVisibility.PRIVATE) == ProfileVisibility.PUBLIC;
+        if (!isPublic) {
+            throw new ApiException(ErrorCode.COMMUNITY_PROFILE_PRIVATE);
+        }
     }
 
     /** Mọi người {@code viewer} chặn hoặc đã chặn {@code viewer}. */

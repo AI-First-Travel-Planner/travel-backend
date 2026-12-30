@@ -7,6 +7,7 @@ import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.integrations.places.PlaceSource;
 import com.aitravelplanner.place.domain.GeoDistance;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.place.domain.Place.Coordinates;
 import com.aitravelplanner.place.domain.Place.PlaceType;
 import com.aitravelplanner.trip.application.DestinationService;
 import com.aitravelplanner.trip.domain.Destination;
@@ -190,6 +191,36 @@ public class PlaceService {
         int from = Math.min(offsetValue, found.size());
         int to = Math.min(from + limitValue, found.size());
         return new NearbyPage(List.copyOf(found.subList(from, to)), limitValue, offsetValue, found.size());
+    }
+
+    /** Nơi đang dùng trong {@code radiusMeters} quanh {@code center}, mọi điểm đến, gần trước rồi theo id (TASK-187). */
+    public List<Nearby> within(Coordinates center, int radiusMeters, int limit) {
+        List<Map.Entry<Place, Double>> found = new ArrayList<>();
+        for (Destination d : destinations.all()) {
+            for (Place p : source.placesOf(d.id())) {
+                if (p.coordinates() != null) {
+                    double meters = GeoDistance.meters(center, p.coordinates());
+                    if (meters <= radiusMeters) {
+                        found.add(Map.entry(p, meters));
+                    }
+                }
+            }
+        }
+        return found.stream()
+                .sorted(Map.Entry.<Place, Double>comparingByValue().thenComparing(e -> e.getKey().id()))
+                .limit(limit).map(e -> new Nearby(e.getKey(), (int) Math.round(e.getValue()))).toList();
+    }
+
+    /**
+     * Nơi đang dùng có tên chứa {@code q}, không phân biệt hoa thường và dấu, mọi điểm đến: tên bắt đầu bằng {@code q}
+     * trước, rồi theo thứ tự danh sách địa điểm (TASK-187).
+     */
+    public List<Place> searchByName(String q, int limit) {
+        String needle = normalize(q);
+        return destinations.all().stream().flatMap(d -> source.placesOf(d.id()).stream())
+                .filter(p -> normalize(p.name()).contains(needle))
+                .sorted(Comparator.comparing((Place p) -> !normalize(p.name()).startsWith(needle)).thenComparing(ORDER))
+                .limit(limit).toList();
     }
 
     /** Chữ thường → bỏ dấu tiếng Việt → {@code đ} thành {@code d} (⏳ AC-BE-40.6). */

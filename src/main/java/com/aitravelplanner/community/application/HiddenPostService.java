@@ -4,7 +4,7 @@ import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.community.persistence.HiddenPostRepository;
-import com.aitravelplanner.community.persistence.SharedTripRepository;
+import com.aitravelplanner.community.persistence.PostRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -18,17 +18,17 @@ import java.util.UUID;
 public class HiddenPostService {
 
     private final HiddenPostRepository hidden;
-    private final SharedTripRepository sharedTrips;
+    private final VisiblePosts posts;
     private final TransactionTemplate tx;
 
-    public HiddenPostService(HiddenPostRepository hidden, SharedTripRepository sharedTrips, TransactionTemplate tx) {
+    public HiddenPostService(HiddenPostRepository hidden, VisiblePosts posts, TransactionTemplate tx) {
         this.hidden = hidden;
-        this.sharedTrips = sharedTrips;
+        this.posts = posts;
         this.tx = tx;
     }
 
     /**
-     * Bài phải xem được theo quyền chung ({@link SharedTripAccess}); không, hoặc id sai dạng ⇒
+     * Bài phải xem được theo quyền chung ({@link VisiblePosts}); không, hoặc id sai dạng ⇒
      * {@code COMMUNITY_POST_NOT_FOUND} (như {@code GET /shared-trips/{id}}).
      */
     public void hide(AccountRef caller, String rawPostId) {
@@ -38,10 +38,9 @@ public class HiddenPostService {
         }
         try {
             tx.executeWithoutResult(s -> {
-                if (sharedTrips.findVisible(postId, caller.id()).isEmpty()) {
-                    throw new ApiException(ErrorCode.COMMUNITY_POST_NOT_FOUND);
-                }
-                hidden.insert(caller.id(), postId, Instant.now().truncatedTo(ChronoUnit.MILLIS));
+                PostRepository.Ref post = posts.find(postId, caller.id())
+                        .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_POST_NOT_FOUND));
+                hidden.insert(caller.id(), postId, post.kind(), Instant.now().truncatedTo(ChronoUnit.MILLIS));
             });
         } catch (DataIntegrityViolationException postRemovedMeanwhile) {
             throw new ApiException(ErrorCode.COMMUNITY_POST_NOT_FOUND);

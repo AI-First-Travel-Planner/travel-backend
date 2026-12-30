@@ -17,14 +17,14 @@ public final class CommunityEvents {
     }
 
     /** {@code likerId} thích bài {@code postId} của {@code ownerId} (chỉ khi thêm dòng mới). */
-    public record PostLiked(UUID postId, UUID ownerId, UUID likerId, Instant at) {
+    public record PostLiked(UUID postId, PostKind kind, UUID ownerId, UUID likerId, Instant at) {
     }
 
     /**
      * Bình luận mới {@code commentId} trên bài {@code postId} của {@code ownerId}. {@code repliedToAuthorId}: tác giả
      * bình luận được trả lời; {@code null} với bình luận gốc.
      */
-    public record CommentCreated(UUID postId, UUID ownerId, UUID commentId, UUID authorId, UUID repliedToAuthorId,
-                                 Instant at) {
+    public record CommentCreated(UUID postId, PostKind kind, UUID ownerId, UUID commentId, UUID authorId,
+                                 UUID repliedToAuthorId, Instant at) {
     }
 }

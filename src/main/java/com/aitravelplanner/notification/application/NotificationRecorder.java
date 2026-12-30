@@ -3,6 +3,7 @@ package com.aitravelplanner.notification.application;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.community.application.CommunityNotificationQueries;
 import com.aitravelplanner.community.domain.CommunityEvents;
+import com.aitravelplanner.community.domain.PostKind;
 import com.aitravelplanner.notification.domain.NotificationRules;
 import com.aitravelplanner.notification.domain.NotificationType;
 import com.aitravelplanner.notification.persistence.NotificationRepository;
@@ -52,7 +53,7 @@ public class NotificationRecorder {
     @TransactionalEventListener(fallbackExecution = true)
     public void onFollow(CommunityEvents.FollowCreated e) {
         safely("follow", () -> recordActed(e.followeeId(), e.followerId(), NotificationType.PROFILE_FOLLOWER_NEW,
-                null, null, e.followerId(), e.at()));
+                e.followerId(), e.at()));
     }
 
     @TransactionalEventListener(fallbackExecution = true)
@@ -75,7 +76,8 @@ public class NotificationRecorder {
                     notifications.addActor(group, actor, e.at());
                     return;
                 }
-                insert(recipient, NotificationType.FEED_LIKE_RECEIVED, e.postId(), null, null, actor, e.at());
+                insert(recipient, NotificationType.FEED_LIKE_RECEIVED, e.postId(), e.kind(), null, null, actor,
+                        e.at());
             });
         });
     }
@@ -93,16 +95,16 @@ public class NotificationRecorder {
                     && community.canViewPost(e.postId(), repliedTo)) {
                 tx.executeWithoutResult(s -> {
                     notifications.lockRecipient(repliedTo);
-                    insert(repliedTo, NotificationType.FEED_REPLY_RECEIVED, e.postId(), e.commentId(), null, author,
-                            e.at());
+                    insert(repliedTo, NotificationType.FEED_REPLY_RECEIVED, e.postId(), e.kind(), e.commentId(),
+                            null, author, e.at());
                 });
             }
             UUID owner = e.ownerId();
             if (!owner.equals(author) && !owner.equals(repliedTo) && !community.isBlockedEitherWay(owner, author)) {
                 tx.executeWithoutResult(s -> {
                     notifications.lockRecipient(owner);
-                    insert(owner, NotificationType.FEED_COMMENT_RECEIVED, e.postId(), e.commentId(), null, author,
-                            e.at());
+                    insert(owner, NotificationType.FEED_COMMENT_RECEIVED, e.postId(), e.kind(), e.commentId(), null,
+                            author, e.at());
                 });
             }
         });
@@ -122,7 +124,7 @@ public class NotificationRecorder {
                 notifications.lockRecipient(trip.accountId());
                 UUID id = UuidV7.next();
                 notifications.insert(new NotificationRepository.New(id, trip.accountId(),
-                        NotificationType.PLAN_JOB_COMPLETED, e.tripId(), e.jobId(), null, null, null,
+                        NotificationType.PLAN_JOB_COMPLETED, e.tripId(), e.jobId(), null, null, null, null,
                         e.optionCount(), destination.length() > 300 ? destination.substring(0, 300) : destination,
                         e.at()));
                 push.enqueue(id, trip.accountId(), NotificationType.PLAN_JOB_COMPLETED, e.at());
@@ -132,27 +134,27 @@ public class NotificationRecorder {
     }
 
     /** Theo dõi: không tự báo mình, không khi chặn hai chiều, chống lặp 24 giờ. */
-    private void recordActed(UUID recipient, UUID actor, NotificationType type, UUID postId, UUID commentId,
-                             UUID targetAccountId, Instant at) {
+    private void recordActed(UUID recipient, UUID actor, NotificationType type, UUID targetAccountId,
+                             Instant at) {
         if (recipient.equals(actor) || community.isBlockedEitherWay(recipient, actor)) {
             return;
         }
         tx.executeWithoutResult(s -> {
             notifications.lockRecipient(recipient);
-            if (notifications.actedSince(recipient, type, postId, targetAccountId, actor,
+            if (notifications.actedSince(recipient, type, null, targetAccountId, actor,
                     at.minus(NotificationRules.DEDUPE_WINDOW))) {
                 return;
             }
-            insert(recipient, type, postId, commentId, targetAccountId, actor, at);
+            insert(recipient, type, null, null, null, targetAccountId, actor, at);
         });
     }
 
     /** Gọi trong giao dịch đang giữ khoá người nhận. */
-    private void insert(UUID recipient, NotificationType type, UUID postId, UUID commentId, UUID targetAccountId,
-                        UUID actor, Instant at) {
+    private void insert(UUID recipient, NotificationType type, UUID postId, PostKind postKind, UUID commentId,
+                        UUID targetAccountId, UUID actor, Instant at) {
         UUID id = UuidV7.next();
-        notifications.insert(new NotificationRepository.New(id, recipient, type, null, null, postId, commentId,
-                targetAccountId, null, null, at));
+        notifications.insert(new NotificationRepository.New(id, recipient, type, null, null, postId, postKind,
+                commentId, targetAccountId, null, null, at));
         notifications.addActor(id, actor, at);
         // Lượt thích gộp vào thông báo có sẵn không đẩy lại: chỉ đẩy lần đầu (§1.3).
         push.enqueue(id, recipient, type, at);

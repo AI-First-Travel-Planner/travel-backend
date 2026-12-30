@@ -1,5 +1,6 @@
 package com.aitravelplanner.notification.persistence;
 
+import com.aitravelplanner.community.domain.PostKind;
 import com.aitravelplanner.notification.domain.NotificationType;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -45,13 +46,14 @@ public class PushOutboxRepository {
                         + "notification_device d WHERE o.id = due.id AND n.id = o.notification_id "
                         + "AND d.device_id = o.device_id "
                         + "RETURNING o.id, o.notification_id, o.device_id, o.created_at, o.attempts, n.recipient_id, "
-                        + "n.type, d.account_id, d.permission, d.fcm_token",
+                        + "n.type, n.post_kind, d.account_id, d.permission, d.fcm_token",
                 new MapSqlParameterSource("now", Timestamp.from(now)).addValue("lease", Timestamp.from(leaseUntil))
                         .addValue("limit", limit),
                 (rs, i) -> new Claimed(rs.getObject("id", UUID.class), rs.getObject("notification_id", UUID.class),
                         rs.getObject("device_id", UUID.class), rs.getTimestamp("created_at").toInstant(),
                         rs.getInt("attempts"), rs.getObject("recipient_id", UUID.class),
-                        NotificationType.fromValue(rs.getString("type")), rs.getObject("account_id", UUID.class),
+                        NotificationType.fromValue(rs.getString("type")),
+                        PostKind.CHECK_IN.value().equals(rs.getString("post_kind")), rs.getObject("account_id", UUID.class),
                         rs.getString("permission"), rs.getString("fcm_token")));
     }
 
@@ -73,8 +75,8 @@ public class PushOutboxRepository {
 
     /** Dòng đã nhận. {@code token} nhạy cảm: không ghi log. */
     public record Claimed(UUID id, UUID notificationId, UUID deviceId, Instant createdAt, int attempts,
-                          UUID recipientId, NotificationType type, UUID deviceAccountId, String permission,
-                          String token) {
+                          UUID recipientId, NotificationType type, boolean aboutCheckIn, UUID deviceAccountId,
+                          String permission, String token) {
 
         @Override
         public String toString() {
