@@ -532,4 +532,85 @@ class PlanPipelineEvalTest {
             assertThat(all).filteredOn(a -> !a.isRetained()).isNotEmpty();
         });
     }
+
+    /** Kết quả chạy {@code eval-own-place.json} và mọi yêu cầu đã gửi AI, dạng JSON còn nguyên id. */
+    private record OwnPlaceRun(PipelineResult result, com.aitravelplanner.planner.domain.RetainedActivity own,
+                               PlanningInput input, List<String> requests, com.fasterxml.jackson.databind.JsonNode place) {
+    }
+
+    private static OwnPlaceRun runOwnPlace() throws IOException {
+        var fixture = JSON.readTree(Path.of("evals/fixtures/planner/eval-own-place.json").toFile());
+        var p = fixture.get("place");
+        var place = PipelineFixtures.ownPlace(1, com.aitravelplanner.place.domain.Place.PlaceType.ATTRACTION, DA_NANG,
+                p.get("name").asText(), p.get("address").asText(), p.get("lat").asText(), p.get("lng").asText());
+        assertThat(place.id()).hasToString(p.get("id").asText());
+        var own = PipelineFixtures.retainedOwn(2, place, "18:00", "19:30");
+        PlanningInput in = input(9_000_000L, 2, DA_NANG).withRetained(List.of(own));
+        List<String> requests = new java.util.ArrayList<>();
+        PlannerModel model = req -> {
+            try {
+                requests.add(JSON.writeValueAsString(req));
+            } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+                throw new IllegalStateException(e);
+            }
+            return response(fixture.get("calls").get(requests.size() - 1));
+        };
+        return new OwnPlaceRun(new PlanPipeline(placeService(), model, 15).run(in, s -> { }, ids()), own, in, requests, p);
+    }
+
+    /** Mã không phải UUID thành {@code null}, như adapter đọc mã không có trong bảng (TASK-117). */
+    private static PlannerResponse response(com.fasterxml.jackson.databind.JsonNode call) {
+        return new PlannerResponse(call.get("options").valueStream().map(o -> new PlannerModel.OptionChoice(
+                o.get("days").valueStream().map(d -> new PlannerModel.DayChoice(d.get("dayIndex").asInt(),
+                        codes(d.get("morning")), codes(d.get("afternoon")), codes(d.get("evening")),
+                        codes(d.get("extra")))).toList())).toList());
+    }
+
+    private static List<UUID> codes(com.fasterxml.jackson.databind.JsonNode slot) {
+        List<UUID> out = new java.util.ArrayList<>();
+        slot.forEach(x -> out.add(x.asText().startsWith("0190") ? UUID.fromString(x.asText()) : null));
+        return out;
+    }
+
+    /**
+     * TASK-179 TC-06 (rule 07, AC-AI-02.8): {@code eval-own-place.json}, tạo lại có nơi tự thêm và có gọi AI lần hai ⇒ không
+     * yêu cầu nào chứa tên, địa chỉ, toạ độ, id của nơi đó; phương án vẫn có nơi đó.
+     */
+    @Test
+    void evalOwnPlace_noRequestHasNameAddressCoordinatesOrId_optionKeepsPlace() throws IOException {
+        OwnPlaceRun run = runOwnPlace();
+
+        assertThat(run.requests()).hasSize(2).allSatisfy(json -> {
+            assertThat(json).doesNotContain(run.place().get("name").asText(), "cô Ba", run.place().get("address").asText(),
+                    run.place().get("lat").asText(), run.place().get("lng").asText(), run.place().get("id").asText());
+            var retained = JSON.readTree(json).get("retained");
+            assertThat(retained).hasSize(1);
+            assertThat(retained.get(0).fieldNames()).toIterable().containsExactlyInAnyOrder("dayIndex", "date",
+                    "placeId", "startTime", "endTime", "label");
+            assertThat(retained.get(0).get("placeId").isNull()).isTrue();
+            assertThat(retained.get(0).get("label").asText()).isEqualTo("Nơi tự thêm");
+            assertThat(retained.get(0).get("dayIndex").asInt()).isEqualTo(2);
+            assertThat(retained.get(0).get("startTime").asText()).isEqualTo("18:00");
+            assertThat(retained.get(0).get("endTime").asText()).isEqualTo("19:30");
+        });
+        assertThat(run.result().options()).isNotEmpty().allSatisfy(o -> assertThat(o.plan().days().get(1).activities())
+                .filteredOn(run.own()::matches).hasSize(1));
+    }
+
+    /** TASK-179 TC-07 (rule 07, EVAL-03): AI trả nhãn chung như một nơi ⇒ loại như ID lạ, phần còn lại hợp lệ. */
+    @Test
+    void evalOwnPlace_labelReturnedAsPlace_rejected_restValid() throws IOException {
+        OwnPlaceRun run = runOwnPlace();
+
+        assertThat(run.result().rejected()).extracting(PlanPipeline.RejectedPlace::dayIndex).containsExactly(1, 2);
+        assertThat(run.result().rejected()).extracting(PlanPipeline.RejectedPlace::reason)
+                .containsOnly(RejectReason.UNKNOWN_PLACE);
+        assertThat(run.result().options()).hasSize(1).allSatisfy(o -> {
+            assertThat(new PlanValidator().validate(run.input().toFrame(), o.plan(), run.input().retained())
+                    .violations()).isEmpty();
+            assertThat(o.plan().days()).flatExtracting(d -> d.activities()).filteredOn(a -> !a.isRetained())
+                    .extracting(a -> a.place().id()).containsExactly(PipelineFixtures.place("0201"),
+                            PipelineFixtures.place("0205"), PipelineFixtures.place("0202"));
+        });
+    }
 }
