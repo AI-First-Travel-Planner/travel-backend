@@ -20,7 +20,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -34,13 +36,17 @@ public class RealtimeSessions implements SmartLifecycle {
     static final int MAX_DEVICES = 5;
     /** Bắt tay không xong trong chừng này thì chỗ đã giữ được trả lại. */
     static final Duration HOLD = Duration.ofSeconds(10);
-    private static final int SENDERS = 8;
+    /** Mỗi luồng có thể bị một máy mạng yếu giữ tới hết hạn gửi, nên nhiều hơn hẳn số việc chạm CSDL cùng lúc. */
+    private static final int SENDERS = 64;
+    /** Kiểm phiên và dựng khung cùng lúc, để không chiếm hết kết nối CSDL của API. */
+    private static final int BUILDERS = 4;
     private static final int STOP_SECONDS = 5;
 
     private final RealtimeSessionCheck check;
     private final ObjectMapper json;
     private final Clock clock;
     private final ExecutorService senders;
+    private final Semaphore builders = new Semaphore(BUILDERS);
 
     private final Map<UUID, Map<UUID, RealtimeConnection>> open = new HashMap<>();
     private final Map<UUID, Map<UUID, Instant>> held = new HashMap<>();
@@ -48,7 +54,14 @@ public class RealtimeSessions implements SmartLifecycle {
 
     @Autowired
     public RealtimeSessions(RealtimeSessionCheck check, ObjectMapper json, Clock clock) {
-        this(check, json, clock, Executors.newFixedThreadPool(SENDERS, new CustomizableThreadFactory("realtime-")));
+        this(check, json, clock, senderPool());
+    }
+
+    private static ExecutorService senderPool() {
+        ThreadPoolExecutor pool = new ThreadPoolExecutor(SENDERS, SENDERS, 30, TimeUnit.SECONDS,
+                new LinkedBlockingQueue<>(), new CustomizableThreadFactory("realtime-"));
+        pool.allowCoreThreadTimeOut(true);
+        return pool;
     }
 
     RealtimeSessions(RealtimeSessionCheck check, ObjectMapper json, Clock clock, ExecutorService senders) {
@@ -71,7 +84,7 @@ public class RealtimeSessions implements SmartLifecycle {
     /** Đã {@code 101}: gửi {@code hello}, đóng kết nối cũ của cùng thiết bị. */
     public RealtimeConnection open(RealtimeTickets.Grant grant, RealtimeConnection.Socket socket) {
         RealtimeConnection connection = new RealtimeConnection(grant, socket, check, json, clock, senders,
-                this::remove);
+                builders, this::remove);
         RealtimeConnection old = null;
         boolean full;
         synchronized (this) {

@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Vé mở WebSocket ({@code realtime-api.md} v0.1 §2.1, ADR-E14): sống 30 giây, đổi đúng một lần, tối đa 20 vé/phút mỗi
@@ -73,6 +74,11 @@ public class RealtimeTickets {
         Issued issued = ticket == null ? null : open.remove(ticket);
         return issued == null || !clock.instant().isBefore(issued.expiresAt()) ? Optional.empty()
                 : Optional.of(issued.grant());
+    }
+
+    /** Bỏ vé chưa đổi của {@code accountId} có token khớp {@code token}. */
+    synchronized void discard(UUID accountId, Predicate<String> token) {
+        open.values().removeIf(i -> i.grant().accountId().equals(accountId) && token.test(i.grant().token()));
     }
 
     @Scheduled(fixedDelayString = "${app.realtime.sweep-delay-ms:10000}")

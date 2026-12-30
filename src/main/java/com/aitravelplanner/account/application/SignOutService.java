@@ -3,6 +3,7 @@ package com.aitravelplanner.account.application;
 import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.account.persistence.AccountSessionStore;
 import com.aitravelplanner.common.security.Sha256;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -24,17 +25,23 @@ public class SignOutService {
     private final AccountSessionStore store;
     private final TransactionTemplate tx;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
-    public SignOutService(AccountSessionStore store, TransactionTemplate tx, Clock clock) {
+    public SignOutService(AccountSessionStore store, TransactionTemplate tx, Clock clock,
+                          ApplicationEventPublisher events) {
         this.store = store;
         this.tx = tx;
         this.clock = clock;
+        this.events = events;
     }
 
     /** @return thời điểm đăng xuất (UTC, mili-giây) */
     public Instant signOut(AccountRef account, String token) {
         Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
-        tx.executeWithoutResult(s -> store.revoke(Sha256.hex(token), account.id(), now.plus(MAX_TOKEN_LIFETIME)));
+        tx.executeWithoutResult(s -> {
+            store.revoke(Sha256.hex(token), account.id(), now.plus(MAX_TOKEN_LIFETIME));
+            events.publishEvent(new SignedOutEvent(account.id(), token));
+        });
         return now;
     }
 }

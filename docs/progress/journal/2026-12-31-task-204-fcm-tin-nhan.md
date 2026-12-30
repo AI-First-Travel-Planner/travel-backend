@@ -20,3 +20,6 @@ Căn cứ: TASK-204 (CR-026), `notification-api.md` v0.2 §1.3, §3.2, §3.6, §
 
 ## Trước khi bật trên staging
 - Đẩy thật cần `INTEGRATION_PUSH=fcm`. Đang là `mock` thì chỉ có hộp thông báo và WebSocket.
+
+## Sau review
+- Lượt gửi giữ tài khoản người nhận trước khi khoá cuộc, để không khoá chết khi họ xoá tài khoản cùng lúc.

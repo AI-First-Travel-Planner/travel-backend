@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.Semaphore;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -73,6 +74,7 @@ public final class RealtimeConnection {
     private final ObjectMapper json;
     private final Clock clock;
     private final Executor executor;
+    private final Semaphore builders;
     private final Consumer<RealtimeConnection> onClose;
 
     private final Deque<Item> queue = new ArrayDeque<>();
@@ -82,13 +84,14 @@ public final class RealtimeConnection {
 
     /** Hàng đã có sẵn {@code hello}; chưa gửi gì tới khi {@link #start()}. */
     RealtimeConnection(RealtimeTickets.Grant grant, Socket socket, RealtimeSessionCheck check, ObjectMapper json,
-                       Clock clock, Executor executor, Consumer<RealtimeConnection> onClose) {
+                       Clock clock, Executor executor, Semaphore builders, Consumer<RealtimeConnection> onClose) {
         this.grant = grant;
         this.socket = socket;
         this.check = check;
         this.json = json;
         this.clock = clock;
         this.executor = executor;
+        this.builders = builders;
         this.onClose = onClose;
         this.lastSeen = clock.instant();
         queue.add(new Item(HELLO, false, () -> Optional.of(
@@ -101,6 +104,10 @@ public final class RealtimeConnection {
 
     UUID deviceId() {
         return grant.deviceId();
+    }
+
+    String token() {
+        return grant.token();
     }
 
     /** Gọi sau khi đã vào danh sách: khung phát từ lúc này xếp sau {@code hello}, không lọt giữa. */
@@ -179,47 +186,64 @@ public final class RealtimeConnection {
         }
     }
 
+    /** Mỗi lượt một khung rồi nhường luồng, để kết nối nhiều khung không giữ chỗ của kết nối khác. */
     private void drain() {
-        while (true) {
-            Item item;
-            synchronized (this) {
-                item = queue.poll();
-                if (item == null) {
-                    draining = false;
-                    return;
-                }
+        Item item;
+        synchronized (this) {
+            item = queue.poll();
+            if (item == null) {
+                draining = false;
+                return;
             }
-            deliver(item);
         }
+        String frame;
+        builders.acquireUninterruptibly();
+        try {
+            frame = frameOf(item);
+        } finally {
+            builders.release();
+        }
+        if (frame != null) {
+            write(item.type(), frame);
+        }
+        run(this::drain);
     }
 
-    private void deliver(Item item) {
+    /** @return {@code null} ⇒ không có gì để gửi */
+    private String frameOf(Item item) {
         switch (check.stateOf(grant.token(), grant.accountId())) {
             case SESSION_ENDED -> close(CLOSE_SESSION_ENDED);
             case ACCOUNT_GONE -> close(CLOSE_ACCOUNT_GONE);
             case UNKNOWN -> close(CLOSE_CANNOT_SYNC);
-            case ACTIVE -> write(item);
+            case ACTIVE -> {
+                return build(item);
+            }
         }
+        return null;
     }
 
-    private void write(Item item) {
+    private String build(Item item) {
         String frame;
         try {
             Optional<Object> data = item.data().get();
             if (data.isEmpty()) {
-                return;
+                return null;
             }
             frame = json.writeValueAsString(new Frame(item.type(), UuidV7.next(), data.get()));
         } catch (JsonProcessingException | RuntimeException e) {
             log.warn("realtime frame not built type={} error={}", item.type(), e.getClass().getSimpleName());
             lost();
-            return;
+            return null;
         }
         if (frame.getBytes(StandardCharsets.UTF_8).length > MAX_FRAME_BYTES) {
             log.warn("realtime frame too large type={}", item.type());
             lost();
-            return;
+            return null;
         }
+        return frame;
+    }
+
+    private void write(String type, String frame) {
         synchronized (this) {
             if (closed) {
                 return;
@@ -228,7 +252,7 @@ public final class RealtimeConnection {
         try {
             socket.send(frame);
         } catch (IOException | RuntimeException e) {
-            log.info("realtime send failed type={} error={}", item.type(), e.getClass().getSimpleName());
+            log.info("realtime send failed type={} error={}", type, e.getClass().getSimpleName());
             close(CLOSE_CANNOT_SYNC);
         }
     }

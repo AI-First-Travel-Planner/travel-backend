@@ -8,6 +8,7 @@ import com.aitravelplanner.integrations.identity.IdentityVerificationException.R
 import com.aitravelplanner.integrations.identity.VerifiedIdentity;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -49,6 +50,22 @@ public class RealtimeSessionCheck {
             return e.reason() == Reason.UNAVAILABLE ? State.UNKNOWN : State.SESSION_ENDED;
         } catch (RuntimeException e) {
             return State.UNKNOWN;
+        }
+    }
+
+    /**
+     * Hai token của cùng một tài khoản có thuộc cùng một lần đăng nhập: cùng token, hoặc cùng {@code auth_time} (giữ
+     * nguyên khi làm mới). Token không còn đọc được ⇒ {@code false}: {@link #stateOf} sẽ dừng nó.
+     */
+    boolean isSameSignIn(String token, String other) {
+        if (token.equals(other)) {
+            return true;
+        }
+        try {
+            Instant signedInAt = identities.verify(token).authTime();
+            return signedInAt != null && signedInAt.equals(identities.verify(other).authTime());
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 }

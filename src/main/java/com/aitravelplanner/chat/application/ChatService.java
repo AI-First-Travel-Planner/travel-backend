@@ -154,7 +154,11 @@ public class ChatService {
                 return views.message(sent.get(), me.id());
             }
             // Đọc lại sau khi có khoá người gửi: người kia có thể vừa xoá tài khoản.
-            if (access.require(id, me.id()).otherId() == null) {
+            UUID other = access.require(id, me.id()).otherId();
+            // Giữ tài khoản người nhận trước khi khoá cuộc, cùng thứ tự với xoá tài khoản: ghi thông báo cho họ (TASK-204)
+            // không khoá chết.
+            if (other == null || !community.reachable(me.id(), List.of(other)).contains(other)) {
+                access.require(id, me.id());
                 throw new ApiException(ErrorCode.CHAT_RECIPIENT_UNAVAILABLE);
             }
             sender.requireRoom(me.id(), 1, now());

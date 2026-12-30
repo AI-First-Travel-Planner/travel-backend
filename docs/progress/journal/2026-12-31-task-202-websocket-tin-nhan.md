@@ -21,3 +21,7 @@ Căn cứ: TASK-202 (CR-026), ADR-E14, `realtime-api.md` v0.1 (PR travel-spec 28
 ## Trước khi bật trên staging
 - `APP_BASE_URL` trên Railway phải là địa chỉ `https` đúng của backend, vì URL trả cho App lấy từ đây.
 - Kiểm log của Railway và proxy không ghi query của đường dẫn socket (vé nằm ở query).
+
+## Sau review
+- Đăng xuất đóng kết nối và bỏ vé của đúng lần đăng nhập đó (so `auth_time`), kể cả khi App đã làm mới token sau lúc nối.
+- Gửi khung dùng 64 luồng, nhường luồng sau mỗi khung; kiểm phiên và dựng khung tối đa 4 việc cùng lúc. Máy mạng yếu không làm máy khác chờ.
