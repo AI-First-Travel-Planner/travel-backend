@@ -32,10 +32,15 @@ public class DestinationEntity {
     @Column(name = "sort_order", nullable = false)
     private Integer sortOrder;
 
+    private Double lat;
+
+    private Double lng;
+
     protected DestinationEntity() {
     }
 
     public Destination toDomain() {
-        return new Destination(id, code, name, timezone);
+        return new Destination(id, code, name, timezone,
+                lat == null || lng == null ? null : new Destination.Coordinates(lat, lng));
     }
 }

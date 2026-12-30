@@ -87,7 +87,7 @@ public class CommunityMockSeeder {
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         // Tên "Mock User 2" ở tài khoản (account-api §5 v1.2, TASK-067)
         boolean created = profiles.seed(new CommunityProfile(MOCK_USER_2_ID, null, "mock_user_2", null,
-                ProfileVisibility.PUBLIC), now);
+                ProfileVisibility.PUBLIC, null), now);
         // Chỉ theo dõi lúc tạo hồ sơ lần đầu: người dùng đã bỏ theo dõi thì khởi động lại không thêm lại. Tài khoản
         // mock:user-a có thể mang id khác (xoá rồi đăng ký lại) ⇒ bỏ qua thay vì vướng khoá ngoại lúc khởi động.
         if (created && accounts.exists(MOCK_USER_A_ID)) {

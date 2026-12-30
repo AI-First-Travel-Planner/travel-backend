@@ -17,13 +17,18 @@ import java.util.UUID;
 
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasEntry;
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** TASK-035 §10 TC-08 → TC-12 — {@code GET /routing/destination-order} ({@code route-api.md} v0.2 §2.2). */
+/**
+ * TASK-035 §10 TC-08 → TC-12, TASK-173 §10 TC-04, TC-05 — {@code GET /routing/destination-order}
+ * ({@code route-api.md} v0.3 §2.2).
+ */
 @WebLayerTest
 class DestinationOrderIT {
 
@@ -106,6 +111,39 @@ class DestinationOrderIT {
                 .andExpect(jsonPath("$.data.inputTotalTravelMinutes").value(nullValue()))
                 .andExpect(jsonPath("$.data.suggestedTotalTravelMinutes").value(nullValue()))
                 .andExpect(jsonPath("$.data.source.updatedAt").value(nullValue()));
+    }
+
+    @Test
+    void task173_tc04_returnsMinutesOfEachLeg() throws Exception {
+        planeTriangle();
+
+        order(HN + "," + HCM + "," + DN, "plane")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.inputLegs[*].fromDestinationId", contains(HN, HCM)))
+                .andExpect(jsonPath("$.data.inputLegs[*].toDestinationId", contains(HCM, DN)))
+                .andExpect(jsonPath("$.data.inputLegs[*].travelMinutes", contains(130, 85)))
+                .andExpect(jsonPath("$.data.inputTotalTravelMinutes").value(130 + 85))
+                .andExpect(jsonPath("$.data.suggestedLegs[*].fromDestinationId", contains(HN, DN)))
+                .andExpect(jsonPath("$.data.suggestedLegs[*].toDestinationId", contains(DN, HCM)))
+                .andExpect(jsonPath("$.data.suggestedLegs[*].travelMinutes", contains(80, 85)))
+                .andExpect(jsonPath("$.data.suggestedTotalTravelMinutes").value(80 + 85));
+    }
+
+    @Test
+    void task173_tc05_insufficientDataKeepsKnownLegs() throws Exception {
+        planeTriangle();
+        leg(DL, HCM, "plane", 50, OLD);
+        leg(HN, DL, "coach", 1920, OLD);
+
+        order(HN + "," + DL + "," + HCM, "plane")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("insufficient_data"))
+                .andExpect(jsonPath("$.data.inputLegs[*].fromDestinationId", contains(HN, DL)))
+                .andExpect(jsonPath("$.data.inputLegs[*].toDestinationId", contains(DL, HCM)))
+                .andExpect(jsonPath("$.data.inputLegs[*].travelMinutes", contains(null, 50)))
+                .andExpect(jsonPath("$.data", hasEntry(is("suggestedLegs"), nullValue())))
+                .andExpect(jsonPath("$.data.inputTotalTravelMinutes").value(nullValue()))
+                .andExpect(jsonPath("$.data.suggestedTotalTravelMinutes").value(nullValue()));
     }
 
     @Test

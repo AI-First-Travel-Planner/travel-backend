@@ -1,5 +1,6 @@
 package com.aitravelplanner.routing.domain;
 
+import com.aitravelplanner.routing.domain.DestinationOrderPlanner.Leg;
 import com.aitravelplanner.routing.domain.DestinationOrderPlanner.Pair;
 import com.aitravelplanner.routing.domain.DestinationOrderPlanner.Result;
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,10 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** TASK-035 §10 TC-01 → TC-07 — chọn thứ tự theo bảng phút của một phương tiện (ADR-E05 sửa 09/12/2026 lần 2 S18). */
+/**
+ * TASK-035 §10 TC-01 → TC-07 — chọn thứ tự theo bảng phút của một phương tiện (ADR-E05 sửa 09/12/2026 lần 2 S18);
+ * TASK-173 §10 TC-01 → TC-03 — số phút từng chặng.
+ */
 class DestinationOrderPlannerTest {
 
     static final UUID HN = UUID.fromString("01900000-0000-7000-8000-000000000001");
@@ -128,6 +132,32 @@ class DestinationOrderPlannerTest {
         }
         assertThat(check).isEqualTo(best);
         assertThat(r.suggestedOrder()).containsExactlyInAnyOrderElementsOf(input);
+    }
+
+    @Test
+    void task173_tc01_legsOfBothOrders() {
+        Result r = DestinationOrderPlanner.plan(List.of(HN, HCM, DN), planeTriangle());
+
+        assertThat(r.inputLegs()).containsExactly(new Leg(HN, HCM, 130), new Leg(HCM, DN, 85));
+        assertThat(r.suggestedLegs()).containsExactly(new Leg(HN, DN, 80), new Leg(DN, HCM, 85));
+    }
+
+    @Test
+    void task173_tc02_missingPairIsNullOnlyAtThatLeg() {
+        // Chỉ có chiều ĐN → HCM; chặng HCM → ĐN vẫn thiếu, không lấy chiều ngược lại.
+        Result r = DestinationOrderPlanner.plan(List.of(HN, HCM, DN), table(HN, HCM, 130, DN, HCM, 85));
+
+        assertThat(r.sufficient()).isFalse();
+        assertThat(r.inputLegs()).containsExactly(new Leg(HN, HCM, 130), new Leg(HCM, DN, null));
+        assertThat(r.suggestedLegs()).isNull();
+    }
+
+    @Test
+    void task173_tc03_emptyTableKeepsAllLegs() {
+        Result r = DestinationOrderPlanner.plan(List.of(HN, DL), Map.of());
+
+        assertThat(r.inputLegs()).containsExactly(new Leg(HN, DL, null));
+        assertThat(r.suggestedLegs()).isNull();
     }
 
     static List<List<UUID>> permutations(List<UUID> items) {

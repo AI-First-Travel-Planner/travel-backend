@@ -22,13 +22,19 @@ public final class DestinationOrderPlanner {
         }
     }
 
+    /** Một chặng của thứ tự; {@code minutes} là {@code null} khi bảng không có dòng cho cặp này. */
+    public record Leg(UUID from, UUID to, Integer minutes) {
+    }
+
     /**
      * @param suggestedOrder {@code null} khi thứ tự nhập thiếu dữ liệu
      * @param inputTotalMinutes {@code null} khi thiếu dữ liệu
      * @param suggestedTotalMinutes {@code null} khi thiếu dữ liệu
+     * @param inputLegs luôn có; chặng thiếu dữ liệu có {@code minutes = null}
+     * @param suggestedLegs {@code null} khi thiếu dữ liệu
      */
     public record Result(List<UUID> inputOrder, List<UUID> suggestedOrder, Integer inputTotalMinutes,
-                         Integer suggestedTotalMinutes) {
+                         Integer suggestedTotalMinutes, List<Leg> inputLegs, List<Leg> suggestedLegs) {
 
         public boolean sufficient() {
             return suggestedOrder != null;
@@ -60,7 +66,7 @@ public final class DestinationOrderPlanner {
         List<UUID> input = List.copyOf(inputOrder);
         Integer inputTotal = total(input, minutes);
         if (inputTotal == null) {
-            return new Result(input, null, null, null);
+            return new Result(input, null, null, null, legs(input, minutes), null);
         }
         int n = input.size();
         int[] idx = new int[n];
@@ -80,7 +86,7 @@ public final class DestinationOrderPlanner {
                 bestTotal = t;
             }
         }
-        return new Result(input, best, inputTotal, bestTotal);
+        return new Result(input, best, inputTotal, bestTotal, legs(input, minutes), legs(best, minutes));
     }
 
     static List<Pair> pairs(List<UUID> order) {
@@ -89,6 +95,10 @@ public final class DestinationOrderPlanner {
             pairs.add(new Pair(order.get(i - 1), order.get(i)));
         }
         return pairs;
+    }
+
+    private static List<Leg> legs(List<UUID> order, Map<Pair, Integer> minutes) {
+        return pairs(order).stream().map(p -> new Leg(p.from(), p.to(), minutes.get(p))).toList();
     }
 
     /** {@code null} khi một cặp không có dữ liệu. */

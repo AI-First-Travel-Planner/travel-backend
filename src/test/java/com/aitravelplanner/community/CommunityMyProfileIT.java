@@ -84,7 +84,7 @@ class CommunityMyProfileIT {
                 .andExpect(jsonPath("$.data.isFollowedBy").value(false))
                 .andExpect(jsonPath("$.data.isBlocked").value(false))
                 .andExpect(jsonPath("$.data.isAuthorHidden").value(false))
-                .andExpect(jsonPath("$.data", org.hamcrest.Matchers.aMapWithSize(13)));
+                .andExpect(jsonPath("$.data", org.hamcrest.Matchers.aMapWithSize(14)));
     }
 
     // TC-02

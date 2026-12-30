@@ -31,4 +31,16 @@ class OpenApiDocsTest {
         String body = mvc.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString();
         assertThat(body).doesNotContain("\"name\":\"account\"").doesNotContain("AccountRef");
     }
+
+    /** Hai DTO trùng tên lớp bị gộp thành một schema, làm tài liệu của chặng liên tỉnh thành chặng lịch trình. */
+    @Test
+    void apiDocs_destinationLegHasItsOwnSchema() throws Exception {
+        String schemas = "$.components.schemas.";
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath(schemas + "DestinationOrderResponse.properties.inputLegs.items.$ref")
+                        .value("#/components/schemas/DestinationLeg"))
+                .andExpect(jsonPath(schemas + "DestinationOrderResponse.properties.suggestedLegs.items.$ref")
+                        .value("#/components/schemas/DestinationLeg"))
+                .andExpect(jsonPath(schemas + "DestinationLeg.properties.travelMinutes").exists());
+    }
 }
