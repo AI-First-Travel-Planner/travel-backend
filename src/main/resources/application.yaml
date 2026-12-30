@@ -62,8 +62,11 @@ app:
     commit: ${RAILWAY_GIT_COMMIT_SHA:unknown}
   base-url: ${APP_BASE_URL}
   community:
-    # Gốc của link chia sẻ {WEB_BASE_URL}/s/{linkToken} (community-api §3.12, TASK-052); chờ CQ-CM-04
+    # Gốc của link chia sẻ {WEB_BASE_URL}/s/{linkToken} (community-api §3.12, TASK-052)
     web-base-url: ${WEB_BASE_URL:http://localhost:8080}
+    # Trang chờ /s/{linkToken} (TASK-207): gói app được mở; trang tải app (https), trống ⇒ ẩn nút "Tải ứng dụng"
+    android-package: ${ANDROID_PACKAGE:vn.travelconnect.app.staging}
+    app-download-url: ${APP_DOWNLOAD_URL:}
   integration:
     # mock | real (ADR-E07). Prod khởi động thất bại nếu là mock (R-BE-09)
     identity:

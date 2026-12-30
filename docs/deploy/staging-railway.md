@@ -44,9 +44,14 @@ MAIL_PASSWORD=unused
 APP_LEGAL_TERMS_VERSION=mock-1
 APP_LEGAL_TERMS_URL=https://example.invalid/terms
 APP_LEGAL_PRIVACY_URL=https://example.invalid/privacy
+WEB_BASE_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+ANDROID_PACKAGE=vn.travelconnect.app.staging
+APP_DOWNLOAD_URL=<link mời của Firebase App Distribution>
 ```
 
    - Không đặt `SERVER_PORT`, `FIREBASE_CONFIG_PATH`, `FIREBASE_AUTH_EMULATOR_HOST`, `SPRING_PROFILES_ACTIVE`.
+   - `WEB_BASE_URL` là gốc của link chia sẻ chuyến. Thiếu thì `linkUrl` trỏ `localhost`. Đổi tên miền thì link đã gửi không mở được nữa.
+   - `APP_DOWNLOAD_URL` trống thì trang chờ ẩn nút "Tải ứng dụng" (TASK-207).
    - `MAIL_*` là giá trị giả: dịch vụ email chưa chốt (ADR-E06), staging không gửi thư.
    - `INTEGRATION_PLACES` đổi sang `real` chỉ sau TASK-021 và khi đã nạp dữ liệu Hà Nội; lúc đổi phải xoá dữ liệu chuyến đi trên staging (TASK-021 §6).
 

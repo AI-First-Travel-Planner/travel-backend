@@ -28,6 +28,7 @@ public class SecurityConfig {
             "/swagger-ui.html",
             ApiPaths.WEB_V1 + "/**",
             ApiPaths.LEGAL_PAGES + "/**",
+            ApiPaths.SHARE_LINK_PAGE + "/**",
             // Kho ảnh giả nhận tệp như Cloudinary: không có Bearer, kiểm bằng chữ ký (TASK-070)
             ApiPaths.MOCK_MEDIA + "/**"
     };
