@@ -151,6 +151,27 @@ class ItineraryBackupIT {
         assertThat(twice.read(A + ".backup.place.id", String.class)).isEqualTo(P04);
     }
 
+    // TC-03: chỉ chặng của ngày được đổi tính lại. TASK-189 TC-01: ghi chú không đụng chặng nào
+    @Test
+    void swap_recalculatesOnlyItsDay() throws Exception {
+        Saved s = saved();
+        DocumentContext before = ok(putActivities(s.tripId(), TOKEN_USER_A, activitiesBody(1,
+                List.of(activity(s.a().id(), P01, "09:15", "10:00"), activity(s.b().id(), P02, "13:00", "14:00")),
+                List.of(activity(s.c().id(), P02, "09:00", "10:00"), activity(null, P01, "14:00", "15:00")))));
+        List<String> day1 = before.read("$.data.days[0].legs[*].id");
+        List<String> day2 = before.read("$.data.days[1].legs[*].id");
+        assertThat(day1).isNotEmpty();
+        assertThat(day2).isNotEmpty();
+
+        DocumentContext noted = ok(patchA(s, "{\"version\":2,\"note\":\"mưa\",\"backupPlaceId\":\"" + P04 + "\"}"));
+        assertThat(noted.<List<String>>read("$.data.days[*].legs[*].id"))
+                .containsExactlyElementsOf(java.util.stream.Stream.concat(day1.stream(), day2.stream()).toList());
+
+        DocumentContext swapped = ok(swap(s, 3));
+        assertThat(swapped.<List<String>>read("$.data.days[1].legs[*].id")).containsExactlyElementsOf(day2);
+        assertThat(swapped.<List<String>>read("$.data.days[0].legs[*].id")).isNotEmpty().doesNotContainAnyElementsOf(day1);
+    }
+
     // TC-04
     @Test
     void swapErrors() throws Exception {
@@ -206,6 +227,23 @@ class ItineraryBackupIT {
         String again = activity(null, P01, "09:00", "10:00");
         DocumentContext undone = ok(putActivities(s.tripId(), TOKEN_USER_A, activitiesBody(4, List.of(
                 again.substring(0, again.length() - 1) + ",\"backupPlaceId\":\"" + P04 + "\"}", b), day2)));
+        assertThat(undone.read(A + ".backup.place.id", String.class)).isEqualTo(P04);
+    }
+
+    // TC-07: chuyến đã bỏ điểm đến nhưng lịch còn ngày ở đó
+    @Test
+    void undoDelete_keepsBackupOfItineraryDestination() throws Exception {
+        Saved s = saved();
+        String own = customPlace(s.tripId());
+        jdbc.update("UPDATE trip_destination SET destination_id = ? WHERE trip_id = ?",
+                UUID.fromString("01900000-0000-7000-8000-000000000003"), UUID.fromString(s.tripId()));
+        String b = activity(s.b().id(), P02, "13:00", "14:00");
+        String again = activity(null, own, "09:00", "10:00");
+
+        DocumentContext undone = ok(putActivities(s.tripId(), TOKEN_USER_A, activitiesBody(1, List.of(
+                again.substring(0, again.length() - 1) + ",\"backupPlaceId\":\"" + P04 + "\"}", b),
+                List.of(activity(s.c().id(), P02, "09:00", "10:00")))));
+
         assertThat(undone.read(A + ".backup.place.id", String.class)).isEqualTo(P04);
     }
 

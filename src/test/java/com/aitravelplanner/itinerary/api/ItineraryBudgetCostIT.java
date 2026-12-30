@@ -1,12 +1,17 @@
 package com.aitravelplanner.itinerary.api;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.aitravelplanner.assistant.application.ReplyRunner;
 import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
 import com.aitravelplanner.integrations.ai.AssistantModel;
 import com.aitravelplanner.integrations.ai.AssistantModel.Change;
 import com.aitravelplanner.integrations.ai.AssistantModel.Operation;
+import com.aitravelplanner.integrations.ai.PlannerModel;
 import com.aitravelplanner.itinerary.api.ItineraryTestSupport.Act;
+import com.aitravelplanner.planner.application.PlanPipeline;
 import com.aitravelplanner.support.TestData;
 import com.aitravelplanner.support.WebLayerTest;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,6 +20,7 @@ import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -71,10 +77,17 @@ class ItineraryBudgetCostIT {
     @Autowired
     AssistantModel model;
 
+    @Autowired
+    PlanPipeline pipeline;
+
+    @Autowired
+    PlannerModel plannerModel;
+
     @BeforeEach
     @AfterEach
     void reset() {
         ReflectionTestUtils.setField(runner, "model", model);
+        ReflectionTestUtils.setField(pipeline, "model", plannerModel);
         jdbc.update("DELETE FROM community_trip_copy");
         jdbc.update("DELETE FROM community_shared_trip");
         TestData.reset(jdbc);
@@ -144,6 +157,33 @@ class ItineraryBudgetCostIT {
         assertThat(json.writeValueAsString(sent.get().trip())).doesNotContain(P02, "backup");
     }
 
+    // TASK-189 TC-08: tạo lại lịch
+    @Test
+    void regenerate_extrasNotSentToPlanner_noteNotLogged() throws Exception {
+        Saved s = saved();
+        AtomicReference<PlannerModel.PlannerRequest> sent = new AtomicReference<>();
+        ReflectionTestUtils.setField(pipeline, "model", (PlannerModel) request -> {
+            sent.set(request);
+            return plannerModel.plan(request);
+        });
+        Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+        ListAppender<ILoggingEvent> logs = new ListAppender<>();
+        logs.start();
+        root.addAppender(logs);
+        try {
+            ok(patchA(s, "{\"version\":1,\"isPinned\":true,\"note\":\"" + NOTE + "\",\"budgetVnd\":451237,"
+                    + "\"backupPlaceId\":\"" + P04 + "\"}"));
+            finishRegenerate(s);
+        } finally {
+            root.detachAppender(logs);
+        }
+
+        assertThat(sent.get().retained()).extracting(r -> r.placeId().toString()).contains(P01);
+        assertThat(json.writeValueAsString(sent.get())).doesNotContain(NOTE, "451237", "backup");
+        assertThat(json.writeValueAsString(sent.get().retained())).doesNotContain(P04);
+        assertThat(List.copyOf(logs.list)).isNotEmpty().noneMatch(e -> e.getFormattedMessage().contains(NOTE));
+    }
+
     // TC-07; TASK-189 TC-08 và TASK-191 TC-11: chuyến chia sẻ, chuyến chép
     @Test
     void sharedTrip_totalIncludesBudget_extrasStayPrivate() throws Exception {
@@ -179,6 +219,24 @@ class ItineraryBudgetCostIT {
         assertThat(send(select(tripId, TOKEN_USER_A, UUID.randomUUID().toString(), job, option)).getStatus())
                 .isEqualTo(201);
         return new Saved(tripId, a, b);
+    }
+
+    /** Tạo lại lịch, chờ job dừng. Số phương án ra được không thuộc ca thử này. */
+    private void finishRegenerate(Saved s) throws Exception {
+        MockHttpServletResponse accepted = send(authed(post(ApiPaths.PLANNER_TRIP_PLAN_JOBS, s.tripId()), TOKEN_USER_A)
+                .header(IdempotencyInterceptor.HEADER, UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON).content("{}"));
+        String body = accepted.getContentAsString(StandardCharsets.UTF_8);
+        assertThat(accepted.getStatus()).as(body).isEqualTo(202);
+        String id = JsonPath.read(body, "$.data.id");
+        for (int i = 0; i < 200; i++) {
+            String status = ok(authed(get(ApiPaths.PLANNER_PLAN_JOB_BY_ID, id), TOKEN_USER_A)).read("$.data.status");
+            if (!"queued".equals(status) && !"running".equals(status)) {
+                return;
+            }
+            Thread.sleep(100);
+        }
+        throw new AssertionError("still running");
     }
 
     /** Hỏi La Cà với AI giả luôn trả {@code change}, chờ tới khi có câu trả lời. */
