@@ -1,6 +1,6 @@
 # 31/12/2026 — TASK-189: ghi chú và ngân sách riêng của hoạt động
 
-Căn cứ: TASK-189 (CR-022), `itinerary-api.md` v0.21 §2.8, 2.9, 3.4, 3.15 ở nhánh spec của PR travel-spec 271, chưa merge. Bình cho code trước ở máy ngày 31/12/2026, chưa push; Sang chưa xác nhận câu 1 và câu 2.
+Căn cứ: TASK-189 (CR-022), `itinerary-api.md` v0.21 §2.8, 2.9, 3.4, 3.15 (PR travel-spec 271, merge ngày 31/12/2026). Sang xác nhận câu 1 và câu 2 của CR-022, Bình báo lại ngày 31/12/2026. Specs ghim ở 0cc4586.
 
 ## Đã làm
 - `PATCH …/activities/{id}` nhận `note`, `budgetVnd` bên cạnh `isPinned`: vắng là giữ, `null` là xoá, có field sai thì không lưu field nào.

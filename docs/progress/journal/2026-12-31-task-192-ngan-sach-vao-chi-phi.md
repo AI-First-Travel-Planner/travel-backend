@@ -1,6 +1,6 @@
 # 31/12/2026 — TASK-192: ngân sách riêng của hoạt động vào chi phí
 
-Căn cứ: TASK-192 (CR-022 câu 3), `itinerary-api.md` v0.21 §3.8 ở nhánh spec của PR travel-spec 271, chưa merge. Code trước ở máy, chưa push, như TASK-189.
+Căn cứ: TASK-192 (CR-022 câu 3), `itinerary-api.md` v0.21 §3.8 (PR travel-spec 271, merge ngày 31/12/2026). Sang xác nhận câu 1 và câu 2 của CR-022, Bình báo lại ngày 31/12/2026. Specs ghim ở 0cc4586.
 
 ## Đã làm
 - Hoạt động có ngân sách riêng đóng góp đúng số đó vào `attraction_tickets`, không nhân số người, không cộng giá vé, không bị tính là thiếu giá.

@@ -1,6 +1,6 @@
 # 31/12/2026 — TASK-190: giữ ghi chú, ngân sách khi chọn phương án mới
 
-Căn cứ: TASK-190 (CR-022 câu 4), `itinerary-api.md` v0.21 §2.6 ở nhánh spec của PR travel-spec 271, chưa merge. Code trước ở máy, chưa push, như TASK-189.
+Căn cứ: TASK-190 (CR-022 câu 4), `itinerary-api.md` v0.21 §2.6 (PR travel-spec 271, merge ngày 31/12/2026). Sang xác nhận câu 1 và câu 2 của CR-022, Bình báo lại ngày 31/12/2026. Specs ghim ở 0cc4586.
 
 ## Đã làm
 - Đọc ghi chú, ngân sách của lịch cũ trước khi xoá ngày, ghép vào hoạt động mới theo nơi (ba lượt của §6.1), ghi cùng giao dịch.

@@ -1,6 +1,6 @@
 # 31/12/2026 — TASK-191: nơi dự phòng và đổi sang nơi dự phòng
 
-Căn cứ: TASK-191 (CR-022), `itinerary-api.md` v0.21 §2.6, 2.8, 2.9, 2.13, 3.4 ở nhánh spec của PR travel-spec 271, chưa merge. Code trước ở máy, chưa push, như TASK-189.
+Căn cứ: TASK-191 (CR-022), `itinerary-api.md` v0.21 §2.6, 2.8, 2.9, 2.13, 3.4 (PR travel-spec 271, merge ngày 31/12/2026). Sang xác nhận câu 1 và câu 2 của CR-022, Bình báo lại ngày 31/12/2026. Specs ghim ở 0cc4586.
 
 ## Đã làm
 - `backupPlaceId` ở `PATCH`, ở `PUT` khi `id = null`; `backup.place` ở response; giữ dự phòng khi chọn phương án mới.
@@ -17,4 +17,4 @@ Căn cứ: TASK-191 (CR-022), `itinerary-api.md` v0.21 §2.6, 2.8, 2.9, 2.13, 3.
 
 ## Khác phiếu
 - Thêm `ItineraryBackupService`; sửa `ItineraryPinService` và `PlaceService` (đọc nơi theo id kể cả đã ẩn).
-- Phiếu §6.2 chỉ từ chối đổi sang khi nơi dự phòng không còn đọc được. Code từ chối thêm trường hợp nơi dự phòng nằm ngoài các điểm đến của lịch và của chuyến, bằng mã riêng `ITINERARY_BACKUP_OUTSIDE_TRIP`: đổi sang nơi đó thì cả lịch không mở được nữa, vì nơi chính chỉ đọc theo các điểm đến này. Chỉ xảy ra khi đã đổi điểm đến của chuyến. Bình đồng ý mã và câu báo ngày 31/12/2026, đã ghi vào phiếu và contract ở PR travel-spec 271, chờ Sang duyệt.
+- Phiếu §6.2 chỉ từ chối đổi sang khi nơi dự phòng không còn đọc được. Code từ chối thêm trường hợp nơi dự phòng nằm ngoài các điểm đến của lịch và của chuyến, bằng mã riêng `ITINERARY_BACKUP_OUTSIDE_TRIP`: đổi sang nơi đó thì cả lịch không mở được nữa, vì nơi chính chỉ đọc theo các điểm đến này. Chỉ xảy ra khi đã đổi điểm đến của chuyến. Bình đồng ý mã và câu báo ngày 31/12/2026, đã ghi vào phiếu và contract.
