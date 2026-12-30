@@ -18,6 +18,8 @@ import java.util.Map;
 public class FirebaseIdentityProvider implements IdentityProvider {
 
     private static final String PASSWORD_PROVIDER = "password";
+    /** Claim riêng trong custom token: lúc cấp, giây epoch (TASK-185 §6.4). */
+    private static final String CUSTOM_TOKEN_ISSUED_AT = "ct_iat";
 
     private final FirebaseAuth firebaseAuth;
 
@@ -148,8 +150,9 @@ public class FirebaseIdentityProvider implements IdentityProvider {
     }
 
     @Override
-    public String createCustomToken(String subject) {
-        return call("createCustomToken", () -> firebaseAuth.createCustomToken(subject));
+    public String createCustomToken(String subject, java.time.Instant issuedAt) {
+        return call("createCustomToken", () -> firebaseAuth.createCustomToken(subject,
+                Map.of(CUSTOM_TOKEN_ISSUED_AT, issuedAt.getEpochSecond())));
     }
 
     @Override
@@ -220,7 +223,7 @@ public class FirebaseIdentityProvider implements IdentityProvider {
         }
         String name = claims == null || !(claims.get("name") instanceof String n) || n.isBlank() ? null : n;
         return new VerifiedIdentity(uid, email, emailVerified, method, phone, otp, epochSecondsOf(claims, "iat"),
-                epochSecondsOf(claims, "auth_time"), name);
+                epochSecondsOf(claims, "auth_time"), name, epochSecondsOf(claims, CUSTOM_TOKEN_ISSUED_AT));
     }
 
     /**

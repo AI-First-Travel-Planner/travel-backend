@@ -301,7 +301,7 @@ public class MockIdentityProvider implements IdentityProvider {
     }
 
     @Override
-    public String createCustomToken(String subject) {
+    public String createCustomToken(String subject, java.time.Instant issuedAt) {
         if (failNextCustomToken.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
             throw new IdentityUnavailableException("mock IdP custom token failure", null);
         }
