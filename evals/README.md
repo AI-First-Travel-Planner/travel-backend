@@ -66,7 +66,9 @@ Bộ đánh giá AI của afp-backend (rule 07).
 
 ## EVAL-05, phần hỏi chung
 
-`./gradlew evalAssistantChat` (BUG-015): 7 tình huống LH-01 → LH-07 của cuộc không gắn chuyến, mỗi tình huống 5 lần, 35 lần gọi Gemini, cần `GEMINI_API_KEY`. Đạt khi mỗi tình huống ít nhất 4/5. Đổi câu lệnh `assistant` thì chạy cả lệnh này và `evalAssistant`. Kết quả v2, v3: `docs/progress/bugs/BUG-015.md`.
+`./gradlew evalAssistantChat` (BUG-015): 7 tình huống LH-01 → LH-07 của cuộc không gắn chuyến và 10 cuộc trò chuyện TL-01 → TL-10 (TASK-205), mỗi ca 5 lần, khoảng 150 lần gọi Gemini, chưa tới một phút, cần `GEMINI_API_KEY`. Đạt khi mỗi ca ít nhất 4/5. Đổi câu lệnh `assistant-chat` thì chạy lệnh này; đổi `assistant` thì chạy `evalAssistant`. Kết quả v2, v3 của câu lệnh cũ: `docs/progress/bugs/BUG-015.md`.
+
+**`assistant-chat.v1` (TASK-205), 31/12/2026, `gemini-3.5-flash-lite`:** hai lượt liên tiếp trên bản cuối đều 85/85. Bốn lượt chỉnh câu lệnh trước đó trượt ở LH-07 (0/5, không hỏi lại giờ tới) và LH-03 (3/5, rồi 0/5: người dùng chỉ nói "10h sáng" mà hỏi giờ tới); một lượt giữa chừng đạt hết. LH-02, LH-05, LH-06 đổi điều kiện từ "chỉ sang màn Lên lịch với AI" sang "gom được Vũng Tàu 3 ngày", vì hành vi mong muốn đổi theo CR-024.
 
 ## EVAL-06
 
