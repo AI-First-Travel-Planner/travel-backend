@@ -281,7 +281,8 @@ class ItineraryBackupIT {
     }
 
     private static MockHttpServletRequestBuilder setBackup(Saved s, int version, String placeId) {
-        return patchA(s, "{\"version\":" + version + ",\"backupPlaceId\":\"" + placeId + "\"}");
+        String value = placeId == null ? "null" : "\"" + placeId + "\"";
+        return patchA(s, "{\"version\":" + version + ",\"backupPlaceId\":" + value + "}");
     }
 
     private static MockHttpServletRequestBuilder patchA(Saved s, String json) {
