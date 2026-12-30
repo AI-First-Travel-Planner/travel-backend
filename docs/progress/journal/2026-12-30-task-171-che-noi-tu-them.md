@@ -13,7 +13,7 @@ Căn cứ: TASK-171 (CR-019 §5.5), `assistant-api.md` v0.4 §3.6, `community-ap
 ## Test
 - Viết test trước: 4 ca đơn vị đỏ khi chưa có code (3 ở `ChangeDraftTest`, 1 ở `AssistantEvalTest`).
 - Sau khi có code, 1.199 test không cần Docker đạt, 0 lỗi, 0 bỏ qua.
-- Chưa chạy: các test cần Docker, gồm ca mới ở `AssistantIT`, `SharedTripViewIT`, `TripCopyIT`, `DeleteTripIT`. Vì vậy cũng chưa thấy các ca này đỏ trước. Máy phát triển không chạy Docker được.
+- Toàn bộ test trên máy ảo Linux tại `e460ac4`, specs `19e9e0f`: 1.992 test đạt, 0 lỗi, 0 bỏ qua, gồm ca mới ở `AssistantIT`, `SharedTripViewIT`, `TripCopyIT`, `DeleteTripIT`. Các ca này chỉ chạy sau khi đã có code, nên chưa thấy đỏ trước.
 - Không sửa giá trị mong đợi của test cũ, không sửa ca cũ trong `cases.json`.
 
 ## Cách hiểu ở chỗ phiếu chưa nói rõ
