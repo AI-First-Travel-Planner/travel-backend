@@ -46,7 +46,7 @@ public class PlaceSourceConfig {
                 MediaStorage storage = media.getObject();
                 PlacePhotoStore photoStore = photos.getObject();
                 if (externalPhotos) {
-                    log.warn("Place photos: EXTERNAL links enabled for dining and lodging. Internal demo only (CR-020).");
+                    log.warn("Place photos: EXTERNAL links enabled. Internal demo only (CR-020).");
                 }
                 return new DbPlaceSource(store.getObject(), photoStore::photosOf,
                         externalPhotos ? photoStore::externalPhotosOf : id -> List.of(),

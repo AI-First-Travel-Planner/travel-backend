@@ -89,8 +89,9 @@ class ExternalPlacePhotoIT {
     }
 
     @Test
-    void attraction_neverUsesExternalPhoto() {
-        assertThat(read(attraction).photos()).isEmpty();
+    void attraction_usesExternalPhoto() {
+        assertThat(read(attraction).photos()).singleElement()
+                .satisfies(f -> assertThat(f.url()).isEqualTo(URL + "=s1600"));
     }
 
     @Test
