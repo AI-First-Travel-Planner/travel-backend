@@ -8,6 +8,7 @@ public final class NotificationTexts {
 
     /** Tài khoản chưa có tên hiển thị. */
     public static final String UNNAMED = "Một người dùng";
+    private static final String NEW_MESSAGE = "Bạn có tin nhắn mới";
 
     private NotificationTexts() {
     }
@@ -17,7 +18,7 @@ public final class NotificationTexts {
 
     /**
      * @param actorName    tên người làm gần nhất; {@code null} hoặc rỗng ⇒ {@link #UNNAMED}
-     * @param groupedCount số người trong nhóm gộp (≥ 1)
+     * @param groupedCount số người trong nhóm gộp, với tin nhắn là số tin (≥ 1)
      * @param optionCount  số phương án ({@code plan.job.completed})
      * @param destination  tên điểm đến của chuyến ({@code plan.job.completed}); {@code null} ⇒ bỏ phần tên
      */
@@ -40,6 +41,8 @@ public final class NotificationTexts {
             case FEED_COMMENT_RECEIVED -> new Text(name,
                     checkIn ? "đã bình luận về bài check-in của bạn" : "đã bình luận về chuyến bạn chia sẻ");
             case FEED_REPLY_RECEIVED -> new Text(name, "đã trả lời bình luận của bạn");
+            case CHAT_MESSAGE_RECEIVED -> new Text("Tin nhắn",
+                    groupedCount > 1 ? "Bạn có " + groupedCount + " tin nhắn mới" : NEW_MESSAGE);
         };
     }
 
@@ -58,6 +61,7 @@ public final class NotificationTexts {
             case FEED_COMMENT_RECEIVED -> checkIn ? "Có bình luận mới trên bài check-in của bạn"
                     : "Có bình luận mới trên chuyến bạn chia sẻ";
             case FEED_REPLY_RECEIVED -> "Có người trả lời bình luận của bạn";
+            case CHAT_MESSAGE_RECEIVED -> NEW_MESSAGE;
         };
     }
 }

@@ -2,6 +2,7 @@ package com.aitravelplanner.notification.application;
 
 import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.notification.domain.NotificationSettings;
+import com.aitravelplanner.notification.domain.NotificationType;
 import com.aitravelplanner.notification.persistence.NotificationSettingsRepository;
 import com.aitravelplanner.notification.persistence.PushOutboxRepository;
 import org.springframework.stereotype.Service;
@@ -10,12 +11,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.temporal.ChronoUnit;
 
-/** Công tắc đẩy ({@code notification-api.md} §2.6, TASK-068). Tắt {@code messages} thì bỏ đẩy tin nhắn đang chờ (TASK-203);
- * loại khác được kiểm lại lúc gửi. */
+/**
+ * Công tắc đẩy ({@code notification-api.md} §2.6, TASK-068). Tắt {@code messages} thì bỏ đẩy tin nhắn đang chờ
+ * (TASK-203); loại khác được kiểm lại lúc gửi.
+ */
 @Service
 public class NotificationSettingsService {
-
-    private static final String CHAT_MESSAGE = "chat.message.received";
 
     private final NotificationSettingsRepository settings;
     private final PushOutboxRepository outbox;
@@ -44,7 +45,7 @@ public class NotificationSettingsService {
                     messages == null ? current.messages() : messages);
             settings.save(caller.id(), next, clock.instant().truncatedTo(ChronoUnit.MILLIS));
             if (current.messages() && !next.messages()) {
-                outbox.deleteForType(caller.id(), CHAT_MESSAGE);
+                outbox.deleteForType(caller.id(), NotificationType.CHAT_MESSAGE_RECEIVED);
             }
             return next;
         });

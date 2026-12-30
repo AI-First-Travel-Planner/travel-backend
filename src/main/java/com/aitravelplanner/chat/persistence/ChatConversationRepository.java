@@ -32,7 +32,8 @@ public class ChatConversationRepository {
 
     private static final RowMapper<Row> ROW = (rs, i) -> new Row(rs.getObject("id", UUID.class),
             rs.getObject("other_id", UUID.class), rs.getLong("last_seq"), rs.getLong("last_sync_seq"),
-            rs.getInt("unread"), rs.getBoolean("is_muted"), rs.getTimestamp("created_at").toInstant());
+            rs.getInt("unread"), rs.getBoolean("is_muted"), rs.getLong("last_read_seq"),
+            rs.getTimestamp("created_at").toInstant());
 
     private final NamedParameterJdbcTemplate named;
 
@@ -64,6 +65,12 @@ public class ChatConversationRepository {
 
     public Optional<Row> find(UUID id, UUID me) {
         return named.query(SELECT + " FROM (" + VIEW + " AND c.id = :id) v", of(id, me), ROW).stream().findFirst();
+    }
+
+    /** Các cuộc trong {@code ids} mà {@code me} ở trong. */
+    public List<Row> findAll(Collection<UUID> ids, UUID me) {
+        return named.query(SELECT + " FROM (" + VIEW + " AND c.id = ANY (CAST(:ids AS uuid[]))) v",
+                of(null, me).addValue("ids", array(ids)), ROW);
     }
 
     /** Khoá dòng cuộc tới hết giao dịch: mọi lần ghi tin của cuộc chạy tuần tự. Cuộc vừa mất ⇒ rỗng. */
@@ -169,7 +176,7 @@ public class ChatConversationRepository {
 
     /** {@code otherId} {@code null} ⇒ người kia đã xoá tài khoản. */
     public record Row(UUID id, UUID otherId, long lastSeq, long lastSyncSeq, int unread, boolean isMuted,
-                      Instant createdAt) {
+                      long lastReadSeq, Instant createdAt) {
     }
 
     public record Locked(UUID id, UUID otherId, long lastSeq, long lastSyncSeq) {

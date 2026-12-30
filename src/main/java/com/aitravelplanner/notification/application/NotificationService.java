@@ -2,6 +2,7 @@ package com.aitravelplanner.notification.application;
 
 import com.aitravelplanner.account.application.AccountService;
 import com.aitravelplanner.account.domain.AccountRef;
+import com.aitravelplanner.chat.application.ChatNotificationQueries;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.community.application.CommunityNotificationQueries;
@@ -35,16 +36,18 @@ public class NotificationService {
 
     private final NotificationRepository notifications;
     private final CommunityNotificationQueries community;
+    private final ChatNotificationQueries chat;
     private final PlanOptionService planOptions;
     private final AccountService accounts;
     private final TransactionTemplate tx;
     private final Clock clock;
 
     public NotificationService(NotificationRepository notifications, CommunityNotificationQueries community,
-                               PlanOptionService planOptions, AccountService accounts, TransactionTemplate tx,
-                               Clock clock) {
+                               ChatNotificationQueries chat, PlanOptionService planOptions,
+                               AccountService accounts, TransactionTemplate tx, Clock clock) {
         this.notifications = notifications;
         this.community = community;
+        this.chat = chat;
         this.planOptions = planOptions;
         this.accounts = accounts;
         this.tx = tx;
@@ -99,20 +102,28 @@ public class NotificationService {
                 .filter(r -> r.targetKind() == TargetKind.POST).map(Row::postId).distinct().toList(), me);
         Set<UUID> pendingJobs = planOptions.jobsWithPendingOptions(rows.stream()
                 .filter(r -> r.targetKind() == TargetKind.PLAN_OPTIONS).map(Row::jobId).distinct().toList());
+        Set<UUID> openChats = chat.openable(rows.stream()
+                .filter(r -> r.targetKind() == TargetKind.CHAT_CONVERSATION).map(Row::conversationId).distinct()
+                .toList(), me);
         return rows.stream().map(r -> {
             ProfileSummary actor = r.latestActorId() == null ? null : actors.get(r.latestActorId());
             boolean available = switch (r.targetKind()) {
                 case POST -> visiblePosts.contains(r.postId());
                 case PLAN_OPTIONS -> pendingJobs.contains(r.jobId());
+                case CHAT_CONVERSATION -> openChats.contains(r.conversationId());
                 case PROFILE -> !hidden.contains(r.targetAccountId()) && accounts.exists(r.targetAccountId());
             };
-            int grouped = r.type() == NotificationType.PLAN_JOB_COMPLETED ? 1 : Math.max(1, r.actorCount());
+            int grouped = switch (r.type()) {
+                case PLAN_JOB_COMPLETED -> 1;
+                case CHAT_MESSAGE_RECEIVED -> r.messageCount();
+                default -> Math.max(1, r.actorCount());
+            };
             NotificationTexts.Text text = NotificationTexts.inbox(r.type(),
                     actor == null ? null : actor.displayName(), grouped, r.optionCount(), r.destinationLabel(),
                     r.postKind() == PostKind.CHECK_IN);
             return new View(r.id(), r.type(), text.title(), text.body(), actor, grouped,
                     new Target(r.targetKind(), available, r.tripId(), r.jobId(), r.postId(), r.commentId(),
-                            r.targetAccountId()),
+                            r.targetAccountId(), r.conversationId()),
                     r.readAt(), r.createdAt());
         }).toList();
     }
@@ -140,7 +151,7 @@ public class NotificationService {
 
     /** {@code NotificationTarget} (§3.2); field không dùng là {@code null}. */
     public record Target(TargetKind kind, boolean available, UUID tripId, UUID jobId, UUID postId, UUID commentId,
-                         UUID accountId) {
+                         UUID accountId, UUID conversationId) {
     }
 
     public record Page(List<View> items, int limit, int offset, long total) {
