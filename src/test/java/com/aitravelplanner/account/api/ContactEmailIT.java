@@ -397,9 +397,9 @@ class ContactEmailIT {
         mails().failNextWith(new EmailRateLimitedException("mock"));
         expectChanged(putEmail(USER, "a3@example.com")).andExpect(jsonPath("$.data.verificationEmailSent").value(false));
         assertThat(contactColumn()).isEqualTo("a3@example.com");
-        expectChanged(putEmail(USER, "mail-down@example.com"))
+        expectChanged(putEmail(USER, "contact-mail-down@example.com"))
                 .andExpect(jsonPath("$.data.verificationEmailSent").value(false));
-        assertThat(contactColumn()).isEqualTo("mail-down@example.com");
+        assertThat(contactColumn()).isEqualTo("contact-mail-down@example.com");
         assertThat(verifyMails()).isZero();
     }
 

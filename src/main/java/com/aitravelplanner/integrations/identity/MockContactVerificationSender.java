@@ -4,11 +4,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * {@link ContactVerificationSender} mock ({@code account-api.md} v1.3 §5): ghi thư vào {@link MockAccountEmailSender} với
- * {@code target} là {@code customToken}. Email liên hệ {@code mail-down@example.com} ⇒ gửi lỗi.
+ * {@code target} là {@code customToken}. Email liên hệ {@code contact-mail-down@example.com} ⇒ gửi lỗi.
  */
 public class MockContactVerificationSender implements ContactVerificationSender {
 
-    public static final String MAIL_DOWN_EMAIL = "mail-down@example.com";
+    public static final String MAIL_DOWN_EMAIL = "contact-mail-down@example.com";
 
     private final MockIdentityProvider identityProvider;
     private final AccountEmailSender mails;
