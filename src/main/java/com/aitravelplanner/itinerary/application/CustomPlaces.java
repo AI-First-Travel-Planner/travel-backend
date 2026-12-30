@@ -71,26 +71,15 @@ class CustomPlaces {
         rows.saveAllAndFlush(moved);
     }
 
-    /** Nơi tự thêm theo điểm đến của ngày nó đang nằm (§6.1); nơi có sẵn giữ nguyên. */
-    static Place inDestination(Place p, UUID destinationId) {
-        return !p.origin().isCustom() || p.destinationId().equals(destinationId) ? p
-                : place(p.id(), destinationId, p.type(), p.name(), p.coordinates(), p.address(), p.origin());
-    }
-
     private static Place place(ItineraryCustomPlaceEntity e) {
-        return place(e.getId(), e.getDestinationId(), PlaceType.parse(e.getKind()).orElseThrow(), e.getName(),
-                e.getLat() == null ? null
-                        : new Place.Coordinates(BigDecimal.valueOf(e.getLat()), BigDecimal.valueOf(e.getLng())),
-                e.getAddress(), PlaceOrigin.parse(e.getOrigin()).orElseThrow());
-    }
-
-    private static Place place(UUID id, UUID destinationId, PlaceType type, String name, Place.Coordinates coordinates,
-                               String address, PlaceOrigin origin) {
+        PlaceType type = PlaceType.parse(e.getKind()).orElseThrow();
+        Place.Coordinates coordinates = e.getLat() == null ? null
+                : new Place.Coordinates(BigDecimal.valueOf(e.getLat()), BigDecimal.valueOf(e.getLng()));
         PriceUnit unit = type == PlaceType.LODGING ? PriceUnit.PER_ROOM_NIGHT : PriceUnit.PER_PERSON;
-        return new Place(id, destinationId, type, name, coordinates, List.of(), null,
+        return new Place(e.getId(), e.getDestinationId(), type, e.getName(), coordinates, List.of(), null,
                 new Place.OpeningHours(DataStatus.UNKNOWN, null, List.of(), null, null),
                 new Place.VisitDuration(null, DataStatus.UNKNOWN, null, null),
                 new Place.PlacePrice(null, DataStatus.UNKNOWN, unit, true, null, null), null, null, null, SOURCE, null,
-                address, null, null, null, null, List.of(), origin);
+                e.getAddress(), null, null, null, null, List.of(), PlaceOrigin.parse(e.getOrigin()).orElseThrow());
     }
 }

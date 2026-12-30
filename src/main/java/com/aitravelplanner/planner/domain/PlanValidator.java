@@ -32,7 +32,7 @@ public final class PlanValidator {
      * Như trên, có hoạt động giữ lại khi tạo lại (TASK-023 FR-T023-4): mỗi hoạt động giữ lại có đúng một bản trùng
      * ngày, giờ, địa điểm, cờ; không hoạt động nào khác mang cờ. Vi phạm chỉ giữa các hoạt động giữ lại với nhau, hoặc
      * của một hoạt động giữ lại với khung giờ, giờ mở cửa, thời lượng của chính nó, không làm phương án mất hợp lệ
-     * (người dùng đã chọn giữ — A-T023-1).
+     * (người dùng đã chọn giữ — A-T023-1). Nơi tự thêm không có cảnh báo giờ mở cửa: không ai biết giờ của nó (TASK-179 §6.3).
      */
     public ValidationResult validate(TripFrame frame, ScheduledPlan plan, List<RetainedActivity> retained) {
         return validate(frame, plan, retained, null, id -> false);
@@ -66,7 +66,7 @@ public final class PlanValidator {
             if (!day.date().equals(frame.dateOf(dayIndex)) || day.dayIndex() != dayIndex) {
                 violations.add(new Violation(ViolationType.DAY_DATE_MISMATCH, day.date(), null, null));
             }
-            checkActivities(frame, day, dayIndex, pace, isEveningPlace, violations, warnings);
+            checkActivities(frame, day, dayIndex, retained, pace, isEveningPlace, violations, warnings);
             if (day.activities().isEmpty() && !isExemptFromEmptyDay(frame, day, dayIndex)) {
                 violations.add(new Violation(ViolationType.EMPTY_DAY, day.date(), null, null));
             }
@@ -93,9 +93,9 @@ public final class PlanValidator {
         }
     }
 
-    private static void checkActivities(TripFrame frame, Day day, int dayIndex, OptionPace pace,
-                                        Predicate<UUID> isEveningPlace, List<Violation> violations,
-                                        List<Warning> warnings) {
+    private static void checkActivities(TripFrame frame, Day day, int dayIndex, List<RetainedActivity> retained,
+                                        OptionPace pace, Predicate<UUID> isEveningPlace,
+                                        List<Violation> violations, List<Warning> warnings) {
         Optional<DayWindow> window = frame.windowOf(dayIndex);
         List<Activity> sorted = day.activities().stream()
                 .sorted(Comparator.comparing(Activity::startTime))
@@ -115,7 +115,8 @@ public final class PlanValidator {
             }
             if (activity.isRetained()) {
                 // Giờ do người dùng giữ: không xét thời lượng, khung giờ, giờ mở cửa của chính nó (A-T023-1).
-                if (!place.isClosedOn(date) && !place.isOpeningHoursKnown()) {
+                if (!place.isClosedOn(date) && !place.isOpeningHoursKnown()
+                        && retained.stream().noneMatch(r -> r.isCustom() && r.matches(activity))) {
                     warnings.add(new Warning(WarningType.OPENING_HOURS_UNKNOWN, date, activity.id()));
                 }
                 continue;

@@ -4,10 +4,12 @@ import com.aitravelplanner.common.domain.TransportMode;
 import com.aitravelplanner.integrations.places.MockPlaceSource;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place;
+import com.aitravelplanner.place.domain.PlaceOrigin;
 import com.aitravelplanner.planner.domain.PlanningInput;
 import com.aitravelplanner.planner.domain.RetainedActivity;
 import com.aitravelplanner.trip.application.DestinationService;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -74,5 +76,28 @@ final class PipelineFixtures {
                                      boolean manuallyEdited) {
         return new RetainedActivity(TUESDAY.plusDays(day - 1L), place(ddss), LocalTime.parse(start),
                 LocalTime.parse(end), pinned, manuallyEdited);
+    }
+
+    /** Nơi người dùng tự thêm (TASK-179); {@code lat = null} ⇒ nơi tự gõ, không có toạ độ. */
+    static Place ownPlace(int n, Place.PlaceType type, UUID destinationId, String name, String address, String lat,
+                          String lng) {
+        return new Place(UUID.fromString("01900000-0000-7000-8000-0000000c" + String.format("%04d", n)), destinationId,
+                type, name, lat == null ? null : new Place.Coordinates(new BigDecimal(lat), new BigDecimal(lng)),
+                List.of(), null, new Place.OpeningHours(Place.DataStatus.UNKNOWN, null, List.of(), null, null),
+                new Place.VisitDuration(null, Place.DataStatus.UNKNOWN, null, null),
+                new Place.PlacePrice(null, Place.DataStatus.UNKNOWN, type == Place.PlaceType.LODGING
+                        ? Place.PriceUnit.PER_ROOM_NIGHT : Place.PriceUnit.PER_PERSON, true, null, null),
+                null, null, null, "Người dùng thêm", null, address, null, null, null, null, List.of(),
+                lat == null ? PlaceOrigin.USER_MANUAL : PlaceOrigin.USER_PINNED);
+    }
+
+    static Place ownPlace(int n, Place.PlaceType type, UUID destinationId) {
+        return ownPlace(n, type, destinationId, "Nhà cô Ba", "K123/45 Đường Thử Nghiệm", "16.0471234", "108.2067891");
+    }
+
+    /** Nơi tự thêm đang cố định ở ngày {@code day}; {@code place.destinationId} là điểm đến của ngày đó trong lịch cũ. */
+    static RetainedActivity retainedOwn(int day, Place place, String start, String end) {
+        return new RetainedActivity(TUESDAY.plusDays(day - 1L), place.id(), LocalTime.parse(start),
+                LocalTime.parse(end), true, false, place);
     }
 }
