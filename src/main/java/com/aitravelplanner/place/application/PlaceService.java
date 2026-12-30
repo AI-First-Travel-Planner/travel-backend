@@ -105,10 +105,9 @@ public class PlaceService {
     /** Như {@link #activePlaces} nhưng kể cả đã ẩn: nơi dự phòng ngoài các điểm đến của lịch (TASK-191 §6.3). */
     public Map<UUID, Place> placesIncludingRetired(java.util.Collection<UUID> placeIds) {
         Map<UUID, Place> out = new java.util.HashMap<>();
-        java.util.Set<UUID> wanted = new java.util.HashSet<>(placeIds);
-        for (Destination d : wanted.isEmpty() ? List.<Destination>of() : destinations.all()) {
-            source.placesIncludingRetiredOf(d.id()).stream().filter(p -> wanted.contains(p.id()))
-                    .forEach(p -> out.put(p.id(), p));
+        if (!placeIds.isEmpty()) {
+            source.placesIncludingRetired(new java.util.HashSet<>(placeIds),
+                    destinations.all().stream().map(Destination::id).toList()).forEach(p -> out.put(p.id(), p));
         }
         return out;
     }

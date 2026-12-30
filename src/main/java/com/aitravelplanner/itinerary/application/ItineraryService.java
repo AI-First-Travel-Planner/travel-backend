@@ -288,8 +288,9 @@ public class ItineraryService {
         tripList.forEach(t -> t.destinations().forEach(st -> destinationIds.add(st.destinationId())));
         Map<UUID, Place> placeById = places.placesById(destinationIds);
         Map<UUID, Map<UUID, Place>> customByTrip = customPlaces.ofTrips(tripList.stream().map(Trip::id).toList());
-        // Nơi dự phòng ngoài các điểm đến trên: đọc thêm một lần cho cả lô, thường là không có
-        Map<UUID, Place> otherBackups = places.placesIncludingRetired(actById.values().stream()
+        // Nơi dự phòng ngoài các điểm đến trên: đọc thêm một lần, thường là không có. Chuyến chia sẻ không trả dự phòng
+        // nên không đọc
+        Map<UUID, Place> otherBackups = unreadable != null ? null : places.placesIncludingRetired(actById.values().stream()
                 .map(a -> a.extras().backupPlaceId())
                 .filter(id -> id != null && !placeById.containsKey(id)
                         && customByTrip.values().stream().noneMatch(c -> c.containsKey(id)))
@@ -394,7 +395,10 @@ public class ItineraryService {
                 itinerary.getSelectedAt(), itinerary.getUpdatedAt());
     }
 
-    /** Không còn trong dữ liệu ⇒ {@code null}, không ném lỗi như nơi chính (TASK-191 §6.3). */
+    /**
+     * Không còn trong dữ liệu ⇒ {@code null}, không ném lỗi như nơi chính (TASK-191 §6.3). {@code others} {@code null} ⇒ đọc
+     * cho chuyến chia sẻ, không tìm thêm.
+     */
     private static Place backup(Trip trip, ItineraryDayEntity day, ItineraryActivityEntity a,
                                 Map<UUID, Place> placeById, Map<UUID, Place> custom, Map<UUID, Place> others) {
         UUID id = a.extras().backupPlaceId();
@@ -404,7 +408,11 @@ public class ItineraryService {
         if (custom.containsKey(id)) {
             return custom.get(id).inDestination(day.getDestinationId());
         }
-        Place place = placeById.getOrDefault(id, others.get(id));
+        Place place = placeById.get(id);
+        if (place != null || others == null) {
+            return place;
+        }
+        place = others.get(id);
         if (place == null) {
             log.warn("itinerary backup place missing tripId={} placeId={}", trip.id(), id);
         }

@@ -121,16 +121,19 @@ public class ItineraryEditService {
     }
 
     /**
-     * Nơi dự phòng gửi lại khi hoàn tác xoá: nhận cả nơi đã ẩn và nơi tự thêm của chuyến (TASK-191 §6.1). Không có hoạt động
-     * nào gửi dự phòng ⇒ không đọc gì.
+     * Nơi dự phòng gửi lại khi hoàn tác xoá: nhận mọi nơi mà lịch đang đọc được, kể cả nơi đã ẩn, nơi tự thêm và nơi thuộc
+     * điểm đến chỉ còn trong lịch (TASK-191 §6.1). Không có hoạt động nào gửi dự phòng ⇒ không đọc gì.
      */
-    private Set<UUID> allowedBackups(Trip trip, List<ActivityEdits.InDay> requested) {
+    private Set<UUID> allowedBackups(Trip trip, List<ItineraryDayEntity> dayRows,
+                                     List<ActivityEdits.InDay> requested) {
         if (requested.stream().flatMap(d -> d.activities().stream())
                 .allMatch(a -> a.extras().backupPlaceId() == null)) {
             return Set.of();
         }
-        Set<UUID> out = new HashSet<>(places.placesById(trip.destinations().stream().map(Trip.Stop::destinationId)
-                .toList()).keySet());
+        Set<UUID> destinations = new HashSet<>();
+        trip.destinations().forEach(s -> destinations.add(s.destinationId()));
+        dayRows.forEach(d -> destinations.add(d.getDestinationId()));
+        Set<UUID> out = new HashSet<>(places.placesById(destinations).keySet());
         out.addAll(customPlaces.idsOfTrip(trip.id()));
         return out;
     }
@@ -182,7 +185,7 @@ public class ItineraryEditService {
 
             ActivityEdits.Result result = ActivityEdits.evaluate(current,
                     dayRows.stream().map(ItineraryDayEntity::getDayDate).toList(), allowed,
-                    allowedBackups(trip, request.days()), request.days());
+                    allowedBackups(trip, dayRows, request.days()), request.days());
             if (result instanceof ActivityEdits.Invalid invalid) {
                 throw new ApiException(ErrorCode.ITINERARY_VALIDATION_FAILED,
                         Map.of(ApiError.DETAIL_FIELD_ERRORS, invalid.fieldErrors()));

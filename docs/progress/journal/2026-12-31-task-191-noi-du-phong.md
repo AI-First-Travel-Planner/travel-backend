@@ -19,3 +19,10 @@ Căn cứ: TASK-191 (CR-022), `itinerary-api.md` v0.21 §2.6, 2.8, 2.9, 2.13, 3.
 ## Khác phiếu
 - Thêm `ItineraryBackupService`; sửa `ItineraryPinService` và `PlaceService` (đọc nơi theo id kể cả đã ẩn).
 - Phiếu §6.2 chỉ từ chối đổi sang khi nơi dự phòng không còn đọc được. Code từ chối thêm trường hợp nơi dự phòng nằm ngoài các điểm đến của lịch và của chuyến, bằng mã riêng `ITINERARY_BACKUP_OUTSIDE_TRIP`: đổi sang nơi đó thì cả lịch không mở được nữa, vì nơi chính chỉ đọc theo các điểm đến này. Chỉ xảy ra khi đã đổi điểm đến của chuyến. Bình đồng ý mã và câu báo ngày 31/12/2026, đã ghi vào phiếu và contract.
+
+## Sửa sau khi review PR 193
+
+- Nơi dự phòng ngoài các điểm đến: tìm điểm đến có nơi đó bằng một câu rồi mới đọc điểm đến đó, thay vì đọc mọi điểm đến. Đọc cho chuyến chia sẻ thì bỏ qua bước này. Sửa thêm `PlaceSource`, `DbPlaceSource`, `PlaceStore`, ngoài §12 ban đầu.
+- Hoàn tác xoá nhận cả nơi dự phòng thuộc điểm đến chỉ còn trong lịch. Trước đó bị `422`.
+- Thêm ca thử: tạo lại lịch không gửi ghi chú, ngân sách, dự phòng cho AI (TASK-189 TC-08); chặng của ngày khác giữ nguyên khi đổi sang; đọc nơi theo id.
+- Bộ test đầy đủ ở bản sửa này: chưa chạy, chờ máy ảo.

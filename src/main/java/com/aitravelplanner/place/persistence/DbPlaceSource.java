@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -77,6 +78,13 @@ public class DbPlaceSource implements PlaceSource {
     @Override
     public List<Place> placesIncludingRetiredOf(UUID destinationId) {
         return toPlaces(destinationId, store.placesIncludingRetiredOf(destinationId));
+    }
+
+    /** Tìm trước các điểm đến có nơi cần đọc bằng một câu, để không nạp địa điểm của mọi điểm đến. */
+    @Override
+    public List<Place> placesIncludingRetired(Collection<UUID> placeIds, Collection<UUID> destinationIds) {
+        List<UUID> holding = store.destinationsHolding(placeIds).stream().filter(destinationIds::contains).toList();
+        return PlaceSource.super.placesIncludingRetired(placeIds, holding);
     }
 
     private List<Place> toPlaces(UUID destinationId, List<PlaceStore.StoredPlace> rows) {
