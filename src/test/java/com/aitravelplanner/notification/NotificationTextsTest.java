@@ -34,4 +34,19 @@ class NotificationTextsTest {
         assertThat(NotificationTexts.lockScreen(NotificationType.PLAN_JOB_COMPLETED))
                 .isEqualTo("Lịch trình của bạn đã sẵn sàng");
     }
+
+    // TASK-188: bài check-in có câu riêng; loại khác không đổi
+    @Test
+    void checkInPostHasOwnWording() {
+        assertThat(NotificationTexts.inbox(NotificationType.FEED_LIKE_RECEIVED, "Hà", 2, null, null, true))
+                .isEqualTo(new NotificationTexts.Text("Hà và 1 người khác", "đã thích bài check-in của bạn"));
+        assertThat(NotificationTexts.inbox(NotificationType.FEED_COMMENT_RECEIVED, "Hà", 1, null, null, true).body())
+                .isEqualTo("đã bình luận về bài check-in của bạn");
+        assertThat(NotificationTexts.lockScreen(NotificationType.FEED_LIKE_RECEIVED, true))
+                .isEqualTo("Có người thích bài check-in của bạn");
+        assertThat(NotificationTexts.lockScreen(NotificationType.FEED_COMMENT_RECEIVED, true))
+                .isEqualTo("Có bình luận mới trên bài check-in của bạn");
+        assertThat(NotificationTexts.lockScreen(NotificationType.FEED_REPLY_RECEIVED, true))
+                .isEqualTo("Có người trả lời bình luận của bạn");
+    }
 }
