@@ -15,6 +15,7 @@ Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 c�
 - Thiếu `GEMINI_API_KEY` thì lệnh đo dừng, chưa gọi AI lần nào.
 - `AssistantIT` 42 test, 0 lỗi, gồm TC-01, 02, 03.
 - Toàn bộ test trên code `ad7d486`: 1872 test, 0 lỗi.
+- Sau khi ghép `main` (`edeec44`): chưa chạy lại toàn bộ test. Lượt chạy 30/12 đã dừng giữa chừng vì máy có dấu hiệu lỗi phần cứng.
 
 ## Cách hiểu ở chỗ phiếu chưa nói rõ
 - Đầu ra AI không đọc được tính là trượt; chỉ lỗi mạng mới chạy lại một lần.
@@ -39,5 +40,5 @@ Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 c�
 
 ## Còn lại
 - Sang đồng ý Q5, Q6, gồm giới hạn mất khoảng di chuyển, 30/12/2026 (Bình báo lại).
-- Ghim lại specs khi Q5, Q6 vào `main`.
+- Đã ghim specs `ef93441` (Q5, Q6 đã vào `main`).
 - Chưa bật cờ `PLANNER_DAY_SPREAD`.
