@@ -38,5 +38,6 @@
 | V44 | `V44__itinerary_custom_place.sql` | TASK-170 | itinerary | Bình | trên `main` (PR #175) |
 | V45 | `V45__place_external_photo.sql` | TASK-180 | place | Bình | PR TASK-180 |
 | V46 | `V46__identity_deletion.sql` | TASK-184 | account | Bình | PR #179 |
+| V47 | `V47__community_check_in.sql` | TASK-187, 188 | community | Bình | giữ chỗ |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.
