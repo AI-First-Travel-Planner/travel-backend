@@ -71,6 +71,7 @@ public class ReplyRunner {
     private static final Logger log = LoggerFactory.getLogger(ReplyRunner.class);
     /** Còn ít nhất chừng này trước hạn 60 giây mới gọi AI (một lần gọi tối đa 25 giây). */
     private static final Duration CALL_NEEDS = Duration.ofSeconds(27);
+    private static final String OWN_PLACE_LABEL = "Nơi tự thêm";
 
     private final AssistantRepository repository;
     private final AssistantModel model;
@@ -256,7 +257,7 @@ public class ReplyRunner {
             for (ItineraryView.Day d : view.days()) {
                 boolean sent = sentDays.contains(d.dayIndex());
                 days.add(new AssistantModel.Day(d.dayIndex(), d.date(), names.get(d.destinationId()), !sent ? null
-                        : d.activities().stream().map(a -> new AssistantModel.Activity(a.id(), a.place().name(),
+                        : d.activities().stream().map(a -> new AssistantModel.Activity(a.id(), sentName(a.place()),
                                 a.startTime(), a.endTime(), a.isPinned())).toList(),
                         sent ? selected(d.diningOptions(), DiningChoices.Meal.LUNCH).stream().findFirst().orElse(null)
                                 : null,
@@ -274,6 +275,11 @@ public class ReplyRunner {
         return new AssistantModel.Trip(trip.destinations().stream().map(Trip.Stop::name).toList(), trip.startDate(),
                 trip.endDate(), trip.departureTime(),
                 bounds.departure() == null ? null : bounds.departure().toLocalTime(), trip.returnTime(), days, stays);
+    }
+
+    /** Nơi người dùng tự thêm có thể là nhà riêng: AI chỉ nhận nhãn, không nhận tên ({@code assistant-api.md} §3.6). */
+    private static String sentName(Place place) {
+        return place.origin().isCustom() ? OWN_PLACE_LABEL : place.name();
     }
 
     /** Quán đang chọn của một bữa (TASK-081). */

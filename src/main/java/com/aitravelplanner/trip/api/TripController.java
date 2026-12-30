@@ -6,6 +6,7 @@ import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.api.ApiResponse;
 import com.aitravelplanner.common.idempotency.Idempotent;
 import com.aitravelplanner.common.idempotency.IdempotentExecution;
+import com.aitravelplanner.common.security.AuthenticatedIdentity;
 import com.aitravelplanner.trip.api.dto.DestinationResponse;
 import com.aitravelplanner.trip.api.dto.TripRequest;
 import com.aitravelplanner.trip.api.dto.TripDeletedResponse;
@@ -20,6 +21,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -111,8 +113,10 @@ public class TripController {
 
     /** Không có {@code Idempotency-Key}: gọi lại ⇒ {@code 404 TRIP_NOT_FOUND}, App coi là đã xoá (§2.6). */
     @DeleteMapping(ApiPaths.TRIP_TRIP_BY_ID)
-    public ApiResponse<TripDeletedResponse> delete(@CurrentAccount AccountRef account, @PathVariable String tripId) {
-        Instant deletedAt = trips.delete(account, tripId);
+    public ApiResponse<TripDeletedResponse> delete(@CurrentAccount AccountRef account,
+                                                   @AuthenticationPrincipal AuthenticatedIdentity identity,
+                                                   @PathVariable String tripId) {
+        Instant deletedAt = trips.delete(account, identity.subject(), tripId);
         return ApiResponse.ok(new TripDeletedResponse(UUID.fromString(tripId), deletedAt));
     }
 }
