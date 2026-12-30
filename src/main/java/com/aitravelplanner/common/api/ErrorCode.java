@@ -241,6 +241,10 @@ public enum ErrorCode {
     ITINERARY_ACTIVITY_CROSSES_MIDNIGHT(HttpStatus.UNPROCESSABLE_ENTITY,
             "Hoạt động phải kết thúc trong cùng ngày. Hãy chọn giờ sớm hơn hoặc rút ngắn thời lượng.",
             "The activity must end on the same day. Choose an earlier time or a shorter duration."),
+    // TASK-172 (itinerary-api.md v0.20 §2.11)
+    ITINERARY_CUSTOM_PLACE_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Tên hoặc vị trí của nơi này chưa hợp lệ.",
+            "The name or location of this place is not valid."),
     // TASK-169 (itinerary-api.md v0.20 §2.12)
     ITINERARY_SUGGESTION_NOT_FOUND(HttpStatus.NOT_FOUND,
             "Gợi ý này không còn.",

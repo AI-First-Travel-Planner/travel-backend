@@ -1,5 +1,7 @@
 package com.aitravelplanner.itinerary.application;
 
+import com.aitravelplanner.common.id.UuidV7;
+import com.aitravelplanner.itinerary.domain.CustomPlaceInput;
 import com.aitravelplanner.itinerary.persistence.ItineraryCustomPlaceEntity;
 import com.aitravelplanner.itinerary.persistence.ItineraryCustomPlaceRepository;
 import com.aitravelplanner.place.domain.Place;
@@ -10,16 +12,18 @@ import com.aitravelplanner.place.domain.PlaceOrigin;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * Nơi người dùng tự thêm dưới dạng {@link Place} ({@code place-api.md} v0.7 §3.8 — TASK-170). Chỉ đọc theo chuyến đi; tên, địa
+ * Nơi người dùng tự thêm dưới dạng {@link Place} ({@code place-api.md} v0.7 §3.8 — TASK-170). Luôn theo chuyến đi; tên, địa
  * chỉ, toạ độ không vào nhật ký (§3.14 {@code itinerary-api.md}).
  */
 @Component
@@ -47,6 +51,19 @@ class CustomPlaces {
         rows.findByTripIdIn(tripIds).forEach(e -> out.computeIfAbsent(e.getTripId(), k -> new HashMap<>())
                 .put(e.getId(), place(e)));
         return out;
+    }
+
+    /** Id mọi nơi tự thêm của chuyến, kể cả nơi đã bỏ khỏi lịch. */
+    Set<UUID> idsOfTrip(UUID tripId) {
+        return ofTrip(tripId).keySet();
+    }
+
+    /** Lưu một nơi mới trong giao dịch của người gọi, trả id. {@code input} phải không có lỗi. */
+    UUID create(UUID tripId, UUID destinationId, CustomPlaceInput input, Instant now) {
+        UUID id = UuidV7.next();
+        rows.saveAndFlush(ItineraryCustomPlaceEntity.of(id, tripId, destinationId, input.origin().value(),
+                input.kind().value(), input.name(), input.address(), input.lat(), input.lng(), now));
+        return id;
     }
 
     /**

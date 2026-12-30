@@ -2191,7 +2191,79 @@
                 }
               }
             },
-            "description": "itinerary-api §2.11. Gửi thêm `startTime` (\"HH:mm\") và `durationMinutes` thì nơi vào thẳng ngày đó. Hiện chỉ nhận `source = catalog`."
+            "description": "itinerary-api §2.11. Gửi thêm `startTime` (\"HH:mm\") và `durationMinutes` thì nơi vào thẳng ngày đó. Nơi tự gõ tên, nơi ghim: xem request sau."
+          },
+          "response": []
+        },
+        {
+          "name": "Thêm nơi ghim trên bản đồ (vào \"Chưa xếp giờ\")",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bỏ qua khi chưa có {{planTripId}} hoặc chưa mở lịch trình",
+                  "if (!pm.variables.get(\"planTripId\") || !pm.variables.get(\"itineraryDays\")) { pm.execution.skipRequest(); }",
+                  "else { const d = JSON.parse(pm.variables.get(\"itineraryDays\")).find(x => x.activities.length); if (!d) { pm.execution.skipRequest(); } else { pm.variables.set(\"addDate\", d.date); pm.variables.set(\"addPlaceId\", d.activities[0].placeId); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code >= 400) console.log(pm.info.requestName, pm.response.code, pm.response.text());",
+                  "const saved = pm.response.json().data;",
+                  "pm.test(\"nơi vào Chưa xếp giờ\", () => { pm.expect(saved.changedActivityIds).to.eql([]); pm.expect(saved.itinerary.unscheduledSuggestions.map(s => s.id)).to.include(saved.unscheduledSuggestionId); });",
+                  "pm.test(\"đúng nơi vừa ghim\", () => { const p = saved.itinerary.unscheduledSuggestions.find(s => s.id === saved.unscheduledSuggestionId).place; pm.expect(p.origin).to.eql(\"user_pinned\"); pm.expect(p.name).to.eql(\"Quán cà phê thử nghiệm\"); });",
+                  "pm.collectionVariables.set(\"itineraryVersion\", saved.itinerary.version);",
+                  "pm.collectionVariables.set(\"suggestionId\", saved.unscheduledSuggestionId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Bắt buộc; mỗi lần gửi sinh khoá mới"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app/v1/itinerary/trips/{{planTripId}}/itinerary/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app",
+                "v1",
+                "itinerary",
+                "trips",
+                "{{planTripId}}",
+                "itinerary",
+                "activities"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itineraryVersion\": {{itineraryVersion}},\n  \"source\": \"pinned\",\n  \"custom\": {\n    \"name\": \"Quán cà phê thử nghiệm\",\n    \"kind\": \"dining\",\n    \"address\": null,\n    \"coordinates\": { \"lat\": 16.0601, \"lng\": 108.2234 }\n  },\n  \"date\": \"{{addDate}}\",\n  \"startTime\": null,\n  \"durationMinutes\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "itinerary-api §2.11. `source = manual` là nơi tự gõ tên: bỏ `coordinates`. Gửi thêm `startTime` và `durationMinutes` thì nơi vào thẳng ngày đó."
           },
           "response": []
         },

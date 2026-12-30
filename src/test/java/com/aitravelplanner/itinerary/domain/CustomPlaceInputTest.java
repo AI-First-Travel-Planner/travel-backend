@@ -61,7 +61,7 @@ class CustomPlaceInputTest {
         assertThat(input.errors()).extracting(FieldErrorItem::field).containsExactly(fields);
         assertThat(input.errors()).allSatisfy(e -> {
             assertThat(e.code()).isEqualTo("ITINERARY_CUSTOM_PLACE_INVALID");
-            assertThat(e.message()).isEqualTo(ErrorCode.ITINERARY_CUSTOM_PLACE_INVALID.messageVi());
+            assertThat(e.messageVi()).isEqualTo(ErrorCode.ITINERARY_CUSTOM_PLACE_INVALID.messageVi());
         });
     }
 

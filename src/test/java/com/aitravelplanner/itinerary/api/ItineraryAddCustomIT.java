@@ -111,7 +111,6 @@ class ItineraryAddCustomIT {
         faults.clear();
         reset(routes);
         ReflectionTestUtils.setField(runner, "model", model);
-        jdbc.update("DELETE FROM community_shared_trip");
         TestData.reset(jdbc);
         jdbc.update("DELETE FROM route_cache");
     }
