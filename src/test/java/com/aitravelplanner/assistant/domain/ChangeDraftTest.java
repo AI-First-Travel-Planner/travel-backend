@@ -267,9 +267,13 @@ class ChangeDraftTest {
             assertThat(addLate(List.of(), Bounds.NONE, BEFORE, op(Operation.ADD, null, 6, 1, start, "19:30")))
                     .as(start).isEqualTo(refused);
         }
-        // Vừa sát giới hạn thì được
-        assertThat(addLate(List.of(act(2, "14:00", "15:00")), new Bounds(D1.atTime(15, 0), D1.atTime(17, 0)),
-                D1.atTime(14, 59), late)).isInstanceOf(Ready.class);
+        // Vừa sát hoạt động trước và giới hạn thì được, dù không còn khoảng di chuyển
+        Ready tight = (Ready) addLate(List.of(act(2, "14:00", "15:00")),
+                new Bounds(D1.atTime(15, 0), D1.atTime(17, 0)), D1.atTime(14, 59), late);
+        assertThat(tight.changes()).singleElement().satisfies(x -> {
+            assertThat(x.after().start()).isEqualTo(t("15:00"));
+            assertThat(x.after().end()).isEqualTo(t("17:00"));
+        });
     }
 
     @Test

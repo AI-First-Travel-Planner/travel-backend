@@ -38,6 +38,6 @@ Căn cứ: TASK-178, specs ghim `0c9d4e3`. Q1 đến Q4 đã chốt ở §11 c�
 - Lượt 2 đạt mọi ngưỡng, bảng số ở `evals/README.md`. Cả đợt đã gọi 169 trên trần 180.
 
 ## Còn lại
-- Báo Sang về Q5, Q6.
+- Sang đồng ý Q5, Q6, gồm giới hạn mất khoảng di chuyển, 30/12/2026 (Bình báo lại).
 - Ghim lại specs khi Q5, Q6 vào `main`.
 - Chưa bật cờ `PLANNER_DAY_SPREAD`.
