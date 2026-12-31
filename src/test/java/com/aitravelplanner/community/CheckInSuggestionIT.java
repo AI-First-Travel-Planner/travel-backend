@@ -27,6 +27,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -102,6 +103,19 @@ class CheckInSuggestionIT {
                 .andExpect(jsonPath("$.data.nearbyPlaces", hasSize(9)));
         suggest(TOKEN_USER_B, "{\"location\":{\"lat\":21.2,\"lng\":105.8552}}")
                 .andExpect(jsonPath("$.data.nearbyPlaces", hasSize(0)));
+    }
+
+    /** TASK-216: ATTRACTION là nơi mẫu có ảnh, DINING chưa có. */
+    @Test
+    void coverPhoto_inEveryGroup_nullWithoutPhoto() throws Exception {
+        moveTripToToday();
+        suggest(TOKEN_USER_A, "{\"q\":\"Điểm tham quan mẫu 01-01\",\"location\":{\"lat\":21.0295,\"lng\":105.8552}}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.todayPlaces[0].coverPhoto.url").isNotEmpty())
+                .andExpect(jsonPath("$.data.todayPlaces[0].coverPhoto.width").value(320))
+                .andExpect(jsonPath("$.data.todayPlaces[1].coverPhoto").value(nullValue()))
+                .andExpect(jsonPath("$.data.nearbyPlaces[0].coverPhoto.url").isNotEmpty())
+                .andExpect(jsonPath("$.data.searchResults[0].coverPhoto.url").isNotEmpty());
     }
 
     @Test

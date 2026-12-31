@@ -4,6 +4,7 @@ import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.time.ClockConfig;
 import com.aitravelplanner.itinerary.application.ItineraryView;
 import com.aitravelplanner.itinerary.application.SharedItineraryReader;
+import com.aitravelplanner.place.api.dto.PhotoResponse;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.place.domain.Place.Coordinates;
 import com.aitravelplanner.place.domain.GeoDistance;
@@ -101,7 +102,7 @@ public class CheckInPlaceSuggestionService {
         Integer distance = location == null || p.coordinates() == null ? null
                 : (int) (Math.round(GeoDistance.meters(location, p.coordinates()) / 10) * 10);
         return new Suggestion(p.id(), p.name(), p.type().value(), p.address(), p.destinationId(),
-                names.get(p.destinationId()), distance, tripId, activityId);
+                names.get(p.destinationId()), distance, tripId, activityId, PhotoResponse.coverOf(p));
     }
 
     private record Stop(UUID tripId, UUID activityId, LocalTime startTime, UUID placeId) {
@@ -109,7 +110,8 @@ public class CheckInPlaceSuggestionService {
 
     /** {@code PlaceSuggestion} (§3.16). */
     public record Suggestion(UUID placeId, String name, String type, String address, UUID destinationId,
-                             String destinationName, Integer distanceMeters, UUID tripId, UUID activityId) {
+                             String destinationName, Integer distanceMeters, UUID tripId, UUID activityId,
+                             PhotoResponse coverPhoto) {
     }
 
     public record Result(List<Suggestion> todayPlaces, List<Suggestion> nearbyPlaces,
