@@ -35,13 +35,14 @@ class TripSummaryResponseTest {
     }
 
     @Test
-    void summary_hasExactlyTenFields() throws Exception {
+    void summary_hasExactlyTwelveFields() throws Exception {
         JsonNode json = mapper.valueToTree(TripSummaryResponse.from(trip()));
 
         List<String> keys = new ArrayList<>();
         json.fieldNames().forEachRemaining(keys::add);
         assertThat(keys).containsExactlyInAnyOrder("id", "destinations", "startDate", "endDate", "calendarDays",
-                "budgetVnd", "hasItinerary", "itineraryMismatch", "planning", "updatedAt");
+                "budgetVnd", "hasItinerary", "itineraryMismatch", "planning", "myRole", "memberCount",
+                "updatedAt");
         assertThat(json.has("planning")).isTrue();
         assertThat(json.get("planning").isNull()).isTrue();
         assertThat(json.get("id").asText()).isEqualTo("01900000-0000-7000-8000-0000000b0001");
