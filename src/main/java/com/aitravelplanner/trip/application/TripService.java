@@ -158,7 +158,8 @@ public class TripService {
         TransactionTemplate mandatory = new TransactionTemplate(java.util.Objects.requireNonNull(tx.getTransactionManager()));
         mandatory.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_MANDATORY);
         return mandatory.execute(s -> {
-            TripEntity entity = lock.apply(id, account.id())
+            // Lần đầu có thể chờ đúng lúc đổi Trưởng nhóm: câu đó chưa thấy dòng thành viên mới, nên hỏi lại một lần.
+            TripEntity entity = lock.apply(id, account.id()).or(() -> lock.apply(id, account.id()))
                     .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND));
             // Đọc vai trò sau khi có khoá: câu khoá thấy dữ liệu từ trước lúc chờ, có thể đã bị hạ quyền hoặc đưa ra.
             check.accept(members.roleOf(id, account.id())
@@ -228,7 +229,7 @@ public class TripService {
         try {
             updated = tx.execute(s -> {
                 // FOR UPDATE: không đua với chọn phương án (TASK-016 §6) — cờ lệch đọc hasItinerary trong khoá.
-                TripEntity entity = trips.lockViewable(id, account.id())
+                TripEntity entity = trips.lockViewable(id, account.id()).or(() -> trips.lockViewable(id, account.id()))
                         .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND));
                 requireOwner(members.roleOf(id, account.id())
                         .orElseThrow(() -> new ApiException(ErrorCode.TRIP_NOT_FOUND)));

@@ -116,13 +116,14 @@ public class NotificationService {
                 .toList(), me);
         Set<UUID> inviting = collab.tripsInviting(me, tripIds(rows, TargetKind.TRIP_INVITATIONS));
         Map<UUID, Membership> joined = trips.memberships(new AccountRef(me), rows.stream()
-                .filter(r -> r.targetKind() == TargetKind.TRIP || r.targetKind() == TargetKind.TRIP_MEMBERS)
+                .filter(r -> r.targetKind() == TargetKind.TRIP || r.targetKind() == TargetKind.TRIP_MEMBERS
+                        || r.targetKind() == TargetKind.PLAN_OPTIONS)
                 .map(Row::tripId).distinct().toList());
         return rows.stream().map(r -> {
             ProfileSummary actor = r.latestActorId() == null ? null : actors.get(r.latestActorId());
             boolean available = switch (r.targetKind()) {
                 case POST -> visiblePosts.contains(r.postId());
-                case PLAN_OPTIONS -> pendingJobs.contains(r.jobId());
+                case PLAN_OPTIONS -> pendingJobs.contains(r.jobId()) && joined.containsKey(r.tripId());
                 case CHAT_CONVERSATION -> openChats.contains(r.conversationId());
                 case TRIP_INVITATIONS -> inviting.contains(r.tripId());
                 case TRIP_MEMBERS -> joined.containsKey(r.tripId())

@@ -87,9 +87,17 @@ public class TripMemberService implements AccountDeletionParticipant {
         }
     }
 
+    /**
+     * Giữ tài khoản tới hết giao dịch. Gọi trước khi khoá dòng lời mời, yêu cầu, thành viên của người đó: xoá tài khoản khoá
+     * theo thứ tự tài khoản rồi tới các dòng đó. @return còn tài khoản
+     */
+    public boolean hold(UUID account) {
+        return !accounts.holdExisting(List.of(account)).isEmpty();
+    }
+
     /** Thêm người có tài khoản, chưa ở trong chuyến. Người gọi đang giữ khoá ghi dòng chuyến. */
     public TripMember join(UUID tripId, UUID account, MemberRole role) {
-        if (accounts.holdExisting(List.of(account)).isEmpty()) {
+        if (!hold(account)) {
             throw new ApiException(ErrorCode.TRIP_MEMBER_NOT_FOUND);
         }
         requireRoom(tripId);
@@ -152,7 +160,7 @@ public class TripMemberService implements AccountDeletionParticipant {
         TripMember next = require(trip, memberId);
         requireAssignable(next);
         // Giữ tài khoản trước khi đụng dòng thành viên: người đó đang xoá tài khoản thì chờ họ xong, không khoá chéo.
-        if (accounts.holdExisting(List.of(next.accountId())).isEmpty()) {
+        if (!hold(next.accountId())) {
             throw new ApiException(ErrorCode.TRIP_MEMBER_NOT_FOUND);
         }
         planning.planningOf(trip.id()).filter(p -> RUNNING.contains(p.jobStatus())).ifPresent(p -> {
@@ -172,7 +180,9 @@ public class TripMemberService implements AccountDeletionParticipant {
     public void beforeAccountRowDeleted(UUID accountId) {
         for (UUID tripId : members.lockOwnedBy(accountId)) {
             List<TripMember> others = members.ofTrip(tripId);
-            TripMember heir = others.stream().filter(m -> m.role() == MemberRole.EDITOR).findFirst().orElse(null);
+            // Giữ tài khoản người thừa kế trước khi đụng dòng thành viên; họ vừa xoá tài khoản thì tới người kế tiếp.
+            TripMember heir = others.stream().filter(m -> m.role() == MemberRole.EDITOR && hold(m.accountId()))
+                    .findFirst().orElse(null);
             if (heir != null) {
                 changeOwner(tripId, accountId, heir);
                 log.info("trip inherited on account deletion tripId={}", tripId);

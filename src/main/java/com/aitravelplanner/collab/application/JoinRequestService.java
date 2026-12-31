@@ -170,6 +170,9 @@ public class JoinRequestService {
         MemberRole role = TripCollabService.role(rawRole, MemberRole.VIEWER);
         return tx.execute(s -> {
             Trip trip = trips.lockForPlanning(caller, tripId);
+            // Giữ tài khoản người xin trước khi khoá yêu cầu: họ đang xoá tài khoản thì chờ họ xong, không khoá chéo.
+            repository.applicantOf(trip.id(), TripCollabService.id(requestId, ErrorCode.TRIP_JOIN_REQUEST_NOT_FOUND))
+                    .ifPresent(members::hold);
             JoinRequest r = require(trip, requestId);
             if (community.isBlockedEitherWay(caller.id(), r.applicantId())) {
                 throw new ApiException(ErrorCode.TRIP_JOIN_REQUEST_NOT_FOUND);

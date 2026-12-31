@@ -2,6 +2,7 @@ package com.aitravelplanner.collab;
 
 import com.aitravelplanner.chat.ChatFixtures;
 import com.aitravelplanner.common.api.ApiPaths;
+import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
 import com.aitravelplanner.community.CommunityHideIT;
 import com.aitravelplanner.community.persistence.CommunityMockSeeder;
 import com.aitravelplanner.integrations.media.MediaStorage;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -25,9 +27,11 @@ import static com.aitravelplanner.chat.ChatFixtures.USER_A;
 import static com.aitravelplanner.chat.ChatFixtures.USER_B;
 import static com.aitravelplanner.chat.ChatFixtures.read;
 import static com.aitravelplanner.chat.ChatFixtures.together;
+import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_GOOGLE_NO_NAME;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_GOOGLE_NEW;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_A;
 import static com.aitravelplanner.integrations.identity.MockIdentityProvider.TOKEN_USER_B;
+import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.authed;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.createTrip;
 import static com.aitravelplanner.itinerary.api.ItineraryTestSupport.insertJob;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,6 +42,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -304,6 +310,54 @@ class CollabIT {
         fx.joined(A, other, B, USER_B, "viewer");
         tx.executeWithoutResult(s -> memberService.beforeAccountRowDeleted(USER_A));
         fx.members(A, other).andExpect(jsonPath("$.data.myRole").value("owner"));
+    }
+
+    @Test
+    void ownersInheritingFromEachOther_deleteTogether() throws Exception {
+        UUID d = UUID.fromString(read(mvc.perform(authed(post(ApiPaths.ACCOUNT_ME), TOKEN_GOOGLE_NO_NAME)
+                .header(IdempotencyInterceptor.HEADER, UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"displayName\":\"Dũng\","
+                        + "\"consent\":{\"accepted\":true,\"termsVersion\":\"mock-1\"}}"))
+                .andExpect(status().isCreated()), "$.data.id"));
+        String ofC = createTrip(mvc, C);
+        String ofD = createTrip(mvc, TOKEN_GOOGLE_NO_NAME);
+        fx.joined(C, ofC, TOKEN_GOOGLE_NO_NAME, d, "editor");
+        fx.joined(TOKEN_GOOGLE_NO_NAME, ofD, C, c, "editor");
+        assertThat(together(List.of(() -> deleteAccount(C), () -> deleteAccount(TOKEN_GOOGLE_NO_NAME))))
+                .containsExactly(200, 200);
+        assertThat(fx.count("trip WHERE id IN (?, ?)", UUID.fromString(ofC), UUID.fromString(ofD))).isZero();
+    }
+
+    @Test
+    void approve_whileApplicantDeletesAccount_neverFails() throws Exception {
+        String request = read(fx.join(C, read(fx.code(A, trip, false), "$.data.code")), "$.data.id");
+        List<Integer> codes = together(List.of(
+                () -> fx.approve(A, trip, request).andReturn().getResponse().getStatus(), () -> deleteAccount(C)));
+        assertThat(codes.get(0)).isIn(200, 201, 404);
+        assertThat(codes.get(1)).isEqualTo(200);
+        assertThat(fx.count("trip_member")).isZero();
+    }
+
+    private int deleteAccount(String token) throws Exception {
+        return mvc.perform(authed(delete(ApiPaths.ACCOUNT_ME), token)
+                .header(IdempotencyInterceptor.HEADER, UUID.randomUUID().toString())).andReturn().getResponse().getStatus();
+    }
+
+    @Test
+    void transferTwiceAtOnce_formerOwnerIsStillMember() throws Exception {
+        UUID b = fx.joined(A, trip, B, USER_B, "viewer");
+        List<Integer> codes = together(List.of(() -> fx.transfer(A, trip, b).andReturn().getResponse().getStatus(),
+                () -> fx.transfer(A, trip, b).andReturn().getResponse().getStatus()));
+        assertThat(codes).containsExactlyInAnyOrder(200, 403);
+    }
+
+    @Test
+    void renewedInvitation_staysListed_and_unstorableName_isRejected() throws Exception {
+        String id = read(fx.invite(A, trip, USER_B, "viewer"), "$.data.id");
+        jdbc.update("UPDATE trip_invitation SET created_at = now() - interval '40 days' WHERE id = ?",
+                UUID.fromString(id));
+        fx.members(A, trip).andExpect(jsonPath("$.data.invitations[*].id", contains(id)));
+        fx.addNamed(A, trip, "An\\u0000").andExpect(status().isUnprocessableEntity());
     }
 
     // TC-09

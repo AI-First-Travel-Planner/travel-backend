@@ -138,6 +138,7 @@ public class InvitationService {
             TripInvitation seen = visible(id, me);
             // Khoá chuyến trước rồi mới đọc lại lời mời: thu hồi, mời lại đều giữ khoá này.
             Trip trip = trips.lockForJoin(seen.tripId()).orElseThrow(InvitationService::gone);
+            members.hold(me);
             TripInvitation i = repository.lockInvitation(trip.id(), me).filter(x -> x.id().equals(id))
                     .orElseThrow(InvitationService::gone);
             Map<UUID, com.aitravelplanner.trip.persistence.TripMemberStore.Membership> mine =

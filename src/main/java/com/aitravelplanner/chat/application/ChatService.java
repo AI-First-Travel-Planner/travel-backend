@@ -190,11 +190,12 @@ public class ChatService {
         });
     }
 
-    /** Tin đã gửi theo trạng thái hiện tại, cho kết quả {@code Idempotency-Key} phát lại. */
+    /** Tin đã gửi theo trạng thái hiện tại, cho kết quả {@code Idempotency-Key} phát lại. Đã ra khỏi nhóm ⇒ {@code 404}. */
     public ChatMessage replay(UUID conversationId, UUID messageId, UUID senderId) {
         return tx.execute(s -> messages.find(conversationId, messageId, 0)
                 .map(r -> views.message(r, conversations.find(conversationId, senderId, List.of())
-                        .map(c -> access.lens(c, senderId)).orElse(ChatLens.direct(senderId))))
+                        .map(c -> access.lens(c, senderId))
+                        .orElseThrow(() -> new ApiException(ErrorCode.CHAT_CONVERSATION_NOT_FOUND))))
                 .orElseThrow(() -> new ApiException(ErrorCode.CHAT_MESSAGE_NOT_FOUND)));
     }
 

@@ -41,11 +41,12 @@ public class CollabRepository {
 
     // --- Lời mời ---
 
-    /** Lời mời chưa nhận lời, tạo từ {@code since}, mới nhất trước. */
-    public List<TripInvitation> invitationsOf(UUID tripId, Instant since) {
+    /** Lời mời chưa nhận lời: đang chờ, hoặc tạo từ {@code since}. Mới nhất trước. */
+    public List<TripInvitation> invitationsOf(UUID tripId, Instant since, Instant now) {
         return named.query("SELECT * FROM trip_invitation WHERE trip_id = :trip AND status <> 'accepted' "
-                        + "AND created_at >= :since ORDER BY created_at DESC, id DESC",
-                trip(tripId).addValue("since", ts(since)), INVITATION);
+                        + "AND (created_at >= :since OR (status = 'pending' AND expires_at > :now)) "
+                        + "ORDER BY created_at DESC, id DESC",
+                trip(tripId).addValue("since", ts(since)).addValue("now", ts(now)), INVITATION);
     }
 
     public Optional<TripInvitation> lockInvitation(UUID tripId, UUID invitee) {
@@ -116,6 +117,12 @@ public class CollabRepository {
     public int deleteInvitationsExpiredBefore(Instant before) {
         return named.update("DELETE FROM trip_invitation WHERE expires_at < :before",
                 new MapSqlParameterSource("before", ts(before)));
+    }
+
+    /** Người gửi yêu cầu, chưa khoá. */
+    public Optional<UUID> applicantOf(UUID tripId, UUID requestId) {
+        return named.queryForList("SELECT applicant_id FROM trip_join_request WHERE id = :id AND trip_id = :trip",
+                trip(tripId).addValue("id", requestId), UUID.class).stream().findFirst();
     }
 
     // --- Mã tham gia ---

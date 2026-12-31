@@ -14,6 +14,7 @@ import com.aitravelplanner.integrations.identity.IdentityProvider;
 import com.aitravelplanner.integrations.identity.IdentityUnavailableException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -23,6 +24,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.UUID;
 
 /**
@@ -39,6 +41,7 @@ public class AccountDeletionService {
 
     /** Nhật ký xoá giữ tối đa 30 ngày (BRULE-ATP-42). */
     static final Duration LOG_RETENTION = Duration.ofDays(30);
+    private static final int LOCK_ATTEMPTS = 3;
 
     private final AccountRepository accounts;
     private final AccountSessionStore store;
@@ -75,7 +78,7 @@ public class AccountDeletionService {
     public Instant delete(AuthenticatedIdentity identity) {
         String subject = identity.subject();
         String accountHash = Sha256.hex(subject);
-        Optional<AccountSessionStore.Deletion> deletion = tx.execute(s -> {
+        Optional<AccountSessionStore.Deletion> deletion = retryingLocks(() -> tx.execute(s -> {
             Optional<AccountEntity> account = accounts.lockByFirebaseUid(subject);
             Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
             Instant firstAttempt = now.plus(IdentityDeleter.FIRST_ATTEMPT_DELAY);
@@ -98,7 +101,7 @@ public class AccountDeletionService {
             accounts.deleteNow(account.get().getId());
             log.info("account data deleted deletionLogId={} idempotencyKeys={}", logId, keys);
             return Optional.of(new AccountSessionStore.Deletion(logId, now, null));
-        });
+        }));
         AccountSessionStore.Deletion d = deletion == null ? null : deletion.orElse(null);
         if (d == null) {
             throw new ApiException(ErrorCode.ACCOUNT_NOT_REGISTERED);
@@ -115,5 +118,22 @@ public class AccountDeletionService {
             log.info("identity deleted deletionLogId={}", d.id());
         }
         return d.deletedAt();
+    }
+
+    /**
+     * Hai người giữ quyền thừa kế chuyến của nhau cùng xoá tài khoản thì chờ nhau, Postgres huỷ một bên (TASK-212). Bên bị huỷ
+     * chạy lại từ đầu, lúc đó bên kia đã xong.
+     */
+    private static <T> T retryingLocks(Supplier<T> work) {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return work.get();
+            } catch (PessimisticLockingFailureException e) {
+                if (attempt == LOCK_ATTEMPTS) {
+                    throw e;
+                }
+                log.warn("account deletion retried after lock failure attempt={}", attempt);
+            }
+        }
     }
 }

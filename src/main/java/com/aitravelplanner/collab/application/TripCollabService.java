@@ -11,6 +11,7 @@ import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.community.application.CommunityCollabQueries;
 import com.aitravelplanner.community.domain.ProfileSummary;
+import com.aitravelplanner.common.text.SearchText;
 import com.aitravelplanner.trip.application.TripMemberService;
 import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.MemberRole;
@@ -63,7 +64,8 @@ public class TripCollabService {
 
     public Member addNamed(AccountRef caller, String tripId, String rawName) {
         String name = rawName == null ? "" : rawName.strip();
-        if (name.isEmpty() || name.codePointCount(0, name.length()) > NAME_MAX) {
+        if (name.isEmpty() || name.codePointCount(0, name.length()) > NAME_MAX
+                || !SearchText.isStorable(name)) {
             throw invalid("name");
         }
         return tx.execute(s -> member(members.addNamed(trips.lockForPlanning(caller, tripId), name), Map.of(),
@@ -112,7 +114,7 @@ public class TripCollabService {
         boolean owner = mine == MemberRole.OWNER;
         Set<UUID> hidden = owner ? community.blockedEitherWay(me) : Set.of();
         List<TripInvitation> invitations = owner
-                ? repository.invitationsOf(trip.id(), now.minus(INVITATION_KEPT)) : List.of();
+                ? repository.invitationsOf(trip.id(), now.minus(INVITATION_KEPT), now) : List.of();
         List<CollabRepository.JoinRequest> requests = owner ? repository.requestsOf(trip.id()).stream()
                 .filter(r -> !hidden.contains(r.applicantId())).toList() : List.of();
         Map<UUID, ProfileSummary> people = community.summaries(Stream.of(

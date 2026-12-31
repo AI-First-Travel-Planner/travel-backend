@@ -247,6 +247,16 @@ class TripGroupChatIT {
         fx.messages(A, g, "").andExpect(jsonPath("$.data.messages[0].id").value(shown.toString()));
     }
 
+    @Test
+    void replayAfterLeaving_gives404() throws Exception {
+        UUID g = three();
+        String key = UUID.randomUUID().toString();
+        UUID clientId = UUID.randomUUID();
+        fx.send(C, g, key, clientId, text("Trước khi rời")).andExpect(status().isCreated());
+        people.leave(C, trip).andExpect(status().is2xxSuccessful());
+        error(fx.send(C, g, key, clientId, text("Trước khi rời")), 404, "CHAT_CONVERSATION_NOT_FOUND");
+    }
+
     // TC-04
     @Test
     void search_findsGroupByDestination() throws Exception {
