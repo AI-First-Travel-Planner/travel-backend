@@ -16,7 +16,9 @@ import com.aitravelplanner.trip.api.dto.TripSummaryResponse;
 import com.aitravelplanner.trip.application.DestinationPhotoService;
 import com.aitravelplanner.trip.application.DestinationService;
 import com.aitravelplanner.trip.application.TripService;
+import com.aitravelplanner.trip.domain.MemberRole;
 import com.aitravelplanner.trip.domain.Trip;
+import com.aitravelplanner.trip.persistence.TripMemberStore;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -43,6 +45,9 @@ public class TripController {
 
     /** {@code trip-api.md} §2.5. Content-Type khác ⇒ {@code 400 COMMON_BAD_REQUEST} (handler chung). */
     static final String MERGE_PATCH_JSON = "application/merge-patch+json";
+
+    private static final TripMemberStore.Membership OWNER_ALONE =
+            new TripMemberStore.Membership(MemberRole.OWNER, 1);
 
     private final DestinationService destinations;
     private final DestinationPhotoService destinationPhotos;
@@ -75,7 +80,7 @@ public class TripController {
     public ApiResponse<TripResponse> create(@CurrentAccount AccountRef account, @RequestBody TripRequest body) {
         // Lưu chuyến đi và chốt Idempotency-Key trong cùng một giao dịch (BUG-003).
         return idempotent.run(HttpStatus.CREATED,
-                () -> ApiResponse.ok(TripResponse.from(trips.create(account, body.toInput()))));
+                () -> ApiResponse.ok(TripResponse.from(trips.create(account, body.toInput()), OWNER_ALONE)));
     }
 
     /** {@code limit}/{@code offset} ngoài khoảng ⇒ {@code 422 COMMON_VALIDATION_FAILED} (TASK-006 §11). */
@@ -86,9 +91,13 @@ public class TripController {
             @RequestParam(defaultValue = "0") @Min(0) int offset) {
         TripService.Page page = trips.list(account, limit, offset);
         java.util.Map<UUID, com.aitravelplanner.trip.domain.PlanningSummary> planning = trips.planningOfAll(page.items());
+        Map<UUID, TripMemberStore.Membership> memberships = trips.memberships(account,
+                page.items().stream().map(Trip::id).toList());
         java.util.Set<UUID> withItinerary = trips.withItinerary(page.items());
         return ApiResponse.page(page.items().stream()
-                        .map(t -> TripSummaryResponse.from(t, planning.get(t.id()), withItinerary.contains(t.id())))
+                        .filter(t -> memberships.containsKey(t.id())) // vừa rời chuyến giữa hai lần đọc
+                        .map(t -> TripSummaryResponse.from(t, planning.get(t.id()), withItinerary.contains(t.id()),
+                                memberships.get(t.id())))
                         .toList(),
                 new ApiResponse.Pagination(page.limit(), page.offset(), page.total()));
     }
@@ -97,7 +106,8 @@ public class TripController {
     @GetMapping(ApiPaths.TRIP_TRIP_BY_ID)
     public ApiResponse<TripResponse> get(@CurrentAccount AccountRef account, @PathVariable String tripId) {
         Trip trip = trips.get(account, tripId);
-        return ApiResponse.ok(TripResponse.from(trip, trips.planningOf(trip.id()), trips.hasItinerary(trip.id())));
+        return ApiResponse.ok(TripResponse.from(trip, trips.planningOf(trip.id()), trips.hasItinerary(trip.id()),
+                trips.membershipOf(account, trip.id())));
     }
 
     /**
@@ -108,7 +118,8 @@ public class TripController {
     public ApiResponse<TripResponse> update(@CurrentAccount AccountRef account, @PathVariable String tripId,
                                             @RequestBody JsonNode body) {
         Trip trip = trips.update(account, tripId, TripPatchRequest.parse(body));
-        return ApiResponse.ok(TripResponse.from(trip, trips.planningOf(trip.id()), trips.hasItinerary(trip.id())));
+        return ApiResponse.ok(TripResponse.from(trip, trips.planningOf(trip.id()), trips.hasItinerary(trip.id()),
+                trips.membershipOf(account, trip.id())));
     }
 
     /** Không có {@code Idempotency-Key}: gọi lại ⇒ {@code 404 TRIP_NOT_FOUND}, App coi là đã xoá (§2.6). */

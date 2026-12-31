@@ -1,5 +1,6 @@
 package com.aitravelplanner.notification.application;
 
+import com.aitravelplanner.collab.domain.CollabEvents;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.community.application.CommunityNotificationQueries;
 import com.aitravelplanner.community.domain.CommunityEvents;
@@ -117,20 +118,64 @@ public class NotificationRecorder {
             if (trip == null) {
                 return; // chuyến vừa bị xoá
             }
-            String destination = trip.destinations().stream()
-                    .sorted(Comparator.comparingInt(Trip.Stop::order))
-                    .map(Trip.Stop::name).collect(Collectors.joining(", "));
+            String destination = destinationLabel(trip);
             tx.executeWithoutResult(s -> {
                 notifications.lockRecipient(trip.accountId());
                 UUID id = UuidV7.next();
                 notifications.insert(new NotificationRepository.New(id, trip.accountId(),
                         NotificationType.PLAN_JOB_COMPLETED, e.tripId(), e.jobId(), null, null, null, null,
-                        e.optionCount(), destination.length() > 300 ? destination.substring(0, 300) : destination,
+                        e.optionCount(), destination,
                         e.at()));
                 push.enqueue(id, trip.accountId(), NotificationType.PLAN_JOB_COMPLETED, e.at());
                 notifications.trim(trip.accountId(), NotificationRules.MAX_PER_RECIPIENT);
             });
         });
+    }
+
+    @TransactionalEventListener(fallbackExecution = true)
+    public void onInvited(CollabEvents.Invited e) {
+        safely("invitation", () -> recordTrip(e.inviteeId(), e.inviterId(), NotificationType.TRIP_INVITATION_RECEIVED,
+                e.tripId(), e.at()));
+    }
+
+    @TransactionalEventListener(fallbackExecution = true)
+    public void onJoinRequested(CollabEvents.JoinRequested e) {
+        safely("join-request", () -> recordTrip(e.ownerId(), e.applicantId(),
+                NotificationType.TRIP_JOIN_REQUEST_RECEIVED, e.tripId(), e.at()));
+    }
+
+    @TransactionalEventListener(fallbackExecution = true)
+    public void onJoinApproved(CollabEvents.JoinApproved e) {
+        safely("join-approved", () -> recordTrip(e.applicantId(), e.ownerId(),
+                NotificationType.TRIP_JOIN_REQUEST_APPROVED, e.tripId(), e.at()));
+    }
+
+    /** Mỗi người làm, mỗi chuyến, mỗi loại: tối đa một thông báo trong 24 giờ. */
+    private void recordTrip(UUID recipient, UUID actor, NotificationType type, UUID tripId, Instant at) {
+        Trip trip = trips.findAll(List.of(tripId)).get(tripId);
+        if (trip == null || recipient.equals(actor) || community.isBlockedEitherWay(recipient, actor)) {
+            return;
+        }
+        String destination = destinationLabel(trip);
+        tx.executeWithoutResult(s -> {
+            notifications.lockRecipient(recipient);
+            if (notifications.actedOnTripSince(recipient, type, tripId, actor,
+                    at.minus(NotificationRules.DEDUPE_WINDOW))) {
+                return;
+            }
+            UUID id = UuidV7.next();
+            notifications.insert(new NotificationRepository.New(id, recipient, type, tripId, null, null, null, null,
+                    null, null, destination, at));
+            notifications.addActor(id, actor, at);
+            push.enqueue(id, recipient, type, at);
+            notifications.trim(recipient, NotificationRules.MAX_PER_RECIPIENT);
+        });
+    }
+
+    private static String destinationLabel(Trip trip) {
+        String names = trip.destinations().stream().sorted(Comparator.comparingInt(Trip.Stop::order))
+                .map(Trip.Stop::name).collect(Collectors.joining(", "));
+        return names.length() > 300 ? names.substring(0, 300) : names;
     }
 
     /** Theo dõi: không tự báo mình, không khi chặn hai chiều, chống lặp 24 giờ. */

@@ -104,7 +104,7 @@ public class ItineraryAddService {
     /** Tham gia giao dịch idempotency của người gọi. Chặng của ngày vừa thêm chưa có, xem {@link #withLegs}. */
     public Added add(AccountRef account, String tripId, NewPlace request) {
         return tx.execute(s -> {
-            Trip trip = trips.lockForPlanning(account, tripId);
+            Trip trip = trips.lockForEdit(account, tripId);
             ItineraryEntity itinerary = current(trip, request.version());
             Map<UUID, Place> active = places.activePlacesById(trip.destinations().stream()
                     .map(Trip.Stop::destinationId).toList());
@@ -154,7 +154,7 @@ public class ItineraryAddService {
     /** Dòng không còn, hoặc {@code suggestionId} sai định dạng ⇒ {@code ITINERARY_SUGGESTION_NOT_FOUND}. */
     public ItineraryView removeSuggestion(AccountRef account, String tripId, String suggestionId, int version) {
         return tx.execute(s -> {
-            Trip trip = trips.lockForPlanning(account, tripId);
+            Trip trip = trips.lockForEdit(account, tripId);
             ItineraryEntity itinerary = current(trip, version);
             JsonNode suggestions = UnscheduledSuggestions.read(json, itinerary.getUnscheduledSuggestions());
             UUID placeId = UnscheduledSuggestions.placeIds(suggestions).stream()

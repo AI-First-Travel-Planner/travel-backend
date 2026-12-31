@@ -16,6 +16,8 @@ public final class ApiPaths {
 
     /** Trang chờ của link chia sẻ chuyến ({@code community-api.md} §3.12, TASK-207); link đã gửi dùng mãi, không đổi. */
     public static final String SHARE_LINK_PAGE = "/s";
+    /** Trang chờ của link mời đi cùng ({@code collab-api.md} §3.8, TASK-212). */
+    public static final String JOIN_LINK_PAGE = "/j";
 
     public static final String ACCOUNT = APP_V1 + "/account";
     public static final String ACCOUNT_LEGAL = ACCOUNT + "/legal";
@@ -36,6 +38,22 @@ public final class ApiPaths {
     public static final String TRIP_DESTINATIONS = TRIP + "/destinations";
     public static final String TRIP_TRIPS = TRIP + "/trips";
     public static final String TRIP_TRIP_BY_ID = TRIP_TRIPS + "/{tripId}";
+    // collab-api.md v0.1 §2 (TASK-212)
+    public static final String TRIP_MEMBERS = TRIP_TRIP_BY_ID + "/members";
+    public static final String TRIP_MEMBER = TRIP_MEMBERS + "/{memberId}";
+    public static final String TRIP_LEAVE = TRIP_TRIP_BY_ID + "/leave";
+    public static final String TRIP_OWNERSHIP_TRANSFER = TRIP_TRIP_BY_ID + "/ownership-transfer";
+    public static final String TRIP_TRIP_INVITATIONS = TRIP_TRIP_BY_ID + "/invitations";
+    public static final String TRIP_TRIP_INVITATION = TRIP_TRIP_INVITATIONS + "/{invitationId}";
+    public static final String TRIP_JOIN_CODE = TRIP_TRIP_BY_ID + "/join-code";
+    public static final String TRIP_TRIP_JOIN_REQUEST = TRIP_TRIP_BY_ID + "/join-requests/{requestId}";
+    public static final String TRIP_JOIN_REQUEST_APPROVE = TRIP_TRIP_JOIN_REQUEST + "/approve";
+    public static final String TRIP_JOIN_REQUEST_REJECT = TRIP_TRIP_JOIN_REQUEST + "/reject";
+    public static final String TRIP_INVITATIONS = TRIP + "/invitations";
+    public static final String TRIP_INVITATION_ACCEPT = TRIP_INVITATIONS + "/{invitationId}/accept";
+    public static final String TRIP_INVITATION_DECLINE = TRIP_INVITATIONS + "/{invitationId}/decline";
+    public static final String TRIP_JOIN_REQUESTS = TRIP + "/join-requests";
+    public static final String TRIP_JOIN_REQUEST = TRIP_JOIN_REQUESTS + "/{requestId}";
 
     public static final String PLACE = APP_V1 + "/place";
     public static final String PLACE_DESTINATION_PLACES = PLACE + "/destinations/{destinationId}/places";

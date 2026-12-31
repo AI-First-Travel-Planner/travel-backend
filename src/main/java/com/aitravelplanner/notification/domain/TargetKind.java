@@ -6,7 +6,10 @@ public enum TargetKind {
     PLAN_OPTIONS("plan_options"),
     PROFILE("profile"),
     POST("post"),
-    CHAT_CONVERSATION("chat_conversation");
+    CHAT_CONVERSATION("chat_conversation"),
+    TRIP_INVITATIONS("trip_invitations"),
+    TRIP_MEMBERS("trip_members"),
+    TRIP("trip");
 
     private final String value;
 

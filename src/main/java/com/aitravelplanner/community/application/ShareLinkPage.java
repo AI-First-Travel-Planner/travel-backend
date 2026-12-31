@@ -40,14 +40,14 @@ public class ShareLinkPage {
             </head>
             <body>
             <h1>Travel Connect</h1>
-            <p>Có người chia sẻ một chuyến đi với bạn.</p>
+            <p>{{message}}</p>
             <a class="main" href="{{open}}">Mở app</a>
             {{download}}<small>Không mở được? Hãy mở trang này bằng Chrome. Ứng dụng hiện chỉ có trên Android.</small>
             </body>
             </html>
             """;
 
-    /** Phần sau {@code intent://s[/token]}: ghi rõ tên gói để app khác không nhận được token. */
+    /** Phần sau {@code intent://s[/token]} hoặc {@code intent://j[/mã]}: ghi rõ tên gói để app khác không nhận được token. */
     private final String intentTail;
     private final String template;
 
@@ -70,7 +70,22 @@ public class ShareLinkPage {
     /** Token sai dạng hoặc {@code null}: không đưa vào HTML, "Mở app" chỉ mở app. */
     public String html(String linkToken) {
         String path = linkToken != null && TOKEN.matcher(linkToken).matches() ? "/" + linkToken : "";
-        return template.replace("{{open}}", "intent://s" + path + intentTail);
+        return page("Có người chia sẻ một chuyến đi với bạn.", "s" + path);
+    }
+
+    /**
+     * Trang của link mời đi cùng (TASK-212). Có mã để người chưa cài app nhập tay sau khi cài.
+     *
+     * @param code mã đúng dạng, chưa tra có thật hay không; {@code null} ⇒ "Mở app" chỉ mở app
+     */
+    public String joinHtml(String code) {
+        return code == null ? page("Có người mời bạn đi cùng một chuyến.", "j")
+                : page("Có người mời bạn đi cùng một chuyến. Mã tham gia: <b>" + HtmlUtils.htmlEscape(code) + "</b>",
+                        "j/" + code);
+    }
+
+    private String page(String message, String target) {
+        return template.replace("{{message}}", message).replace("{{open}}", "intent://" + target + intentTail);
     }
 
     private static boolean isHttps(String url) {

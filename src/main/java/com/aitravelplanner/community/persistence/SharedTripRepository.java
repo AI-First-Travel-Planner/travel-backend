@@ -130,6 +130,12 @@ public class SharedTripRepository {
                 ts(r.contentUpdatedAt()), ts(r.updatedAt()), r.id());
     }
 
+    /** Giao cho chủ mới, về {@code private} (TASK-212). */
+    public void reassign(UUID id, UUID owner, Instant now) {
+        jdbc.update("UPDATE community_shared_trip SET owner_id = ?, level = 'private', link_token = NULL, "
+                + "updated_at = ? WHERE id = ?", owner, ts(now), id);
+    }
+
     /** Chuyến của chủ đang {@code link} hoặc {@code public}, mới cập nhật trước; tổng tính cùng câu lệnh. */
     public Page<ShareRef> pageShared(UUID ownerId, int limit, int offset) {
         List<Object[]> rows = jdbc.query("SELECT trip_id, id, level, count(*) OVER () AS total "

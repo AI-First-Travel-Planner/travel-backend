@@ -3,6 +3,7 @@ package com.aitravelplanner.notification.application;
 import com.aitravelplanner.account.application.AccountService;
 import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.chat.application.ChatNotificationQueries;
+import com.aitravelplanner.collab.application.CollabNotificationQueries;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
 import com.aitravelplanner.community.application.CommunityNotificationQueries;
@@ -15,6 +16,9 @@ import com.aitravelplanner.notification.domain.TargetKind;
 import com.aitravelplanner.notification.persistence.NotificationRepository;
 import com.aitravelplanner.notification.persistence.NotificationRepository.Row;
 import com.aitravelplanner.planner.application.PlanOptionService;
+import com.aitravelplanner.trip.application.TripService;
+import com.aitravelplanner.trip.domain.MemberRole;
+import com.aitravelplanner.trip.persistence.TripMemberStore.Membership;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -37,17 +41,22 @@ public class NotificationService {
     private final NotificationRepository notifications;
     private final CommunityNotificationQueries community;
     private final ChatNotificationQueries chat;
+    private final CollabNotificationQueries collab;
+    private final TripService trips;
     private final PlanOptionService planOptions;
     private final AccountService accounts;
     private final TransactionTemplate tx;
     private final Clock clock;
 
     public NotificationService(NotificationRepository notifications, CommunityNotificationQueries community,
-                               ChatNotificationQueries chat, PlanOptionService planOptions,
+                               ChatNotificationQueries chat, CollabNotificationQueries collab,
+                               TripService trips, PlanOptionService planOptions,
                                AccountService accounts, TransactionTemplate tx, Clock clock) {
         this.notifications = notifications;
         this.community = community;
         this.chat = chat;
+        this.collab = collab;
+        this.trips = trips;
         this.planOptions = planOptions;
         this.accounts = accounts;
         this.tx = tx;
@@ -105,12 +114,20 @@ public class NotificationService {
         Set<UUID> openChats = chat.openable(rows.stream()
                 .filter(r -> r.targetKind() == TargetKind.CHAT_CONVERSATION).map(Row::conversationId).distinct()
                 .toList(), me);
+        Set<UUID> inviting = collab.tripsInviting(me, tripIds(rows, TargetKind.TRIP_INVITATIONS));
+        Map<UUID, Membership> joined = trips.memberships(new AccountRef(me), rows.stream()
+                .filter(r -> r.targetKind() == TargetKind.TRIP || r.targetKind() == TargetKind.TRIP_MEMBERS)
+                .map(Row::tripId).distinct().toList());
         return rows.stream().map(r -> {
             ProfileSummary actor = r.latestActorId() == null ? null : actors.get(r.latestActorId());
             boolean available = switch (r.targetKind()) {
                 case POST -> visiblePosts.contains(r.postId());
                 case PLAN_OPTIONS -> pendingJobs.contains(r.jobId());
                 case CHAT_CONVERSATION -> openChats.contains(r.conversationId());
+                case TRIP_INVITATIONS -> inviting.contains(r.tripId());
+                case TRIP_MEMBERS -> joined.containsKey(r.tripId())
+                        && joined.get(r.tripId()).role() == MemberRole.OWNER;
+                case TRIP -> joined.containsKey(r.tripId());
                 case PROFILE -> !hidden.contains(r.targetAccountId()) && accounts.exists(r.targetAccountId());
             };
             int grouped = switch (r.type()) {
@@ -122,10 +139,16 @@ public class NotificationService {
                     actor == null ? null : actor.displayName(), grouped, r.optionCount(), r.destinationLabel(),
                     r.postKind() == PostKind.CHECK_IN);
             return new View(r.id(), r.type(), text.title(), text.body(), actor, grouped,
-                    new Target(r.targetKind(), available, r.tripId(), r.jobId(), r.postId(), r.commentId(),
+                    new Target(r.targetKind(), available,
+                            // Người được mời chưa ở trong chuyến: không đưa id chuyến ra ngoài.
+                            r.targetKind() == TargetKind.TRIP_INVITATIONS ? null : r.tripId(), r.jobId(), r.postId(), r.commentId(),
                             r.targetAccountId(), r.conversationId()),
                     r.readAt(), r.createdAt());
         }).toList();
+    }
+
+    private static List<UUID> tripIds(List<Row> rows, TargetKind kind) {
+        return rows.stream().filter(r -> r.targetKind() == kind).map(Row::tripId).distinct().toList();
     }
 
     private Instant now() {
