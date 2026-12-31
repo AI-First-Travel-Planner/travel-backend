@@ -51,5 +51,6 @@
 | V58 | `V58__chat_trip_group.sql` | TASK-214 | chat | Bình | giữ chỗ |
 | V59 | `V59__tour.sql` | TASK-218 | tour | Bình | giữ chỗ |
 | V60 | `V60__expense.sql` | TASK-219 | expense, trip | Bình | giữ chỗ |
+| V61 | `V61__check_in_trip.sql` | TASK-220 | community, expense | Bình | giữ chỗ |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.

@@ -74,10 +74,39 @@ public class ExpenseStore {
                 content(e).addValue("createdBy", e.createdBy()).addValue("now", Timestamp.from(e.createdAt())));
     }
 
-    /** Ghi nội dung mới và {@code e.version()}. */
+    /** Khoản do bài check-in tạo (TASK-220). */
+    public void insertForCheckIn(Expense e, UUID checkInId) {
+        insert(e);
+        named.update("UPDATE expense SET check_in_id = :checkIn WHERE id = :id",
+                new MapSqlParameterSource("id", e.id()).addValue("checkIn", checkInId));
+    }
+
+    public Optional<FromCheckIn> ofCheckIn(UUID checkInId) {
+        return named.query("SELECT id, edited_by_hand FROM expense WHERE check_in_id = :checkIn",
+                new MapSqlParameterSource("checkIn", checkInId), (rs, i) -> new FromCheckIn(
+                        rs.getObject("id", UUID.class), rs.getBoolean("edited_by_hand"))).stream().findFirst();
+    }
+
+    /** Số tiền đổi theo bài check-in; tăng {@code version} để người đang sửa tay khoản này nhận xung đột. */
+    public void updateAmount(UUID id, long amountVnd, Instant now) {
+        named.update("UPDATE expense SET amount_vnd = :amount, version = version + 1, updated_at = :now WHERE id = :id",
+                new MapSqlParameterSource("id", id).addValue("amount", amountVnd)
+                        .addValue("now", Timestamp.from(now)));
+    }
+
+    public void deleteOfCheckIn(UUID checkInId) {
+        named.update("DELETE FROM expense WHERE check_in_id = :checkIn",
+                new MapSqlParameterSource("checkIn", checkInId));
+    }
+
+    /** @param editedByHand người dùng đã sửa ở Chi tiêu */
+    public record FromCheckIn(UUID id, boolean editedByHand) {
+    }
+
+    /** Người dùng sửa ở Chi tiêu: ghi nội dung mới và {@code e.version()}. */
     public void update(Expense e, Instant now) {
         named.update("UPDATE expense SET amount_vnd = :amount, category = :category, description = :description, "
-                + "spent_on = :date, activity_id = :activity, version = :version, updated_at = :now "
+                + "spent_on = :date, activity_id = :activity, version = :version, updated_at = :now, edited_by_hand = true "
                 + "WHERE trip_id = :trip AND id = :id", content(e).addValue("now", Timestamp.from(now)));
     }
 

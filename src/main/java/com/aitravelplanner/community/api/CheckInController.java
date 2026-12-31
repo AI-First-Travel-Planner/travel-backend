@@ -6,17 +6,20 @@ import com.aitravelplanner.common.api.ApiPaths;
 import com.aitravelplanner.common.api.ApiResponse;
 import com.aitravelplanner.common.idempotency.Idempotent;
 import com.aitravelplanner.common.idempotency.IdempotentExecution;
+import com.aitravelplanner.community.api.dto.AttachTripRequest;
 import com.aitravelplanner.community.api.dto.CheckInEditRequest;
 import com.aitravelplanner.community.api.dto.CheckInRequest;
 import com.aitravelplanner.community.api.dto.CheckInResponse;
 import com.aitravelplanner.community.api.dto.FeedItemResponse;
 import com.aitravelplanner.community.api.dto.PlaceSuggestionsRequest;
 import com.aitravelplanner.community.api.dto.SavedItemResponse;
+import com.aitravelplanner.community.api.dto.TripMemoryResponse;
 import com.aitravelplanner.community.application.CheckInPlaceSuggestionService;
 import com.aitravelplanner.community.application.CheckInQueryService;
 import com.aitravelplanner.community.application.CheckInService;
 import com.aitravelplanner.community.application.PostReadService;
 import com.aitravelplanner.community.application.SavedCheckInService;
+import com.aitravelplanner.community.application.TripMemoryService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
@@ -34,7 +37,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
-/** {@code community-api.md} v0.3 §2.10, §2.12: bài check-in, mở một bài theo id, gợi ý nơi, lưu bài. */
+/** {@code community-api.md} v0.6 §2.10, §2.12, §2.13: bài check-in, gắn chuyến, Kỷ niệm của chuyến, mở một bài theo id, gợi ý
+ * nơi, lưu bài. */
 @RestController
 public class CheckInController {
 
@@ -43,16 +47,19 @@ public class CheckInController {
     private final CheckInPlaceSuggestionService suggestions;
     private final PostReadService posts;
     private final SavedCheckInService saved;
+    private final TripMemoryService memories;
     private final IdempotentExecution idempotent;
 
     public CheckInController(CheckInService service, CheckInQueryService queries,
                              CheckInPlaceSuggestionService suggestions, PostReadService posts,
-                             SavedCheckInService saved, IdempotentExecution idempotent) {
+                             SavedCheckInService saved, TripMemoryService memories,
+                             IdempotentExecution idempotent) {
         this.service = service;
         this.queries = queries;
         this.suggestions = suggestions;
         this.posts = posts;
         this.saved = saved;
+        this.memories = memories;
         this.idempotent = idempotent;
     }
 
@@ -69,7 +76,7 @@ public class CheckInController {
         // Ghi bài, giữ ảnh và chốt Idempotency-Key trong cùng một giao dịch (BUG-003).
         return idempotent.run(HttpStatus.CREATED, () -> ApiResponse.ok(CheckInResponse.from(service.create(account,
                 new CheckInService.NewFields(b.placeId(), b.mediaIds(), b.story(), b.ratings(), b.costVnd(),
-                        b.visibility(), b.visitedOn(), b.location())))));
+                        b.visibility(), b.visitedOn(), b.location(), b.tripId())))));
     }
 
     @GetMapping(ApiPaths.COMMUNITY_POST)
@@ -88,6 +95,27 @@ public class CheckInController {
     public ApiResponse<CheckInResponse.Deleted> delete(@CurrentAccount AccountRef account,
                                                        @PathVariable String postId) {
         return ApiResponse.ok(new CheckInResponse.Deleted(service.delete(account, postId)));
+    }
+
+    @PutMapping(ApiPaths.COMMUNITY_POST_TRIP)
+    public ApiResponse<CheckInResponse> attachTrip(@CurrentAccount AccountRef account, @PathVariable String postId,
+                                                   @RequestBody AttachTripRequest b) {
+        return ApiResponse.ok(CheckInResponse.from(service.attachTrip(account, postId, b.tripId())));
+    }
+
+    @DeleteMapping(ApiPaths.COMMUNITY_POST_TRIP)
+    public ApiResponse<CheckInResponse> detachTrip(@CurrentAccount AccountRef account, @PathVariable String postId) {
+        return ApiResponse.ok(CheckInResponse.from(service.detachTrip(account, postId)));
+    }
+
+    @GetMapping(ApiPaths.TRIP_MEMORIES)
+    public ApiResponse<List<TripMemoryResponse>> memories(@CurrentAccount AccountRef account,
+                                                          @PathVariable String tripId,
+                                                          @RequestParam(defaultValue = "30") @Min(1) @Max(50) int limit,
+                                                          @RequestParam(defaultValue = "0") @Min(0) int offset) {
+        TripMemoryService.Page page = memories.list(account, tripId, limit, offset);
+        return ApiResponse.page(page.items().stream().map(TripMemoryResponse::from).toList(),
+                new ApiResponse.Pagination(page.limit(), page.offset(), page.total()));
     }
 
     @GetMapping(ApiPaths.COMMUNITY_PROFILE_CHECK_INS)

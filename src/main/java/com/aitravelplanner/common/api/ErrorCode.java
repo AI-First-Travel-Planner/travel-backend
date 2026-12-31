@@ -414,6 +414,10 @@ public enum ErrorCode {
     COMMUNITY_POST_VERSION_CONFLICT(HttpStatus.CONFLICT,
             "Bài này vừa được sửa ở nơi khác. Vui lòng tải lại.",
             "This post was changed on another device. Please reload."),
+    /** TASK-220: gắn bài check-in vào chuyến chưa tới ngày đi. */
+    COMMUNITY_TRIP_NOT_STARTED(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Chuyến này chưa bắt đầu nên chưa gắn được.",
+            "This trip has not started yet."),
     COMMUNITY_SAVE_OWN_POST(HttpStatus.UNPROCESSABLE_ENTITY,
             "Đây là bài của bạn.",
             "This is your own post."),

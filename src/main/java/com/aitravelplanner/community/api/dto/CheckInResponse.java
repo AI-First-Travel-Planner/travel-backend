@@ -9,18 +9,18 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-/** {@code CheckIn} ({@code community-api.md} v0.3 §3.14). Mọi khoá luôn có mặt, kể cả khi {@code null}. */
+/** {@code CheckIn} ({@code community-api.md} v0.6 §3.14). Mọi khoá luôn có mặt, kể cả khi {@code null}. */
 public record CheckInResponse(UUID id, ProfileSummaryResponse author, boolean isMine, CheckIn.PlaceRef place,
                               List<MediaRef> photos, String story, Ratings ratings, Long costVnd,
                               String visibility, boolean isVerified, LocalDate visitedOn, int likeCount,
                               int commentCount, int saveCount, boolean isLiked, boolean isSaved, int version,
-                              Instant createdAt, Instant updatedAt) {
+                              Instant createdAt, Instant updatedAt, UUID tripId) {
 
     public static CheckInResponse from(CheckIn c) {
         return new CheckInResponse(c.id(), ProfileSummaryResponse.from(c.author()), c.isMine(), c.place(), c.photos(),
                 c.story(), Ratings.from(c.ratings()), c.costVnd(), c.visibility().value(), c.isVerified(),
                 c.visitedOn(), c.likeCount(), c.commentCount(), c.saveCount(), c.isLiked(), c.isSaved(), c.version(),
-                c.createdAt(), c.updatedAt());
+                c.createdAt(), c.updatedAt(), c.tripId());
     }
 
     /** {@code FourRatings} (§3.15); không chấm mặt nào ⇒ {@code null}. */
