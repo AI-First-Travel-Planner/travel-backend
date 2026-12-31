@@ -28,4 +28,10 @@ public interface PlaceSource {
         return destinationIds.stream().flatMap(d -> placesIncludingRetiredOf(d).stream())
                 .filter(p -> placeIds.contains(p.id())).toList();
     }
+
+    /** Địa điểm chưa ẩn theo id, tìm trong {@code destinationIds}; id không có hoặc đã ẩn thì bỏ qua (BUG-017). */
+    default List<Place> activePlaces(Collection<UUID> placeIds, Collection<UUID> destinationIds) {
+        return destinationIds.stream().flatMap(d -> placesOf(d).stream())
+                .filter(p -> placeIds.contains(p.id())).toList();
+    }
 }

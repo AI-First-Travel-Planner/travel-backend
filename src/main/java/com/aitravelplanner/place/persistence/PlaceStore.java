@@ -1,6 +1,7 @@
 package com.aitravelplanner.place.persistence;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.PreparedStatementSetter;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -218,29 +219,34 @@ public class PlaceStore {
 
     /** Địa điểm chưa ẩn của điểm đến — một câu truy vấn. */
     public List<StoredPlace> placesOf(UUID destinationId) {
-        return query(destinationId, false);
+        return query("destination_id = ? AND retired_at IS NULL", ps -> ps.setObject(1, destinationId));
     }
 
     /** Mọi địa điểm của điểm đến, kể cả đã ẩn (TASK-029) — một câu truy vấn. */
     public List<StoredPlace> placesIncludingRetiredOf(UUID destinationId) {
-        return query(destinationId, true);
+        return query("destination_id = ?", ps -> ps.setObject(1, destinationId));
+    }
+
+    /** Địa điểm chưa ẩn theo id, ở mọi điểm đến — một câu truy vấn (BUG-017). */
+    public List<StoredPlace> activeByIds(Collection<UUID> placeIds) {
+        return query("id = ANY (?) AND retired_at IS NULL", ps -> setIds(ps, placeIds));
     }
 
     /** Các điểm đến có ít nhất một địa điểm trong {@code placeIds}, kể cả đã ẩn. */
     public List<UUID> destinationsHolding(Collection<UUID> placeIds) {
         return jdbc.query("SELECT DISTINCT destination_id FROM place WHERE id = ANY (?)",
-                ps -> ps.setArray(1, ps.getConnection().createArrayOf("uuid", placeIds.toArray())),
+                ps -> setIds(ps, placeIds),
                 (rs, i) -> rs.getObject(1, UUID.class));
     }
 
-    private List<StoredPlace> query(UUID destinationId, boolean includeRetired) {
+    private List<StoredPlace> query(String condition, PreparedStatementSetter args) {
         return jdbc.query("SELECT id, destination_id, type, name, ST_Y(location::geometry) AS lat, "
                 + "ST_X(location::geometry) AS lng, interest_tags, dishes, visit_minutes, visit_source, "
                 + "visit_updated_at, price_amount_vnd, price_unit, price_source, price_updated_at, rating, rating_count, "
                 + "provider_url, opening_hours_status, opening_hours_source, opening_hours_updated_at, source, "
                 + "source_updated_at, address, category, introduction_text, introduction_source_url, "
-                + "dining_category, phone FROM place WHERE destination_id = ?"
-                + (includeRetired ? "" : " AND retired_at IS NULL") + " ORDER BY id", (rs, i) -> new StoredPlace(
+                + "dining_category, phone FROM place WHERE " + condition + " ORDER BY id", args,
+                (rs, i) -> new StoredPlace(
                 rs.getObject("id", UUID.class), rs.getObject("destination_id", UUID.class), rs.getString("type"),
                 rs.getString("name"), rs.getObject("lat", Double.class), rs.getObject("lng", Double.class),
                 strings(rs.getArray("interest_tags")), nullableStrings(rs.getArray("dishes")),
@@ -252,23 +258,45 @@ public class PlaceStore {
                 instant(rs.getTimestamp("opening_hours_updated_at")), rs.getString("source"),
                 instant(rs.getTimestamp("source_updated_at")), rs.getString("address"), rs.getString("category"),
                 rs.getString("introduction_text"), rs.getString("introduction_source_url"),
-                rs.getString("dining_category"), rs.getString("phone")), destinationId);
+                rs.getString("dining_category"), rs.getString("phone")));
     }
 
     /** Giờ mở cửa của mọi địa điểm thuộc điểm đến — một câu truy vấn. */
     public List<Period> periodsOf(UUID destinationId) {
+        return periods("x.destination_id = ?", ps -> ps.setObject(1, destinationId));
+    }
+
+    /** Giờ mở cửa của các địa điểm theo id — một câu truy vấn (BUG-017). */
+    public List<Period> periodsOfPlaces(Collection<UUID> placeIds) {
+        return periods("x.id = ANY (?)", ps -> setIds(ps, placeIds));
+    }
+
+    private List<Period> periods(String condition, PreparedStatementSetter args) {
         return jdbc.query("SELECT p.id, p.place_id, p.day_of_week, p.is_closed, p.open_time, p.close_time "
-                + "FROM place_opening_period p JOIN place x ON x.id = p.place_id WHERE x.destination_id = ? "
-                + "ORDER BY p.place_id, p.day_of_week, p.open_time", (rs, i) -> new Period(
+                + "FROM place_opening_period p JOIN place x ON x.id = p.place_id WHERE " + condition
+                + " ORDER BY p.place_id, p.day_of_week, p.open_time", args, (rs, i) -> new Period(
                 rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getShort(3), rs.getBoolean(4),
-                rs.getObject(5, LocalTime.class), rs.getObject(6, LocalTime.class)), destinationId);
+                rs.getObject(5, LocalTime.class), rs.getObject(6, LocalTime.class)));
     }
 
     /** Ngày đóng cửa của mọi địa điểm thuộc điểm đến — một câu truy vấn. */
     public List<ClosedDate> closedDatesOf(UUID destinationId) {
+        return closedDates("x.destination_id = ?", ps -> ps.setObject(1, destinationId));
+    }
+
+    /** Ngày đóng cửa của các địa điểm theo id — một câu truy vấn (BUG-017). */
+    public List<ClosedDate> closedDatesOfPlaces(Collection<UUID> placeIds) {
+        return closedDates("x.id = ANY (?)", ps -> setIds(ps, placeIds));
+    }
+
+    private static void setIds(PreparedStatement ps, Collection<UUID> ids) throws SQLException {
+        ps.setArray(1, ps.getConnection().createArrayOf("uuid", ids.toArray()));
+    }
+
+    private List<ClosedDate> closedDates(String condition, PreparedStatementSetter args) {
         return jdbc.query("SELECT c.place_id, c.closed_on FROM place_closed_date c JOIN place x ON x.id = c.place_id "
-                + "WHERE x.destination_id = ? ORDER BY c.place_id, c.closed_on", (rs, i) -> new ClosedDate(
-                rs.getObject(1, UUID.class), rs.getObject(2, LocalDate.class)), destinationId);
+                + "WHERE " + condition + " ORDER BY c.place_id, c.closed_on", args, (rs, i) -> new ClosedDate(
+                rs.getObject(1, UUID.class), rs.getObject(2, LocalDate.class)));
     }
 
     private static List<String> strings(Array array) throws SQLException {

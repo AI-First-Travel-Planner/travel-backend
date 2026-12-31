@@ -95,10 +95,8 @@ public class PlaceService {
         if (placeIds.isEmpty()) {
             return out;
         }
-        java.util.Set<UUID> wanted = new java.util.HashSet<>(placeIds);
-        for (Destination d : destinations.all()) {
-            source.placesOf(d.id()).stream().filter(p -> wanted.contains(p.id())).forEach(p -> out.put(p.id(), p));
-        }
+        source.activePlaces(new java.util.HashSet<>(placeIds),
+                destinations.all().stream().map(Destination::id).toList()).forEach(p -> out.put(p.id(), p));
         return out;
     }
 
@@ -114,13 +112,7 @@ public class PlaceService {
 
     /** Địa điểm đang dùng theo id, ở mọi điểm đến; không có hoặc đã ẩn ⇒ rỗng (TASK-061, TASK-064). */
     public Optional<Place> activePlace(UUID placeId) {
-        for (Destination d : destinations.all()) {
-            Optional<Place> found = source.placesOf(d.id()).stream().filter(p -> p.id().equals(placeId)).findFirst();
-            if (found.isPresent()) {
-                return found;
-            }
-        }
-        return Optional.empty();
+        return Optional.ofNullable(activePlaces(java.util.Set.of(placeId)).get(placeId));
     }
 
     /**

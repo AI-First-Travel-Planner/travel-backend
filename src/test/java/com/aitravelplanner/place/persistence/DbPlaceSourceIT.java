@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -155,6 +156,27 @@ class DbPlaceSourceIT {
                 .containsExactly(taHien);
         assertThat(source.placesIncludingRetired(List.of(UUID.randomUUID()), List.of(HA_NOI, DA_NANG))).isEmpty();
         verify(counted, times(1)).placesIncludingRetiredOf(any());
+    }
+
+    /** BUG-017 — theo id: đủ dữ liệu như đọc cả điểm đến, bỏ nơi đã ẩn, không nạp danh sách của điểm đến nào. */
+    @Test
+    void bug017_activeByIds_sameData_withoutReadingWholeDestination() {
+        PlaceStore counted = spy(new PlaceStore(jdbc));
+        DbPlaceSource source = new DbPlaceSource(counted);
+        Place vanMieu = bySourceRef.get("osm:way/23164428");
+        Place taHien = bySourceRef.get("manual:bia-hoi-ta-hien");
+        List<UUID> all = List.of(HA_NOI, DA_NANG);
+
+        assertThat(source.activePlaces(List.of(vanMieu.id(), taHien.id(), UUID.randomUUID()), all))
+                .containsExactlyInAnyOrder(vanMieu, taHien);
+        assertThat(source.activePlaces(List.of(vanMieu.id()), List.of(DA_NANG))).isEmpty();
+        assertThat(source.activePlaces(List.of(), all)).isEmpty();
+
+        jdbc.update("UPDATE place SET retired_at = now() WHERE id = ?", taHien.id());
+        assertThat(source.activePlaces(List.of(vanMieu.id(), taHien.id()), all)).containsExactly(vanMieu);
+        verify(counted, never()).placesOf(any());
+        verify(counted, never()).periodsOf(any());
+        verify(counted, never()).closedDatesOf(any());
     }
 
     @Test
