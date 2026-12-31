@@ -8,9 +8,13 @@ import com.aitravelplanner.community.application.CommunityChatQueries;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
-/** Một chỗ hỏi quyền vào cuộc: phải ở trong cuộc và hai bên không chặn nhau (R-12.1). */
+/**
+ * Một chỗ hỏi quyền vào cuộc: phải ở trong cuộc; cuộc hai người thì hai bên không chặn nhau (R-12.1). Nhóm của chuyến không
+ * ẩn vì chặn, chỉ che từng tin ({@link ChatLens}).
+ */
 @Component
 public class ChatAccess {
 
@@ -34,8 +38,14 @@ public class ChatAccess {
 
     /** Như {@link #require}, không có quyền ⇒ rỗng. */
     Optional<Row> find(UUID conversationId, UUID me) {
-        return conversations.find(conversationId, me)
-                .filter(c -> c.otherId() == null || !community.blockedEitherWay(me).contains(c.otherId()));
+        Set<UUID> blocked = community.blockedEitherWay(me);
+        return conversations.find(conversationId, me, blocked)
+                .filter(c -> c.otherId() == null || !blocked.contains(c.otherId()));
+    }
+
+    /** Cách {@code me} thấy tin của {@code c}. */
+    ChatLens lens(Row c, UUID me) {
+        return c.isGroup() ? new ChatLens(me, c.joinedSeq(), community.blockedEitherWay(me)) : ChatLens.direct(me);
     }
 
     static UUID id(String raw, ErrorCode notFound) {

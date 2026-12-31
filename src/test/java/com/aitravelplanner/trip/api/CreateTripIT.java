@@ -116,8 +116,8 @@ class CreateTripIT {
                 .andExpect(jsonPath("$.data.createdAt").isNotEmpty())
                 .andExpect(jsonPath("$.data.updatedAt").isNotEmpty())
                 .andExpect(jsonPath("$.data.destinationIds").doesNotExist())
-                // 20 field của Trip (trip-api.md v0.2 §3.4, thêm intercityTransport), field null vẫn có mặt.
-                .andExpect(jsonPath("$.data", aMapWithSize(20)));
+                // 22 field của Trip (trip-api.md v0.6 §3.4, thêm myRole, memberCount), field null vẫn có mặt.
+                .andExpect(jsonPath("$.data", aMapWithSize(22)));
         assertThat(countTrips()).isEqualTo(1);
     }
 

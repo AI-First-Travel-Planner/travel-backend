@@ -84,6 +84,16 @@ public class NotificationRepository {
         return Boolean.TRUE.equals(found);
     }
 
+    /** Như {@link #actedSince} theo chuyến ({@code trip.*}, TASK-212). */
+    public boolean actedOnTripSince(UUID recipient, NotificationType type, UUID tripId, UUID actor, Instant since) {
+        return Boolean.TRUE.equals(named.queryForObject("SELECT EXISTS (SELECT 1 FROM notification n "
+                        + "JOIN notification_actor a ON a.notification_id = n.id WHERE n.recipient_id = :recipient "
+                        + "AND n.type = :type AND n.trip_id = :trip AND a.actor_id = :actor AND a.acted_at >= :since)",
+                new MapSqlParameterSource("recipient", recipient).addValue("type", type.value())
+                        .addValue("trip", tripId).addValue("actor", actor).addValue("since", Timestamp.from(since)),
+                Boolean.class));
+    }
+
     /**
      * Thông báo thích bài {@code postId} chưa đọc, tạo từ {@code since}, mới nhất; để gộp lượt thích. Không lọc chặn:
      * nhóm đang ẩn vì mọi người làm bị chặn mà có người mới thích thì hiện lại với {@code created_at} cũ (hiếm, chấp
@@ -131,7 +141,7 @@ public class NotificationRepository {
                 (rs, i) -> new ChatGroup(rs.getObject("id", UUID.class), rs.getBoolean("pushed"))).stream().findFirst();
     }
 
-    /** Dòng của tin đầu trong nhóm; người gửi thêm bằng {@link #addActor}. */
+    /** Dòng của tin đầu trong nhóm gộp; người gửi thêm bằng {@link #addActor}. {@code sender} rỗng ở nhóm chat của chuyến. */
     public void insertChat(UUID id, UUID recipient, UUID conversationId, UUID sender, long seq, Instant at) {
         named.update("INSERT INTO notification (id, recipient_id, type, target_kind, target_account_id, "
                         + "conversation_id, message_count, last_message_seq, created_at) VALUES (:id, :recipient, :type, "

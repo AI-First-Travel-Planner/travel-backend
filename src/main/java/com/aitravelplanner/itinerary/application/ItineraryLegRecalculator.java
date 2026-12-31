@@ -95,13 +95,13 @@ public class ItineraryLegRecalculator {
         if (read == null || read.isEmpty()) {
             return false;
         }
-        JobRoutes jobRoutes = routes.forJob(effectiveMode(account, trip));
+        JobRoutes jobRoutes = routes.forJob(effectiveMode(trip));
         Map<UUID, List<ItineraryLegEntity.Values>> computed = new java.util.HashMap<>();
         for (DayStops d : read.get()) {
             computed.put(d.dayId(), legsOfDay(d.destinationId(), d.stops(), jobRoutes, routes));
         }
         Boolean written = tx.execute(s -> {
-            Trip locked = trips.lockForPlanning(account, tripId);
+            Trip locked = trips.lockForEdit(account, tripId);
             ItineraryEntity itinerary = itineraries.findByTripId(locked.id()).orElse(null);
             if (itinerary == null || itinerary.getVersion() != expectedVersion) {
                 return false;
@@ -143,12 +143,12 @@ public class ItineraryLegRecalculator {
                 .toList());
     }
 
-    /** Phương tiện hiệu lực: của chuyến đi, không có ⇒ của hồ sơ du lịch (như {@code PlanningInputFactory}). */
-    private TransportMode effectiveMode(AccountRef account, Trip trip) {
+    /** Phương tiện hiệu lực: của chuyến đi, không có ⇒ của hồ sơ du lịch Trưởng nhóm (như {@code PlanningInputFactory}). */
+    private TransportMode effectiveMode(Trip trip) {
         if (trip.preferredTransport() != null) {
             return trip.preferredTransport();
         }
-        var profile = profiles.get(account);
+        var profile = profiles.get(new AccountRef(trip.accountId()));
         return profile == null ? null : profile.preferredTransport();
     }
 

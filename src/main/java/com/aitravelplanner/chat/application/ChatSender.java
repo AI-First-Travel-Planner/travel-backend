@@ -11,6 +11,7 @@ import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.common.idempotency.IdempotencyInterceptor;
 import com.aitravelplanner.common.text.SearchText;
 import com.aitravelplanner.community.application.CommunityChatQueries;
+import com.aitravelplanner.itinerary.application.TripPlaceQueries;
 import com.aitravelplanner.media.application.MediaService;
 import com.aitravelplanner.media.domain.MediaKind;
 import com.aitravelplanner.place.application.PlaceService;
@@ -23,7 +24,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Phần ghi tin dùng chung cho gửi một cuộc và gửi nhiều người (TASK-193 FR-T193-4, TASK-194 FR-T194-3). Gọi trong giao
@@ -42,14 +46,17 @@ class ChatSender {
     private final CommunityChatQueries community;
     private final MediaService media;
     private final PlaceService places;
+    private final TripPlaceQueries tripPlaces;
 
     ChatSender(ChatConversationRepository conversations, ChatMessageRepository messages,
-               CommunityChatQueries community, MediaService media, PlaceService places) {
+               CommunityChatQueries community, MediaService media, PlaceService places,
+               TripPlaceQueries tripPlaces) {
         this.conversations = conversations;
         this.messages = messages;
         this.community = community;
         this.media = media;
         this.places = places;
+        this.tripPlaces = tripPlaces;
     }
 
     /** Nội dung đã kiểm trường. */
@@ -79,8 +86,18 @@ class ChatSender {
         }
     }
 
-    /** Kiểm quyền gửi nơi, bài và bắt đầu giữ ảnh. @return điểm đến của nơi, hoặc {@code null} */
-    UUID prepare(UUID sender, Draft d) {
+    /** Nơi đi kèm tin: của danh mục, hoặc nơi tự thêm của chuyến. */
+    record SentPlace(UUID placeId, UUID customPlaceId, UUID destinationId) {
+
+        private static final SentPlace NONE = new SentPlace(null, null, null);
+    }
+
+    /**
+     * Kiểm quyền gửi nơi, bài và bắt đầu giữ ảnh.
+     *
+     * @param tripId chuyến của nhóm, cho phép gửi cả nơi có trong lịch của chuyến; {@code null} ⇒ chỉ nơi đã lưu
+     */
+    SentPlace prepare(UUID sender, Draft d, UUID tripId) {
         if (d.mediaId() != null) {
             holdPhoto(sender, d.mediaId());
         }
@@ -88,14 +105,21 @@ class ChatSender {
             throw new ApiException(ErrorCode.CHAT_SHARE_ITEM_NOT_FOUND);
         }
         if (d.placeId() == null) {
-            return null;
+            return SentPlace.NONE;
+        }
+        if (tripId != null) {
+            Optional<TripPlaceQueries.CustomPlace> own = tripPlaces.customPlace(tripId, d.placeId());
+            if (own.isPresent()) {
+                return new SentPlace(null, own.get().id(), own.get().destinationId());
+            }
         }
         Place place = places.activePlace(d.placeId())
                 .orElseThrow(() -> new ApiException(ErrorCode.CHAT_SHARE_ITEM_NOT_FOUND));
-        if (!community.hasSavedPlace(sender, place.id())) {
+        if (!community.hasSavedPlace(sender, place.id())
+                && !(tripId != null && tripPlaces.isInItinerary(tripId, place.id()))) {
             throw new ApiException(ErrorCode.CHAT_SHARE_NOT_ALLOWED);
         }
-        return place.destinationId();
+        return new SentPlace(place.id(), null, place.destinationId());
     }
 
     private void holdPhoto(UUID sender, UUID mediaId) {
@@ -114,9 +138,10 @@ class ChatSender {
     }
 
     /** Ghi tin vào cuộc đã khoá. */
-    Row write(Locked c, UUID sender, UUID clientMessageId, Draft d, UUID destinationId, Instant now) {
+    Row write(Locked c, UUID sender, UUID clientMessageId, Draft d, SentPlace place, Instant now) {
         Row row = new Row(UuidV7.next(), c.id(), sender, clientMessageId, c.lastSeq() + 1, c.lastSyncSeq() + 1,
-                d.kind(), d.text(), d.mediaId(), d.placeId(), destinationId, d.postId(), d.replyToId(), false, now);
+                d.kind(), d.text(), d.mediaId(), place.placeId(), place.customPlaceId(),
+                place.destinationId(), d.postId(), d.replyToId(), false, now);
         try {
             messages.insert(row, d.text() == null ? null : SearchText.normalize(d.text()));
         } catch (DataIntegrityViolationException e) {
@@ -131,9 +156,13 @@ class ChatSender {
         return row;
     }
 
-    /** Sự kiện của tin vừa {@link #write}; cuộc phải còn người kia. */
-    static ChatEvents.MessageCreated created(Locked c, Row written) {
-        return new ChatEvents.MessageCreated(c.id(), written.id(), written.seq(), written.senderId(), c.otherId(),
-                written.createdAt());
+    /**
+     * Sự kiện của tin vừa {@link #write}. {@code reachable}: người đã giữ tài khoản và không chặn nhau với người gửi; ai khác
+     * trong nhóm thì không được báo.
+     */
+    static ChatEvents.MessageCreated created(Locked c, Row written, Set<UUID> reachable) {
+        Map<Boolean, List<UUID>> others = c.others().stream().collect(Collectors.partitioningBy(reachable::contains));
+        return new ChatEvents.MessageCreated(c.id(), written.id(), written.seq(), written.senderId(), c.tripId(),
+                others.get(true), others.get(false), written.createdAt());
     }
 }

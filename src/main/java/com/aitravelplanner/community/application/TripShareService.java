@@ -48,7 +48,7 @@ public class TripShareService {
 
     public TripShare get(AccountRef caller, String tripId) {
         return tx.execute(s -> {
-            Trip trip = trips.get(caller, tripId);
+            Trip trip = trips.lockForOwnerRead(caller, tripId);
             return shares.findByTrip(trip.id()).map(this::view).orElseGet(() -> neverShared(trip));
         });
     }
@@ -77,7 +77,7 @@ public class TripShareService {
         String newCaption = caption;
         return tx.execute(s -> {
             // Khoá chia sẻ dòng chuyến: không xen với xoá chuyến hay ghi lịch trình (khoá ngoại, AC-CD-48.5)
-            Trip trip = trips.lockForRead(caller, tripId);
+            Trip trip = trips.lockForOwnerRead(caller, tripId);
             if (level != ShareLevel.PRIVATE && !trips.hasItinerary(trip.id())) {
                 throw new ApiException(ErrorCode.COMMUNITY_TRIP_NOT_SHAREABLE);
             }
@@ -122,7 +122,7 @@ public class TripShareService {
     /** Đổi link: token mới, bỏ mọi quyền đã mở bằng link cũ. Không đổi {@code content_updated_at}. */
     public TripShare rotateLink(AccountRef caller, String tripId) {
         return tx.execute(s -> {
-            Trip trip = trips.lockForRead(caller, tripId);
+            Trip trip = trips.lockForOwnerRead(caller, tripId);
             Row old = shares.lockByTrip(trip.id())
                     .filter(r -> r.level() != ShareLevel.PRIVATE)
                     .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_SHARE_PRIVATE));

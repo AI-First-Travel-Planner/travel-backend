@@ -2,7 +2,9 @@ package com.aitravelplanner.trip.api.dto;
 
 import com.aitravelplanner.common.domain.Interest;
 import com.aitravelplanner.common.domain.TransportMode;
+import com.aitravelplanner.trip.domain.MemberRole;
 import com.aitravelplanner.trip.domain.Trip;
+import com.aitravelplanner.trip.persistence.TripMemberStore.Membership;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.time.Instant;
@@ -21,8 +23,8 @@ public record TripResponse(UUID id, int version, List<Stop> destinations, LocalD
                            int calendarDays, String timezone, long budgetVnd, String departureTime,
                            String returnTime, Integer travelerCount, List<Interest> interests,
                            TransportMode preferredTransport, TransportMode intercityTransport, boolean hasItinerary, boolean itineraryMismatch,
-                           List<String> itineraryMismatchReasons, PlanningSummary planning, Instant createdAt,
-                           Instant updatedAt) {
+                           List<String> itineraryMismatchReasons, PlanningSummary planning, MemberRole myRole,
+                           int memberCount, Instant createdAt, Instant updatedAt) {
 
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -38,17 +40,21 @@ public record TripResponse(UUID id, int version, List<Stop> destinations, LocalD
     }
 
     public static TripResponse from(Trip t) {
-        return from(t, null, false);
+        return from(t, new Membership(MemberRole.OWNER, 1));
+    }
+
+    public static TripResponse from(Trip t, Membership membership) {
+        return from(t, null, false, membership);
     }
 
     public static TripResponse from(Trip t, com.aitravelplanner.trip.domain.PlanningSummary planning,
-                                    boolean hasItinerary) {
+                                    boolean hasItinerary, Membership membership) {
         return new TripResponse(t.id(), t.version(),
                 t.destinations().stream().map(s -> new Stop(s.destinationId(), s.name(), s.order())).toList(),
                 t.startDate(), t.endDate(), t.calendarDays(), t.timezone(), t.budgetVnd(),
                 time(t.departureTime()), time(t.returnTime()), t.travelerCount(), t.interests(),
                 t.preferredTransport(), t.intercityTransport(), hasItinerary, t.itineraryMismatch(), t.itineraryMismatchReasons(),
-                PlanningSummary.of(planning),
+                PlanningSummary.of(planning), membership.role(), membership.memberCount(),
                 t.createdAt(), t.updatedAt());
     }
 

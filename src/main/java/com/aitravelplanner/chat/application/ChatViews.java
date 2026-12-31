@@ -12,11 +12,19 @@ import com.aitravelplanner.community.application.CommunityChatQueries;
 import com.aitravelplanner.community.domain.PostCard;
 import com.aitravelplanner.community.domain.PostKind;
 import com.aitravelplanner.community.domain.ProfileSummary;
+import com.aitravelplanner.itinerary.application.TripPlaceQueries;
+import com.aitravelplanner.itinerary.application.TripPlaceQueries.CustomPlace;
 import com.aitravelplanner.media.application.MediaService;
 import com.aitravelplanner.media.domain.MediaRef;
+import com.aitravelplanner.trip.api.dto.DestinationPhotoResponse;
+import com.aitravelplanner.trip.application.DestinationPhotoService;
+import com.aitravelplanner.trip.application.DestinationPhotoService.SignedPhoto;
 import com.aitravelplanner.trip.application.DestinationService;
+import com.aitravelplanner.trip.application.TripDirectory;
+import com.aitravelplanner.trip.application.TripMemberService;
 import com.aitravelplanner.place.application.PlaceService;
 import com.aitravelplanner.trip.domain.Destination;
+import com.aitravelplanner.trip.domain.Trip;
 import com.aitravelplanner.place.domain.Place;
 import org.springframework.stereotype.Component;
 
@@ -38,28 +46,41 @@ public class ChatViews {
 
     static final String UNNAMED = "Một người dùng";
     static final String DELETED = "Người dùng đã xoá";
+    static final String HIDDEN = "Tin nhắn từ người bạn đã chặn";
+    private static final int MAX_PARTICIPANTS = TripMemberService.MAX_MEMBERS - 1;
 
+    private final ChatConversationRepository conversationRows;
     private final ChatMessageRepository messages;
     private final CommunityChatQueries community;
     private final MediaService media;
     private final PlaceService places;
     private final DestinationService destinations;
+    private final DestinationPhotoService photos;
+    private final TripDirectory trips;
+    private final TripPlaceQueries tripPlaces;
 
-    public ChatViews(ChatMessageRepository messages, CommunityChatQueries community, MediaService media,
-                     PlaceService places, DestinationService destinations) {
+    public ChatViews(ChatConversationRepository conversationRows, ChatMessageRepository messages,
+                     CommunityChatQueries community, MediaService media, PlaceService places,
+                     DestinationService destinations, DestinationPhotoService photos, TripDirectory trips,
+                     TripPlaceQueries tripPlaces) {
+        this.conversationRows = conversationRows;
         this.messages = messages;
         this.community = community;
         this.media = media;
         this.places = places;
         this.destinations = destinations;
+        this.photos = photos;
+        this.trips = trips;
+        this.tripPlaces = tripPlaces;
     }
 
-    ChatMessage message(Row row, UUID viewer) {
-        return messages(List.of(row), viewer).get(0);
+    ChatMessage message(Row row, ChatLens lens) {
+        return messages(List.of(row), lens).get(0);
     }
 
     /** Giữ thứ tự {@code rows}. */
-    List<ChatMessage> messages(List<Row> rows, UUID viewer) {
+    List<ChatMessage> messages(List<Row> rows, ChatLens lens) {
+        UUID viewer = lens.viewer();
         if (rows.isEmpty()) {
             return List.of();
         }
@@ -71,6 +92,12 @@ public class ChatViews {
         List<ChatMessage> out = new ArrayList<>();
         for (Row r : rows) {
             boolean mine = viewer.equals(r.senderId());
+            if (lens.hides(r)) {
+                out.add(new ChatMessage(r.id(), r.conversationId(), null, r.seq(), r.syncSeq(), r.kind().value(),
+                        senders.get(r.senderId()), false, null, null, false, null, null, false, null, 0, false,
+                        r.recalled(), true, r.createdAt()));
+                continue;
+            }
             MediaRef image = r.mediaId() == null ? null : images.get(r.mediaId());
             PostCard post = r.postId() == null ? null : content.posts().get(r.postId());
             Hearts h = hearts.getOrDefault(r.id(), Hearts.NONE);
@@ -78,15 +105,17 @@ public class ChatViews {
                     r.syncSeq(), r.kind().value(), r.senderId() == null ? null : senders.get(r.senderId()), mine,
                     r.text(), image, r.kind() == MessageKind.IMAGE && !r.recalled() && image == null,
                     content.place(r), post, r.kind() == MessageKind.POST && !r.recalled() && post == null,
-                    reply(r.replyToId() == null ? null : replies.get(r.replyToId()), content, viewer), h.count(),
-                    h.isMine(), r.recalled(), r.createdAt()));
+                    reply(r.replyToId() == null ? null : replies.get(r.replyToId()), content, lens), h.count(),
+                    h.isMine(), r.recalled(), false, r.createdAt()));
         }
         return out;
     }
 
-    private static ChatMessage.ReplyRef reply(Row r, Content content, UUID viewer) {
-        return r == null ? null : new ChatMessage.ReplyRef(r.id(), r.seq(), content.preview(r), r.senderId(),
-                viewer.equals(r.senderId()), r.recalled());
+    /** Tin gốc gửi trước mốc vào của người đọc ⇒ {@code null}. */
+    private static ChatMessage.ReplyRef reply(Row r, Content content, ChatLens lens) {
+        return r == null || !lens.sees(r) ? null : new ChatMessage.ReplyRef(r.id(), r.seq(),
+                lens.hides(r) ? HIDDEN : content.preview(r), r.senderId(), lens.viewer().equals(r.senderId()),
+                r.recalled());
     }
 
     Conversation conversation(ChatConversationRepository.Row row, UUID viewer) {
@@ -97,20 +126,43 @@ public class ChatViews {
         if (rows.isEmpty()) {
             return List.of();
         }
-        Map<UUID, Row> last = messages.lastOf(rows.stream().map(ChatConversationRepository.Row::id).toList());
+        Map<UUID, Row> last = messages.lastOf(rows.stream().map(ChatConversationRepository.Row::id).toList(), viewer,
+                community.blockedEitherWay(viewer));
         Content content = content(last.values(), viewer);
-        Map<UUID, ProfileSummary> people = community.summaries(ids(rows, ChatConversationRepository.Row::otherId),
-                viewer);
+        List<ChatConversationRepository.Row> groups = rows.stream().filter(ChatConversationRepository.Row::isGroup)
+                .toList();
+        Map<UUID, List<UUID>> members = conversationRows.membersOf(ids(groups, ChatConversationRepository.Row::id));
+        Map<UUID, Trip> tripsById = trips.findAll(ids(groups, ChatConversationRepository.Row::tripId));
+        Map<UUID, List<SignedPhoto>> covers = groups.isEmpty() ? Map.of() : photos.byDestination();
+        Map<UUID, ProfileSummary> people = community.summaries(Stream.concat(
+                ids(rows, ChatConversationRepository.Row::otherId).stream(),
+                members.values().stream().flatMap(List::stream)).distinct().toList(), viewer);
         List<Conversation> out = new ArrayList<>();
         for (ChatConversationRepository.Row c : rows) {
             ProfileSummary other = c.otherId() == null ? null : people.get(c.otherId());
             Row m = last.get(c.id());
-            out.add(new Conversation(c.id(), Conversation.KIND_DIRECT, title(other), other == null ? List.of()
-                    : List.of(other), m == null ? null : new Conversation.LastMessage(m.id(), m.seq(),
+            Trip trip = c.isGroup() ? tripsById.get(c.tripId()) : null;
+            List<ProfileSummary> participants = c.isGroup() ? members.getOrDefault(c.id(), List.of()).stream()
+                    .filter(a -> !a.equals(viewer)).map(people::get).filter(Objects::nonNull).limit(MAX_PARTICIPANTS)
+                    .toList() : other == null ? List.of() : List.of(other);
+            out.add(new Conversation(c.id(), c.isGroup() ? Conversation.KIND_TRIP_GROUP : Conversation.KIND_DIRECT,
+                    c.tripId(), c.isGroup() ? title(trip) : title(other), participants, cover(trip, covers), m == null ? null : new Conversation.LastMessage(m.id(), m.seq(),
                     m.kind().value(), content.preview(m), m.senderId(), viewer.equals(m.senderId()), m.createdAt(),
-                    m.recalled()), c.unread(), c.isMuted(), c.otherId() != null, c.lastSyncSeq(), c.createdAt()));
+                    m.recalled()), c.unread(), c.isMuted(), c.isGroup() || c.otherId() != null,
+                    c.lastSyncSeq(), c.createdAt()));
         }
         return out;
+    }
+
+    /** Tên nhóm: các điểm đến theo thứ tự đi. */
+    static String title(Trip trip) {
+        return trip == null ? "" : trip.destinations().stream().map(Trip.Stop::name).collect(Collectors.joining(" · "));
+    }
+
+    private static DestinationPhotoResponse cover(Trip trip, Map<UUID, List<SignedPhoto>> covers) {
+        List<SignedPhoto> found = trip == null || trip.destinations().isEmpty() ? List.of()
+                : covers.getOrDefault(trip.destinations().getFirst().destinationId(), List.of());
+        return found.isEmpty() ? null : DestinationPhotoResponse.thumbnail(found.getFirst());
     }
 
     /** Tên cuộc: {@code null} ⇒ người kia đã xoá tài khoản. */
@@ -123,15 +175,16 @@ public class ChatViews {
 
     private Content content(Collection<Row> rows, UUID viewer) {
         Map<UUID, PostCard> posts = community.postCards(ids(rows, Row::postId), viewer);
-        if (rows.stream().allMatch(r -> r.placeId() == null)) {
-            return new Content(posts, Map.of(), Map.of());
+        Map<UUID, CustomPlace> own = tripPlaces.customPlaces(ids(rows, Row::customPlaceId));
+        if (own.isEmpty() && rows.stream().allMatch(r -> r.placeId() == null)) {
+            return new Content(posts, Map.of(), Map.of(), Map.of());
         }
         Map<UUID, String> names = destinations.all().stream()
                 .collect(Collectors.toMap(Destination::id, Destination::name));
         // Đọc điểm đến lúc gửi trước; nơi đã chuyển điểm đến thì tìm ở mọi điểm đến. Gồm cả nơi đã ngừng dùng.
         Map<UUID, Place> found = places.placesById(ids(rows, Row::destinationId));
         boolean all = rows.stream().allMatch(r -> r.placeId() == null || found.containsKey(r.placeId()));
-        return new Content(posts, all ? found : places.placesById(names.keySet()), names);
+        return new Content(posts, all ? found : places.placesById(names.keySet()), own, names);
     }
 
     private static <T> List<UUID> ids(Collection<T> rows, java.util.function.Function<T, UUID> id) {
@@ -139,9 +192,15 @@ public class ChatViews {
     }
 
     /** Nơi, bài của một lô tin. */
-    private record Content(Map<UUID, PostCard> posts, Map<UUID, Place> places, Map<UUID, String> destinationNames) {
+    private record Content(Map<UUID, PostCard> posts, Map<UUID, Place> places, Map<UUID, CustomPlace> own,
+                           Map<UUID, String> destinationNames) {
 
         ChatMessage.PlaceRef place(Row r) {
+            CustomPlace mine = r.customPlaceId() == null ? null : own.get(r.customPlaceId());
+            if (mine != null) {
+                return new ChatMessage.PlaceRef(mine.id(), mine.name(), mine.kind(), mine.address(),
+                        mine.destinationId(), destinationNames.get(mine.destinationId()));
+            }
             Place p = r.placeId() == null ? null : places.get(r.placeId());
             return p == null ? null : new ChatMessage.PlaceRef(p.id(), p.name(), p.type().value(), p.address(),
                     p.destinationId(), destinationNames.get(p.destinationId()));
@@ -158,7 +217,7 @@ public class ChatViews {
                 case TEXT -> "";
                 case IMAGE -> Previews.IMAGE;
                 case PLACE -> {
-                    Place p = places.get(r.placeId());
+                    ChatMessage.PlaceRef p = place(r);
                     yield p == null ? Previews.PLACE : Previews.of("Đã gửi " + p.name());
                 }
                 case POST -> {

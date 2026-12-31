@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * Chuyển sự kiện nhắn riêng thành khung ({@code realtime-api.md} v0.1 §3), chỉ sau khi commit. Ở đây chỉ xếp hàng; tin
@@ -39,7 +40,8 @@ public class RealtimeChatEvents {
 
     @TransactionalEventListener
     public void on(ChatEvents.MessageCreated e) {
-        message(CREATED, e.conversationId(), e.messageId(), List.of(e.senderId(), e.recipientId()));
+        message(CREATED, e.conversationId(), e.messageId(), Stream.of(List.of(e.senderId()), e.recipientIds(),
+                e.coveredIds()).flatMap(List::stream).toList());
     }
 
     @TransactionalEventListener
@@ -55,6 +57,17 @@ public class RealtimeChatEvents {
     @TransactionalEventListener
     public void on(ChatEvents.ConversationMuted e) {
         changed(e.conversationId(), e.accountId(), "muted");
+    }
+
+    @TransactionalEventListener
+    public void on(ChatEvents.GroupJoined e) {
+        changed(e.conversationId(), e.accountId(), "joined");
+    }
+
+    /** Người nhận không còn quyền xem cuộc nên không hỏi quyền; khung chỉ có id cuộc họ vừa ở trong. */
+    @TransactionalEventListener
+    public void on(ChatEvents.GroupLeft e) {
+        send(CHANGED, e.accountId(), viewer -> Optional.of(new ChangedData(e.conversationId(), "left")));
     }
 
     private void message(String type, UUID conversationId, UUID messageId, Collection<UUID> accounts) {

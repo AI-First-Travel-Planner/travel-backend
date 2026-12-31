@@ -20,7 +20,7 @@ public final class NotificationTexts {
      * @param actorName    tên người làm gần nhất; {@code null} hoặc rỗng ⇒ {@link #UNNAMED}
      * @param groupedCount số người trong nhóm gộp, với tin nhắn là số tin (≥ 1)
      * @param optionCount  số phương án ({@code plan.job.completed})
-     * @param destination  tên điểm đến của chuyến ({@code plan.job.completed}); {@code null} ⇒ bỏ phần tên
+     * @param destination  tên điểm đến của chuyến ({@code plan.job.completed}, {@code trip.*}); {@code null} ⇒ bỏ phần tên
      */
     public static Text inbox(NotificationType type, String actorName, int groupedCount, Integer optionCount,
                              String destination) {
@@ -43,7 +43,14 @@ public final class NotificationTexts {
             case FEED_REPLY_RECEIVED -> new Text(name, "đã trả lời bình luận của bạn");
             case CHAT_MESSAGE_RECEIVED -> new Text("Tin nhắn",
                     groupedCount > 1 ? "Bạn có " + groupedCount + " tin nhắn mới" : NEW_MESSAGE);
+            case TRIP_INVITATION_RECEIVED -> new Text(name, "mời bạn đi cùng chuyến" + suffix(destination));
+            case TRIP_JOIN_REQUEST_RECEIVED -> new Text(name, "muốn tham gia chuyến" + suffix(destination));
+            case TRIP_JOIN_REQUEST_APPROVED -> new Text(name, "đã đồng ý cho bạn vào chuyến" + suffix(destination));
         };
+    }
+
+    private static String suffix(String destination) {
+        return destination == null || destination.isBlank() ? "" : " " + destination;
     }
 
     /** Câu cố định trên màn khoá (CQ-NT-03): không tên người, không tên chuyến. Dùng khi có đẩy FCM. */
@@ -62,6 +69,9 @@ public final class NotificationTexts {
                     : "Có bình luận mới trên chuyến bạn chia sẻ";
             case FEED_REPLY_RECEIVED -> "Có người trả lời bình luận của bạn";
             case CHAT_MESSAGE_RECEIVED -> NEW_MESSAGE;
+            case TRIP_INVITATION_RECEIVED -> "Bạn có lời mời đi cùng chuyến";
+            case TRIP_JOIN_REQUEST_RECEIVED -> "Có người muốn tham gia chuyến của bạn";
+            case TRIP_JOIN_REQUEST_APPROVED -> "Bạn đã được vào chuyến đi";
         };
     }
 }

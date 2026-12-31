@@ -211,7 +211,7 @@ class ListTripsIT {
                 .andReturn().getResponse().getContentAsString();
         Map<String, Object> item = JsonPath.read(response, "$.data[0]");
         assertThat(item.keySet()).containsExactlyInAnyOrder("id", "destinations", "startDate", "endDate",
-                "calendarDays", "budgetVnd", "hasItinerary", "itineraryMismatch", "planning", "updatedAt");
+                "calendarDays", "budgetVnd", "hasItinerary", "itineraryMismatch", "planning", "myRole", "memberCount", "updatedAt");
         assertThat(item).containsEntry("planning", null);
     }
 

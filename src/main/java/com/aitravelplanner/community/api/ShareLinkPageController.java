@@ -31,12 +31,17 @@ public class ShareLinkPageController {
     /** {@code rest} là phần sau {@code /s}, gồm cả dấu {@code /} đầu; nhiều đoạn hay thừa {@code /} cũng ra trang này. */
     @GetMapping(ApiPaths.SHARE_LINK_PAGE + "/{*rest}")
     public ResponseEntity<String> open(@PathVariable String rest) {
+        return respond(page.html(rest.startsWith("/") ? rest.substring(1) : rest));
+    }
+
+    /** Trang công khai có token trong đường dẫn: không lưu đệm, không lộ đường dẫn sang trang khác. */
+    public static ResponseEntity<String> respond(String html) {
         return ResponseEntity.ok()
                 .contentType(HTML)
                 .cacheControl(CacheControl.noStore())
                 .header("Referrer-Policy", "no-referrer")
                 .header("X-Robots-Tag", "noindex")
                 .header("Content-Security-Policy", CONTENT_SECURITY_POLICY)
-                .body(page.html(rest.startsWith("/") ? rest.substring(1) : rest));
+                .body(html);
     }
 }

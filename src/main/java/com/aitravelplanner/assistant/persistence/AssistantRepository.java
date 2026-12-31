@@ -70,13 +70,13 @@ public class AssistantRepository {
                         .addValue("at", Timestamp.from(at)));
     }
 
-    /** Cuộc duy nhất của chuyến, giữ tới khi xoá chuyến (TASK-206): tạo khi chưa có, rồi khoá. */
+    /** Cuộc duy nhất của mỗi người về chuyến, giữ tới khi xoá chuyến (TASK-206): tạo khi chưa có, rồi khoá. */
     public UUID lockKept(UUID newId, UUID accountId, UUID tripId, Instant at) {
         MapSqlParameterSource p = new MapSqlParameterSource("id", newId).addValue("account", accountId)
                 .addValue("trip", tripId).addValue("at", Timestamp.from(at));
         named.update("INSERT INTO assistant_conversation (id, account_id, trip_id, created_at, last_message_at, "
                 + "is_kept) VALUES (:id, :account, :trip, :at, :at, true) "
-                + "ON CONFLICT (trip_id) WHERE is_kept DO NOTHING", p);
+                + "ON CONFLICT (trip_id, account_id) WHERE is_kept DO NOTHING", p);
         return named.queryForObject("SELECT id FROM assistant_conversation WHERE trip_id = :trip AND is_kept "
                 + "AND account_id = :account FOR UPDATE", p, UUID.class);
     }

@@ -134,7 +134,7 @@ public class ItineraryPinService {
 
     /** Khoá chuyến → lịch → hoạt động → {@code version}, đúng thứ tự lỗi của §2.9. Gọi trong giao dịch. */
     Target locate(AccountRef account, String tripId, String activityId, int version) {
-        Trip trip = trips.lockForPlanning(account, tripId);
+        Trip trip = trips.lockForEdit(account, tripId);
         ItineraryEntity itinerary = itineraries.findByTripId(trip.id())
                 .orElseThrow(() -> new ApiException(ErrorCode.ITINERARY_NOT_FOUND));
         ItineraryActivityEntity activity = activities.findById(parseActivityId(activityId))

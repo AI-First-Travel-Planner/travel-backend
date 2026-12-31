@@ -128,7 +128,7 @@ public class OptionReportService {
      */
     private void lockTrip(AccountRef account, PlanJob job) {
         try {
-            trips.lockForRead(account, job.tripId().toString());
+            trips.lockForOwnerRead(account, job.tripId().toString());
         } catch (ApiException e) {
             if (e.code() == ErrorCode.TRIP_NOT_FOUND) {
                 throw new ApiException(ErrorCode.PLANNER_OPTION_NOT_FOUND);

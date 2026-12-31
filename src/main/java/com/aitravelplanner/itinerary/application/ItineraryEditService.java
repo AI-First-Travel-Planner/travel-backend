@@ -140,7 +140,7 @@ public class ItineraryEditService {
 
     private Saved save(AccountRef account, String tripId, int version, Edits request) {
         return tx.execute(s -> {
-            Trip trip = trips.lockForPlanning(account, tripId);
+            Trip trip = trips.lockForEdit(account, tripId);
             ItineraryEntity itinerary = itineraries.findByTripId(trip.id())
                     .orElseThrow(() -> new ApiException(ErrorCode.ITINERARY_NOT_FOUND));
             if (itinerary.getVersion() != version) {

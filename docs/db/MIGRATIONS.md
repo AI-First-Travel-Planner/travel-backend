@@ -47,5 +47,7 @@
 | V54 | `V54__assistant_trip_conversation.sql` | TASK-206 | assistant | Bình | trên `main` (PR #196) |
 | V55 | `V55__notification_messages_setting.sql` | TASK-203 | notification | Bình | trên `main` (PR #198) |
 | V56 | `V56__notification_chat_message.sql` | TASK-204 | notification | Bình | trên `main` (PR #198) |
+| V57 | `V57__trip_member.sql` | TASK-212 | trip, collab | Bình | giữ chỗ |
+| V58 | `V58__chat_trip_group.sql` | TASK-214 | chat | Bình | giữ chỗ |
 
 Trạng thái: `giữ chỗ` → `PR #n` → `trên main`.

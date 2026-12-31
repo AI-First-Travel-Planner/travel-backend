@@ -55,7 +55,7 @@ public class ItineraryOptimizationService {
                     Map.of(ItineraryEditService.DETAIL_CURRENT_VERSION, view.version()));
         }
         Trip trip = trips.get(account, tripId);
-        JobRoutes jobRoutes = routes.forJob(effectiveMode(account, trip));
+        JobRoutes jobRoutes = routes.forJob(effectiveMode(trip));
         LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(view.timezone())));
         List<DayInput> days = view.days().stream().map(ItineraryOptimizationService::input).toList();
         ItineraryReorder.Result result = ItineraryReorder.optimize(days, today,
@@ -80,12 +80,12 @@ public class ItineraryOptimizationService {
         return new DayInput(d.date(), d.dayIndex(), d.isIntercityTravelDay(), stops, legs);
     }
 
-    /** Phương tiện hiệu lực: của chuyến đi, không có ⇒ của hồ sơ du lịch (như {@code ItineraryLegRecalculator}). */
-    private TransportMode effectiveMode(AccountRef account, Trip trip) {
+    /** Phương tiện hiệu lực: của chuyến đi, không có ⇒ của hồ sơ du lịch Trưởng nhóm (như {@code ItineraryLegRecalculator}). */
+    private TransportMode effectiveMode(Trip trip) {
         if (trip.preferredTransport() != null) {
             return trip.preferredTransport();
         }
-        var profile = profiles.get(account);
+        var profile = profiles.get(new AccountRef(trip.accountId()));
         return profile == null ? null : profile.preferredTransport();
     }
 }

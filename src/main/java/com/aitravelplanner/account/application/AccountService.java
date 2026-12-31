@@ -250,6 +250,11 @@ public class AccountService {
         return Boolean.TRUE.equals(tx.execute(s -> accounts.existsById(accountId)));
     }
 
+    /** Danh tính đăng nhập của tài khoản, để xoá khoá idempotency của họ (TASK-213). */
+    public Optional<String> subjectOf(java.util.UUID accountId) {
+        return tx.execute(s -> accounts.findById(accountId).map(AccountEntity::getFirebaseUid));
+    }
+
     public Optional<AccountRef> findRef(String subject) {
         return tx.execute(s -> accounts.findByFirebaseUid(subject).map(a -> new AccountRef(a.getId())));
     }

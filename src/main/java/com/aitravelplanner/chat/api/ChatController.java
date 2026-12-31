@@ -7,6 +7,7 @@ import com.aitravelplanner.chat.api.dto.ChatResponses;
 import com.aitravelplanner.chat.application.ChatSearchService;
 import com.aitravelplanner.chat.application.ChatService;
 import com.aitravelplanner.chat.application.ChatShareService;
+import com.aitravelplanner.chat.application.TripGroupService;
 import com.aitravelplanner.chat.domain.ChatMessage;
 import com.aitravelplanner.chat.domain.Conversation;
 import com.aitravelplanner.chat.persistence.ChatMessageRepository.Hearts;
@@ -31,20 +32,22 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** {@code chat-api.md} v0.1: nhắn riêng giữa hai người (TASK-193, TASK-194). */
+/** {@code chat-api.md} v0.3: nhắn riêng giữa hai người (TASK-193, TASK-194), nhóm của chuyến (TASK-214). */
 @RestController
 public class ChatController {
 
     private final ChatService service;
     private final ChatSearchService search;
     private final ChatShareService shares;
+    private final TripGroupService groups;
     private final IdempotentExecution idempotent;
 
     public ChatController(ChatService service, ChatSearchService search, ChatShareService shares,
-                          IdempotentExecution idempotent) {
+                          TripGroupService groups, IdempotentExecution idempotent) {
         this.service = service;
         this.search = search;
         this.shares = shares;
+        this.groups = groups;
         this.idempotent = idempotent;
     }
 
@@ -61,6 +64,14 @@ public class ChatController {
     public ResponseEntity<ApiResponse<Conversation>> open(@CurrentAccount AccountRef account,
                                                           @RequestBody ChatRequests.OpenDirect body) {
         ChatService.OpenResult result = service.open(account, body.accountId());
+        return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(ApiResponse.ok(result.conversation()));
+    }
+
+    @PostMapping(ApiPaths.CHAT_TRIP_GROUP)
+    public ResponseEntity<ApiResponse<Conversation>> openGroup(@CurrentAccount AccountRef account,
+                                                               @PathVariable String tripId) {
+        ChatService.OpenResult result = groups.open(account, tripId);
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(ApiResponse.ok(result.conversation()));
     }
