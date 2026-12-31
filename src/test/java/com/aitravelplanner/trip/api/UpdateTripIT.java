@@ -148,7 +148,7 @@ class UpdateTripIT {
         assertThat(data.keySet()).containsExactlyInAnyOrder("id", "version", "destinations", "startDate", "endDate",
                 "calendarDays", "timezone", "budgetVnd", "departureTime", "returnTime", "travelerCount", "interests",
                 "preferredTransport", "intercityTransport", "hasItinerary", "itineraryMismatch", "itineraryMismatchReasons", "planning",
-                "myRole", "memberCount", "createdAt", "updatedAt");
+                "myRole", "memberCount", "spendingBudgetVnd", "createdAt", "updatedAt");
         String createdAt = JsonPath.read(created, "$.data.createdAt");
         assertThat((String) JsonPath.read(json, "$.data.createdAt")).isEqualTo(createdAt);
         assertThat(Instant.parse(JsonPath.read(json, "$.data.updatedAt")))
