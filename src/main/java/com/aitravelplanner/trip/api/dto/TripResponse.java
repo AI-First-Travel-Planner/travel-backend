@@ -24,7 +24,7 @@ public record TripResponse(UUID id, int version, List<Stop> destinations, LocalD
                            String returnTime, Integer travelerCount, List<Interest> interests,
                            TransportMode preferredTransport, TransportMode intercityTransport, boolean hasItinerary, boolean itineraryMismatch,
                            List<String> itineraryMismatchReasons, PlanningSummary planning, MemberRole myRole,
-                           int memberCount, Instant createdAt, Instant updatedAt) {
+                           int memberCount, Long spendingBudgetVnd, Instant createdAt, Instant updatedAt) {
 
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -54,7 +54,7 @@ public record TripResponse(UUID id, int version, List<Stop> destinations, LocalD
                 t.startDate(), t.endDate(), t.calendarDays(), t.timezone(), t.budgetVnd(),
                 time(t.departureTime()), time(t.returnTime()), t.travelerCount(), t.interests(),
                 t.preferredTransport(), t.intercityTransport(), hasItinerary, t.itineraryMismatch(), t.itineraryMismatchReasons(),
-                PlanningSummary.of(planning), membership.role(), membership.memberCount(),
+                PlanningSummary.of(planning), membership.role(), membership.memberCount(), t.spendingBudgetVnd(),
                 t.createdAt(), t.updatedAt());
     }
 

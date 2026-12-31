@@ -170,6 +170,12 @@ public final class ApiPaths {
     public static final String TOUR_TOURS = TOUR + "/tours";
     public static final String TOUR_TOUR = TOUR_TOURS + "/{tourId}";
 
+    // expense-api.md v0.1 (CR-029, TASK-219)
+    public static final String EXPENSE = APP_V1 + "/expense/trips/{tripId}";
+    public static final String EXPENSE_SUMMARY = EXPENSE + "/summary";
+    public static final String EXPENSE_EXPENSES = EXPENSE + "/expenses";
+    public static final String EXPENSE_EXPENSE = EXPENSE_EXPENSES + "/{expenseId}";
+
     private ApiPaths() {
     }
 }

@@ -18,7 +18,19 @@ public record Trip(UUID id, UUID accountId, int version, List<Stop> destinations
                    LocalDate endDate, String timezone, long budgetVnd, LocalTime departureTime,
                    LocalTime returnTime, Integer travelerCount, List<Interest> interests,
                    TransportMode preferredTransport, TransportMode intercityTransport, boolean itineraryMismatch,
-                   List<String> itineraryMismatchReasons, Instant createdAt, Instant updatedAt) {
+                   List<String> itineraryMismatchReasons, Instant createdAt, Instant updatedAt,
+                   Long spendingBudgetVnd) {
+
+    /** Chưa đặt ngân sách chi tiêu (trước TASK-219). */
+    public Trip(UUID id, UUID accountId, int version, List<Stop> destinations, LocalDate startDate,
+                LocalDate endDate, String timezone, long budgetVnd, LocalTime departureTime, LocalTime returnTime,
+                Integer travelerCount, List<Interest> interests, TransportMode preferredTransport,
+                TransportMode intercityTransport, boolean itineraryMismatch, List<String> itineraryMismatchReasons,
+                Instant createdAt, Instant updatedAt) {
+        this(id, accountId, version, destinations, startDate, endDate, timezone, budgetVnd, departureTime,
+                returnTime, travelerCount, interests, preferredTransport, intercityTransport, itineraryMismatch,
+                itineraryMismatchReasons, createdAt, updatedAt, null);
+    }
 
     /** Chưa có phương tiện liên tỉnh (trước TASK-035). */
     public Trip(UUID id, UUID accountId, int version, List<Stop> destinations, LocalDate startDate,

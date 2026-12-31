@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -37,6 +38,11 @@ public class TripPlaceQueries {
 
     public boolean isInItinerary(UUID tripId, UUID placeId) {
         return activities.findTripIdsByPlaceId(placeId).contains(tripId);
+    }
+
+    /** Hoạt động đang có trong lịch của chuyến, cho khoản chi gắn hoạt động (TASK-219). */
+    public Set<UUID> activityIds(UUID tripId) {
+        return Set.copyOf(activities.findIdsByTripId(tripId));
     }
 
     /** Nơi tự thêm của đúng chuyến này. */
