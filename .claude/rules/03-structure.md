@@ -21,6 +21,8 @@
 | `collab` | Đi cùng nhau: lời mời, mã tham gia, yêu cầu vào chuyến (CR-027, TASK-212). Thành viên và vai trò do module `trip` giữ; mọi module hỏi quyền ở `TripService`, không tự so `account_id`. Không log tên người, mã | FR-BE-68, 69 |
 | `chat` | Nhắn riêng hai người: cuộc, tin, bù tin theo `syncSeq`, thu hồi, tim, tìm, gửi nhiều người (CR-023, TASK-193, 194). Mọi lần ghi tin khoá dòng cuộc trước; không log chữ của tin. Nhóm chat của chuyến đi theo thành viên chuyến qua `TripMemberEvents` (CR-027, TASK-214) | FR-BE-67, 69 |
 | `realtime` | Vé một lần và WebSocket phát thay đổi của nhắn riêng khi App đang mở (CR-026, ADR-E14, TASK-202). Vé và kết nối chỉ ở bộ nhớ, một replica. Chỉ phát sau commit; dữ liệu lấy qua `ChatService`; không log vé, URI hay khung | FR-KP-73 |
+| `tour` | Tour quanh điểm đến: danh sách, chi tiết, bộ tour mẫu (CR-028, TASK-218). Chỉ đọc; ảnh mượn của địa điểm qua `PlacePhotoQueries` | FR-BE-70 |
+| `expense` | Chi tiêu của chuyến: ghi, sửa, xoá khoản chi, tổng hợp, ngưỡng ngân sách (CR-029, TASK-219). Lần ghi nào cũng khoá dòng chuyến qua `TripService.lockForEdit`; không log mô tả, số tiền | FR-BE-71 |
 | `integrations` | Adapter duy nhất tới dịch vụ ngoài (AI, dữ liệu, bản đồ, email, kho ảnh) | — |
 
 ## Luật lớp (bắt buộc)

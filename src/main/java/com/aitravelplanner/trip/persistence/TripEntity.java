@@ -64,6 +64,10 @@ public class TripEntity implements Persistable<UUID> {
     @Column(name = "budget_vnd", nullable = false)
     private Long budgetVnd;
 
+    /** Ngân sách chi tiêu thực tế (V60, TASK-219); {@code null} khi chưa đặt. */
+    @Column(name = "spending_budget_vnd")
+    private Long spendingBudgetVnd;
+
     @Column(name = "departure_time")
     private LocalTime departureTime;
 
@@ -168,6 +172,10 @@ public class TripEntity implements Persistable<UUID> {
         }
     }
 
+    public void setSpendingBudgetVnd(Long value) {
+        spendingBudgetVnd = value;
+    }
+
     public int getVersion() {
         return version;
     }
@@ -183,7 +191,8 @@ public class TripEntity implements Persistable<UUID> {
                 interests == null ? null : parseAll(interests, v -> Interest.parse(v).orElseThrow()),
                 preferredTransport == null ? null : TransportMode.parse(preferredTransport).orElseThrow(),
                 intercityTransport == null ? null : TransportMode.parse(intercityTransport).orElseThrow(),
-                itineraryMismatch, List.of(itineraryMismatchReasons), createdAt, updatedAt);
+                itineraryMismatch, List.of(itineraryMismatchReasons), createdAt, updatedAt,
+                spendingBudgetVnd);
     }
 
     private static <T> List<T> parseAll(String[] values, Function<String, T> parse) {

@@ -68,6 +68,19 @@ public class PlaceStore {
         return out;
     }
 
+    /** {@code source_ref → id}, ở mọi điểm đến; mã không có thì không có khoá. */
+    public Map<String, UUID> idsBySourceRefs(Collection<String> sourceRefs) {
+        Map<String, UUID> out = new HashMap<>();
+        if (!sourceRefs.isEmpty()) {
+            jdbc.query("SELECT source_ref, id FROM place WHERE source_ref = ANY (?)",
+                    ps -> ps.setArray(1, ps.getConnection().createArrayOf("varchar", sourceRefs.toArray())),
+                    rs -> {
+                        out.put(rs.getString(1), rs.getObject(2, UUID.class));
+                    });
+        }
+        return out;
+    }
+
     /** Trong {@code sourceRefs}, các mã đã thuộc điểm đến khác. */
     public List<String> ownedByOtherDestination(UUID destinationId, Collection<String> sourceRefs) {
         if (sourceRefs.isEmpty()) {

@@ -9,6 +9,7 @@ import com.aitravelplanner.account.domain.AccountRef;
 import com.aitravelplanner.common.api.ApiError;
 import com.aitravelplanner.common.api.ApiException;
 import com.aitravelplanner.common.api.ErrorCode;
+import com.aitravelplanner.common.api.FieldErrorItem;
 import com.aitravelplanner.common.id.UuidV7;
 import com.aitravelplanner.common.idempotency.IdempotencyService;
 import com.aitravelplanner.common.time.ClockConfig;
@@ -27,6 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.function.Consumer;
 import java.util.function.BiFunction;
 import java.util.Optional;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.time.Clock;
 import java.time.Instant;
@@ -239,14 +241,21 @@ public class TripService {
                 Trip current = entity.toDomain(names);
                 TripValidator.Result result = TripValidator.validate(patch.mergeInto(current), supported, clock,
                         patch.checksStartDate());
-                if (result instanceof TripValidator.Invalid invalid) {
+                List<FieldErrorItem> errors = new ArrayList<>(
+                        result instanceof TripValidator.Invalid invalid ? invalid.fieldErrors() : List.of());
+                Long spendingBudget = patch.spendingBudgetVnd().or(current.spendingBudgetVnd());
+                if (spendingBudget != null && spendingBudget <= 0) {
+                    errors.add(TripValidator.error("spendingBudgetVnd", ErrorCode.TRIP_BUDGET_NOT_POSITIVE));
+                }
+                if (!errors.isEmpty()) {
                     throw new ApiException(ErrorCode.TRIP_VALIDATION_FAILED,
-                            Map.of(ApiError.DETAIL_FIELD_ERRORS, invalid.fieldErrors()));
+                            Map.of(ApiError.DETAIL_FIELD_ERRORS, errors));
                 }
                 Trip.Draft draft = ((TripValidator.Valid) result).draft();
                 ItineraryMismatch.State mismatch = ItineraryMismatch.merge(itineraries.hasItinerary(id), current.itineraryMismatch(),
                         current.itineraryMismatchReasons(), ItineraryMismatch.reasons(current, draft));
                 entity.apply(draft, mismatch, Instant.now(clock).truncatedTo(ChronoUnit.MILLIS));
+                entity.setSpendingBudgetVnd(spendingBudget);
                 trips.flush();
                 if (changesPlanningInputs(current, draft)) {
                     // Đổi ngày, điểm đến, ngân sách, số người ⇒ huỷ lượt tạo đang chạy + bỏ phương án chờ chọn,

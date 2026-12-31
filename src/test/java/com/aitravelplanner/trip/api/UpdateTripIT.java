@@ -148,7 +148,7 @@ class UpdateTripIT {
         assertThat(data.keySet()).containsExactlyInAnyOrder("id", "version", "destinations", "startDate", "endDate",
                 "calendarDays", "timezone", "budgetVnd", "departureTime", "returnTime", "travelerCount", "interests",
                 "preferredTransport", "intercityTransport", "hasItinerary", "itineraryMismatch", "itineraryMismatchReasons", "planning",
-                "myRole", "memberCount", "createdAt", "updatedAt");
+                "myRole", "memberCount", "spendingBudgetVnd", "createdAt", "updatedAt");
         String createdAt = JsonPath.read(created, "$.data.createdAt");
         assertThat((String) JsonPath.read(json, "$.data.createdAt")).isEqualTo(createdAt);
         assertThat(Instant.parse(JsonPath.read(json, "$.data.updatedAt")))
@@ -369,5 +369,22 @@ class UpdateTripIT {
         assertThat(jdbc.queryForObject("SELECT budget_vnd FROM trip WHERE id = ?::uuid", Long.class, id))
                 .isEqualTo(20_000_000L);
         assertThat(dbDestinations(id)).containsExactly(DA_NANG, HOI_AN);
+    }
+
+    /** TASK-219 TC-04 — ngân sách chi tiêu đặt riêng, xoá được, không đụng ngân sách tạo lịch. */
+    @Test
+    void spendingBudget_setClearAndReject() throws Exception {
+        String id = createTrip();
+
+        send(id, "{\"version\":1,\"spendingBudgetVnd\":5000000}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.spendingBudgetVnd").value(5000000))
+                .andExpect(jsonPath("$.data.budgetVnd").value(10000000));
+        send(id, "{\"version\":2,\"travelerCount\":3}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.spendingBudgetVnd").value(5000000));
+        send(id, "{\"version\":3,\"spendingBudgetVnd\":0}").andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.details.fieldErrors[0].field").value("spendingBudgetVnd"))
+                .andExpect(jsonPath("$.error.details.fieldErrors[0].code").value("TRIP_BUDGET_NOT_POSITIVE"));
+        send(id, "{\"version\":3,\"spendingBudgetVnd\":null}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.spendingBudgetVnd").value(nullValue()));
     }
 }

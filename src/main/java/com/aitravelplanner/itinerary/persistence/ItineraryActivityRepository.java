@@ -21,6 +21,10 @@ public interface ItineraryActivityRepository extends JpaRepository<ItineraryActi
             + "join itinerary i on i.id = d.itinerary_id where a.place_id = :placeId", nativeQuery = true)
     List<UUID> findTripIdsByPlaceId(@Param("placeId") UUID placeId);
 
+    @Query(value = "select a.id from itinerary_activity a join itinerary_day d on d.id = a.day_id "
+            + "join itinerary i on i.id = d.itinerary_id where i.trip_id = :tripId", nativeQuery = true)
+    List<UUID> findIdsByTripId(@Param("tripId") UUID tripId);
+
     /**
      * Hoạt động có dữ liệu người dùng gắn vào, của một lịch (TASK-190). Không trả entity: hoạt động ghim trong phương án mới
      * giữ id cũ, entity cũ còn trong phiên sẽ làm lần ghi sau báo trùng id.

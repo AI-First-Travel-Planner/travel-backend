@@ -498,7 +498,33 @@ public enum ErrorCode {
             "You can only share saved places."),
     CHAT_SYNC_TOO_OLD(HttpStatus.CONFLICT,
             "Cần tải lại cuộc trò chuyện.",
-            "Reload the conversation.");
+            "Reload the conversation."),
+    // --- tour-api.md v0.1 §4 (TASK-218) ---
+    TOUR_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Tour này không còn.",
+            "This tour is no longer available."),
+    TOUR_QUERY_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Từ khoá tìm chưa hợp lệ.",
+            "Invalid search query."),
+    TRIP_DESTINATION_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy điểm đến.",
+            "Destination not found."),
+    // --- expense-api.md v0.1 §4 (TASK-219) ---
+    EXPENSE_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy khoản chi này.",
+            "Expense not found."),
+    EXPENSE_VERSION_CONFLICT(HttpStatus.CONFLICT,
+            "Khoản chi vừa được người khác sửa.",
+            "The expense was changed by someone else."),
+    EXPENSE_VALIDATION_FAILED(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Khoản chi chưa hợp lệ.",
+            "The expense is invalid."),
+    EXPENSE_QUERY_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Bộ lọc chưa hợp lệ.",
+            "Invalid filter."),
+    EXPENSE_ACTIVITY_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Hoạt động này không còn trong lịch.",
+            "This activity is no longer in the itinerary.");
 
     private final HttpStatus status;
     private final String messageVi;

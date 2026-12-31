@@ -15,7 +15,8 @@ import java.util.List;
 public record TripPatch(int version, Field<List<String>> destinationIds, Field<String> startDate,
                         Field<String> endDate, Field<Long> budgetVnd, Field<String> departureTime,
                         Field<String> returnTime, Field<Integer> travelerCount, Field<List<String>> interests,
-                        Field<String> preferredTransport, Field<String> intercityTransport) {
+                        Field<String> preferredTransport, Field<String> intercityTransport,
+                        Field<Long> spendingBudgetVnd) {
 
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 

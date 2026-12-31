@@ -166,6 +166,17 @@ public final class ApiPaths {
     public static final String REALTIME_TICKETS = REALTIME + "/tickets";
     public static final String REALTIME_SOCKET = REALTIME + "/socket";
 
+    // tour-api.md v0.1 (CR-028, TASK-218)
+    public static final String TOUR = APP_V1 + "/tour";
+    public static final String TOUR_TOURS = TOUR + "/tours";
+    public static final String TOUR_TOUR = TOUR_TOURS + "/{tourId}";
+
+    // expense-api.md v0.1 (CR-029, TASK-219)
+    public static final String EXPENSE = APP_V1 + "/expense/trips/{tripId}";
+    public static final String EXPENSE_SUMMARY = EXPENSE + "/summary";
+    public static final String EXPENSE_EXPENSES = EXPENSE + "/expenses";
+    public static final String EXPENSE_EXPENSE = EXPENSE_EXPENSES + "/{expenseId}";
+
     private ApiPaths() {
     }
 }

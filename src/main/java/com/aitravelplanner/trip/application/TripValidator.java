@@ -259,7 +259,7 @@ public final class TripValidator {
         return invalid ? null : List.copyOf(unique);
     }
 
-    private static FieldErrorItem error(String field, ErrorCode code) {
+    static FieldErrorItem error(String field, ErrorCode code) {
         return new FieldErrorItem(field, code.name(), code.messageVi());
     }
 }
