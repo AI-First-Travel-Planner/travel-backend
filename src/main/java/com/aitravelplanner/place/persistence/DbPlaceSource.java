@@ -27,8 +27,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 /**
  * Bản thật của {@link PlaceSource}: đọc bảng {@code place*} đã nạp bằng lệnh {@code load} (TASK-021, ADR-E04).
@@ -87,21 +89,44 @@ public class DbPlaceSource implements PlaceSource {
         return PlaceSource.super.placesIncludingRetired(placeIds, holding);
     }
 
+    /** Chỉ đọc dòng và giờ mở cửa của các nơi cần tìm, không nạp mọi địa điểm của điểm đến (BUG-017). */
+    @Override
+    public List<Place> activePlaces(Collection<UUID> placeIds, Collection<UUID> destinationIds) {
+        List<PlaceStore.StoredPlace> rows = store.activeByIds(placeIds).stream()
+                .filter(r -> destinationIds.contains(r.destinationId())).toList();
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> found = rows.stream().map(PlaceStore.StoredPlace::id).collect(Collectors.toSet());
+        List<UUID> holding = rows.stream().map(PlaceStore.StoredPlace::destinationId).distinct().toList();
+        return toPlaces(rows, store.periodsOfPlaces(found), store.closedDatesOfPlaces(found),
+                holding.stream().flatMap(d -> photosOf.apply(d).stream())
+                        .filter(f -> found.contains(f.placeId())).toList(),
+                holding.stream().flatMap(d -> externalPhotosOf.apply(d).stream())
+                        .filter(f -> found.contains(f.placeId())).toList());
+    }
+
     private List<Place> toPlaces(UUID destinationId, List<PlaceStore.StoredPlace> rows) {
         if (rows.isEmpty()) {
             return List.of();
         }
+        return toPlaces(rows, store.periodsOf(destinationId), store.closedDatesOf(destinationId),
+                photosOf.apply(destinationId), externalPhotosOf.apply(destinationId));
+    }
+
+    private List<Place> toPlaces(List<PlaceStore.StoredPlace> rows, List<PlaceStore.Period> periodRows,
+                                 List<PlaceStore.ClosedDate> closedRows, List<PlacePhotoStore.Row> photoRows,
+                                 List<PlacePhotoStore.ExternalRow> externalRows) {
         Map<UUID, List<PlaceStore.Period>> periods = new HashMap<>();
-        store.periodsOf(destinationId).forEach(p -> periods.computeIfAbsent(p.placeId(), k -> new ArrayList<>()).add(p));
+        periodRows.forEach(p -> periods.computeIfAbsent(p.placeId(), k -> new ArrayList<>()).add(p));
         Map<UUID, List<LocalDate>> closed = new HashMap<>();
-        store.closedDatesOf(destinationId)
-                .forEach(c -> closed.computeIfAbsent(c.placeId(), k -> new ArrayList<>()).add(c.closedOn()));
+        closedRows.forEach(c -> closed.computeIfAbsent(c.placeId(), k -> new ArrayList<>()).add(c.closedOn()));
 
         Map<UUID, List<Photo>> photos = new HashMap<>();
-        photosOf.apply(destinationId).forEach(f -> photos.computeIfAbsent(f.placeId(), k -> new ArrayList<>())
+        photoRows.forEach(f -> photos.computeIfAbsent(f.placeId(), k -> new ArrayList<>())
                 .add(new Photo(photoUrl.apply(f.publicId()), thumbnailUrl.apply(f.publicId()), f.width(), f.height(),
                         f.author(), f.license(), f.licenseUrl(), f.sourceUrl())));
-        externalPhotosOf.apply(destinationId).forEach(f -> photos.computeIfAbsent(f.placeId(), k -> List.of(
+        externalRows.forEach(f -> photos.computeIfAbsent(f.placeId(), k -> List.of(
                 new Photo(f.url() + EXTERNAL_LARGE, f.url() + EXTERNAL_THUMBNAIL, f.width(), f.height(), f.source(),
                         null, null, f.sourceUrl()))));
 

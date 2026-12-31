@@ -102,6 +102,18 @@ class ExternalPlacePhotoIT {
                 .satisfies(f -> assertThat(f.url()).isEqualTo("https://kho/anh-kho"));
     }
 
+    /** BUG-017 — đọc theo id có cùng ảnh như đọc cả điểm đến, không lẫn ảnh của nơi khác. */
+    @Test
+    void bug017_activePlaces_samePhotos() {
+        jdbc.update("INSERT INTO place_photo (place_id, position, public_id, width, height, author, license) "
+                + "VALUES (?, 0, 'anh-kho', 1920, 1080, 'Tác giả', 'CC BY 4.0')", dining);
+        DbPlaceSource source = new DbPlaceSource(store, photos::photosOf, photos::externalPhotosOf,
+                p -> "https://kho/" + p, p -> "https://kho/t/" + p);
+
+        assertThat(source.activePlaces(List.of(dining, lodging), List.of(DA_LAT)))
+                .containsExactlyInAnyOrder(read(dining), read(lodging));
+    }
+
     @Test
     void table_rejectsOtherHostOtherSourceAndMissingLink() {
         UUID id = place("dining");
