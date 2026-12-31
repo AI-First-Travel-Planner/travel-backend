@@ -11,8 +11,10 @@ import com.aitravelplanner.place.domain.GeoDistance;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.trip.application.DestinationService;
 import com.aitravelplanner.trip.application.TripDirectory;
+import com.aitravelplanner.trip.application.TripService;
 import com.aitravelplanner.trip.domain.Destination;
 import com.aitravelplanner.trip.domain.Trip;
+import com.aitravelplanner.trip.persistence.TripMemberStore;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.stereotype.Service;
 
@@ -29,8 +31,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Gợi ý nơi check-in ({@code community-api.md} v0.3 §2.12, TASK-187 FR-T187-1): nơi trong lịch hôm nay, nơi gần, nơi
- * khớp tên. Không ghi gì; vị trí và từ khoá không vào nhật ký.
+ * Gợi ý nơi check-in ({@code community-api.md} v0.6 §2.12, TASK-187 FR-T187-1): nơi trong lịch hôm nay, nơi gần, nơi
+ * khớp tên, chuyến nên gắn sẵn (TASK-220). Không ghi gì; vị trí và từ khoá không vào nhật ký.
  */
 @Service
 public class CheckInPlaceSuggestionService {
@@ -40,14 +42,16 @@ public class CheckInPlaceSuggestionService {
     static final int MAX_LIMIT = 30;
 
     private final TripDirectory trips;
+    private final TripService roles;
     private final SharedItineraryReader itineraries;
     private final PlaceService places;
     private final DestinationService destinations;
     private final Clock clock;
 
-    public CheckInPlaceSuggestionService(TripDirectory trips, SharedItineraryReader itineraries, PlaceService places,
-                                         DestinationService destinations, Clock clock) {
+    public CheckInPlaceSuggestionService(TripDirectory trips, TripService roles, SharedItineraryReader itineraries,
+                                         PlaceService places, DestinationService destinations, Clock clock) {
         this.trips = trips;
+        this.roles = roles;
         this.itineraries = itineraries;
         this.places = places;
         this.destinations = destinations;
@@ -68,13 +72,34 @@ public class CheckInPlaceSuggestionService {
                 .map(n -> suggestion(n.place(), names, location, null, null)).toList();
         List<Suggestion> found = q == null ? List.of() : places.searchByName(q, limit).stream()
                 .map(p -> suggestion(p, names, location, null, null)).toList();
-        return new Result(today(caller.id(), names, location, limit), nearby, found);
+        LocalDate today = LocalDate.now(clock.withZone(ClockConfig.BUSINESS_ZONE));
+        List<Trip> ongoing = trips.ongoing(caller.id(), today);
+        List<Suggestion> planned = today(ongoing, today, names, location, limit);
+        return new Result(planned, nearby, found, suggestedTrip(caller, ongoing, planned, nearby));
+    }
+
+    /**
+     * Chuyến đang đi mà người gọi gắn bài được (Trưởng nhóm, Người sửa): chuyến của nơi đầu trong lịch hôm nay, không có thì
+     * chuyến đi qua điểm đến của nơi gần nhất (AC-KP-62.5).
+     */
+    private UUID suggestedTrip(AccountRef caller, List<Trip> ongoing, List<Suggestion> planned,
+                               List<Suggestion> nearby) {
+        if (ongoing.isEmpty()) {
+            return null;
+        }
+        Map<UUID, TripMemberStore.Membership> mine = roles.memberships(caller, ongoing.stream().map(Trip::id).toList());
+        List<Trip> editable = ongoing.stream().filter(t -> mine.containsKey(t.id())
+                && mine.get(t.id()).role().canEditItinerary()).toList();
+        return planned.stream().map(Suggestion::tripId)
+                .filter(id -> editable.stream().anyMatch(t -> t.id().equals(id))).findFirst()
+                .or(() -> nearby.stream().limit(1).flatMap(n -> editable.stream().filter(t -> t.destinations().stream()
+                        .anyMatch(d -> d.destinationId().equals(n.destinationId())))).map(Trip::id).findFirst())
+                .orElse(null);
     }
 
     /** Chuyến không đọc được lịch thì bỏ qua; nơi tự thêm hoặc đã ngừng dùng không có trong gợi ý. */
-    private List<Suggestion> today(UUID caller, Map<UUID, String> names, Coordinates location, int limit) {
-        LocalDate today = LocalDate.now(clock.withZone(ClockConfig.BUSINESS_ZONE));
-        List<Trip> ongoing = trips.ongoing(caller, today);
+    private List<Suggestion> today(List<Trip> ongoing, LocalDate today, Map<UUID, String> names,
+                                   Coordinates location, int limit) {
         Map<UUID, ItineraryView> views = itineraries.readAll(ongoing).views();
         List<Stop> stops = new ArrayList<>();
         for (Trip trip : ongoing) {
@@ -115,6 +140,6 @@ public class CheckInPlaceSuggestionService {
     }
 
     public record Result(List<Suggestion> todayPlaces, List<Suggestion> nearbyPlaces,
-                         List<Suggestion> searchResults) {
+                         List<Suggestion> searchResults, UUID suggestedTripId) {
     }
 }

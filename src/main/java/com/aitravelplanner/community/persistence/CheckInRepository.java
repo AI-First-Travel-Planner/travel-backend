@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Bảng {@code community_check_in}, {@code community_check_in_photo} (V47, TASK-187). Tham gia giao dịch đang mở. */
+/** Bảng {@code community_check_in}, {@code community_check_in_photo} (V47, TASK-187; {@code trip_id} V61, TASK-220). Tham gia giao dịch đang mở. */
 @Repository
 public class CheckInRepository {
 
@@ -31,7 +31,7 @@ public class CheckInRepository {
 
     private static final String[] COLUMNS = {"id", "owner_id", "place_id", "destination_id", "story", "rating_food",
             "rating_price", "rating_space", "rating_service", "cost_vnd", "visibility", "is_verified", "visited_on",
-            "version", "created_at", "updated_at"};
+            "version", "created_at", "updated_at", "trip_id"};
 
     private final NamedParameterJdbcTemplate named;
 
@@ -57,7 +57,8 @@ public class CheckInRepository {
                 rs.getObject(prefix + "visited_on", LocalDate.class),
                 rs.getInt(prefix + "version"),
                 rs.getTimestamp(prefix + "created_at").toInstant(),
-                rs.getTimestamp(prefix + "updated_at").toInstant());
+                rs.getTimestamp(prefix + "updated_at").toInstant(),
+                rs.getObject(prefix + "trip_id", UUID.class));
     }
 
     /** Danh sách cột của {@code alias} đặt tên lại với {@code prefix}. */
@@ -85,15 +86,16 @@ public class CheckInRepository {
     public void insert(Row r) {
         named.update("INSERT INTO community_check_in (id, owner_id, place_id, destination_id, story, rating_food, "
                 + "rating_price, rating_space, rating_service, cost_vnd, visibility, is_verified, visited_on, version, "
-                + "created_at, updated_at) VALUES (:id, :owner, :place, :destination, :story, :food, :price, :space, "
-                + ":service, :cost, :visibility, :verified, :visitedOn, :version, :createdAt, :updatedAt)", params(r));
+                + "created_at, updated_at, trip_id) VALUES (:id, :owner, :place, :destination, :story, :food, :price, :space, "
+                + ":service, :cost, :visibility, :verified, :visitedOn, :version, :createdAt, :updatedAt, "
+                + ":trip)", params(r));
     }
 
     /** Ghi phần sửa được; nơi, ngày ghé, đã xác thực, lúc đăng không đổi. */
     public void update(Row r) {
         named.update("UPDATE community_check_in SET story = :story, rating_food = :food, rating_price = :price, "
                 + "rating_space = :space, rating_service = :service, cost_vnd = :cost, visibility = :visibility, "
-                + "version = :version, updated_at = :updatedAt WHERE id = :id", params(r));
+                + "version = :version, updated_at = :updatedAt, trip_id = :trip WHERE id = :id", params(r));
     }
 
     /** Xoá cứng; ảnh của bài, thích, bình luận, lưu, ẩn xoá theo khoá ngoại. */
@@ -105,6 +107,32 @@ public class CheckInRepository {
     public Optional<Row> lockOwned(UUID id, UUID owner) {
         return named.query("SELECT * FROM community_check_in WHERE id = :id AND owner_id = :owner FOR UPDATE",
                 new MapSqlParameterSource("id", id).addValue("owner", owner), ROW).stream().findFirst();
+    }
+
+    /** Chuyến bài đang gắn, chưa khoá; bài không có, của người khác hoặc chưa gắn ⇒ rỗng. */
+    public Optional<UUID> tripOf(UUID id, UUID owner) {
+        return named.queryForList("SELECT trip_id FROM community_check_in WHERE id = :id AND owner_id = :owner "
+                        + "AND trip_id IS NOT NULL",
+                new MapSqlParameterSource("id", id).addValue("owner", owner), UUID.class).stream().findFirst();
+    }
+
+    /** Một trang ảnh của các bài gắn chuyến, ngày ghé gần nhất trước; {@code canOpen} theo quyền xem bài. */
+    public Page<TripPhoto> pageOfTrip(UUID trip, UUID viewer, int limit, int offset) {
+        MapSqlParameterSource p = new MapSqlParameterSource("trip", trip).addValue("viewer", viewer)
+                .addValue("limit", limit).addValue("offset", offset);
+        String from = " FROM community_check_in ci JOIN community_check_in_photo ph ON ph.check_in_id = ci.id "
+                + "WHERE ci.trip_id = :trip";
+        List<TripPhoto> items = named.query("SELECT ci.*, ph.media_id, " + CheckInAccess.visibleSql("ci")
+                        + " AS can_open" + from + " ORDER BY ci.visited_on DESC, ci.created_at DESC, ci.id DESC, "
+                        + "ph.position LIMIT :limit OFFSET :offset", p,
+                (rs, i) -> new TripPhoto(ROW.mapRow(rs, i), rs.getObject("media_id", UUID.class),
+                        rs.getBoolean("can_open")));
+        Long total = named.queryForObject("SELECT count(*)" + from, p, Long.class);
+        return new Page<>(items, total == null ? 0 : total);
+    }
+
+    /** @param canOpen người xem mở được bài */
+    public record TripPhoto(Row post, UUID mediaId, boolean canOpen) {
     }
 
     /** Bài {@code viewer} xem được ({@link CheckInAccess#visibleSql}). */
@@ -191,13 +219,19 @@ public class CheckInRepository {
                 .addValue("cost", r.costVnd(), Types.BIGINT).addValue("visibility", r.visibility().value())
                 .addValue("verified", r.isVerified()).addValue("visitedOn", r.visitedOn())
                 .addValue("version", r.version()).addValue("createdAt", Timestamp.from(r.createdAt()))
-                .addValue("updatedAt", Timestamp.from(r.updatedAt()));
+                .addValue("updatedAt", Timestamp.from(r.updatedAt())).addValue("trip", r.tripId(), Types.OTHER);
     }
 
     /** {@code ratings} không {@code null}; không chấm mặt nào ⇒ {@link FourRatings#NONE}. */
     public record Row(UUID id, UUID ownerId, UUID placeId, UUID destinationId, String story, FourRatings ratings,
                       Long costVnd, CheckInVisibility visibility, boolean isVerified, LocalDate visitedOn, int version,
-                      Instant createdAt, Instant updatedAt) {
+                      Instant createdAt, Instant updatedAt, UUID tripId) {
+
+        /** Cùng bài, gắn chuyến khác ({@code null} ⇒ gỡ), {@code version} tăng 1. */
+        public Row withTrip(UUID trip, Instant now) {
+            return new Row(id, ownerId, placeId, destinationId, story, ratings, costVnd, visibility, isVerified,
+                    visitedOn, version + 1, createdAt, now, trip);
+        }
 
         /** Chỉ id: lời kể không vào nhật ký. */
         @Override

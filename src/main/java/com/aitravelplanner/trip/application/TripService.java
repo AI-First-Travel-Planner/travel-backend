@@ -146,6 +146,14 @@ public class TripService {
         return mandatory.execute(s -> trips.lockById(tripId).map(e -> e.toDomain(names)));
     }
 
+    /**
+     * Khoá ghi dòng chuyến để gỡ hoặc sửa thứ chính người gọi đã thêm vào chuyến, kể cả khi họ đã rời chuyến hoặc chỉ còn
+     * quyền xem (bài check-in, TASK-220). Người gọi tự kiểm chủ của thứ đó. Chuyến đã xoá ⇒ rỗng.
+     */
+    public Optional<Trip> lockForOwnContent(UUID tripId) {
+        return lockForJoin(tripId);
+    }
+
     private static void requireOwner(MemberRole role) {
         if (role != MemberRole.OWNER) {
             throw new ApiException(ErrorCode.TRIP_NOT_OWNER);

@@ -11,6 +11,8 @@ import com.aitravelplanner.community.domain.CheckInVisibility;
 import com.aitravelplanner.community.domain.FourRatings;
 import com.aitravelplanner.community.persistence.CheckInRepository;
 import com.aitravelplanner.community.persistence.CheckInRepository.Row;
+import com.aitravelplanner.expense.application.CheckInExpenses;
+import com.aitravelplanner.expense.domain.ExpenseCategory;
 import com.aitravelplanner.media.application.MediaService;
 import com.aitravelplanner.media.domain.MediaKind;
 import com.aitravelplanner.place.application.PlaceService;
@@ -18,6 +20,7 @@ import com.aitravelplanner.place.domain.Place.Coordinates;
 import com.aitravelplanner.place.domain.GeoDistance;
 import com.aitravelplanner.place.domain.Place;
 import com.aitravelplanner.place.domain.Place.PlaceType;
+import com.aitravelplanner.trip.application.TripService;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -29,14 +32,18 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
- * Đăng, sửa, xoá bài check-in ({@code community-api.md} v0.3 §2.12, TASK-187). Khoá theo thứ tự người đăng hoặc bài →
- * ảnh theo id. Vị trí chỉ dùng để tính "đã xác thực", không lưu, không ghi log.
+ * Đăng, sửa, xoá, gắn chuyến bài check-in ({@code community-api.md} v0.6 §2.12, TASK-187, 220). Khoá theo thứ tự chuyến
+ * theo id → người đăng hoặc bài → ảnh theo id; xoá chuyến cũng khoá chuyến trước bài. Vị trí chỉ dùng để
+ * tính "đã xác thực", không lưu, không ghi log.
  */
 @Service
 public class CheckInService {
@@ -52,22 +59,27 @@ public class CheckInService {
     private final CheckInQueryService queries;
     private final PlaceService places;
     private final MediaService media;
+    private final TripService trips;
+    private final CheckInExpenses expenses;
     private final TransactionTemplate tx;
     private final Clock clock;
 
     public CheckInService(CheckInRepository checkIns, CheckInQueryService queries, PlaceService places,
-                          MediaService media, TransactionTemplate tx, Clock clock) {
+                          MediaService media, TripService trips, CheckInExpenses expenses, TransactionTemplate tx,
+                          Clock clock) {
         this.checkIns = checkIns;
         this.queries = queries;
         this.places = places;
         this.media = media;
+        this.trips = trips;
+        this.expenses = expenses;
         this.tx = tx;
         this.clock = clock;
     }
 
     /** Trường của body đăng bài, chưa kiểm. */
     public record NewFields(JsonNode placeId, JsonNode mediaIds, JsonNode story, JsonNode ratings, JsonNode costVnd,
-                            JsonNode visibility, JsonNode visitedOn, JsonNode location) {
+                            JsonNode visibility, JsonNode visitedOn, JsonNode location, JsonNode tripId) {
 
         @Override
         public String toString() {
@@ -98,6 +110,7 @@ public class CheckInService {
         CheckInVisibility visibility = in.visibility(f.visibility());
         LocalDate visitedOn = in.visitedOn(f.visitedOn(), today);
         Coordinates location = in.location(f.location());
+        UUID tripId = in.optionalTripId(f.tripId());
         in.rejectIfAny();
 
         Place place = places.activePlace(placeId)
@@ -106,6 +119,9 @@ public class CheckInService {
         boolean verified = visitedOn.equals(today) && location != null && place.coordinates() != null
                 && GeoDistance.meters(location, place.coordinates()) <= VERIFIED_WITHIN_METERS;
         return tx.execute(s -> {
+            if (tripId != null) {
+                lockStarted(author, tripId, today);
+            }
             checkIns.lockAuthor(author.id());
             Instant now = now();
             try {
@@ -119,9 +135,12 @@ public class CheckInService {
                 throw e;
             }
             Row row = new Row(UuidV7.next(), author.id(), place.id(), place.destinationId(), story, ratings, cost,
-                    visibility, verified, visitedOn, 1, now, now);
+                    visibility, verified, visitedOn, 1, now, now, tripId);
             insert(row);
             checkIns.replacePhotos(row.id(), photos);
+            if (tripId != null) {
+                expenses.add(source(row, place), cost);
+            }
             return queries.view(author, row.id());
         });
     }
@@ -139,20 +158,22 @@ public class CheckInService {
         in.rejectIfAny();
         UUID id = parse(rawPostId);
         return tx.execute(s -> {
-            Row old = checkIns.lockOwned(id, author.id())
-                    .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_POST_NOT_FOUND));
+            Row old = lockWithTrip(author, id);
             if (old.version() != version) {
                 throw new ApiException(ErrorCode.COMMUNITY_POST_VERSION_CONFLICT,
                         Map.of(DETAIL_CURRENT_VERSION, old.version()));
             }
             if (ratings.food() != null) {
-                requireFoodRatingAllowed(ratings, places.placesById(List.of(old.destinationId())).get(old.placeId()));
+                requireFoodRatingAllowed(ratings, placeOf(old));
             }
             Instant now = now();
             checkIns.update(new Row(old.id(), old.ownerId(), old.placeId(), old.destinationId(),
                     f.story() == null ? old.story() : story, f.ratings() == null ? old.ratings() : ratings,
                     f.costVnd() == null ? old.costVnd() : cost, visibility == null ? old.visibility() : visibility,
-                    old.isVerified(), old.visitedOn(), old.version() + 1, old.createdAt(), now));
+                    old.isVerified(), old.visitedOn(), old.version() + 1, old.createdAt(), now, old.tripId()));
+            if (f.costVnd() != null && old.tripId() != null) {
+                expenses.costChanged(source(old, placeOf(old)), old.costVnd(), cost);
+            }
             if (photos != null) {
                 swapPhotos(author.id(), id, photos, now);
             }
@@ -164,14 +185,105 @@ public class CheckInService {
     public Instant delete(AccountRef author, String rawPostId) {
         UUID id = parse(rawPostId);
         return tx.execute(s -> {
-            checkIns.lockOwned(id, author.id())
-                    .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_POST_NOT_FOUND));
+            Row old = lockWithTrip(author, id);
             Instant now = now();
+            if (old.tripId() != null) {
+                expenses.remove(id);
+            }
             checkIns.photosOf(List.of(id)).getOrDefault(id, List.of()).stream().sorted()
                     .forEach(m -> media.release(m, now));
             checkIns.delete(id);
             return now;
         });
+    }
+
+    /**
+     * Gắn bài vào chuyến đã bắt đầu mà người gọi sửa được; đang gắn chuyến khác thì chuyển sang chuyến này. Đã gắn đúng
+     * chuyến ⇒ không đổi gì.
+     */
+    public CheckIn attachTrip(AccountRef author, String rawPostId, JsonNode rawTripId) {
+        CheckInInput in = new CheckInInput();
+        UUID tripId = in.tripId(rawTripId);
+        in.rejectIfAny();
+        UUID id = parse(rawPostId);
+        LocalDate today = LocalDate.now(clock.withZone(ClockConfig.BUSINESS_ZONE));
+        return tx.execute(s -> {
+            UUID current = checkIns.tripOf(id, author.id()).orElse(null);
+            // Hai chuyến khoá theo id để hai lần chuyển ngược chiều nhau không khoá chéo.
+            Stream.of(tripId, current).filter(Objects::nonNull).distinct().sorted().forEach(t -> {
+                if (t.equals(tripId)) {
+                    lockStarted(author, t, today);
+                } else {
+                    trips.lockForOwnContent(t);
+                }
+            });
+            Row old = lockOwned(author, id, tripId, current);
+            if (!tripId.equals(old.tripId())) {
+                if (old.tripId() != null) {
+                    expenses.remove(id);
+                }
+                Row next = old.withTrip(tripId, now());
+                checkIns.update(next);
+                if (next.costVnd() != null) {
+                    expenses.add(source(next, placeOf(next)), next.costVnd());
+                }
+            }
+            return queries.view(author, id);
+        });
+    }
+
+    /** Gỡ bài khỏi chuyến cùng khoản chi bài đã tạo; chưa gắn ⇒ không đổi gì. */
+    public CheckIn detachTrip(AccountRef author, String rawPostId) {
+        UUID id = parse(rawPostId);
+        return tx.execute(s -> {
+            Row old = lockWithTrip(author, id);
+            if (old.tripId() != null) {
+                expenses.remove(id);
+                checkIns.update(old.withTrip(null, now()));
+            }
+            return queries.view(author, id);
+        });
+    }
+
+    private void lockStarted(AccountRef author, UUID tripId, LocalDate today) {
+        if (trips.lockForEdit(author, tripId.toString()).startDate().isAfter(today)) {
+            throw new ApiException(ErrorCode.COMMUNITY_TRIP_NOT_STARTED);
+        }
+    }
+
+    /** Khoá chuyến đang gắn rồi khoá bài của {@code author}. */
+    private Row lockWithTrip(AccountRef author, UUID id) {
+        UUID trip = checkIns.tripOf(id, author.id()).orElse(null);
+        if (trip != null) {
+            trips.lockForOwnContent(trip);
+        }
+        return lockOwned(author, id, trip);
+    }
+
+    /** Bài vừa được gắn sang chuyến chưa khoá ⇒ báo xung đột thay vì khoá ngược thứ tự. */
+    private Row lockOwned(AccountRef author, UUID id, UUID... lockedTrips) {
+        Row row = checkIns.lockOwned(id, author.id())
+                .orElseThrow(() -> new ApiException(ErrorCode.COMMUNITY_POST_NOT_FOUND));
+        if (row.tripId() != null && Arrays.stream(lockedTrips).noneMatch(row.tripId()::equals)) {
+            throw new ApiException(ErrorCode.COMMUNITY_POST_VERSION_CONFLICT,
+                    Map.of(DETAIL_CURRENT_VERSION, row.version()));
+        }
+        return row;
+    }
+
+    private Place placeOf(Row row) {
+        return queries.placesOf(List.of(row)).get(row.placeId());
+    }
+
+    /** Nơi không còn trong nguồn địa điểm ⇒ nhóm Khác, mô tả là tên nhóm. */
+    private static CheckInExpenses.Source source(Row row, Place place) {
+        ExpenseCategory category = place == null ? ExpenseCategory.OTHER : switch (place.type()) {
+            case DINING -> ExpenseCategory.FOOD;
+            case LODGING -> ExpenseCategory.LODGING;
+            case ATTRACTION -> ExpenseCategory.TICKETS;
+        };
+        return new CheckInExpenses.Source(row.id(), row.tripId(), row.ownerId(), category,
+                place == null ? category.nameVi() : place.name(), row.visitedOn());
     }
 
     private void insert(Row row) {

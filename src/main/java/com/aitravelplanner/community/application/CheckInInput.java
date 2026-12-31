@@ -46,6 +46,16 @@ final class CheckInInput {
         return id == null ? invalid("placeId") : id;
     }
 
+    /** Không gửi, {@code null} ⇒ {@code null}. */
+    UUID optionalTripId(JsonNode n) {
+        return absent(n) ? null : tripId(n);
+    }
+
+    UUID tripId(JsonNode n) {
+        UUID id = uuid(n);
+        return id == null ? invalid("tripId") : id;
+    }
+
     List<UUID> mediaIds(JsonNode n) {
         if (absent(n) || !n.isArray() || n.isEmpty()) {
             return invalid("mediaIds");

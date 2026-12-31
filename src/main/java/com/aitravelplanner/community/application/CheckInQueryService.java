@@ -114,9 +114,16 @@ public class CheckInQueryService {
                     refs(photoIds.getOrDefault(r.id(), List.of()), photos), r.story(), r.ratings(), r.costVnd(),
                     r.visibility(), r.isVerified(), r.visitedOn(), liked.count(),
                     commentCounts.getOrDefault(r.id(), 0), saved.count(), liked.likedByViewer(),
-                    saved.savedByViewer(), r.version(), r.createdAt(), r.updatedAt()));
+                    saved.savedByViewer(), r.version(), r.createdAt(), r.updatedAt(),
+                    r.ownerId().equals(viewer) ? r.tripId() : null));
         }
         return out;
+    }
+
+    /** Nơi của các bài, theo id nơi; nguồn địa điểm không có ⇒ không có khoá. */
+    Map<UUID, Place> placesOf(List<Row> rows) {
+        return placesOf(rows, destinations.all().stream()
+                .collect(Collectors.toMap(Destination::id, Destination::name)));
     }
 
     /** Đọc điểm đến lúc đăng trước; nơi đã chuyển điểm đến thì tìm ở mọi điểm đến. Gồm cả nơi đã ngừng dùng. */
