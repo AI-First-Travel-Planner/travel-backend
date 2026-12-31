@@ -85,6 +85,7 @@ public final class ApiPaths {
     public static final String COMMUNITY_ME_AVATAR = COMMUNITY_ME_PROFILE + "/avatar";
     public static final String COMMUNITY_USERNAME_AVAILABILITY = COMMUNITY + "/usernames/{username}/availability";
     public static final String COMMUNITY_PROFILE = COMMUNITY + "/profiles/{accountId}";
+    public static final String COMMUNITY_PROFILE_SEARCH = COMMUNITY + "/profiles/search";
     public static final String COMMUNITY_PROFILE_BY_USERNAME = COMMUNITY + "/profiles/by-username/{username}";
     public static final String COMMUNITY_PROFILE_FOLLOW = COMMUNITY + "/profiles/{accountId}/follow";
     public static final String COMMUNITY_PROFILE_FOLLOWERS = COMMUNITY + "/profiles/{accountId}/followers";

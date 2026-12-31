@@ -13,7 +13,7 @@ public record PhotoResponse(String url, int width, int height, String author, St
     }
 
     /** Bản thu nhỏ của ảnh đầu, {@code null} khi chưa có ảnh. */
-    static PhotoResponse coverOf(Place p) {
+    public static PhotoResponse coverOf(Place p) {
         return p.photos().isEmpty() ? null : thumbnail(p.photos().getFirst());
     }
 
