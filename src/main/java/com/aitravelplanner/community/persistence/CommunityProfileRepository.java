@@ -11,8 +11,10 @@ import org.springframework.stereotype.Repository;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -78,6 +80,17 @@ public class CommunityProfileRepository {
     public Optional<UUID> ownerOf(String username) {
         return jdbc.query("SELECT account_id FROM community_profile WHERE username = ?",
                 (rs, i) -> rs.getObject(1, UUID.class), username).stream().findFirst();
+    }
+
+    /** Hồ sơ {@code public}, và hồ sơ có đúng {@code username} (đã chuẩn hoá) dù riêng tư; bỏ {@code viewer}. */
+    public Map<UUID, String> searchable(UUID viewer, String username) {
+        Map<UUID, String> out = new HashMap<>();
+        jdbc.query("SELECT account_id, username FROM community_profile "
+                        + "WHERE (profile_visibility = 'public' OR username = ?) AND account_id <> ?",
+                rs -> {
+                    out.put(rs.getObject(1, UUID.class), rs.getString(2));
+                }, username, viewer);
+        return out;
     }
 
     /**
