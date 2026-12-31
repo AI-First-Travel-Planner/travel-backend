@@ -9,6 +9,8 @@ import com.aitravelplanner.chat.persistence.ChatMessageRepository.Hit;
 import com.aitravelplanner.common.text.SearchText;
 import com.aitravelplanner.community.application.CommunityChatQueries;
 import com.aitravelplanner.community.domain.ProfileSummary;
+import com.aitravelplanner.trip.application.TripDirectory;
+import com.aitravelplanner.trip.domain.Trip;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -21,6 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Người để nhắn, tìm cuộc và tin ({@code chat-api.md} v0.1 §2.3, §2.10, TASK-194). Không log từ khoá. */
 @Service
@@ -33,14 +36,17 @@ public class ChatSearchService {
     private final ChatMessageRepository messages;
     private final ChatViews views;
     private final CommunityChatQueries community;
+    private final TripDirectory trips;
     private final TransactionTemplate tx;
 
     public ChatSearchService(ChatConversationRepository conversations, ChatMessageRepository messages,
-                             ChatViews views, CommunityChatQueries community, TransactionTemplate tx) {
+                             ChatViews views, CommunityChatQueries community, TripDirectory trips,
+                             TransactionTemplate tx) {
         this.conversations = conversations;
         this.messages = messages;
         this.views = views;
         this.community = community;
+        this.trips = trips;
         this.tx = tx;
     }
 
@@ -68,15 +74,21 @@ public class ChatSearchService {
             Set<UUID> blocked = community.blockedEitherWay(me.id());
             List<UUID> people = community.byName(conversations.peopleListed(me.id()).stream()
                     .filter(p -> !blocked.contains(p)).toList(), keyword).stream().limit(limit).toList();
-            Map<UUID, ChatConversationRepository.Row> byPerson = conversations.withPeople(me.id(), people).stream()
+            Map<UUID, ChatConversationRepository.Row> byPerson = conversations.withPeople(me.id(), people, blocked).stream()
                     .collect(Collectors.toMap(ChatConversationRepository.Row::otherId, Function.identity()));
-            List<Conversation> found = views.conversations(people.stream().map(byPerson::get)
-                    .filter(Objects::nonNull).toList(), me.id());
+            List<ChatConversationRepository.Row> groups = conversations.groups(me.id(), blocked);
+            Map<UUID, Trip> tripsById = trips.findAll(groups.stream().map(ChatConversationRepository.Row::tripId)
+                    .toList());
+            // Cuộc hai người khớp tên người, rồi tới nhóm khớp tên điểm đến.
+            List<Conversation> found = views.conversations(Stream.concat(people.stream().map(byPerson::get)
+                    .filter(Objects::nonNull), groups.stream().filter(g -> SearchText.normalize(ChatViews.title(
+                    tripsById.get(g.tripId()))).contains(needle))).limit(limit).toList(), me.id());
             List<Hit> hits = messages.search(me.id(), blocked, "%" + escape(needle) + "%", limit);
             Map<UUID, ProfileSummary> others = community.summaries(hits.stream().map(Hit::otherId)
                     .filter(Objects::nonNull).distinct().toList(), me.id());
             return new Found(found, hits.stream().map(h -> new MessageHit(h.message().conversationId(),
-                    ChatViews.title(h.otherId() == null ? null : others.get(h.otherId())), h.message().id(),
+                    h.tripId() != null ? ChatViews.title(tripsById.get(h.tripId()))
+                            : ChatViews.title(h.otherId() == null ? null : others.get(h.otherId())), h.message().id(),
                     h.message().seq(), Previews.around(h.message().text(), needle),
                     me.id().equals(h.message().senderId()), h.message().createdAt())).toList());
         });

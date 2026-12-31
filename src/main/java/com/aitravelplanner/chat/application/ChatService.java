@@ -23,15 +23,17 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * Nhắn riêng hai người ({@code chat-api.md} v0.1 §2.1, §2.2, §2.4 → §2.9, TASK-193). Mọi lần ghi tin khoá dòng cuộc
+ * Nhắn riêng hai người và nhóm của chuyến ({@code chat-api.md} v0.3 §2.1, §2.2, §2.4 → §2.9, TASK-193, TASK-214). Mọi lần ghi tin khoá dòng cuộc
  * rồi mới cấp {@code seq}, {@code syncSeq}: người đọc đọc số của cuộc trước, đọc tin sau nên không sót. Log chỉ id.
  */
 @Service
@@ -105,17 +107,17 @@ public class ChatService {
             List<Row> rows;
             boolean hasMore = false;
             if (since != null) {
-                rows = messages.changedSince(c.id(), since, MAX_CHANGES + 1);
+                rows = messages.changedSince(c.id(), c.joinedSeq(), since, MAX_CHANGES + 1);
                 if (since > c.lastSyncSeq() || rows.size() > MAX_CHANGES) {
                     throw new ApiException(ErrorCode.CHAT_SYNC_TOO_OLD);
                 }
             } else {
-                rows = messages.before(c.id(), before == null ? Long.MAX_VALUE : before, limit + 1);
+                rows = messages.before(c.id(), c.joinedSeq(), before == null ? Long.MAX_VALUE : before, limit + 1);
                 hasMore = rows.size() > limit;
                 rows = rows.subList(0, Math.min(limit, rows.size()));
             }
             List<Row> ordered = rows.stream().sorted(Comparator.comparingLong(Row::seq)).toList();
-            return new History(views.messages(ordered, me.id()), c.lastSyncSeq(), hasMore);
+            return new History(views.messages(ordered, access.lens(c, me.id())), c.lastSyncSeq(), hasMore);
         });
     }
 
@@ -147,51 +149,60 @@ public class ChatService {
         }
         in.rejectIfAny();
         return tx.execute(s -> {
-            UUID id = access.require(conversationId, me.id()).id();
+            ChatConversationRepository.Row seen = access.require(conversationId, me.id());
+            UUID id = seen.id();
+            ChatLens lens = access.lens(seen, me.id());
             messages.lockSender(me.id());
             Optional<Row> sent = messages.findByClientId(id, me.id(), clientId);
             if (sent.isPresent()) {
-                return views.message(sent.get(), me.id());
+                return views.message(sent.get(), lens);
             }
             // Đọc lại sau khi có khoá người gửi: người kia có thể vừa xoá tài khoản.
             UUID other = access.require(id, me.id()).otherId();
+            List<UUID> others = seen.isGroup() ? conversations.membersOf(List.of(id)).getOrDefault(id, List.of())
+                    .stream().filter(a -> !a.equals(me.id())).toList() : other == null ? List.of() : List.of(other);
             // Giữ tài khoản người nhận trước khi khoá cuộc, cùng thứ tự với xoá tài khoản: ghi thông báo cho họ (TASK-204)
             // không khoá chết.
-            if (other == null || !community.reachable(me.id(), List.of(other)).contains(other)) {
+            Set<UUID> reachable = community.reachable(me.id(), others);
+            if (!seen.isGroup() && reachable.isEmpty()) {
                 access.require(id, me.id());
                 throw new ApiException(ErrorCode.CHAT_RECIPIENT_UNAVAILABLE);
             }
             sender.requireRoom(me.id(), 1, now());
-            if (draft.replyToId() != null && messages.find(id, draft.replyToId()).isEmpty()) {
+            if (draft.replyToId() != null
+                    && messages.find(id, draft.replyToId(), lens.after()).filter(r -> !lens.hides(r)).isEmpty()) {
                 throw new ApiException(ErrorCode.CHAT_REPLY_NOT_FOUND);
             }
-            UUID destination = sender.prepare(me.id(), draft);
+            ChatSender.SentPlace place = sender.prepare(me.id(), draft, seen.tripId());
             Locked c = lock(id, me.id());
-            if (c.otherId() == null) {
+            if (c.tripId() == null && c.others().isEmpty()) {
                 throw new ApiException(ErrorCode.CHAT_RECIPIENT_UNAVAILABLE);
             }
             // Gửi trong cuộc là đang đọc cuộc đó.
             boolean caughtUp = conversations.markRead(id, me.id(), c.lastSeq()).isPresent();
-            Row written = sender.write(c, me.id(), clientId, draft, destination, now());
+            Row written = sender.write(c, me.id(), clientId, draft, place, now());
             conversations.markRead(id, me.id(), written.seq());
-            events.publishEvent(ChatSender.created(c, written));
+            events.publishEvent(ChatSender.created(c, written, reachable));
             if (caughtUp) {
                 events.publishEvent(new ChatEvents.ConversationRead(id, me.id(), written.seq()));
             }
-            return views.message(written, me.id());
+            return views.message(written, lens);
         });
     }
 
     /** Tin đã gửi theo trạng thái hiện tại, cho kết quả {@code Idempotency-Key} phát lại. */
     public ChatMessage replay(UUID conversationId, UUID messageId, UUID senderId) {
-        return tx.execute(s -> messages.find(conversationId, messageId).map(r -> views.message(r, senderId))
+        return tx.execute(s -> messages.find(conversationId, messageId, 0)
+                .map(r -> views.message(r, conversations.find(conversationId, senderId, List.of())
+                        .map(c -> access.lens(c, senderId)).orElse(ChatLens.direct(senderId))))
                 .orElseThrow(() -> new ApiException(ErrorCode.CHAT_MESSAGE_NOT_FOUND)));
     }
 
     public ChatMessage recall(AccountRef me, String conversationId, String messageId) {
         return tx.execute(s -> {
-            Locked c = lock(access.require(conversationId, me.id()).id(), me.id());
-            Row m = message(c.id(), messageId);
+            ChatConversationRepository.Row seen = access.require(conversationId, me.id());
+            Locked c = lock(seen.id(), me.id());
+            Row m = message(c, messageId);
             if (!me.id().equals(m.senderId())) {
                 throw new ApiException(ErrorCode.CHAT_NOT_MESSAGE_AUTHOR);
             }
@@ -204,14 +215,18 @@ public class ChatService {
                 }
                 events.publishEvent(updated(c, me.id(), m.id()));
             }
-            return views.message(message(c.id(), messageId), me.id());
+            return views.message(message(c, messageId), access.lens(seen, me.id()));
         });
     }
 
     public Hearts setHeart(AccountRef me, String conversationId, String messageId, boolean on) {
         return tx.execute(s -> {
-            Locked c = lock(access.require(conversationId, me.id()).id(), me.id());
-            Row m = message(c.id(), messageId);
+            ChatConversationRepository.Row seen = access.require(conversationId, me.id());
+            Locked c = lock(seen.id(), me.id());
+            Row m = message(c, messageId);
+            if (access.lens(seen, me.id()).hides(m)) {
+                throw new ApiException(ErrorCode.CHAT_MESSAGE_NOT_FOUND);
+            }
             if (on && m.recalled()) {
                 throw new ApiException(ErrorCode.CHAT_MESSAGE_RECALLED);
             }
@@ -254,7 +269,8 @@ public class ChatService {
     /** Tin như {@code viewer} thấy lúc này; không còn quyền xem cuộc hoặc tin không còn ⇒ rỗng. */
     public Optional<ChatMessage> messageFor(UUID conversationId, UUID messageId, UUID viewer) {
         return tx.execute(s -> access.find(conversationId, viewer)
-                .flatMap(c -> messages.find(c.id(), messageId)).map(m -> views.message(m, viewer)));
+                .flatMap(c -> messages.find(c.id(), messageId, c.joinedSeq())
+                        .map(m -> views.message(m, access.lens(c, viewer)))));
     }
 
     public boolean canView(UUID conversationId, UUID viewer) {
@@ -262,8 +278,9 @@ public class ChatService {
     }
 
     private static ChatEvents.MessageUpdated updated(Locked c, UUID me, UUID messageId) {
-        return new ChatEvents.MessageUpdated(c.id(), messageId,
-                c.otherId() == null ? List.of(me) : List.of(me, c.otherId()));
+        List<UUID> all = new ArrayList<>(List.of(me));
+        all.addAll(c.others());
+        return new ChatEvents.MessageUpdated(c.id(), messageId, all);
     }
 
     private Locked lock(UUID conversation, UUID me) {
@@ -271,8 +288,8 @@ public class ChatService {
                 .orElseThrow(() -> new ApiException(ErrorCode.CHAT_CONVERSATION_NOT_FOUND));
     }
 
-    private Row message(UUID conversation, String rawMessageId) {
-        return messages.find(conversation, ChatAccess.id(rawMessageId, ErrorCode.CHAT_MESSAGE_NOT_FOUND))
+    private Row message(Locked c, String rawMessageId) {
+        return messages.find(c.id(), ChatAccess.id(rawMessageId, ErrorCode.CHAT_MESSAGE_NOT_FOUND), c.joinedSeq())
                 .orElseThrow(() -> new ApiException(ErrorCode.CHAT_MESSAGE_NOT_FOUND));
     }
 

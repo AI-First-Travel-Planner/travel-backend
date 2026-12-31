@@ -189,7 +189,7 @@ class RealtimeSocketTest {
 
     private static ChatMessage message(UUID id, UUID viewer) {
         return new ChatMessage(id, CONVERSATION, null, 1, 1, "text", null, viewer.equals(A), "Chào Đà Lạt", null, false,
-                null, null, false, null, 0, false, false, Instant.parse("2026-12-31T03:00:00Z"));
+                null, null, false, null, 0, false, false, false, Instant.parse("2026-12-31T03:00:00Z"));
     }
 
     static final class Client implements WebSocket.Listener {

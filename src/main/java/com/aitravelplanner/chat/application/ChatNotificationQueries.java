@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Điều module {@code notification} cần biết về cuộc nhắn riêng (TASK-204), để không đọc bảng của {@code chat}. */
+/** Điều module {@code notification} cần biết về cuộc trò chuyện (TASK-204, TASK-214), để không đọc bảng của {@code chat}. */
 @Component
 public class ChatNotificationQueries {
 
@@ -34,14 +34,14 @@ public class ChatNotificationQueries {
         return access.find(conversationId, account).map(c -> new MemberState(c.lastReadSeq(), c.isMuted()));
     }
 
-    /** Cuộc {@code account} mở được: còn quyền xem và người kia chưa xoá tài khoản. */
+    /** Cuộc {@code account} mở được: nhóm đang ở trong, hoặc còn quyền xem và người kia chưa xoá tài khoản. */
     public Set<UUID> openable(Collection<UUID> conversationIds, UUID account) {
         if (conversationIds.isEmpty()) {
             return Set.of();
         }
         Set<UUID> blocked = community.blockedEitherWay(account);
-        return conversations.findAll(conversationIds, account).stream()
-                .filter(c -> c.otherId() != null && !blocked.contains(c.otherId())).map(Row::id)
+        return conversations.findAll(conversationIds, account, blocked).stream()
+                .filter(c -> c.isGroup() || c.otherId() != null && !blocked.contains(c.otherId())).map(Row::id)
                 .collect(Collectors.toSet());
     }
 }

@@ -150,6 +150,7 @@ public final class ApiPaths {
     public static final String CHAT = APP_V1 + "/chat";
     public static final String CHAT_CONVERSATIONS = CHAT + "/conversations";
     public static final String CHAT_DIRECT = CHAT + "/direct";
+    public static final String CHAT_TRIP_GROUP = CHAT + "/trips/{tripId}/group";
     public static final String CHAT_CONTACTS = CHAT + "/contacts";
     public static final String CHAT_SEARCH = CHAT + "/search";
     public static final String CHAT_SHARES = CHAT + "/shares";

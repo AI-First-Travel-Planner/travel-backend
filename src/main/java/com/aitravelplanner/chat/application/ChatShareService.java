@@ -102,7 +102,7 @@ public class ChatShareService {
             }
             List<UUID> reachable = people.stream().filter(p -> !results.containsKey(p)).toList();
             sender.requireRoom(me.id(), reachable.size(), now());
-            UUID destination = sender.prepare(me.id(), draft);
+            ChatSender.SentPlace place = sender.prepare(me.id(), draft, null);
             Map<UUID, UUID> personByConversation = reachable.stream()
                     .sorted(Comparator.comparing(p -> pairKey(me.id(), p)))
                     .collect(Collectors.toMap(p -> conversations.openPair(me.id(), p, now(), UuidV7.next()).id(),
@@ -112,16 +112,16 @@ public class ChatShareService {
             personByConversation.keySet().stream().sorted(Comparator.comparing(UUID::toString)).forEach(id -> {
                 UUID person = personByConversation.get(id);
                 Locked c = conversations.lock(id, me.id()).orElse(null);
-                if (c == null || c.otherId() == null) {
+                if (c == null || c.others().isEmpty()) {
                     results.put(person, Result.failed(person, ErrorCode.COMMUNITY_PROFILE_NOT_FOUND));
                     return;
                 }
-                Row written = sender.write(c, me.id(), UuidV7.next(), draft, destination, now());
+                Row written = sender.write(c, me.id(), UuidV7.next(), draft, place, now());
                 results.put(person, new Result(person, true, id, written.id(), null));
-                created.add(ChatSender.created(c, written));
+                created.add(ChatSender.created(c, written, found));
             });
             // Sau khi đã khoá hết cuộc, theo thứ tự người nhận: bên nghe khoá theo người nhận cũng không khoá chết.
-            created.stream().sorted(Comparator.comparing(e -> e.recipientId().toString()))
+            created.stream().sorted(Comparator.comparing(e -> e.recipientIds().getFirst().toString()))
                     .forEach(events::publishEvent);
             return new Results(people.stream().map(results::get).toList());
         });

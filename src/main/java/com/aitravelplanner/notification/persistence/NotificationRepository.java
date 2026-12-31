@@ -141,7 +141,7 @@ public class NotificationRepository {
                 (rs, i) -> new ChatGroup(rs.getObject("id", UUID.class), rs.getBoolean("pushed"))).stream().findFirst();
     }
 
-    /** Dòng của tin đầu trong nhóm; người gửi thêm bằng {@link #addActor}. */
+    /** Dòng của tin đầu trong nhóm gộp; người gửi thêm bằng {@link #addActor}. {@code sender} rỗng ở nhóm chat của chuyến. */
     public void insertChat(UUID id, UUID recipient, UUID conversationId, UUID sender, long seq, Instant at) {
         named.update("INSERT INTO notification (id, recipient_id, type, target_kind, target_account_id, "
                         + "conversation_id, message_count, last_message_seq, created_at) VALUES (:id, :recipient, :type, "

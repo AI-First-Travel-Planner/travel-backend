@@ -65,6 +65,13 @@ public class TripMemberStore {
                 ROW);
     }
 
+    /** Tài khoản của mọi thành viên, Trưởng nhóm đứng đầu; không gồm người chỉ có tên. */
+    public List<UUID> accountsOf(UUID tripId) {
+        return named.queryForList("SELECT account_id FROM (SELECT account_id, 0 AS rank, created_at AS at FROM trip "
+                + "WHERE id = :trip UNION ALL SELECT account_id, 1, joined_at FROM trip_member WHERE trip_id = :trip "
+                + "AND account_id IS NOT NULL) x ORDER BY rank, at, account_id", params(tripId), UUID.class);
+    }
+
     public int count(UUID tripId) {
         Integer n = named.queryForObject("SELECT count(*) FROM trip_member WHERE trip_id = :trip", params(tripId),
                 Integer.class);

@@ -71,6 +71,11 @@ public class TripMemberService implements AccountDeletionParticipant {
         return out;
     }
 
+    /** Tài khoản của mọi thành viên, Trưởng nhóm đứng đầu. */
+    public List<UUID> accountsOf(UUID tripId) {
+        return members.accountsOf(tripId);
+    }
+
     public boolean isMember(UUID tripId, UUID account) {
         return members.roleOf(tripId, account).isPresent();
     }

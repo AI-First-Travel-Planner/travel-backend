@@ -12,6 +12,7 @@ import com.aitravelplanner.notification.persistence.PushOutboxRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -40,7 +41,11 @@ public class ChatNotificationRecorder {
 
     @EventListener
     public void on(ChatEvents.MessageCreated e) {
-        UUID recipient = e.recipientId();
+        // Khoá người nhận theo một thứ tự: hai tin của hai nhóm cùng người không khoá chéo.
+        e.recipientIds().stream().sorted(Comparator.comparing(UUID::toString)).forEach(r -> record(e, r));
+    }
+
+    private void record(ChatEvents.MessageCreated e, UUID recipient) {
         MemberState member = chat.stateOf(e.conversationId(), recipient).orElse(null);
         if (member == null) {
             return;
@@ -54,7 +59,8 @@ public class ChatNotificationRecorder {
             notifications.addMessage(id, e.seq());
         } else {
             id = UuidV7.next();
-            notifications.insertChat(id, recipient, e.conversationId(), e.senderId(), e.seq(), e.at());
+            notifications.insertChat(id, recipient, e.conversationId(), e.tripId() == null ? e.senderId() : null,
+                    e.seq(), e.at());
         }
         notifications.addActor(id, e.senderId(), e.at());
         // Mỗi nhóm đẩy tối đa một lần; tin đầu chưa đủ điều kiện thì tin sau có thể là lần đầu.
@@ -70,6 +76,11 @@ public class ChatNotificationRecorder {
     @EventListener
     public void on(ChatEvents.ConversationRead e) {
         outbox.deleteForConversation(e.accountId(), e.conversationId(), e.lastReadSeq());
+    }
+
+    @EventListener
+    public void on(ChatEvents.GroupLeft e) {
+        outbox.deleteForConversation(e.accountId(), e.conversationId(), Long.MAX_VALUE);
     }
 
     @EventListener
