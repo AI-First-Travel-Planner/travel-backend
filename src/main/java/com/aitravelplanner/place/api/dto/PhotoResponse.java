@@ -7,17 +7,17 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 public record PhotoResponse(String url, int width, int height, String author, String license, String licenseUrl,
                             String sourceUrl) {
 
-    static PhotoResponse from(Place.Photo p) {
+    public static PhotoResponse from(Place.Photo p) {
         return new PhotoResponse(p.url(), p.width(), p.height(), p.author(), p.license(), p.licenseUrl(),
                 p.sourceUrl());
     }
 
     /** Bản thu nhỏ của ảnh đầu, {@code null} khi chưa có ảnh. */
     static PhotoResponse coverOf(Place p) {
-        if (p.photos().isEmpty()) {
-            return null;
-        }
-        Place.Photo f = p.photos().getFirst();
+        return p.photos().isEmpty() ? null : thumbnail(p.photos().getFirst());
+    }
+
+    public static PhotoResponse thumbnail(Place.Photo f) {
         return new PhotoResponse(f.thumbnailUrl(), Place.Photo.THUMBNAIL_PX, Place.Photo.THUMBNAIL_PX, f.author(),
                 f.license(), f.licenseUrl(), f.sourceUrl());
     }

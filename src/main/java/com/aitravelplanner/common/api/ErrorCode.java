@@ -498,7 +498,17 @@ public enum ErrorCode {
             "You can only share saved places."),
     CHAT_SYNC_TOO_OLD(HttpStatus.CONFLICT,
             "Cần tải lại cuộc trò chuyện.",
-            "Reload the conversation.");
+            "Reload the conversation."),
+    // --- tour-api.md v0.1 §4 (TASK-218) ---
+    TOUR_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Tour này không còn.",
+            "This tour is no longer available."),
+    TOUR_QUERY_INVALID(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Từ khoá tìm chưa hợp lệ.",
+            "Invalid search query."),
+    TRIP_DESTINATION_NOT_FOUND(HttpStatus.NOT_FOUND,
+            "Không tìm thấy điểm đến.",
+            "Destination not found.");
 
     private final HttpStatus status;
     private final String messageVi;
