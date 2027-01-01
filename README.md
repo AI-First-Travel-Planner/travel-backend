@@ -1,178 +1,148 @@
-# 🌍 Travel Backend – AI-First Travel Planner
+<div align="center">
 
-Máy chủ cho ứng dụng di động lập kế hoạch du lịch: tài khoản, chuyến đi, tạo lịch trình bằng AI có kiểm ràng buộc, chi phí ước tính, dữ liệu địa điểm và tuyến đường cho 6 điểm đến (Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu).
+# AI Travel Planner · Máy chủ
 
-Kiến trúc **modular monolith**: một ứng dụng Spring Boot, chia module theo nghiệp vụ. AI chỉ đề xuất địa điểm từ dữ liệu đã cấp; giờ giấc, chi phí, xếp hạng do code tất định quyết.
+**API, lập lịch bằng AI và dữ liệu địa điểm cho ứng dụng du lịch trong nước**
 
-Spec, contract API, ADR nằm ở repo `travel-spec`, gắn vào đây qua submodule `specs/` (chỉ đọc).
+[![Java](https://img.shields.io/badge/Java-21-E76F00?logo=openjdk&logoColor=white)](build.gradle)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.6-6DB33F?logo=springboot&logoColor=white)](build.gradle)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16_·_PostGIS-4169E1?logo=postgresql&logoColor=white)](docker-compose.yml)
+[![Hợp đồng API](https://img.shields.io/badge/API-Hợp_đồng-0B5FD3)](https://github.com/AI-First-Travel-Planner/travel-spec/blob/main/afp-ecosystem/api-contracts/registry.md)
 
-## 1. Công nghệ
+[Tổng quan](#tổng-quan) · [Kiến trúc](#kiến-trúc) · [Chạy trên máy](#chạy-trên-máy) · [Dịch vụ ngoài](#dịch-vụ-ngoài) · [Kiểm thử](#kiểm-thử) · [Triển khai](#triển-khai) · [Đóng góp](#đóng-góp)
 
-| Phần | Dùng |
+</div>
+
+---
+
+## Tổng quan
+
+Máy chủ của AI Travel Planner nhận điểm đến, ngày đi, ngân sách và sở thích, rồi tạo tối đa ba phương án lịch trình. Ngoài lập lịch, máy chủ phục vụ tài khoản, chuyến đi nhóm, chi tiêu, cộng đồng, trò chuyện và thông báo.
+
+Ba điểm chính trong thiết kế:
+
+- **AI chỉ chọn địa điểm trong dữ liệu có sẵn.** Thứ tự, giờ giấc, ràng buộc và chi phí do mã tất định tính, nên kiểm thử được.
+- **Mọi dịch vụ ngoài có bản giả lập.** Clone về là chạy được, không cần khoá nào.
+- **Hợp đồng đi trước.** Đường dẫn, trường dữ liệu và mã lỗi theo hợp đồng trong [travel-spec](https://github.com/AI-First-Travel-Planner/travel-spec), gắn ở đây qua submodule `specs/`.
+
+Kho liên quan: [travel-connect](https://github.com/AI-First-Travel-Planner/travel-connect) (ứng dụng Android) và [travel-spec](https://github.com/AI-First-Travel-Planner/travel-spec) (đặc tả).
+
+## Kiến trúc
+
+Một ứng dụng Spring Boot chia thành các mô-đun nghiệp vụ. Mô-đun `integrations` là nơi duy nhất gọi dịch vụ ngoài.
+
+```mermaid
+flowchart LR
+    App["Ứng dụng Android"] -- "REST, WebSocket" --> API["Lớp API"]
+    API --> Core["Mô-đun nghiệp vụ"]
+    Core --> DB[("PostgreSQL<br/>PostGIS")]
+    Core --> Int["integrations"]
+    Int --> Ext["Gemini · Firebase · Vietmap · Cloudinary"]
+```
+
+| Nhóm | Mô-đun |
 |---|---|
-| Nền | Java 21 (LTS), Spring Boot 3.5.6, Gradle Wrapper |
-| Web, bảo mật | Spring Web, Spring Security, Bean Validation, SpringDoc OpenAPI (Swagger UI), Actuator (`GET /healthz`) |
-| Dữ liệu | PostgreSQL 16 + PostGIS, Spring Data JPA/Hibernate (+ Hibernate Spatial), Flyway (chỉ đi tiến, `ddl-auto: validate`) |
-| Đăng nhập, email | Firebase Authentication (Firebase Admin SDK 9.2.0); thư xác minh, đặt lại mật khẩu do Firebase gửi |
-| AI tạo phương án | Google Gemini (`generateContent` qua REST) |
-| Tuyến đường | Vietmap Route v4 (xe máy, taxi, ô tô); Valhalla tự dựng hoặc ước lượng (đi bộ); bảng chặng liên tỉnh |
-| Test | JUnit 5, Spring Boot Test, Testcontainers (PostGIS thật), MockMvc |
+| Tài khoản và chuyến đi | `account` tài khoản, phiên, hồ sơ · `trip` chuyến đi, điểm đến · `collab` thành viên, lời mời · `expense` chi tiêu |
+| Lập kế hoạch | `planner` tạo phương án · `itinerary` lịch đã chọn, sửa, tối ưu · `routing` tuyến đường · `costing` chi phí ước tính · `place` địa điểm · `tour` danh mục tour · `assistant` trợ lý La Cà |
+| Cộng đồng và liên lạc | `community` bài đăng, theo dõi, chia sẻ · `chat` tin nhắn · `realtime` WebSocket · `notification` thông báo · `media` ảnh |
+| Nền chung | `common` khuôn phản hồi, mã lỗi, chống gửi trùng · `integrations` kết nối dịch vụ ngoài |
 
-Mọi dịch vụ ngoài đều có bản mock và bật bản thật bằng biến môi trường (mục 6).
+```text
+travel-backend/
+├── src/main/java/com/aitravelplanner/   Mã nguồn theo mô-đun
+├── src/main/resources/db/migration/     Migration Flyway
+├── prompts/                             Câu lệnh gửi AI, có đánh phiên bản
+├── evals/                               Bộ đo chất lượng AI
+├── data/                                Dữ liệu điểm đến, địa điểm, chặng liên tỉnh
+├── postman/                             Bộ request kiểm API
+├── docs/                                Hướng dẫn và sổ ghi
+└── specs/                               Đặc tả (submodule, chỉ đọc)
+```
 
-## 2. Yêu cầu
+## Chạy trên máy
 
-- **JDK 21** (Temurin). Gradle toolchain ghim Java 21.
-- **Docker Desktop**: chạy PostgreSQL, công cụ phụ trợ local, và Testcontainers khi chạy test.
-- **Git**.
+**Cần có:** JDK 21, Docker Desktop, Git.
 
-## 3. Cài đặt và chạy local
-
-### Bước 1: Clone repo kèm spec
+**1. Lấy mã nguồn kèm đặc tả**
 
 ```bash
 git clone --recurse-submodules https://github.com/AI-First-Travel-Planner/travel-backend.git
 cd travel-backend
 ```
 
-Đã clone mà thiếu `specs/`: `git submodule update --init specs`.
+Đã clone mà thiếu `specs/` thì chạy `git submodule update --init specs`.
 
-### Bước 2: File cấu hình
+**2. Tạo tệp cấu hình**
 
-Chép `.env.example` thành `.env`, rồi điền kết nối PostgreSQL (host, port, DB, user, mật khẩu). Ứng dụng tự đọc `.env` (`spring.config.import`). Mặc định mọi dịch vụ ngoài chạy mock, nên chạy được ngay mà không cần khoá nào.
+Chép `.env.example` thành `.env`, rồi điền tên cơ sở dữ liệu, tài khoản và mật khẩu cho PostgreSQL và pgAdmin.
 
-**Khoá Firebase Admin SDK** (chỉ cần khi `INTEGRATION_IDENTITY=real` không dùng emulator):
-
-- [Firebase Console](https://console.firebase.google.com/) → project **TravelPlannerAI** → Project settings → Service accounts → **Generate new private key**.
-- Đổi tên thành `firebase-service-account.json`, đặt vào `secrets/` ở gốc repo, rồi trong `.env` đặt `FIREBASE_CONFIG_PATH=file:./secrets/firebase-service-account.json`.
-- Không đặt khoá trong `src/main/resources/` (sẽ bị đóng gói vào `app.jar`). Không commit khoá, không commit `.env`.
-
-### Bước 3: Dịch vụ phụ trợ (Docker Compose)
-
-| Service | Vai trò | Địa chỉ |
-|---|---|---|
-| `postgres` | PostgreSQL 16 + PostGIS | `localhost:${POSTGRES_PORT}` |
-| `pgadmin` | Quản trị DB | `http://localhost:${PGADMIN_PORT}` |
-| `mailpit` | SMTP giả cho local | SMTP `localhost:1025`, giao diện `http://localhost:8025` |
-| `firebase-emulator` | Firebase Auth Emulator (không cần khoá thật) | `localhost:9099` |
+**3. Khởi động**
 
 ```bash
-docker compose up -d      # khởi động
-docker compose ps         # trạng thái
-docker compose logs -f postgres
-docker compose down       # dừng
+docker compose up -d
+./gradlew bootRun          # Windows: .\gradlew.bat bootRun
 ```
 
-### Bước 4: Chạy ứng dụng
+Migration tự chạy khi khởi động. Máy chủ sẵn sàng khi `http://localhost:8080/healthz` trả mã 200.
 
-```powershell
-.\gradlew.bat bootRun     # Windows
-```
-
-```bash
-./gradlew bootRun         # macOS/Linux (lỗi quyền: chmod +x gradlew)
-```
-
-Flyway tự chạy migration khi khởi động. Kiểm tra: `GET http://localhost:8080/healthz` → 200.
-
-## 4. Lệnh thường dùng
-
-| Việc | Lệnh (Windows thay `./gradlew` bằng `.\gradlew.bat`) |
+| Địa chỉ | Dùng để |
 |---|---|
-| Test toàn bộ | `./gradlew test` (cần Docker cho Testcontainers) |
-| Test một lớp | `./gradlew test --tests '<lớp hoặc phương thức>'` |
-| Kiểm kiểu | `./gradlew compileJava compileTestJava` |
-| Build | `./gradlew build` |
-| Thêm migration | tạo `src/main/resources/db/migration/V{n}__{mo_ta}.sql`, ghi một dòng vào `docs/db/MIGRATIONS.md` |
+| `http://localhost:8080/swagger-ui/index.html` | Xem và thử API |
+| `http://localhost:5050` | pgAdmin, theo `PGADMIN_PORT` |
+| `http://localhost:8025` | Mailpit, xem thư gửi ở máy |
+| `localhost:9099` | Firebase Auth Emulator |
 
-## 5. Nạp dữ liệu
+Muốn có dữ liệu địa điểm thật trong cơ sở dữ liệu, xem [Nạp dữ liệu](docs/data/NAP-DU-LIEU.md).
 
-Các lệnh nạp chạy một lượt rồi thoát; mã 0 là đạt. Tệp sai thì không ghi gì. Chữ tiếng Việt hiện sai trong PowerShell: chạy `$env:JAVA_TOOL_OPTIONS="-Dstdout.encoding=UTF-8"` và `chcp 65001` trước lệnh.
+## Dịch vụ ngoài
 
-### Địa điểm (`data/places/<code>.json`)
+Mặc định mọi biến dưới đây là `mock`. Đổi giá trị trong `.env` để dùng dịch vụ thật.
 
-```powershell
-.\gradlew.bat bootRun --args="--app.places.command=validate --app.places.file=data/places/ha_noi.json --server.port=0"
-```
+| Biến | Giá trị bật bản thật | Cần thêm |
+|---|---|---|
+| `INTEGRATION_IDENTITY` | `real` (Firebase) | `FIREBASE_PROJECT_ID`, `FIREBASE_CONFIG_PATH`, `FIREBASE_WEB_API_KEY`, `PHONE_SIGN_IN_HMAC_KEY` |
+| `INTEGRATION_AI` | `real` (Gemini) | `GEMINI_API_KEY` |
+| `INTEGRATION_ROUTES` | `vietmap`, hoặc `real` (chỉ Valhalla) | `VIETMAP_API_KEY`, hoặc `VALHALLA_URL` |
+| `INTEGRATION_PLACES` | `real` (bảng địa điểm đã nạp) | Dữ liệu từ bước nạp |
+| `INTEGRATION_MEDIA` | `cloudinary` | `CLOUDINARY_URL`, `MEDIA_FOLDER` |
+| `INTEGRATION_MEDIA_MODERATION` | `cloudinary` | Gói kiểm duyệt của Cloudinary |
+| `INTEGRATION_PUSH` | `fcm` | Khoá Firebase có quyền gửi thông báo |
 
-Thay `validate` bằng `load` để ghi. Chỉ chạy `load` lúc máy chủ không có người dùng. `load` từ chối nếu tệp bỏ địa điểm đang nằm trong lịch trình đã lưu hoặc phương án chờ chọn.
+Giải thích từng biến nằm trong [`.env.example`](.env.example).
 
-### Ảnh địa điểm (`data/places/photos/<code>.json`)
+**Khoá Firebase:** tải ở Firebase Console, mục Project settings, Service accounts. Đặt vào `secrets/firebase-service-account.json` và trỏ `FIREBASE_CONFIG_PATH` tới đó. Không đặt khoá trong `src/main/resources/`, vì tệp ở đó bị đóng gói vào ứng dụng. Không commit khoá hay `.env`.
 
-```powershell
-.\gradlew.bat bootRun --args="--app.places.command=validate-photos --app.places.file=data/places/photos/ha_noi.json --server.port=0"
-```
+## Kiểm thử
 
-Thay `validate-photos` bằng `load-photos` để tải ảnh lên kho rồi ghi CSDL. Chạy sau khi nạp địa điểm, cần `INTEGRATION_MEDIA=cloudinary`, `CLOUDINARY_URL` và `MEDIA_FOLDER` đúng môi trường. Lỗi giữa chừng thì chạy lại, ảnh đã tải được dùng tiếp.
+| Việc | Lệnh |
+|---|---|
+| Toàn bộ kiểm thử | `./gradlew test` |
+| Một lớp hoặc một ca | `./gradlew test --tests '<tên>'` |
+| Chỉ biên dịch | `./gradlew compileJava compileTestJava` |
+| Đo chất lượng AI | Xem [`evals/README.md`](evals/README.md) |
 
-### Ảnh điểm đến (`data/destinations/photos.json`)
+`./gradlew test` cần Docker đang chạy, vì kiểm thử tích hợp dùng PostgreSQL và PostGIS thật qua Testcontainers. Bộ đo AI gọi Gemini thật và tốn phí, nên được tách riêng.
 
-```powershell
-.\gradlew.bat bootRun --args="--app.destination-photos.command=validate --app.destination-photos.file=data/destinations/photos.json --server.port=0"
-```
+Kiểm API bằng tay: [bộ Postman](postman/README.md).
 
-Một tệp cho cả 6 điểm đến, tối đa 4 ảnh mỗi nơi, ảnh đầu là ảnh đại diện. Thay `validate` bằng `load` để tải ảnh lên kho rồi ghi CSDL; cần các biến kho ảnh như ảnh địa điểm. Ảnh phải ngang và rộng từ 1.200 px. Nơi không có trong tệp sẽ mất ảnh cũ. Không chạy hai lệnh `load` cùng lúc trên một môi trường.
+## Triển khai
 
-### Bảng chặng liên tỉnh (`data/intercity/intercity-legs.json`)
+Mỗi lần `main` có thay đổi, Railway dựng image từ [`Dockerfile`](Dockerfile) và chuyển sang bản mới khi `/healthz` trả 200. Các bước chi tiết: [Hướng dẫn triển khai](docs/deploy/staging-railway.md).
 
-Thời gian máy bay, tàu, xe khách giữa 6 điểm đến, dùng cho gợi ý thứ tự điểm đến và chặng liên tỉnh trong lịch trình.
+Chạy thử image ở máy:
 
-```powershell
-.\gradlew.bat bootRun --args="--app.intercity.command=validate --app.intercity.file=data/intercity/intercity-legs.json --server.port=0"
-```
-
-Thay `validate` bằng `load` để ghi (thay toàn bộ bảng). Khi `INTEGRATION_ROUTES` khác `mock`, lệnh `load` tính thêm dòng ô tô bằng Vietmap (tối đa 30 lượt gọi).
-
-## 6. Dịch vụ ngoài: mock hay thật
-
-| Biến | `mock` (mặc định) | Bản thật | Biến cần thêm |
-|---|---|---|---|
-| `INTEGRATION_IDENTITY` | token giả (`mock:…`) | `real`: Firebase (emulator nếu có `FIREBASE_AUTH_EMULATOR_HOST`) | `FIREBASE_PROJECT_ID`, `FIREBASE_CONFIG_PATH`, `FIREBASE_WEB_API_KEY` |
-| `INTEGRATION_PLACES` | dữ liệu mẫu trong code | `real`: đọc bảng `place*` đã nạp | `PLACES_EXTERNAL_PHOTOS` (mặc định `false`; `true` hiện ảnh Google Maps cho nơi chưa có ảnh, chỉ cho demo nội bộ) |
-| `INTEGRATION_AI` | phương án mẫu | `real`: Gemini | `GEMINI_API_KEY` |
-| `INTEGRATION_ROUTES` | ước lượng đường chim bay | `vietmap`: Vietmap cho xe, đi bộ dùng Valhalla nếu có cấu hình, không thì ước lượng; `real`: chỉ Valhalla | `VIETMAP_API_KEY`, `VIETMAP_DAILY_LIMIT`, `VALHALLA_URL`, `VALHALLA_DATA_VERSION` |
-
-Danh sách đủ ở `.env.example`.
-
-## 7. Cấu trúc mã nguồn
-
-```
-src/main/java/com/aitravelplanner/
-├── account       tài khoản, đăng nhập, email xác minh, xoá tài khoản
-├── trip          chuyến đi, danh mục điểm đến
-├── planner       job tạo phương án, gọi AI, bộ xếp giờ, bộ kiểm ràng buộc, xếp hạng
-├── costing       ước tính chi phí
-├── place         dữ liệu địa điểm, lệnh nạp
-├── routing       tuyến, bản đồ lịch trình, bảng chặng liên tỉnh, gợi ý thứ tự điểm đến
-├── itinerary     lịch trình đã chọn, sửa tay, ghim hoạt động
-├── integrations  adapter duy nhất tới dịch vụ ngoài (Firebase, Gemini, Vietmap, Valhalla), mỗi adapter có bản mock
-└── common        envelope API, mã lỗi, đường dẫn API, idempotency
-```
-
-Thư mục khác: `data/` (dữ liệu nạp), `docs/` (journal, ledger migration, hướng dẫn staging), `postman/` (bộ request kiểm API), `prompts/`, `evals/`, `specs/` (submodule spec).
-
-## 8. Tài liệu API
-
-- Swagger UI khi chạy local: `http://localhost:8080/swagger-ui/index.html`.
-- Contract chính thức (nguồn đúng duy nhất): `specs/afp-ecosystem/api-contracts/`, trạng thái từng endpoint ở `registry.md`.
-- Postman: `postman/` (hướng dẫn trong `postman/README.md`).
-
-## 9. Staging và chạy bằng Docker
-
-Merge vào `main` ⇒ Railway tự build image từ `Dockerfile` và deploy khi `/healthz` trả 200. Chi tiết: `docs/deploy/staging-railway.md`.
-
-Chạy image giống staging ở máy:
-
-```powershell
+```bash
 docker build -t travel-backend .
 docker run --rm -p 8080:8080 --env-file .env -e POSTGRES_HOST=host.docker.internal travel-backend
 ```
 
-Image chạy bằng user không phải root. Khoá Firebase truyền qua `FIREBASE_SERVICE_ACCOUNT_B64` (base64 của file khoá).
+Image chạy bằng người dùng không phải root. Trong container, khoá Firebase truyền qua `FIREBASE_SERVICE_ACCOUNT_B64` (nội dung tệp khoá mã hoá base64).
 
-## 10. Quy ước đóng góp
+## Đóng góp
 
-- Không push thẳng `main`; mọi thay đổi qua nhánh và PR. Tiêu đề PR bắt đầu bằng `(backend)`.
-- Commit theo tiền tố `test(TASK-NNN)` trước `feat(TASK-NNN)`, `fix(BUG-NNN)`, `chore(…)`, `docs(…)`, `tweak(…)`.
-- Mỗi task có phiếu ở `specs/afp-backend/docs/specs/tasks/`; PR ghim commit spec qua submodule `specs/`.
-- Quy tắc đầy đủ: `CLAUDE.md` và `.claude/rules/`.
+- Làm trên nhánh riêng và mở pull request có tiêu đề bắt đầu bằng `(backend)`. Không push thẳng lên `main`.
+- Commit theo tiền tố: `test(TASK-NNN)` trước `feat(TASK-NNN)`, `fix(BUG-NNN)`, `chore(...)`, `docs(...)`, `tweak(...)`.
+- Mỗi công việc có phiếu ở `specs/afp-backend/docs/specs/tasks/`. Đổi API thì sửa hợp đồng ở travel-spec trước.
+- Thêm migration: tạo `V{n}__{mo_ta}.sql` và ghi một dòng vào [`docs/db/MIGRATIONS.md`](docs/db/MIGRATIONS.md). Không sửa migration đã chạy.
+
+Quy tắc đầy đủ: [`CLAUDE.md`](CLAUDE.md).
